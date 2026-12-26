@@ -1,0 +1,77 @@
+lessonSlug: p06-indexing-deep-dive
+mode: production-incident
+titleTh: คิวรีประวัติออเดอร์หน่วง 3.8 วินาทีบน Production
+briefingTh: ตาราง orders โตแตะ 800,000 แถว หน้าประวัติคำสั่งซื้อดึง WHERE user_id = ? AND status IN ('paid','shipped') ORDER BY created_at DESC LIMIT 20 แล้ว CPU ฐานข้อมูลพุ่ง 92%
+startNodeId: n1
+nodes:
+  - id: n1
+    contextTh: ทีมงานส่งกราฟ CPU พุ่งมาให้ดู คุณจะเริ่มขยับขั้นตอนแรกยังไง
+    evidenceSnippet: "SELECT id, total, status, created_at FROM orders WHERE user_id = 42 AND status IN ('paid','shipped') ORDER BY created_at DESC LIMIT 20;"
+    options:
+      - id: n1_explain
+        labelTh: รัน EXPLAIN ANALYZE เพื่อดู Execution Plan และจำนวนแถวที่สแกนจริงก่อน
+        outcomeQuality: optimal
+        consequenceTh: เห็นชัดเลยว่า Planner ใช้ Index Scan บน (user_id, status) แล้วต้องดึง 18,400 แถวมาทำ External Merge Sort ก่อนตัดเหลือ 20 แถว
+        telemetryDelta:
+          - metric: Root Cause Visibility
+            value: "100%"
+            tone: hit
+        nextNodeId: n2
+      - id: n1_blind_idx
+        labelTh: รีบสร้าง Single-Column Index แยกทีละคอลัมน์บน created_at และ status ทันที
+        outcomeQuality: pitfall
+        consequenceTh: ฐานข้อมูลแทบไม่ใช้ Index แยกพร้อมกัน แถมตอน INSERT ออเดอร์ใหม่ช้าลงเพราะต้องอัปเดต B+Tree เพิ่มอีก 2 ต้น
+        telemetryDelta:
+          - metric: Write Latency
+            value: "+45%"
+            tone: fault
+        nextNodeId: null
+        endingType: dead_end
+  - id: n2
+    contextTh: เมื่อรู้แล้วว่าคอขวดคือการ Sort 18,400 แถวต่อ User คุณจะออกแบบ Composite Index ลำดับไหน
+    evidenceSnippet: "Rows Removed by Filter: 0 | Sort Method: external merge Disk: 4120kB | Execution Time: 3820ms"
+    options:
+      - id: n2_esr
+        labelTh: สร้าง Composite Index (user_id, created_at DESC, status) ยึด ESR เพราะช่วงข้อมูลกว้างแต่เอาแค่ LIMIT 20
+        outcomeQuality: optimal
+        consequenceTh: Planner เดินตามลำดับ created_at จากใหม่สุดแล้วหยุดทันทีเมื่อครบ 20 แถวที่ตรง status เวลาคิวรีลดจาก 3,820ms เหลือ 1.8ms
+        telemetryDelta:
+          - metric: Query Latency
+            value: "1.8 ms"
+            tone: hit
+        nextNodeId: n3
+      - id: n2_ers
+        labelTh: สร้าง Composite Index (user_id, status, created_at DESC) โดยไม่เช็กสัดส่วนข้อมูล
+        outcomeQuality: suboptimal
+        consequenceTh: เร็วขึ้นระดับหนึ่ง แต่เมื่อ status ใช้ IN หลายค่าและช่วงข้อมูลกว้าง ฐานข้อมูลยังต้อง Merge เรียงลำดับข้ามหลายช่วงอยู่ดี
+        telemetryDelta:
+          - metric: Query Latency
+            value: "64 ms"
+            tone: warn
+        nextNodeId: n3
+  - id: n3
+    contextTh: คิวรีหน้าประวัติเร็วขึ้นแล้ว แต่ Dashboard สรุปยอดดึงแค่ total และ created_at อีก 400 req/s จน Disk I/O ยังสูง คุณจะปิดงานยังไงให้สมดุลทั้งอ่านและเขียน
+    options:
+      - id: n3_include
+        labelTh: เพิ่มคอลัมน์ total แบบ INCLUDE (Covering Index) บน Index เดิมแล้วเช็กต้นทุน INSERT ก่อน Deploy
+        outcomeQuality: optimal
+        consequenceTh: เกิด Index-Only Scan ที่ Heap Fetches = 0 ลด Disk I/O ลง 88% โดยไม่สร้าง Index ซ้ำซ้อน
+        telemetryDelta:
+          - metric: Heap Fetches
+            value: "0"
+            tone: hit
+        nextNodeId: null
+        endingType: resolved
+      - id: n3_all_cols
+        labelTh: ยัดทุกคอลัมน์ในตารางลงใน Index ทั้งหมดเพื่อให้ Covering ทุกคิวรี
+        outcomeQuality: pitfall
+        consequenceTh: ขนาด Index พองเท่าตารางจริงจนหลุดจาก RAM Buffer Pool และทำให้ทุก UPDATE/INSERT ช้าลงหนัก
+        telemetryDelta:
+          - metric: Index Size
+            value: "3.4x"
+            tone: fault
+        nextNodeId: null
+        endingType: dead_end
+debrief:
+  optimalPathSummaryTh: เริ่มจากวัดจริงด้วย EXPLAIN ANALYZE → ออกแบบลำดับคอลัมน์ให้ตรงสัดส่วน Range vs LIMIT (ESR vs ERS) → ลด Heap Fetch ด้วย Covering Index อย่างพอดีโดยชั่งน้ำหนักกับต้นทุนการเขียนเสมอ
+  keyLessonTh: Index ไม่มีสูตรตายตัวข้อเดียว การเรียงคอลัมน์ต้องดูทั้ง Selectivity ของ Range, เงื่อนไข ORDER BY + LIMIT และภาระตอน Write ควบคู่กัน

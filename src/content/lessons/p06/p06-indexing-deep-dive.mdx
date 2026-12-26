@@ -3,7 +3,8 @@ pillarId: p06
 orderInPillar: 3
 tier: v1
 phase: 1
-publishStatus: planned
+publishStatus: published
+estimatedMinutes: 18
 titleTh: "Database Indexing: B+Tree, Compound ESR vs ERS และ Trade-off"
 shortTitleTh: "Indexing & B+Tree"
 titleEn: "Database Indexing Deep Dive: B+Tree, Compound ESR vs ERS, Covering & Write Cost"
@@ -14,4 +15,99 @@ stageEngine: webgl-3d
 prerequisites: [p02-trees-bst-btree-trie, p06-db-paradigms-storage]
 relatedLessons: [p06-query-plans-explain, p06-sql-semantics-joins-windows]
 tracks: [web-e2e, db-backend, interview-core]
+interviewTrap:
+  questionTh: "ใส่ Index แล้วทำให้คิวรีเร็วขึ้นเพราะอะไร? แล้วเวลาสร้าง Compound Index ควรเรียงลำดับคอลัมน์ยังไง?"
+  shallowAnswerTh: "ใส่ Index ให้ฟิลด์ที่อยู่ใน WHERE จะได้ค้นไวขึ้น แล้วก็ใส่แยกทีละคอลัมน์ให้ครบทุกช่องที่ใช้บ่อย"
+  whyItFailsTh: "อธิบายโครงสร้าง B+Tree ไม่ได้ ไม่เข้าใจ Left-Prefix และไม่รู้ Trade-off ระหว่าง ESR กับ ERS รวมถึงต้นทุนฝั่ง Write และ RAM"
+cramSummaryBullets:
+  - "Index ส่วนใหญ่เป็น B+Tree ที่กิ่งกว้างและเตี้ย (ข้อมูลแสนถึงล้านแถวสูงแค่ 3–4 ชั้น) พร้อมเชื่อมโหนดใบเป็น Linked List ให้กวาด Range ต่อกันได้"
+  - "Compound Index ยึดกฎ Left-Prefix และเลือกลำดับตามข้อมูลจริง: ช่วง Range กว้าง + มี LIMIT ให้ใช้ ESR (Equality → Sort → Range) แต่ถ้า Range แคบมาก ERS มักชนะเพราะสแกนน้อยกว่าแล้ว Sort ใน RAM จบไว"
+  - "Covering Index (เช่น INCLUDE ใน Postgres) เก็บฟิลด์ที่ SELECT ครบในใบ Index จึงไม่ต้องวิ่งลงไปเปิดแถวเต็มบน Heap (0 Heap Fetches) ส่วน InnoDB Secondary Index ต้องวิ่งไปเปิด Primary Key (Clustered Index) อีกรอบ"
+  - "ทุก Index ที่เพิ่มเข้ามาต้องแลกด้วย Write Penalty ทุกครั้งที่ INSERT/UPDATE/DELETE และกินพื้นที่ RAM Buffer Pool"
+  - "Index จะใช้งานไม่ได้ทันทีถ้าเอาฟังก์ชันครอบคอลัมน์ (เช่น LOWER(email)), ใช้ LIKE '%keyword' หรือส่งชนิดข้อมูลไม่ตรง Type"
+aiEraPitfall:
+  titleTh: "AI ชอบสร้าง Single-Column Index แยกหลายต้นและเขียนฟังก์ชันครอบคอลัมน์"
+  explanationTh: "เวลาขอให้ AI ช่วยแก้คิวรีช้า มันมักแนะนำให้เพิ่ม Single Index แยก 3–4 ตัวหรือเขียน WHERE YEAR(created_at) = 2026 ซึ่งทำให้ฐานข้อมูลหยิบ Index ไปใช้ไม่ได้ แถมเพิ่มภาระฝั่ง Write โดยเปล่าประโยชน์"
+  reviewChecklistTh:
+    - "เช็กว่าคิวรีหลักใช้ Compound Index 1 ต้นที่ตรงเงื่อนไขจริง แทนการหว่าน Single Index แยกทุกคอลัมน์"
+    - "ตรวจเงื่อนไข WHERE ไม่ให้มีฟังก์ชันครอบคอลัมน์ที่มี Index (เปลี่ยนเป็นช่วง >= และ < แทน)"
+    - "รัน EXPLAIN ANALYZE ยืนยันแผนรันและจำนวนแถวที่สแกนจริงก่อนปล่อยขึ้น Production"
+rubricCheckpoints:
+  - id: btree-structure
+    labelTh: "อธิบายโครงสร้าง B+Tree (Tree Hops + Linked Leaf Scan) ได้"
+    detailTh: "แยกได้ว่า Internal Nodes เก็บเฉพาะ Key + Pointer เพื่อให้จุได้เยอะใน 1 Disk Page ต้นไม้จึงสูงแค่ 3–4 ชั้น และ Leaf Nodes เชื่อมกันเป็น Linked List"
+  - id: heap-vs-covering
+    labelTh: "แยก Index Scan ที่ต้อง Heap Fetch ออกจาก Covering Index ได้"
+    detailTh: "อธิบายได้ว่าหลังเจอในใบ B+Tree ปกติต้องวิ่งไปหยิบคอลัมน์ที่เหลือจาก Heap (Postgres) หรือ Clustered PK (InnoDB) แต่ Covering Index ตอบจบในใบได้เลย"
+  - id: esr-vs-ers
+    labelTh: "อธิบายกฎ Left-Prefix และ Trade-off ระหว่าง ESR กับ ERS ตามขนาด Range และ LIMIT ได้"
+    detailTh: "ไม่ท่องเป็นสูตรตายตัว แต่อธิบายได้ว่า Range กว้าง + LIMIT ให้ ESR ชนะ (ตัดงาน Sort) ส่วน Range แคบมาก ERS ชนะเพราะอ่านแถวน้อยกว่าชัดเจน"
+  - id: index-breakers
+    labelTh: "ชี้เคสที่ทำให้ Index พังและเรื่อง Cardinality ได้"
+    detailTh: "ยกตัวอย่างเช่น LOWER(col), LIKE '%abc', Type Mismatch และอธิบายได้ว่าคอลัมน์อย่าง is_active ที่มีแค่ 2 ค่าไม่คุ้มทำ Single Index"
+  - id: write-tradeoff
+    labelTh: "อธิบายต้นทุนฝั่ง Write และพื้นที่ RAM พร้อมเช็กด้วย EXPLAIN ได้"
+    detailTh: "เชื่อมโยงได้ว่าทุก INSERT/UPDATE ต้องอัปเดต B+Tree ทุกต้นและเสี่ยง Page Split จึงต้องวัดจริงด้วย EXPLAIN ก่อนและหลังเสมอ"
+answerComparison:
+  juniorTh: "เวลาคิวรีช้าก็สร้าง Index ในฟิลด์ที่อยู่ใน WHERE เช่น user_id กับ created_at จะช่วยให้หาข้อมูลเร็วขึ้น แต่อย่าใส่เยอะเกินไปเดี๋ยวฐานข้อมูลหนัก"
+  solidMidTh: "ฐานข้อมูลใช้ B+Tree สูงแค่ 3–4 ชั้นโดดลงไปหาใบที่เชื่อมกันเป็น Linked List แทนการไล่สแกนทั้งตาราง ถ้าเป็นคิวรีหลายเงื่อนไขจะออกแบบ Compound Index ตาม Left-Prefix และชั่งระหว่าง ESR (เมื่อช่วงข้อมูลกว้างและมี LIMIT เพื่อตัดการ Sort) กับ ERS (เมื่อช่วงข้อมูลแคบมาก) รวมถึงพิจารณา Covering Index ลด Heap Fetch โดยชั่งกับ Write Penalty และยืนยันผลด้วย EXPLAIN ANALYZE เสมอ"
+interviewPhrasing:
+  th: "ปกติเวลาจะใส่ Index จะเริ่มจากดูคิวรีที่ใช้บ่อยด้วย EXPLAIN ANALYZE ก่อน เพราะข้างในฐานข้อมูลเก็บ Index เป็น B+Tree ที่เตี้ยและกิ่งกว้าง แค่ 3–4 ขั้นก็โดดถึงโหนดใบที่เชื่อมกันเป็น Linked List ได้แล้ว ถ้ามีทั้ง Equality, Range และ ORDER BY ก็จะจัดลำดับคอลัมน์ใน Compound Index ตามสัดส่วนข้อมูลจริง เช่น ช่วงข้อมูลกว้างและมี LIMIT 20 จะวางแบบ ESR เพื่อตัดงาน Sort ทิ้ง แต่ถ้าช่วงข้อมูลแคบมาก ERS จะสแกนน้อยกว่า แล้วค่อยชั่งกับต้นทุนฝั่ง Write และ RAM เพื่อไม่ให้ใส่ Index พร่ำเพรื่อ"
+  en: "Before adding an index, I inspect the real execution plan with EXPLAIN ANALYZE. Most databases back indexes with a wide, shallow B+Tree (3–4 hops) whose leaves form a linked list for range scans. For composite indexes, I follow the left-prefix rule and weigh ESR versus ERS based on selectivity and LIMIT—ESR avoids expensive sorts on wide ranges with LIMIT, while ERS wins when the range is very narrow. Finally, I consider covering indexes to cut heap fetches while balancing write amplification and RAM working set."
+studioSteps:
+  - id: step-1-full-scan
+    eyebrowTh: "01 · THE BOTTLENECK"
+    headingTh: "ทำไมไม่มี Index แล้วคิวรีถึงช้าลงเป็นเส้นตรง"
+    bodyTh: "เมื่อตาราง orders โตถึง 100,000 แถวและไม่มี Index ฐานข้อมูลไม่มีทางลัดเลย ต้องไล่เปิดทุกบล็อกบนจานดิสก์ตั้งแต่หน้าแรกจนหน้าสุดท้าย (Seq Scan) ยิ่งข้อมูลโตเวลาก็พุ่งตามทันที"
+    predictPromptTh: "ลองสังเกตจานดิสก์สีแดงทางขวา ดูตัวเลข Leaf Rows และ Latency ตอนยังไม่มี Index"
+    stagePreset: overview
+  - id: step-2-btree
+    eyebrowTh: "02 · B+TREE MECHANICS"
+    headingTh: "ผ่าโหนดแก้ว B+Tree 3 ชั้นที่ย่อแสนแถวเหลือ 3 ก้าว"
+    bodyTh: "B+Tree แยก Internal Node ไว้เก็บเฉพาะ Key + Pointer ทำให้ยัดได้หลายร้อยกิ่งต่อ 1 Disk Page ต้นไม้แสนแถวจึงสูงแค่ 3 ชั้น แถมโหนดใบด้านล่างยังเชื่อมกันเป็น Linked List เพื่อกวาดข้อมูลต่อเนื่องได้เลย"
+    predictPromptTh: "กดสลับไป ESR Index แล้วกด Run Query เพื่อดูพัลส์แสงวิ่งจาก Root ลงใบใน 3 Hops"
+    stagePreset: btree_hops
+  - id: step-3-esr-ers
+    eyebrowTh: "03 · HONEST ESR vs ERS"
+    headingTh: "ESR ไม่ได้ชนะเสมอไป: ดูจุดตัดตอน Range แคบ vs กว้าง"
+    bodyTh: "เมื่อช่วงเวลาแคบมาก (เช่น 2% ของข้อมูล) ลำดับ ERS กรองเหลือไม่กี่สิบแถวแล้ว Sort ใน RAM จบไวกว่า แต่พอช่วงเวลากว้าง (60%) พร้อม LIMIT 20 ลำดับ ESR จะเรียงรอไว้แล้ว กวาดครบ 20 แถวก็หยุดเลย"
+    predictPromptTh: "ลองเลื่อน Slider ช่วง Range Width จาก 2% ไป 80% แล้วสลับ ESR กับ ERS ดูฝั่งที่สแกนแถวน้อยกว่าสลับข้างกันจริง"
+    stagePreset: esr_vs_ers
+  - id: step-4-covering-write
+    eyebrowTh: "04 · COVERING & WRITE PENALTY"
+    headingTh: "ข้ามการอ่านดิสก์ด้วย Covering Index และต้นทุนฝั่ง Write"
+    bodyTh: "ปกติหลังเจอในใบ B+Tree ยังต้องวิ่งไปหยิบแถวเต็มจาก Heap (Postgres) หรือ Clustered PK (InnoDB) แต่ถ้าเก็บคอลัมน์ที่ต้องการครบใน Index (Covering) ค่า Heap Fetches จะเหลือ 0 ทันที แลกกับขนาด Index ที่โตขึ้นและภาระตอน INSERT/UPDATE"
+    predictPromptTh: "ลองสลับไปโหมด Covering แล้วกดปุ่ม + จำลอง INSERT ดูท่อลงจานดิสก์ดับลงขณะที่ Write Cost พุ่งขึ้น"
+    stagePreset: covering_write
+  - id: step-5-scenario
+    eyebrowTh: "05 · PRODUCTION SCENARIO"
+    headingTh: "ซ้อมแก้คิวรีประวัติออเดอร์หน่วง 3.8 วินาที"
+    bodyTh: "ลองตัดสินใจแก้เหตุจริงบน Production ทีละขั้น ตั้งแต่เลือกตรวจแผนรัน ออกแบบลำดับคอลัมน์ จนถึงปิดงานให้สมดุลทั้งอ่านและเขียน"
+    stagePreset: scenario
+  - id: step-6-rubric
+    eyebrowTh: "06 · INTERVIEW CHECKLIST"
+    headingTh: "เช็กความเข้าใจ 5 ข้อและฝึกเล่าให้เข้าปาก"
+    bodyTh: "ลองติ๊กเช็กจุดสำคัญทีละข้อ เทียบคำตอบผิวๆ กับคำตอบระดับ Solid Mid และดูกับดักโค้ดจาก AI ที่ต้องคอยดักก่อน Merge"
+    stagePreset: rubric
+  - id: step-7-mastery
+    eyebrowTh: "07 · MASTERY & NEXT"
+    headingTh: "บันทึกความคล่องและไปต่อบทถัดไป"
+    bodyTh: "เลือกสถานะที่ตรงกับความมั่นใจตอนนี้ หรือสลับเปิด Cram Mode ด้านบนเพื่อทวนสรุป 30 วินาทีก่อนเข้าห้องสัมภาษณ์"
+    stagePreset: mastery
+scenarioId: p06-indexing-deep-dive
 ---
+
+import IndexingStudio from '../../../labs/p06-indexing-deep-dive/IndexingStudio.tsx';
+import { loadScenario } from '../../../lib/loadScenario';
+
+<IndexingStudio
+  client:visible
+  slug="p06-indexing-deep-dive"
+  steps={frontmatter.studioSteps}
+  scenario={loadScenario('p06-indexing-deep-dive')}
+  rubrics={frontmatter.rubricCheckpoints}
+  comparison={frontmatter.answerComparison}
+  phrasing={frontmatter.interviewPhrasing}
+  aiPitfall={frontmatter.aiEraPitfall}
+  nextLesson={{ slug: 'p04-request-lifecycle-e2e', labelTh: 'URL to Pixels Flow (3D)' }}
+/>
