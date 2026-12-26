@@ -1,0 +1,27 @@
+---
+interface Props {
+  pillarNumber: string; // e.g. "06"
+  label: string;        // e.g. "Indexing & B+Tree"
+  accentRole?: 'flow' | 'hit' | 'warn' | 'fault' | 'ai';
+}
+const { pillarNumber, label, accentRole = 'hit' } = Astro.props;
+const dotVar = `var(--eng-${accentRole})`;
+---
+<span
+  class="inline-flex items-stretch overflow-hidden rounded-[6px] border text-xs leading-none select-none"
+  style="border-color: var(--border-strong); box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);"
+>
+  <span
+    class="px-2 py-1.5 font-mono font-bold tracking-tight flex items-center"
+    style="background: var(--brand-signal); color: var(--brand-ink);"
+  >
+    {pillarNumber}
+  </span>
+  <span
+    class="px-2.5 py-1.5 font-medium flex items-center gap-1.5"
+    style="background: #181f2c; color: #f3f6fc;"
+  >
+    <span class="w-1.5 h-1.5 rounded-full shrink-0" style={`background: ${dotVar};`} aria-hidden="true"></span>
+    <span class="truncate max-w-[180px] sm:max-w-[240px]">{label}</span>
+  </span>
+</span>

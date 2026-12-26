@@ -1,0 +1,132 @@
+@import "tailwindcss";
+@import "@fontsource/ibm-plex-sans-thai/600.css";
+@import "@fontsource/ibm-plex-sans-thai/700.css";
+@import "@fontsource/ibm-plex-sans-thai-looped/400.css";
+@import "@fontsource/ibm-plex-sans-thai-looped/500.css";
+@import "@fontsource/jetbrains-mono/400.css";
+@import "@fontsource/jetbrains-mono/600.css";
+
+:root,
+html[data-theme="dark"] {
+  --bg-canvas: #0c0f14;
+  --bg-surface: #131822;
+  --bg-elevated: #1a2130;
+  --border-subtle: #242e40;
+  --border-strong: #394863;
+  --ink-primary: #f3f6fc;
+  --ink-secondary: #99a6be;
+  --ink-muted: #66748e;
+
+  --brand-signal: #f97316;
+  --brand-signal-hover: #fb923c;
+  --brand-ink: #0b0f17;
+
+  --eng-flow: #38bdf8;
+  --eng-hit: #10b981;
+  --eng-warn: #f59e0b;
+  --eng-fault: #f43f5e;
+  --eng-ai: #a78bfa;
+
+  --grid-line: rgba(148, 163, 184, 0.08);
+  color-scheme: dark;
+}
+
+html[data-theme="light"] {
+  --bg-canvas: #f5f6f8;
+  --bg-surface: #ffffff;
+  --bg-elevated: #eceff4;
+  --border-subtle: #dce1ea;
+  --border-strong: #b8c3d6;
+  --ink-primary: #11141b;
+  --ink-secondary: #4c566a;
+  --ink-muted: #748096;
+
+  --brand-signal: #ea580c;
+  --brand-signal-hover: #f97316;
+  --brand-ink: #ffffff;
+
+  --eng-flow: #0284c7;
+  --eng-hit: #059669;
+  --eng-warn: #d97706;
+  --eng-fault: #e11d48;
+  --eng-ai: #7c3aed;
+
+  --grid-line: rgba(15, 23, 42, 0.06);
+  color-scheme: light;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    font-family: "IBM Plex Sans Thai Looped", system-ui, -apple-system, sans-serif;
+    line-height: 1.8;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: "IBM Plex Sans Thai", system-ui, -apple-system, sans-serif;
+    text-wrap: balance;
+  }
+
+  code,
+  pre,
+  .font-mono {
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--brand-signal);
+    outline-offset: 2px;
+  }
+}
+
+/* Blueprint drafting grid for right-hand Cutaway stage */
+.workbench-grid {
+  background-color: #0c0f14;
+  background-image:
+    linear-gradient(to right, rgba(148, 163, 184, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.07) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+/* Tactile Hardware Switch (no fuzzy ghost-card drop shadows) */
+.tactile-switch {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.45);
+  transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.15s ease, background-color 0.15s ease;
+}
+.tactile-switch:hover {
+  border-color: var(--border-strong);
+}
+.tactile-switch:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+.tactile-switch[aria-pressed="true"],
+.tactile-switch-active {
+  background: var(--brand-signal);
+  border-color: var(--brand-signal);
+  color: var(--brand-ink) !important;
+  font-weight: 700;
+}
+
+/* CSS-Driven Cram Mode (zero JS layout animation, zero CLS) */
+html[data-cram="true"] [data-view="studio"] {
+  display: none !important;
+}
+html[data-cram="false"] [data-view="cram"],
+html:not([data-cram]) [data-view="cram"] {
+  display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tactile-switch {
+    transition: none;
+  }
+}

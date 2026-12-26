@@ -1,0 +1,27 @@
+---
+// Runs inline before first paint AND re-applies on Astro <ClientRouter /> swap
+---
+<script is:inline>
+  (function () {
+    function applyPrefs() {
+      var theme = 'dark';
+      var cram = false;
+      var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      try {
+        var raw = localStorage.getItem('cutaway:v1:prefs');
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && (parsed.theme === 'dark' || parsed.theme === 'light')) theme = parsed.theme;
+          if (parsed && parsed.stickyCramMode === true) cram = true;
+          if (parsed && typeof parsed.reducedMotion === 'boolean') reduced = parsed.reducedMotion;
+        }
+      } catch (_) {}
+      var root = document.documentElement;
+      root.setAttribute('data-theme', theme);
+      root.setAttribute('data-cram', cram ? 'true' : 'false');
+      root.setAttribute('data-reduced-motion', reduced ? 'true' : 'false');
+    }
+    applyPrefs();
+    document.addEventListener('astro:after-swap', applyPrefs);
+  })();
+</script>
