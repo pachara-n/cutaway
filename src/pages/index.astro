@@ -2,199 +2,448 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import HardwareTag from '../components/ui/HardwareTag.astro';
+import HeroSpecimen from '../components/home/HeroSpecimen';
 
 const pillars = (await getCollection('pillars')).sort((a, b) => a.data.order - b.data.order);
 const lessons = await getCollection('lessons');
 
-const lessonCountByPillar = new Map<string, { total: number; published: number }>();
+const lessonCountByPillar = new Map<string, { total: number; published: number; slugs: string[] }>();
 for (const lesson of lessons) {
-  const cur = lessonCountByPillar.get(lesson.data.pillarId) ?? { total: 0, published: 0 };
+  const cur = lessonCountByPillar.get(lesson.data.pillarId) ?? { total: 0, published: 0, slugs: [] };
   cur.total += 1;
+  cur.slugs.push(lesson.id);
   if (lesson.data.publishStatus === 'published') cur.published += 1;
   lessonCountByPillar.set(lesson.data.pillarId, cur);
 }
 
-const flagshipSlugs = [
-  'p06-indexing-deep-dive',
-  'p04-request-lifecycle-e2e',
-  'p01-concurrency-race-conditions',
-] as const;
-
 const lessonMap = new Map(lessons.map((l) => [l.id, l]));
 const pillarMap = new Map(pillars.map((p) => [p.id, p]));
 
-const flagships = flagshipSlugs
-  .map((slug) => {
-    const entry = lessonMap.get(slug);
-    if (!entry) return null;
-    const pillar = pillarMap.get(entry.data.pillarId);
-    if (!pillar) return null;
-    return { entry, pillar };
-  })
-  .filter((x): x is NonNullable<typeof x> => x !== null);
+const indexingEntry = lessonMap.get('p06-indexing-deep-dive')!;
+const indexingPillar = pillarMap.get(indexingEntry.data.pillarId)!;
+
+const lifecycleEntry = lessonMap.get('p04-request-lifecycle-e2e')!;
+const lifecyclePillar = pillarMap.get(lifecycleEntry.data.pillarId)!;
+
+const raceEntry = lessonMap.get('p01-concurrency-race-conditions')!;
+const racePillar = pillarMap.get(raceEntry.data.pillarId)!;
+
+const ARCHITECTURE_LAYERS = [
+  {
+    code: 'LAYER 01',
+    titleEn: 'FOUNDATIONS',
+    titleTh: 'แกนระบบปฏิบัติการ โครงสร้างข้อมูล และเน็ตเวิร์ก',
+    orders: [1, 2, 3],
+  },
+  {
+    code: 'LAYER 02',
+    titleEn: 'WEB & STORAGE',
+    titleTh: 'เส้นทาง Request, API และเครื่องยนต์ฐานข้อมูล',
+    orders: [4, 5, 6],
+  },
+  {
+    code: 'LAYER 03',
+    titleEn: 'PRODUCTION SYSTEMS',
+    titleTh: 'ระบบกระจาย ความปลอดภัย และการไล่แก้อาการพังจริง',
+    orders: [7, 8, 9],
+  },
+  {
+    code: 'LAYER 04',
+    titleEn: 'DELIVERY & AGENTIC AI',
+    titleTh: 'การทดสอบ สถาปัตยกรรมโค้ด และวิศวกรรมยุค AI',
+    orders: [10, 11, 12],
+  },
+] as const;
 
 const lessonLookup: Record<string, { titleTh: string; shortTitleTh: string }> = {};
 for (const l of lessons) {
   lessonLookup[l.id] = { titleTh: l.data.titleTh, shortTitleTh: l.data.shortTitleTh };
 }
+
+const publishedCount = lessons.filter((l) => l.data.publishStatus === 'published').length;
 ---
 <BaseLayout title="Software Engineering, Cut Open">
-  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-10 space-y-12">
-    <!-- Hero Workbench -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 pt-8 pb-16 space-y-16">
+    <!-- HERO: Architectural Workbench + Live Interactive 3D Specimen -->
     <section
-      class="rounded-[10px] border p-6 sm:p-10 workbench-grid relative overflow-hidden"
+      class="relative rounded-[14px] border p-6 sm:p-8 lg:p-10 workbench-grid overflow-hidden anim-hw-reveal"
       style="border-color: var(--border-strong);"
     >
-      <span class="pointer-events-none absolute top-3 left-3 font-mono text-xs select-none" style="color: var(--ink-muted);" aria-hidden="true">+</span>
-      <span class="pointer-events-none absolute top-3 right-3 font-mono text-xs select-none" style="color: var(--ink-muted);" aria-hidden="true">+</span>
-      <span class="pointer-events-none absolute bottom-3 left-3 font-mono text-xs select-none" style="color: var(--ink-muted);" aria-hidden="true">+</span>
-      <span class="pointer-events-none absolute bottom-3 right-3 font-mono text-xs select-none" style="color: var(--ink-muted);" aria-hidden="true">+</span>
+      <span class="pointer-events-none absolute top-3 left-3 font-mono text-xs text-white/30 select-none" aria-hidden="true">+</span>
+      <span class="pointer-events-none absolute top-3 right-3 font-mono text-xs text-white/30 select-none" aria-hidden="true">+</span>
+      <span class="pointer-events-none absolute bottom-3 left-3 font-mono text-xs text-white/30 select-none" aria-hidden="true">+</span>
+      <span class="pointer-events-none absolute bottom-3 right-3 font-mono text-xs text-white/30 select-none" aria-hidden="true">+</span>
 
-      <div class="grid gap-8 lg:grid-cols-[1.35fr_0.85fr] items-center">
-        <div class="space-y-5">
-          <HardwareTag pillarNumber="V1" label="12 Pillars · 50 Core Lessons" accentRole="flow" />
-          <h1 class="text-3xl sm:text-4xl font-bold tracking-tight" style="color: #f3f6fc;">
-            ผ่าไส้ในระบบให้เห็นจริง ไม่ใช่อ่านตำราแห้งๆ
-          </h1>
-          <p class="text-base max-w-2xl" style="color: #99a6be;">
-            เรียนรู้พื้นฐานวิศวกรรมซอฟต์แวร์ระดับ Junior ถึง Mid-Level ผ่านเวทีจำลองกลไก 3 มิติและ 2 มิติที่กดทดลองเองได้ พร้อมบทซ้อมสถานการณ์จริงและโหมดทวนด่วนก่อนเข้าห้องสัมภาษณ์
-          </p>
-          <div class="flex flex-wrap items-center gap-3 pt-1">
-            <a
-              href="/curriculum"
-              class="tactile-switch tactile-switch-active px-4 py-2 rounded-[6px] text-sm font-mono inline-flex items-center gap-2"
+      <div class="grid gap-8 lg:grid-cols-[1fr_1.18fr] items-center">
+        <!-- Left: Editorial Instrument Copy + Primary Actions + 1-Line Telemetry Resume Bar -->
+        <div class="space-y-6">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <HardwareTag pillarNumber="V1" label="12 Pillars · 50 Core Lessons" accentRole="flow" />
+            <span
+              class="font-mono text-[11px] px-2 py-0.5 rounded-[4px] border"
+              style="background: #14161a; border-color: #2c313b; color: var(--eng-hit);"
             >
-              สำรวจหลักสูตร v1 Core →
-            </a>
+              {publishedCount} Labs Ready
+            </span>
+          </div>
+
+          <div class="space-y-3.5">
+            <h1 class="text-3xl sm:text-[42px] font-bold tracking-tight leading-[1.16]" style="color: #f2f4f7;">
+              ผ่าไส้ในระบบให้เห็นจริง<br />ไม่ใช่อ่านตำราแห้งๆ
+            </h1>
+            <p class="text-[15px] leading-relaxed max-w-xl" style="color: var(--ink-secondary);">
+              ห้องปฏิบัติการวิศวกรรมซอฟต์แวร์ระดับ Junior สู่ Mid-Level กดสลับกลไกบนชิ้นงานผ่า 3 มิติและไทม์ไลน์ 2 มิติ ซ้อมแก้เหตุพังจริง และทวนด่วนก่อนเข้าห้องสัมภาษณ์
+            </p>
+          </div>
+
+          <!-- Primary Machined CTA + Secondary Navigation -->
+          <div class="flex flex-wrap items-center gap-3">
             <a
               href="/learn/p06-indexing-deep-dive"
-              class="tactile-switch px-4 py-2 rounded-[6px] text-sm font-mono inline-flex items-center gap-2"
-              style="color: #f3f6fc; background: #1a2130; border-color: #394863;"
+              class="hw-action-btn px-5 py-2.5 rounded-[8px] text-xs font-mono font-bold inline-flex items-center gap-3"
             >
-              ดูโครงบทนำร่อง Indexing
+              <span>เข้าห้องแล็บ 3D Indexing</span>
+              <span aria-hidden="true">↗</span>
             </a>
+            <a
+              href="/curriculum"
+              class="tactile-switch px-4 py-2.5 rounded-[8px] text-xs font-mono inline-flex items-center gap-2"
+              style="color: var(--ink-primary);"
+            >
+              <span>สำรวจหลักสูตร 50 บท</span>
+              <span aria-hidden="true">→</span>
+            </a>
+          </div>
+
+          <!-- Sleek 1-Line Inline Resume & Progress Telemetry Bar (replaces clunky box) -->
+          <div
+            class="rounded-[8px] border px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-3 font-mono text-xs"
+            style="background: rgba(16, 18, 22, 0.92); border-color: #262a32;"
+          >
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span
+                class="w-2 h-2 rounded-full shrink-0 anim-led-breathe"
+                style="background: var(--eng-hit); box-shadow: 0 0 8px var(--eng-hit);"
+                aria-hidden="true"
+              />
+              <span class="shrink-0" style="color: var(--ink-muted);" data-resume-label>เริ่มจาก:</span>
+              <span class="truncate font-semibold" style="color: var(--ink-primary);" data-resume-title>
+                URL to Pixels Flow
+              </span>
+            </div>
+            <div class="flex items-center gap-3 shrink-0">
+              <span style="color: var(--ink-secondary);" data-mastered-count>คล่องแล้ว 0/{lessons.length}</span>
+              <a
+                data-resume-link
+                href="/learn/p04-request-lifecycle-e2e"
+                class="underline underline-offset-4"
+                style="color: var(--brand-signal);"
+              >
+                เปิดต่อ ↗
+              </a>
+            </div>
           </div>
         </div>
 
-        <!-- Continue where you left off (Vanilla Nanostores) -->
-        <aside
-          data-resume-card
-          class="rounded-[8px] border p-5 space-y-3"
-          style="background: rgba(19, 24, 34, 0.94); border-color: #394863;"
-        >
-          <div class="flex items-center justify-between gap-2">
-            <span class="font-mono text-xs" style="color: #99a6be;">สถานะการเรียนของคุณ</span>
-            <span data-mastered-count class="font-mono text-xs px-2 py-0.5 rounded-[4px]" style="background: #1a2130; color: #10b981;">
-              คล่องแล้ว 0 / {lessons.length}
-            </span>
-          </div>
-          <div class="space-y-1">
-            <p data-resume-heading class="text-sm font-semibold" style="color: #f3f6fc;">
-              ยังไม่เริ่มบทแรก
-            </p>
-            <p data-resume-subtitle class="text-xs" style="color: #99a6be;">
-              เริ่มจากบทฐานรากหรือเปิดดู 3 บทนำร่อง Phase 1 ด้านล่างได้เลย
-            </p>
-          </div>
-          <a
-            data-resume-link
-            href="/learn/p04-request-lifecycle-e2e"
-            class="tactile-switch w-full px-3 py-2 rounded-[6px] text-xs font-mono flex items-center justify-between"
-            style="background: #1a2130; border-color: #394863; color: #f3f6fc;"
-          >
-            <span data-resume-cta>เริ่มบท URL to Pixels Flow</span>
-            <span aria-hidden="true">↗</span>
-          </a>
-        </aside>
+        <!-- Right: Live Interactive 3D Cutaway Specimen -->
+        <div class="w-full">
+          <HeroSpecimen client:visible />
+        </div>
       </div>
     </section>
 
-    <!-- 3 Phase 1 Flagship Spotlight -->
-    <section class="space-y-4">
-      <div class="flex flex-wrap items-end justify-between gap-2">
-        <div>
-          <h2 class="text-xl font-bold">3 บทนำร่อง Phase 1 (Flagship Cutaways)</h2>
-          <p class="text-sm" style="color: var(--ink-secondary);">
-            ครอบคลุมครบ 3 รูปแบบเวทีจำลอง: B+Tree 3D, Request Lifecycle 3D และ Concurrency Timeline 2D
-          </p>
+    <!-- ASYMMETRIC FLAGSHIP EXHIBITS: 3 Interactive Phase 1 Studios with Animated Schematics -->
+    <section class="space-y-5">
+      <div class="flex flex-wrap items-end justify-between gap-3 pb-3 border-b" style="border-color: var(--border-subtle);">
+        <div class="space-y-1">
+          <div class="font-mono text-[11px] tracking-wider uppercase" style="color: var(--brand-signal);">
+            PHASE 01 · INTERACTIVE EXHIBITS
+          </div>
+          <h2 class="text-xl sm:text-2xl font-bold">3 ห้องแล็บนำร่องที่เปิดทดลองได้ทันที</h2>
         </div>
-        <a href="/curriculum" class="font-mono text-xs underline underline-offset-4" style="color: var(--brand-signal);">
-          ดูทั้งหมด {lessons.length} บท →
+        <a href="/curriculum" class="font-mono text-xs inline-flex items-center gap-1.5 transition-colors" style="color: var(--ink-secondary);">
+          <span>ดูหลักสูตรครบทั้ง {lessons.length} บท</span>
+          <span style="color: var(--brand-signal);">→</span>
         </a>
       </div>
 
-      <div class="grid gap-4 md:grid-cols-3">
-        {flagships.map(({ entry, pillar }) => {
-          const pNum = String(pillar.data.order).padStart(2, '0');
-          const engineLabel = entry.data.stageEngine === 'webgl-3d' ? '3D WebGL' : 'Precision 2D';
-          return (
-            <a
-              href={`/learn/${entry.id}`}
-              class="group rounded-[8px] border p-5 flex flex-col justify-between gap-4 transition-colors"
-              style="background: var(--bg-surface); border-color: var(--border-subtle);"
-            >
-              <div class="space-y-3">
-                <div class="flex items-center justify-between gap-2">
-                  <HardwareTag pillarNumber={pNum} label={entry.data.shortTitleTh} accentRole={pillar.data.accentRole} />
-                  <span
-                    class="font-mono text-[11px] px-2 py-0.5 rounded-[4px] border"
-                    style="background: var(--bg-elevated); border-color: var(--border-subtle); color: var(--ink-secondary);"
-                  >
-                    {engineLabel}
-                  </span>
-                </div>
-                <h3 class="text-base font-bold leading-snug group-hover:underline" style="color: var(--ink-primary);">
-                  {entry.data.titleTh}
-                </h3>
-                <p class="text-xs leading-relaxed" style="color: var(--ink-secondary);">
-                  {entry.data.summaryTh}
-                </p>
-              </div>
-              <div class="flex items-center justify-between pt-2 border-t text-xs font-mono" style="border-color: var(--border-subtle); color: var(--ink-muted);">
-                <span>{entry.data.publishStatus === 'published' ? 'พร้อมเรียน' : `Planned · Phase ${entry.data.phase}`}</span>
-                <span style="color: var(--brand-signal);">เปิดดู →</span>
-              </div>
-            </a>
-          );
-        })}
+      <div class="grid gap-4 lg:grid-cols-[1.24fr_1fr] items-stretch">
+        <!-- Featured Exhibit 1: Indexing & B+Tree (Tall Left Spotlight Panel) -->
+        <a
+          href={`/learn/${indexingEntry.id}`}
+          data-spotlight
+          class="hw-exhibit group p-6 flex flex-col justify-between gap-6 overflow-hidden"
+        >
+          <div class="flex items-center justify-between gap-2">
+            <HardwareTag
+              pillarNumber={String(indexingPillar.data.order).padStart(2, '0')}
+              label={indexingEntry.data.shortTitleTh}
+              accentRole={indexingPillar.data.accentRole}
+            />
+            <span class="font-mono text-[11px] px-2 py-0.5 rounded-[4px] border" style="background: #101216; border-color: #2b303a; color: var(--eng-hit);">
+              READY · 3D WebGL
+            </span>
+          </div>
+
+          <!-- Animated B+Tree + Disk Platter Mini-Schematic SVG -->
+          <div
+            class="rounded-[8px] border p-4 workbench-grid relative overflow-hidden"
+            style="border-color: #242830;"
+            aria-hidden="true"
+          >
+            <svg viewBox="0 0 420 175" class="w-full h-auto">
+              <!-- Root -->
+              <rect x="172" y="10" width="76" height="24" rx="4" fill="#181b20" stroke="#f59e0b" stroke-width="1.4" />
+              <text x="210" y="25" text-anchor="middle" fill="#f2f4f7" font-size="9" font-family="monospace">ROOT</text>
+              <!-- Orthogonal Pipes -->
+              <polyline points="210,34 210,48 118,48 118,62" fill="none" stroke="#363c47" stroke-width="1.5" />
+              <polyline points="210,34 210,48 302,48 302,62" fill="none" stroke="#f59e0b" stroke-width="2" class="anim-signal-flow" />
+              <!-- Internals -->
+              <rect x="82" y="62" width="72" height="22" rx="4" fill="#16191e" stroke="#363c47" stroke-width="1.2" />
+              <rect x="266" y="62" width="72" height="22" rx="4" fill="#181b20" stroke="#f59e0b" stroke-width="1.4" />
+              <text x="302" y="76" text-anchor="middle" fill="#f2f4f7" font-size="8.5" font-family="monospace">INTERNAL</text>
+              <!-- Pipe to Target Leaf -->
+              <polyline points="302,84 302,96 254,96 254,108" fill="none" stroke="#10b981" stroke-width="2" class="anim-signal-flow" />
+              <polyline points="302,84 302,96 348,96 348,108" fill="none" stroke="#363c47" stroke-width="1.2" />
+              <!-- Leaves -->
+              <rect x="216" y="108" width="76" height="22" rx="4" fill="rgba(16,185,129,0.14)" stroke="#10b981" stroke-width="1.6" />
+              <text x="254" y="122" text-anchor="middle" fill="#10b981" font-size="8.5" font-family="monospace">LEAF HIT</text>
+              <rect x="312" y="108" width="72" height="22" rx="4" fill="#16191e" stroke="#363c47" stroke-width="1.2" />
+              <!-- Drop Beams to Disk Platter -->
+              <line x1="244" y1="130" x2="244" y2="152" stroke="#10b981" stroke-width="1.6" class="anim-signal-flow" />
+              <line x1="254" y1="130" x2="254" y2="152" stroke="#f59e0b" stroke-width="1.8" class="anim-signal-flow" />
+              <line x1="264" y1="130" x2="264" y2="152" stroke="#f59e0b" stroke-width="1.6" class="anim-signal-flow" />
+              <!-- Cutaway Platter Arc -->
+              <ellipse cx="210" cy="158" rx="135" ry="13" fill="#191c22" stroke="#363c47" stroke-width="1.4" />
+              <ellipse cx="210" cy="158" rx="75" ry="7" fill="none" stroke="#f59e0b" stroke-opacity="0.45" stroke-width="1" />
+              <rect x="240" y="152" width="28" height="8" rx="2" fill="#f59e0b" />
+            </svg>
+          </div>
+
+          <div class="space-y-2.5">
+            <h3 class="text-xl font-bold leading-snug group-hover:text-white transition-colors" style="color: var(--ink-primary);">
+              {indexingEntry.data.titleTh}
+            </h3>
+            <p class="text-sm leading-relaxed" style="color: var(--ink-secondary);">
+              {indexingEntry.data.summaryTh}
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t font-mono text-xs" style="border-color: var(--border-subtle);">
+            <span style="color: var(--ink-muted);">ESR vs ERS · Covering · Write Penalty</span>
+            <span class="transition-transform group-hover:translate-x-1" style="color: var(--brand-signal);">เปิดห้องแล็บ 3D →</span>
+          </div>
+        </a>
+
+        <!-- Stacked Right Exhibits: Request Lifecycle 3D + Concurrency Timeline 2D -->
+        <div class="grid gap-4 grid-rows-2">
+          <!-- Exhibit 2: URL to Pixels (3D 7-Station Pipeline) -->
+          <a
+            href={`/learn/${lifecycleEntry.id}`}
+            data-spotlight
+            class="hw-exhibit group p-5 flex flex-col justify-between gap-4 overflow-hidden"
+          >
+            <div class="flex items-center justify-between gap-2">
+              <HardwareTag
+                pillarNumber={String(lifecyclePillar.data.order).padStart(2, '0')}
+                label={lifecycleEntry.data.shortTitleTh}
+                accentRole={lifecyclePillar.data.accentRole}
+              />
+              <span class="font-mono text-[10px] px-2 py-0.5 rounded-[4px] border" style="background: #101216; border-color: #2b303a; color: var(--eng-flow);">
+                3D PIPELINE
+              </span>
+            </div>
+
+            <!-- 7-Station Optical Trace Mini-Schematic -->
+            <div class="rounded-[7px] border px-3 py-2.5 workbench-grid" style="border-color: #242830;" aria-hidden="true">
+              <svg viewBox="0 0 360 54" class="w-full h-auto">
+                <line x1="22" y1="26" x2="338" y2="26" stroke="#2c313b" stroke-width="2" />
+                <line x1="22" y1="26" x2="246" y2="26" stroke="#38bdf8" stroke-width="2.2" class="anim-signal-flow" />
+                {['DNS', 'TCP', 'TLS', 'EDGE', 'APP', 'DB', 'DOM'].map((st, idx) => {
+                  const cx = 22 + idx * 52;
+                  const isFault = idx === 4;
+                  const stroke = isFault ? '#f43f5e' : idx < 4 ? '#38bdf8' : '#363c47';
+                  return (
+                    <g>
+                      <rect x={cx - 17} y="14" width="34" height="24" rx="4" fill="#16191e" stroke={stroke} stroke-width="1.3" />
+                      <text x={cx} y="29" text-anchor="middle" fill={isFault ? '#fb7185' : '#e5e7eb'} font-size="8" font-family="monospace">{st}</text>
+                    </g>
+                  );
+                })}
+              </svg>
+            </div>
+
+            <div class="space-y-1.5">
+              <h3 class="text-base font-bold leading-snug" style="color: var(--ink-primary);">
+                {lifecycleEntry.data.titleTh}
+              </h3>
+              <p class="text-xs leading-relaxed" style="color: var(--ink-secondary);">
+                {lifecycleEntry.data.summaryTh}
+              </p>
+            </div>
+
+            <div class="flex items-center justify-between pt-2 border-t font-mono text-[11px]" style="border-color: var(--border-subtle);">
+              <span style="color: var(--ink-muted);">4 Fault Injectors · 502 vs 504</span>
+              <span class="transition-transform group-hover:translate-x-1" style="color: var(--brand-signal);">ทดลองจุดพัง →</span>
+            </div>
+          </a>
+
+          <!-- Exhibit 3: Concurrency & Race Conditions (2D Precision Interleaving Timeline) -->
+          <a
+            href={`/learn/${raceEntry.id}`}
+            data-spotlight
+            class="hw-exhibit group p-5 flex flex-col justify-between gap-4 overflow-hidden"
+          >
+            <div class="flex items-center justify-between gap-2">
+              <HardwareTag
+                pillarNumber={String(racePillar.data.order).padStart(2, '0')}
+                label={raceEntry.data.shortTitleTh}
+                accentRole={racePillar.data.accentRole}
+              />
+              <span class="font-mono text-[10px] px-2 py-0.5 rounded-[4px] border" style="background: #101216; border-color: #2b303a; color: var(--eng-fault);">
+                PRECISION 2D
+              </span>
+            </div>
+
+            <!-- Dual-Lane Race Interleaving Mini-Schematic -->
+            <div class="rounded-[7px] border px-3 py-2.5 workbench-grid" style="border-color: #242830;" aria-hidden="true">
+              <svg viewBox="0 0 360 56" class="w-full h-auto">
+                <text x="6" y="21" fill="#9ca3af" font-size="8.5" font-family="monospace">REQ A</text>
+                <rect x="46" y="10" width="54" height="16" rx="3" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="1.2" />
+                <text x="73" y="21" text-anchor="middle" fill="#38bdf8" font-size="7.5" font-family="monospace">READ 1000</text>
+                <rect x="110" y="10" width="52" height="16" rx="3" fill="rgba(245,158,11,0.16)" stroke="#f59e0b" stroke-width="1.2" />
+                <text x="136" y="21" text-anchor="middle" fill="#f59e0b" font-size="7.5" font-family="monospace">CHECK OK</text>
+                <rect x="172" y="10" width="56" height="16" rx="3" fill="rgba(16,185,129,0.16)" stroke="#10b981" stroke-width="1.2" />
+                <text x="200" y="21" text-anchor="middle" fill="#10b981" font-size="7.5" font-family="monospace">WRITE 200</text>
+
+                <text x="6" y="45" fill="#9ca3af" font-size="8.5" font-family="monospace">REQ B</text>
+                <rect x="92" y="34" width="54" height="16" rx="3" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="1.2" />
+                <text x="119" y="45" text-anchor="middle" fill="#38bdf8" font-size="7.5" font-family="monospace">READ 1000</text>
+                <rect x="156" y="34" width="52" height="16" rx="3" fill="rgba(245,158,11,0.16)" stroke="#f59e0b" stroke-width="1.2" />
+                <text x="182" y="45" text-anchor="middle" fill="#f59e0b" font-size="7.5" font-family="monospace">CHECK OK</text>
+                <rect x="218" y="34" width="76" height="16" rx="3" fill="rgba(244,63,94,0.18)" stroke="#f43f5e" stroke-width="1.4" />
+                <text x="256" y="45" text-anchor="middle" fill="#fb7185" font-size="7.5" font-family="monospace">DOUBLE SPEND</text>
+
+                <line x1="119" y1="26" x2="119" y2="34" stroke="#f43f5e" stroke-width="1.6" class="anim-signal-flow" />
+              </svg>
+            </div>
+
+            <div class="space-y-1.5">
+              <h3 class="text-base font-bold leading-snug" style="color: var(--ink-primary);">
+                {raceEntry.data.titleTh}
+              </h3>
+              <p class="text-xs leading-relaxed" style="color: var(--ink-secondary);">
+                {raceEntry.data.summaryTh}
+              </p>
+            </div>
+
+            <div class="flex items-center justify-between pt-2 border-t font-mono text-[11px]" style="border-color: var(--border-subtle);">
+              <span style="color: var(--ink-muted);">Tick Interleaving · Atomic CAS</span>
+              <span class="transition-transform group-hover:translate-x-1" style="color: var(--brand-signal);">ลากไทม์ไลน์ →</span>
+            </div>
+          </a>
+        </div>
       </div>
     </section>
 
-    <!-- 12 Pillars Blueprint Grid -->
-    <section class="space-y-4">
-      <div>
-        <h2 class="text-xl font-bold">โครงสร้าง 12 เสาหลัก (v1 Core)</h2>
-        <p class="text-sm" style="color: var(--ink-secondary);">
-          กราฟความรู้พื้นฐานที่เรียงลำดับ Prerequisite ปิดครบ 50 บท ตั้งแต่ OS, โครงสร้างข้อมูล, เน็ตเวิร์ก, ฐานข้อมูล จนถึง Agentic AI
-        </p>
+    <!-- 12 PILLARS TECHNICAL LAYER MATRIX (4 Architectural Layers · Horizontal Precision Rows) -->
+    <section class="space-y-6">
+      <div class="flex flex-wrap items-end justify-between gap-3 pb-3 border-b" style="border-color: var(--border-subtle);">
+        <div class="space-y-1">
+          <div class="font-mono text-[11px] tracking-wider uppercase" style="color: var(--ink-muted);">
+            SYSTEMS ARCHITECTURE MATRIX · V1 CORE
+          </div>
+          <h2 class="text-xl sm:text-2xl font-bold">โครงสร้าง 12 เสาหลักแบ่งตาม 4 ชั้นระบบ</h2>
+        </div>
+        <span class="font-mono text-xs" style="color: var(--ink-secondary);">
+          เรียง Prerequisite ครบ {lessons.length} บท
+        </span>
       </div>
 
-      <div class="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
-        {pillars.map((pillar) => {
-          const num = String(pillar.data.order).padStart(2, '0');
-          const counts = lessonCountByPillar.get(pillar.id) ?? { total: 0, published: 0 };
+      <div class="space-y-6">
+        {ARCHITECTURE_LAYERS.map((layer) => {
+          const layerPillars = pillars.filter((p) => (layer.orders as readonly number[]).includes(p.data.order));
           return (
-            <a
-              href={`/curriculum/${pillar.data.slug}`}
-              class="group rounded-[8px] border p-4 flex flex-col justify-between gap-3 transition-colors"
-              style="background: var(--bg-surface); border-color: var(--border-subtle);"
-            >
-              <div class="space-y-2.5">
-                <div class="flex items-center justify-between gap-2">
-                  <HardwareTag pillarNumber={num} label={pillar.data.titleEn} accentRole={pillar.data.accentRole} />
+            <div class="grid gap-3 lg:grid-cols-[210px_1fr] items-start">
+              <!-- Layer Spine Header -->
+              <div class="pt-1.5 space-y-1">
+                <div class="font-mono text-[11px] font-bold tracking-wider" style="color: var(--brand-signal);">
+                  {layer.code} · {layer.titleEn}
                 </div>
-                <h3 class="text-sm font-bold group-hover:underline" style="color: var(--ink-primary);">
-                  {pillar.data.titleTh}
-                </h3>
-                <p class="text-xs leading-relaxed" style="color: var(--ink-secondary);">
-                  {pillar.data.taglineTh}
+                <p class="text-xs leading-relaxed" style="color: var(--ink-muted);">
+                  {layer.titleTh}
                 </p>
               </div>
-              <div class="flex items-center justify-between text-xs font-mono pt-2 border-t" style="border-color: var(--border-subtle); color: var(--ink-muted);">
-                <span>{counts.total} บท (พร้อมเรียน {counts.published})</span>
-                <span style="color: var(--ink-secondary);">ดูรายบท →</span>
+
+              <!-- Precision Hardware Index Rows -->
+              <div class="space-y-2">
+                {layerPillars.map((pillar) => {
+                  const num = String(pillar.data.order).padStart(2, '0');
+                  const info = lessonCountByPillar.get(pillar.id) ?? { total: 0, published: 0, slugs: [] };
+                  const ledColor = `var(--eng-${pillar.data.accentRole})`;
+                  return (
+                    <a
+                      href={`/curriculum/${pillar.data.slug}`}
+                      data-pillar-row
+                      data-slugs={info.slugs.join(',')}
+                      class="hw-row group px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                    >
+                      <div class="flex items-start sm:items-center gap-3.5 min-w-0">
+                        <span
+                          class="font-mono text-xs font-bold px-2 py-1 rounded-[5px] border shrink-0"
+                          style="background: #0d0f12; border-color: #2b303a; color: #f2f4f7;"
+                        >
+                          {num}
+                        </span>
+                        <span
+                          class="w-2 h-2 rounded-full shrink-0 mt-2 sm:mt-0"
+                          style={`background: ${ledColor}; box-shadow: 0 0 8px ${ledColor};`}
+                          aria-hidden="true"
+                        />
+                        <div class="min-w-0">
+                          <div class="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+                            <h3 class="text-sm font-bold group-hover:text-white transition-colors" style="color: var(--ink-primary);">
+                              {pillar.data.titleTh}
+                            </h3>
+                            <span class="font-mono text-[11px]" style="color: var(--ink-muted);">
+                              {pillar.data.titleEn}
+                            </span>
+                          </div>
+                          <p class="text-xs truncate max-w-2xl mt-0.5" style="color: var(--ink-secondary);">
+                            {pillar.data.taglineTh}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div class="flex items-center gap-4 shrink-0 pl-10 sm:pl-0 font-mono text-[11px]">
+                        {info.published > 0 ? (
+                          <span class="px-1.5 py-0.5 rounded-[4px] border" style="background: rgba(16,185,129,0.1); border-color: rgba(16,185,129,0.35); color: var(--eng-hit);">
+                            {info.published} พร้อมเรียน
+                          </span>
+                        ) : (
+                          <span style="color: var(--ink-muted);">Planned</span>
+                        )}
+                        <div class="flex items-center gap-2">
+                          <div class="w-16 h-1.5 rounded-full overflow-hidden" style="background: #22262e;">
+                            <div
+                              data-pillar-bar
+                              class="h-full rounded-full transition-all"
+                              style={`width: 0%; background: ${ledColor};`}
+                            />
+                          </div>
+                          <span data-pillar-count class="w-10 text-right" style="color: var(--ink-secondary);">
+                            0/{info.total}
+                          </span>
+                        </div>
+                        <span class="transition-transform group-hover:translate-x-1" style="color: var(--ink-secondary);" aria-hidden="true">
+                          →
+                        </span>
+                      </div>
+                    </a>
+                  );
+                })}
               </div>
-            </a>
+            </div>
           );
         })}
       </div>
@@ -213,32 +462,60 @@ for (const l of lessons) {
       ? JSON.parse(lookupEl.textContent)
       : {};
 
-    const headingEl = document.querySelector<HTMLElement>('[data-resume-heading]');
-    const subtitleEl = document.querySelector<HTMLElement>('[data-resume-subtitle]');
+    const labelEl = document.querySelector<HTMLElement>('[data-resume-label]');
+    const titleEl = document.querySelector<HTMLElement>('[data-resume-title]');
     const linkEl = document.querySelector<HTMLAnchorElement>('[data-resume-link]');
-    const ctaEl = document.querySelector<HTMLElement>('[data-resume-cta]');
     const masteredEl = document.querySelector<HTMLElement>('[data-mastered-count]');
-
+    const pillarRows = Array.from(document.querySelectorAll<HTMLElement>('[data-pillar-row]'));
     const totalLessons = Object.keys(lookup).length;
 
     const render = () => {
       const store = $progress.get();
       const masteredCount = Object.values(store.lessons).filter((r) => r.status === 'mastered').length;
-      if (masteredEl) masteredEl.textContent = `คล่องแล้ว ${masteredCount} / ${totalLessons}`;
+      if (masteredEl) masteredEl.textContent = `คล่องแล้ว ${masteredCount}/${totalLessons}`;
 
       const lastSlug = store.lastActiveSlug;
       if (lastSlug && lookup[lastSlug]) {
         const meta = lookup[lastSlug];
-        if (headingEl) headingEl.textContent = 'เรียนต่อจากจุดล่าสุด';
-        if (subtitleEl) subtitleEl.textContent = meta.titleTh;
+        if (labelEl) labelEl.textContent = 'เรียนต่อ:';
+        if (titleEl) titleEl.textContent = meta.titleTh;
         if (linkEl) linkEl.href = `/learn/${lastSlug}`;
-        if (ctaEl) ctaEl.textContent = `เปิดบท ${meta.shortTitleTh}`;
+      }
+
+      for (const row of pillarRows) {
+        const slugs = (row.dataset.slugs ?? '').split(',').filter(Boolean);
+        const done = slugs.filter((s) => store.lessons[s]?.status === 'mastered').length;
+        const pct = slugs.length > 0 ? Math.round((done / slugs.length) * 100) : 0;
+        const bar = row.querySelector<HTMLElement>('[data-pillar-bar]');
+        const count = row.querySelector<HTMLElement>('[data-pillar-count]');
+        if (bar) bar.style.width = `${pct}%`;
+        if (count) count.textContent = `${done}/${slugs.length}`;
       }
     };
 
+    // Mouse-tracked radial spotlight for .hw-exhibit panels
+    const spotlights = Array.from(document.querySelectorAll<HTMLElement>('[data-spotlight]'));
+    const cleanups: Array<() => void> = [];
+    for (const el of spotlights) {
+      const onMove = (e: PointerEvent) => {
+        const rect = el.getBoundingClientRect();
+        el.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+        el.style.setProperty('--my', `${e.clientY - rect.top}px`);
+      };
+      el.addEventListener('pointermove', onMove, { passive: true });
+      cleanups.push(() => el.removeEventListener('pointermove', onMove));
+    }
+
     render();
     const unsub = $progress.subscribe(render);
-    document.addEventListener('astro:before-swap', () => unsub(), { once: true });
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        unsub();
+        cleanups.forEach((fn) => fn());
+      },
+      { once: true }
+    );
   }
   document.addEventListener('astro:page-load', bindHomeHub);
 </script>

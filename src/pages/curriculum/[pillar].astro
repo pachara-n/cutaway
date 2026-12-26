@@ -19,75 +19,114 @@ export async function getStaticPaths() {
 
 const { pillar, lessons } = Astro.props;
 const pillarNum = String(pillar.data.order).padStart(2, '0');
+const readyCount = lessons.filter((l) => l.data.publishStatus === 'published').length;
 ---
 <BaseLayout title={`${pillarNum} ${pillar.data.titleTh}`}>
-  <main class="max-w-4xl mx-auto px-4 sm:px-6 py-10 space-y-8">
-    <div class="space-y-4">
-      <a
-        href="/curriculum"
-        class="inline-flex items-center gap-1.5 font-mono text-xs px-2.5 py-1 rounded-[6px] border"
-        style="border-color: var(--border-subtle); color: var(--ink-secondary);"
-      >
-        ← กลับไปหลักสูตรทั้งหมด
-      </a>
-      <div class="flex flex-wrap items-center gap-3">
-        <HardwareTag pillarNumber={pillarNum} label={pillar.data.titleEn} accentRole={pillar.data.accentRole} />
-        <span class="font-mono text-xs" style="color: var(--ink-muted);">
-          v1 Core · {lessons.length} บท
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 pt-8 pb-16 space-y-8">
+    <!-- Pillar Specification Header -->
+    <header
+      class="rounded-[12px] border p-6 sm:p-8 workbench-grid relative overflow-hidden space-y-4"
+      style="border-color: var(--border-strong);"
+    >
+      <span class="pointer-events-none absolute top-2.5 left-3 font-mono text-xs text-white/30 select-none" aria-hidden="true">+</span>
+      <span class="pointer-events-none absolute top-2.5 right-3 font-mono text-xs text-white/30 select-none" aria-hidden="true">+</span>
+
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <a
+          href="/curriculum"
+          class="tactile-switch inline-flex items-center gap-1.5 font-mono text-xs px-3 py-1 rounded-[6px]"
+          style="color: var(--ink-primary);"
+        >
+          ← กลับไปหลักสูตรทั้งหมด
+        </a>
+        <span class="font-mono text-xs" style="color: var(--ink-secondary);">
+          v1 Core · {lessons.length} บท (พร้อมเรียน {readyCount})
         </span>
       </div>
-      <h1 class="text-2xl sm:text-3xl font-bold">{pillar.data.titleTh}</h1>
-      <p class="text-sm" style="color: var(--ink-secondary);">{pillar.data.taglineTh}</p>
-    </div>
 
-    <div class="space-y-3">
-      {lessons.map((lesson) => (
-        <a
-          href={`/learn/${lesson.id}`}
-          data-pillar-lesson
-          data-slug={lesson.id}
-          class="group rounded-[8px] border p-5 flex flex-col gap-2.5 transition-colors"
-          style="background: var(--bg-surface); border-color: var(--border-subtle);"
-        >
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="font-mono text-xs" style="color: var(--ink-muted);">
-              บทที่ {pillarNum}.{String(lesson.data.orderInPillar).padStart(2, '0')} · {lesson.data.shortTitleTh}
-            </span>
-            <div class="flex items-center gap-2">
-              {lesson.data.publishStatus === 'planned' && (
+      <div class="space-y-2.5 pt-1">
+        <HardwareTag pillarNumber={pillarNum} label={pillar.data.titleEn} accentRole={pillar.data.accentRole} />
+        <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">{pillar.data.titleTh}</h1>
+        <p class="text-sm max-w-2xl" style="color: var(--ink-secondary);">{pillar.data.taglineTh}</p>
+      </div>
+    </header>
+
+    <!-- Ordered Lesson Sequence Index -->
+    <section class="space-y-2.5">
+      {lessons.map((lesson) => {
+        const isPublished = lesson.data.publishStatus === 'published';
+        const engineLabel = lesson.data.stageEngine === 'webgl-3d' ? '3D WebGL' : 'Precision 2D';
+        return (
+          <a
+            href={`/learn/${lesson.id}`}
+            data-pillar-lesson
+            data-slug={lesson.id}
+            class="hw-row group p-5 flex flex-col gap-3"
+          >
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5 font-mono text-xs">
                 <span
-                  class="font-mono text-[11px] px-2 py-0.5 rounded-[4px] border"
-                  style="border-color: var(--border-strong); color: var(--ink-muted);"
+                  class="px-2 py-0.5 rounded-[4px] border"
+                  style="background: #0d0f12; border-color: #2b303a; color: var(--ink-primary);"
                 >
-                  Planned · Phase {lesson.data.phase}
+                  {pillarNum}.{String(lesson.data.orderInPillar).padStart(2, '0')}
                 </span>
-              )}
-              <span
-                data-status-pill
-                class="font-mono text-[11px] px-2 py-0.5 rounded-[4px] border"
-                style="background: var(--bg-elevated); border-color: var(--border-subtle); color: var(--ink-secondary);"
-              >
-                ยังไม่เริ่ม
-              </span>
-            </div>
-          </div>
-          <h2 class="text-base font-bold group-hover:underline" style="color: var(--ink-primary);">
-            {lesson.data.titleTh}
-          </h2>
-          <p class="text-sm" style="color: var(--ink-secondary);">{lesson.data.summaryTh}</p>
-          {lesson.data.prerequisites.length > 0 && (
-            <div class="flex flex-wrap items-center gap-1.5 pt-1 text-[11px] font-mono" style="color: var(--ink-muted);">
-              <span>Prerequisites:</span>
-              {lesson.data.prerequisites.map((pre) => (
-                <span class="px-1.5 py-0.5 rounded-[4px] border" style="border-color: var(--border-subtle);">
-                  {pre}
+                <span style="color: var(--ink-muted);">{lesson.data.shortTitleTh}</span>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2 font-mono text-[11px]">
+                <span
+                  class="px-2 py-0.5 rounded-[4px] border"
+                  style="background: #101216; border-color: #262a32; color: var(--ink-muted);"
+                >
+                  {engineLabel}
                 </span>
-              ))}
+                {isPublished ? (
+                  <span
+                    class="px-2 py-0.5 rounded-[4px] border"
+                    style="background: rgba(16,185,129,0.1); border-color: rgba(16,185,129,0.35); color: var(--eng-hit);"
+                  >
+                    พร้อมเรียน
+                  </span>
+                ) : (
+                  <span
+                    class="px-2 py-0.5 rounded-[4px] border"
+                    style="border-color: var(--border-subtle); color: var(--ink-muted);"
+                  >
+                    Planned · Phase {lesson.data.phase}
+                  </span>
+                )}
+                <span
+                  data-status-pill
+                  class="px-2 py-0.5 rounded-[4px] border"
+                  style="background: #1b1e24; border-color: #2b303a; color: var(--ink-secondary);"
+                >
+                  ยังไม่เริ่ม
+                </span>
+              </div>
             </div>
-          )}
-        </a>
-      ))}
-    </div>
+
+            <div class="space-y-1.5">
+              <h2 class="text-base font-bold group-hover:text-white transition-colors" style="color: var(--ink-primary);">
+                {lesson.data.titleTh}
+              </h2>
+              <p class="text-sm leading-relaxed" style="color: var(--ink-secondary);">{lesson.data.summaryTh}</p>
+            </div>
+
+            {lesson.data.prerequisites.length > 0 && (
+              <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t text-[11px] font-mono" style="border-color: var(--border-subtle); color: var(--ink-muted);">
+                <span>Prerequisites:</span>
+                {lesson.data.prerequisites.map((pre) => (
+                  <span class="px-1.5 py-0.5 rounded-[4px] border" style="background: #0d0f12; border-color: #262a32;">
+                    {pre}
+                  </span>
+                ))}
+              </div>
+            )}
+          </a>
+        );
+      })}
+    </section>
   </main>
 </BaseLayout>
 

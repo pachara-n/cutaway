@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { CutawayCanvas } from '@/lib/cutaway3d/CutawayCanvas';
 import type { BlueprintStageHandle } from '@/lib/cutaway3d/blueprintStage';
 import { createGlassNode, type GlassNodeHandle } from '@/lib/cutaway3d/glassNode';
-import { createOpticalPipe, type OpticalPipeHandle } from '@/lib/cutaway3d/opticalPipe';
+import { createOpticalPipe, createOrthogonalOpticalPipe, type OpticalPipeHandle } from '@/lib/cutaway3d/opticalPipe';
 import { createCutawayDiskPlatter, type DiskPlatterHandle } from '@/lib/cutaway3d/hardwareParts';
 import type { CanvasLabel3D } from '@/lib/cutaway3d/labels3d';
 import type { BaseStudioProps } from '@/lib/studioTypes';
@@ -31,20 +31,20 @@ interface SceneHandles {
 }
 
 const CAMERA_PRESETS: Record<string, { pos: [number, number, number]; target: [number, number, number] }> = {
-  overview: { pos: [5.6, 4.1, 6.4], target: [0, 0.1, 0] },
-  btree_hops: { pos: [3.8, 3.3, 5.4], target: [0.4, 0.7, 0] },
-  esr_vs_ers: { pos: [4.8, 2.5, 5.6], target: [0.5, -0.35, 0] },
-  covering_write: { pos: [4.2, 1.9, 5.2], target: [0.6, -1.0, 0] },
-  scenario: { pos: [5.9, 3.8, 6.2], target: [0, -0.2, 0] },
-  rubric: { pos: [5.4, 4.3, 6.0], target: [0, 0.1, 0] },
-  mastery: { pos: [5.2, 4.0, 6.0], target: [0, 0.1, 0] },
+  overview: { pos: [4.8, 3.6, 8.6], target: [0.3, 0.15, 0] },
+  btree_hops: { pos: [3.8, 3.1, 7.2], target: [0.4, 0.55, 0] },
+  esr_vs_ers: { pos: [4.9, 2.7, 7.6], target: [0.45, -0.25, 0] },
+  covering_write: { pos: [4.4, 2.2, 6.8], target: [0.5, -0.75, 0] },
+  scenario: { pos: [5.0, 3.6, 8.6], target: [0.25, 0.05, 0] },
+  rubric: { pos: [4.8, 3.8, 8.6], target: [0.25, 0.15, 0] },
+  mastery: { pos: [4.8, 3.6, 8.6], target: [0.25, 0.15, 0] },
 };
 
-const STRATEGY_LABELS: Array<{ id: IndexStrategy; label: string; sub: string }> = [
-  { id: 'none', label: 'No Index', sub: 'Full Scan' },
-  { id: 'esr', label: 'ESR Index', sub: '(user, total, date)' },
-  { id: 'ers', label: 'ERS Index', sub: '(user, date, total)' },
-  { id: 'covering', label: 'Covering', sub: 'INCLUDE cols' },
+const STRATEGY_LABELS: Array<{ id: IndexStrategy; label: string }> = [
+  { id: 'none', label: 'No Index' },
+  { id: 'esr', label: 'ESR Index' },
+  { id: 'ers', label: 'ERS Index' },
+  { id: 'covering', label: 'Covering' },
 ];
 
 const STATUS_OPTIONS: Array<{ id: MasteryStatus; label: string }> = [
@@ -61,29 +61,26 @@ function IndexingFallbackSvg({ metrics, strategy }: { metrics: IndexQueryMetrics
   return (
     <div className="w-full h-full workbench-grid flex flex-col items-center justify-center p-6">
       <svg viewBox="0 0 640 360" className="w-full max-w-2xl h-auto" role="img" aria-label="แผนภาพ B+Tree และ Disk Platter แบบ 2 มิติ">
-        <rect x="260" y="24" width="120" height="36" rx="6" fill="#182234" stroke={isScan ? '#475569' : '#f59e0b'} strokeWidth="2" />
-        <text x="320" y="47" textAnchor="middle" fill="#f3f6fc" fontSize="12" fontFamily="monospace">Root Node</text>
-        <line x1="320" y1="60" x2="180" y2="108" stroke="#394863" strokeWidth="2" />
-        <line x1="320" y1="60" x2="460" y2="108" stroke={isScan ? '#394863' : '#f59e0b'} strokeWidth="2.5" />
-        <rect x="120" y="108" width="120" height="34" rx="6" fill="#182234" stroke="#475569" strokeWidth="1.5" />
-        <text x="180" y="129" textAnchor="middle" fill="#99a6be" fontSize="11" fontFamily="monospace">Internal L</text>
-        <rect x="400" y="108" width="120" height="34" rx="6" fill="#182234" stroke={isScan ? '#475569' : '#f59e0b'} strokeWidth="2" />
-        <text x="460" y="129" textAnchor="middle" fill="#f3f6fc" fontSize="11" fontFamily="monospace">Internal R</text>
+        <rect x="260" y="24" width="120" height="36" rx="6" fill="#181b20" stroke={isScan ? '#525866' : '#f59e0b'} strokeWidth="2" />
+        <text x="320" y="47" textAnchor="middle" fill="#f2f4f7" fontSize="12" fontFamily="monospace">Root Node</text>
+        <polyline points="320,60 320,84 180,84 180,108" fill="none" stroke="#363c47" strokeWidth="2" />
+        <polyline points="320,60 320,84 460,84 460,108" fill="none" stroke={isScan ? '#363c47' : '#f59e0b'} strokeWidth="2.5" />
+        <rect x="120" y="108" width="120" height="34" rx="6" fill="#181b20" stroke="#525866" strokeWidth="1.5" />
+        <text x="180" y="129" textAnchor="middle" fill="#9ca3af" fontSize="11" fontFamily="monospace">Internal L</text>
+        <rect x="400" y="108" width="120" height="34" rx="6" fill="#181b20" stroke={isScan ? '#525866' : '#f59e0b'} strokeWidth="2" />
+        <text x="460" y="129" textAnchor="middle" fill="#f2f4f7" fontSize="11" fontFamily="monospace">Internal R</text>
         {[90, 230, 370, 510].map((cx, i) => {
           const isHit = !isScan && i === 2;
           return (
             <g key={cx}>
-              <rect x={cx - 50} y="186" width="100" height="34" rx="6" fill="#182234" stroke={isHit ? '#10b981' : '#475569'} strokeWidth={isHit ? 2.5 : 1.5} />
-              <text x={cx} y="207" textAnchor="middle" fill="#f3f6fc" fontSize="11" fontFamily="monospace">Leaf #{i + 1}</text>
+              <rect x={cx - 50} y="186" width="100" height="34" rx="6" fill="#181b20" stroke={isHit ? '#10b981' : '#525866'} strokeWidth={isHit ? 2.5 : 1.5} />
+              <text x={cx} y="207" textAnchor="middle" fill="#f2f4f7" fontSize="11" fontFamily="monospace">Leaf #{i + 1}</text>
             </g>
           );
         })}
-        <line x1="140" y1="203" x2="180" y2="203" stroke="#38bdf8" strokeDasharray="4 3" strokeWidth="1.5" />
-        <line x1="280" y1="203" x2="320" y2="203" stroke="#38bdf8" strokeDasharray="4 3" strokeWidth="1.5" />
-        <line x1="420" y1="203" x2="460" y2="203" stroke="#38bdf8" strokeDasharray="4 3" strokeWidth="1.5" />
-        {!isCovering && <line x1="370" y1="220" x2="370" y2="270" stroke={accent} strokeWidth="2.5" strokeDasharray={isScan ? '6 4' : undefined} />}
-        <ellipse cx="320" cy="300" rx="210" ry="38" fill="#1a2232" stroke={accent} strokeWidth="2" />
-        <text x="320" y="305" textAnchor="middle" fill="#f3f6fc" fontSize="12" fontFamily="monospace">
+        {!isCovering && <line x1="370" y1="220" x2="370" y2="270" stroke={accent} strokeWidth="2.5" />}
+        <ellipse cx="320" cy="300" rx="210" ry="38" fill="#1b1e24" stroke={accent} strokeWidth="2" />
+        <text x="320" y="305" textAnchor="middle" fill="#f2f4f7" fontSize="12" fontFamily="monospace">
           {metrics.planName} · {metrics.heapFetches.toLocaleString()} Heap Fetches
         </text>
       </svg>
@@ -106,6 +103,7 @@ export default function IndexingStudio({
   const [rangeWidthPct, setRangeWidthPct] = useState(60);
   const [tableRows, setTableRows] = useState(100_000);
   const [writeStress, setWriteStress] = useState(false);
+  const [showSql, setShowSql] = useState(false);
   const [pulseBoostUntil, setPulseBoostUntil] = useState(0);
   const [masteryStatus, setMasteryStatus] = useState<MasteryStatus>('not_started');
 
@@ -133,7 +131,7 @@ export default function IndexingStudio({
   useEffect(() => {
     const preset = activeStep.stagePreset;
     if (preset === 'overview') {
-      setStrategy('none');
+      setStrategy('esr');
       setRangeWidthPct(60);
       setWriteStress(false);
     } else if (preset === 'btree_hops') {
@@ -162,44 +160,50 @@ export default function IndexingStudio({
   animStateRef.current = { strategy, metrics, pulseBoostUntil };
 
   const buildScene = useCallback((stage: BlueprintStageHandle) => {
-    const root = createGlassNode({ width: 1.5, height: 0.42, depth: 1.0, state: 'active' });
-    root.group.position.set(0, 2.15, 0);
+    // 3-Tier Beveled Glass B+Tree Hierarchy
+    const root = createGlassNode({ width: 1.28, height: 0.34, depth: 0.96, state: 'active' });
+    root.group.position.set(0, 2.22, 0);
 
-    const internalLeft = createGlassNode({ width: 1.35, height: 0.38, depth: 0.9, state: 'idle' });
-    internalLeft.group.position.set(-1.65, 1.0, 0);
+    const internalLeft = createGlassNode({ width: 1.18, height: 0.32, depth: 0.9, state: 'idle' });
+    internalLeft.group.position.set(-1.55, 1.05, 0);
 
-    const internalRight = createGlassNode({ width: 1.35, height: 0.38, depth: 0.9, state: 'active' });
-    internalRight.group.position.set(1.65, 1.0, 0);
+    const internalRight = createGlassNode({ width: 1.18, height: 0.32, depth: 0.9, state: 'active' });
+    internalRight.group.position.set(1.55, 1.05, 0);
 
-    const leaves = [-2.4, -0.8, 0.8, 2.4].map((x, idx) => {
-      const leaf = createGlassNode({ width: 1.15, height: 0.36, depth: 0.85, state: idx === 2 ? 'hit' : 'idle' });
-      leaf.group.position.set(x, -0.15, 0);
+    const leafXs = [-2.3, -0.78, 0.78, 2.3];
+    const leaves = leafXs.map((x, idx) => {
+      const leaf = createGlassNode({ width: 1.06, height: 0.3, depth: 0.84, state: idx === 2 ? 'hit' : 'idle' });
+      leaf.group.position.set(x, -0.14, 0);
       return leaf;
     });
 
+    // Orthogonal 90-degree architectural optical manifold pipes!
     const treePipes = [
-      createOpticalPipe([new THREE.Vector3(0, 1.92, 0), new THREE.Vector3(-0.8, 1.55, 0), new THREE.Vector3(-1.65, 1.2, 0)], 0xf59e0b),
-      createOpticalPipe([new THREE.Vector3(0, 1.92, 0), new THREE.Vector3(0.8, 1.55, 0), new THREE.Vector3(1.65, 1.2, 0)], 0xf59e0b),
-      createOpticalPipe([new THREE.Vector3(-1.65, 0.78, 0), new THREE.Vector3(-2.4, 0.05, 0)], 0xf59e0b),
-      createOpticalPipe([new THREE.Vector3(-1.65, 0.78, 0), new THREE.Vector3(-0.8, 0.05, 0)], 0xf59e0b),
-      createOpticalPipe([new THREE.Vector3(1.65, 0.78, 0), new THREE.Vector3(0.8, 0.05, 0)], 0xf59e0b),
-      createOpticalPipe([new THREE.Vector3(1.65, 0.78, 0), new THREE.Vector3(2.4, 0.05, 0)], 0xf59e0b),
+      createOrthogonalOpticalPipe(new THREE.Vector3(-0.22, 2.04, 0), new THREE.Vector3(-1.55, 1.22, 0), 0xfbbf24, 1.66),
+      createOrthogonalOpticalPipe(new THREE.Vector3(0.22, 2.04, 0), new THREE.Vector3(1.55, 1.22, 0), 0xfbbf24, 1.66),
+      createOrthogonalOpticalPipe(new THREE.Vector3(-1.75, 0.88, 0), new THREE.Vector3(-2.3, 0.02, 0), 0xfbbf24, 0.46),
+      createOrthogonalOpticalPipe(new THREE.Vector3(-1.35, 0.88, 0), new THREE.Vector3(-0.78, 0.02, 0), 0xfbbf24, 0.46),
+      createOrthogonalOpticalPipe(new THREE.Vector3(1.35, 0.88, 0), new THREE.Vector3(0.78, 0.02, 0), 0xfbbf24, 0.46),
+      createOrthogonalOpticalPipe(new THREE.Vector3(1.75, 0.88, 0), new THREE.Vector3(2.3, 0.02, 0), 0xfbbf24, 0.46),
     ];
 
+    // Subtle Linked-Leaf horizontal pointers
     const leafLinkPipes = [
-      createOpticalPipe([new THREE.Vector3(-1.8, -0.15, 0), new THREE.Vector3(-1.4, -0.15, 0)], 0x38bdf8),
-      createOpticalPipe([new THREE.Vector3(-0.2, -0.15, 0), new THREE.Vector3(0.2, -0.15, 0)], 0x38bdf8),
-      createOpticalPipe([new THREE.Vector3(1.4, -0.15, 0), new THREE.Vector3(1.8, -0.15, 0)], 0x38bdf8),
+      createOpticalPipe([new THREE.Vector3(-1.74, -0.14, 0), new THREE.Vector3(-1.34, -0.14, 0)], 0x38bdf8, { radius: 0.015 }),
+      createOpticalPipe([new THREE.Vector3(-0.22, -0.14, 0), new THREE.Vector3(0.22, -0.14, 0)], 0x38bdf8, { radius: 0.015 }),
+      createOpticalPipe([new THREE.Vector3(1.34, -0.14, 0), new THREE.Vector3(1.74, -0.14, 0)], 0x38bdf8, { radius: 0.015 }),
     ];
 
+    // Vertical luminous data beams dropping from Target Leaf onto cutaway platter blocks!
     const dropPipes = [
-      createOpticalPipe([new THREE.Vector3(0.55, -0.35, 0), new THREE.Vector3(0.55, -1.42, 0.25)], 0x10b981),
-      createOpticalPipe([new THREE.Vector3(0.8, -0.35, 0), new THREE.Vector3(0.8, -1.42, 0.0)], 0xf59e0b),
-      createOpticalPipe([new THREE.Vector3(1.05, -0.35, 0), new THREE.Vector3(1.05, -1.42, -0.25)], 0x10b981),
+      createOpticalPipe([new THREE.Vector3(0.56, -0.3, 0.14), new THREE.Vector3(0.56, -1.48, 0.52)], 0x34d399, { radius: 0.018 }),
+      createOpticalPipe([new THREE.Vector3(0.74, -0.3, 0.02), new THREE.Vector3(0.74, -1.48, 0.34)], 0xfbbf24, { radius: 0.02 }),
+      createOpticalPipe([new THREE.Vector3(0.92, -0.3, 0.14), new THREE.Vector3(0.92, -1.48, 0.68)], 0xfbbf24, { radius: 0.018 }),
+      createOpticalPipe([new THREE.Vector3(0.82, -0.3, -0.1), new THREE.Vector3(0.82, -1.48, 0.12)], 0x34d399, { radius: 0.016 }),
     ];
 
-    const platter = createCutawayDiskPlatter({ radius: 1.8, blockCount: 16 });
-    platter.group.position.set(0, -1.72, 0);
+    const platter = createCutawayDiskPlatter({ radius: 1.98, blockCount: 16 });
+    platter.group.position.set(0.05, -1.68, 0.15);
 
     stage.scene.add(
       root.group,
@@ -212,16 +216,19 @@ export default function IndexingStudio({
       platter.group
     );
 
+    stage.camera.position.set(4.8, 3.6, 8.6);
+    stage.controls.target.set(0.3, 0.15, 0);
+
     sceneRef.current = { stage, root, internalLeft, internalRight, leaves, treePipes, leafLinkPipes, dropPipes, platter };
 
     stage.onTick((elapsed, dt) => {
       const { strategy: st, metrics: m, pulseBoostUntil: boost } = animStateRef.current;
-      const speed = performance.now() < boost ? 1.85 : 0.48;
+      const speed = performance.now() < boost ? 1.9 : 0.45;
       const t = (elapsed * speed) % 1;
-      treePipes.forEach((p, idx) => p.updatePulse((t + idx * 0.08) % 1));
+      treePipes.forEach((p, idx) => p.updatePulse((t + idx * 0.1) % 1));
       leafLinkPipes.forEach((p, idx) => p.updatePulse((t + idx * 0.22) % 1));
-      dropPipes.forEach((p, idx) => p.updatePulse((t + idx * 0.14) % 1));
-      platter.setSpin(st === 'none' ? dt * 0.6 : m.heapFetches > 0 ? dt * 0.14 : dt * 0.03);
+      dropPipes.forEach((p, idx) => p.updatePulse((t + idx * 0.16) % 1));
+      platter.setSpin(st === 'none' ? dt * 0.85 : m.heapFetches > 0 ? dt * 0.16 : dt * 0.04);
     });
 
     return {
@@ -258,7 +265,7 @@ export default function IndexingStudio({
     h.treePipes.forEach((pipe, idx) => pipe.setHighlight(!isScan && (idx === 1 || idx === 4 || (idx === 5 && isErs))));
     h.leafLinkPipes.forEach((pipe, idx) => pipe.setHighlight(!isScan && idx === 2));
     h.dropPipes.forEach((pipe) => pipe.setHighlight(!isCovering && !isScan));
-    h.platter.highlightBlocks(metrics.activeBlockIndices, isScan ? 0xf43f5e : isCovering ? 0x334155 : 0x10b981);
+    h.platter.highlightBlocks(metrics.activeBlockIndices, isScan ? 0xf43f5e : isCovering ? 0x334155 : 0xfbbf24);
   }, [strategy, metrics, rangeWidthPct]);
 
   useEffect(() => {
@@ -270,12 +277,12 @@ export default function IndexingStudio({
 
   const labels: CanvasLabel3D[] = useMemo(
     () => [
-      { id: 'root', text: 'Root Node', subtext: strategy === 'none' ? 'bypassed' : `${metrics.treeHops} hops`, position: [0, 2.55, 0], tone: strategy === 'none' ? 'neutral' : 'warn' },
-      { id: 'internal', text: 'Internal Node', position: [1.65, 1.38, 0], tone: strategy === 'none' ? 'neutral' : 'warn' },
-      { id: 'leaf', text: strategy === 'covering' ? 'Leaf (Index-Only)' : 'Target Leaf', subtext: `${metrics.leafRowsScanned.toLocaleString()} rows`, position: [0.8, 0.25, 0], tone: strategy === 'none' ? 'neutral' : 'hit' },
-      { id: 'platter', text: strategy === 'none' ? 'Full Table Scan' : strategy === 'covering' ? 'Disk Bypassed (0 Fetch)' : 'Disk Heap Fetch', position: [0, -1.35, 1.4], tone: strategy === 'none' ? 'fault' : strategy === 'covering' ? 'hit' : 'flow' },
+      { id: 'root', text: 'Root Node', subtext: strategy === 'none' ? 'bypassed' : `${metrics.treeHops} hops`, position: [0.72, 2.25, 0], tone: strategy === 'none' ? 'neutral' : 'warn' },
+      { id: 'internal', text: 'Internal Node', position: [2.2, 1.05, 0], tone: strategy === 'none' ? 'neutral' : 'warn' },
+      { id: 'leaf', text: strategy === 'covering' ? 'Leaf · Index-Only' : 'Leaf Node (Target)', position: [2.85, -0.14, 0], tone: strategy === 'none' ? 'neutral' : 'hit' },
+      { id: 'platter', text: strategy === 'none' ? 'Full Platter Scan' : strategy === 'covering' ? '0 Heap Fetches' : 'Disk Blocks · Seek', position: [2.05, -1.45, 0.45], tone: strategy === 'none' ? 'fault' : strategy === 'covering' ? 'hit' : 'warn' },
     ],
-    [strategy, metrics.treeHops, metrics.leafRowsScanned]
+    [strategy, metrics.treeHops]
   );
 
   const narratorCaption = useMemo(() => {
@@ -305,14 +312,15 @@ export default function IndexingStudio({
 
           {stepIdx <= 3 && (
             <ControlBar>
+              {/* Radio-LED Hardware Strategy Switches */}
               <div className="space-y-2">
-                <div className="flex items-center justify-between text-xs font-mono" style={{ color: 'var(--ink-secondary)' }}>
+                <div className="flex items-center justify-between text-[11px] font-mono" style={{ color: 'var(--ink-secondary)' }}>
                   <span>กลยุทธ์ Index</span>
                   <span style={{ color: metrics.winner === 'esr' ? 'var(--eng-hit)' : 'var(--eng-flow)' }}>
-                    ช่วงนี้ {metrics.winner.toUpperCase()} สแกนน้อยกว่า ({metrics.esrRows} vs {metrics.ersRows})
+                    {metrics.winner.toUpperCase()} ชนะ ({metrics.esrRows} vs {metrics.ersRows})
                   </span>
                 </div>
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-2 gap-2.5">
                   {STRATEGY_LABELS.map((item) => {
                     const active = strategy === item.id;
                     return (
@@ -321,61 +329,110 @@ export default function IndexingStudio({
                         type="button"
                         onClick={() => setStrategy(item.id)}
                         aria-pressed={active}
-                        className={`tactile-switch rounded-[6px] px-3 py-2 text-left cursor-pointer ${active ? 'tactile-switch-active' : ''}`}
-                        style={{ color: active ? 'var(--brand-ink)' : 'var(--ink-primary)' }}
+                        className="hw-radio rounded-[8px] px-3 py-2.5 flex items-center gap-2.5 text-left cursor-pointer"
+                        style={{ color: active ? '#0c0e11' : 'var(--ink-primary)' }}
                       >
-                        <div className="text-xs font-mono font-bold">{item.label}</div>
-                        <div className="text-[10px] font-mono opacity-80">{item.sub}</div>
+                        <span
+                          className="w-3.5 h-3.5 rounded-full flex items-center justify-center shrink-0"
+                          style={{
+                            border: active ? '2px solid #0c0e11' : '1.5px solid #525866',
+                            background: active ? '#fff7ed' : '#0c0e11',
+                          }}
+                          aria-hidden="true"
+                        >
+                          {active && <span className="w-1.5 h-1.5 rounded-full bg-orange-600" />}
+                        </span>
+                        <span className="text-xs font-mono font-semibold">{item.label}</span>
                       </button>
                     );
                   })}
                 </div>
               </div>
 
-              <div className="space-y-3">
-                <label className="block space-y-1">
-                  <div className="flex items-center justify-between text-xs font-mono">
-                    <span style={{ color: 'var(--ink-secondary)' }}>Range Width (ความกว้างช่วงเวลา)</span>
-                    <span>{rangeWidthPct}%</span>
+              {/* Machined Ruler Fader Sliders */}
+              <div className="space-y-3 pt-1">
+                <label className="block">
+                  <div className="flex items-center justify-between text-xs font-mono mb-1.5">
+                    <span style={{ color: 'var(--ink-secondary)' }}>Range Width</span>
+                    <span style={{ color: 'var(--ink-primary)' }}>{rangeWidthPct}% · 0 — 100</span>
                   </div>
-                  <input type="range" min={2} max={80} step={2} value={rangeWidthPct} onChange={(e) => setRangeWidthPct(Number(e.target.value))} className="w-full accent-orange-500 cursor-pointer" />
-                  <div className="flex justify-between text-[10px] font-mono" style={{ color: 'var(--ink-muted)' }}>
-                    <span>2% (แคบ: ERS ชนะ)</span>
-                    <span>80% (กว้าง+LIMIT: ESR ชนะ)</span>
+                  <input
+                    type="range"
+                    min={2}
+                    max={80}
+                    step={2}
+                    value={rangeWidthPct}
+                    onChange={(e) => setRangeWidthPct(Number(e.target.value))}
+                    className="hw-slider"
+                  />
+                  <div className="hw-slider-ticks" aria-hidden="true" />
+                  <div className="flex justify-between text-[10px] font-mono mt-0.5" style={{ color: 'var(--ink-muted)' }}>
+                    <span>2% แคบ (ERS)</span>
+                    <span>80% กว้าง+LIMIT (ESR)</span>
                   </div>
                 </label>
 
-                <label className="block space-y-1">
-                  <div className="flex items-center justify-between text-xs font-mono">
-                    <span style={{ color: 'var(--ink-secondary)' }}>ขนาดตาราง orders</span>
-                    <span>{tableRows.toLocaleString()} แถว</span>
+                <label className="block">
+                  <div className="flex items-center justify-between text-xs font-mono mb-1.5">
+                    <span style={{ color: 'var(--ink-secondary)' }}>Table Rows</span>
+                    <span style={{ color: 'var(--ink-primary)' }}>{tableRows.toLocaleString()} แถว</span>
                   </div>
-                  <input type="range" min={1000} max={100000} step={1000} value={tableRows} onChange={(e) => setTableRows(Number(e.target.value))} className="w-full accent-orange-500 cursor-pointer" />
+                  <input
+                    type="range"
+                    min={1000}
+                    max={100000}
+                    step={1000}
+                    value={tableRows}
+                    onChange={(e) => setTableRows(Number(e.target.value))}
+                    className="hw-slider"
+                  />
+                  <div className="hw-slider-ticks" aria-hidden="true" />
                 </label>
               </div>
 
-              <div className="flex items-center gap-2">
-                <button type="button" onClick={() => setPulseBoostUntil(performance.now() + 2200)} className="tactile-switch tactile-switch-active flex-1 py-2 px-3 rounded-[6px] text-xs font-mono cursor-pointer">
-                  Run Query ↗
-                </button>
+              {/* Primary Machined Orange Action Button + Auxiliary Toggles */}
+              <div className="space-y-2 pt-0.5">
                 <button
                   type="button"
-                  onClick={() => setWriteStress((w) => !w)}
-                  aria-pressed={writeStress}
-                  className="tactile-switch py-2 px-3 rounded-[6px] text-xs font-mono cursor-pointer"
-                  style={{ color: writeStress ? 'var(--brand-ink)' : 'var(--eng-warn)' }}
+                  onClick={() => setPulseBoostUntil(performance.now() + 2200)}
+                  className="hw-action-btn w-full py-2.5 px-4 rounded-[8px] text-xs font-mono font-bold flex items-center justify-between cursor-pointer"
                 >
-                  {writeStress ? 'Write 6 Indexes: ON' : '+ จำลอง INSERT'}
+                  <span className="w-5" aria-hidden="true" />
+                  <span>Run Query ↗</span>
+                  <span className="w-5 h-1 rounded-full bg-white/85 shadow-[0_0_8px_#fff]" aria-hidden="true" />
                 </button>
+
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setWriteStress((w) => !w)}
+                    aria-pressed={writeStress}
+                    className="tactile-switch flex-1 py-1.5 px-2.5 rounded-[6px] text-[11px] font-mono cursor-pointer"
+                    style={{ color: writeStress ? '#0b0f17' : 'var(--eng-warn)' }}
+                  >
+                    {writeStress ? 'Write Penalty 6x: ON' : '+ จำลอง INSERT (Write Cost)'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowSql((s) => !s)}
+                    aria-pressed={showSql}
+                    className="tactile-switch py-1.5 px-2.5 rounded-[6px] text-[11px] font-mono cursor-pointer"
+                    style={{ color: showSql ? '#0b0f17' : 'var(--ink-secondary)' }}
+                  >
+                    SQL
+                  </button>
+                </div>
               </div>
 
-              <CodeSnippet
-                language="sql"
-                caption="คิวรีจริง (Equality + Range + Sort + LIMIT)"
-                code={`SELECT id, total, created_at FROM orders
+              {showSql && (
+                <CodeSnippet
+                  language="sql"
+                  caption="คิวรีจริง (Equality + Range + Sort + LIMIT)"
+                  code={`SELECT id, total, created_at FROM orders
 WHERE user_id = 42 AND created_at >= :since
 ORDER BY total DESC LIMIT 20;`}
-              />
+                />
+              )}
             </ControlBar>
           )}
 
@@ -385,7 +442,7 @@ ORDER BY total DESC LIMIT 20;`}
             <section className="space-y-3">
               <RubricChecklist slug={slug} items={rubrics} />
               <AnswerComparison juniorTh={comparison.juniorTh} solidMidTh={comparison.solidMidTh} />
-              <div className="rounded-[8px] border p-4 space-y-2" style={{ background: 'var(--bg-canvas)', borderColor: 'var(--eng-ai)' }}>
+              <div className="hw-deck p-4 space-y-2" style={{ borderColor: 'var(--eng-ai)' }}>
                 <div className="font-mono text-xs font-bold" style={{ color: 'var(--eng-ai)' }}>AI-Era Pitfall: {aiPitfall.titleTh}</div>
                 <p className="text-xs leading-relaxed" style={{ color: 'var(--ink-secondary)' }}>{aiPitfall.explanationTh}</p>
                 <ul className="list-disc pl-4 space-y-1 text-xs" style={{ color: 'var(--ink-primary)' }}>
@@ -397,7 +454,7 @@ ORDER BY total DESC LIMIT 20;`}
           )}
 
           {stepIdx === 6 && (
-            <section className="rounded-[8px] border p-4 space-y-3" style={{ background: 'var(--bg-canvas)', borderColor: 'var(--border-subtle)' }}>
+            <section className="hw-deck p-4 space-y-3">
               <div className="font-mono text-xs" style={{ color: 'var(--ink-secondary)' }}>บันทึกสถานะความคล่องของบทนี้</div>
               <div className="grid grid-cols-2 gap-2">
                 {STATUS_OPTIONS.map((opt) => (
@@ -433,12 +490,10 @@ ORDER BY total DESC LIMIT 20;`}
         </div>
       }
       hud={[
-        { label: 'Tree Hops', value: `${metrics.treeHops} Hops`, tone: 'warn' },
-        { label: 'Leaf Rows', value: metrics.leafRowsScanned.toLocaleString(), tone: strategy === 'none' ? 'fault' : 'hit' },
-        { label: 'Heap Fetches', value: metrics.heapFetches.toLocaleString(), tone: metrics.heapFetches === 0 ? 'hit' : 'flow' },
-        { label: 'Sort RAM', value: metrics.sortRowsInMemory.toLocaleString(), tone: metrics.sortRowsInMemory > 0 ? 'warn' : 'hit' },
+        { label: 'Hops', value: `${metrics.treeHops} Hops`, tone: 'warn' },
+        { label: 'Rows', value: `${metrics.leafRowsScanned.toLocaleString()} Rows`, tone: strategy === 'none' ? 'fault' : 'hit' },
         { label: 'Latency', value: `${metrics.estimatedLatencyMs} ms`, tone: metrics.estimatedLatencyMs > 50 ? 'fault' : 'hit' },
-        { label: 'Write Cost', value: `${metrics.writePenaltyMultiplier}x`, tone: metrics.writePenaltyMultiplier > 2 ? 'fault' : 'warn' },
+        { label: 'Write Cost', value: `${metrics.writePenaltyMultiplier}x`, tone: metrics.writePenaltyMultiplier > 2 ? 'fault' : 'flow' },
       ]}
       narratorCaption={narratorCaption}
       statusLabel={metrics.planName}

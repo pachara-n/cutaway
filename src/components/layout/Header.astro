@@ -4,7 +4,7 @@ const isCurriculum = pathname.startsWith('/curriculum');
 ---
 <header
   class="sticky top-0 z-40 h-14 border-b flex items-center justify-between px-4 sm:px-6"
-  style="background: var(--bg-surface); border-color: var(--border-subtle);"
+  style="background: rgba(20, 22, 26, 0.92); backdrop-filter: blur(8px); border-color: var(--border-subtle);"
 >
   <div class="flex items-center gap-6">
     <a
@@ -12,24 +12,23 @@ const isCurriculum = pathname.startsWith('/curriculum');
       class="flex items-center gap-2.5 font-mono font-bold tracking-wider text-sm"
       style="color: var(--ink-primary);"
     >
-      <span
-        class="w-5 h-5 rounded-[4px] border flex items-center justify-center text-[10px]"
-        style="background: var(--brand-signal); border-color: var(--brand-signal); color: var(--brand-ink);"
-        aria-hidden="true"
-      >
-        ◈
-      </span>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <polygon points="12,2 21,7 21,17 12,22 3,17 3,7" stroke="#9ca3af" stroke-width="1.5" fill="#14161a" />
+        <polyline points="12,2 12,12 21,7" stroke="#f97316" stroke-width="1.6" />
+        <line x1="12" y1="12" x2="3" y2="7" stroke="#525866" stroke-width="1.2" />
+        <line x1="12" y1="12" x2="12" y2="22" stroke="#525866" stroke-width="1.2" />
+      </svg>
       <span>CUTAWAY</span>
     </a>
-    <nav aria-label="เมนูหลัก" class="flex items-center gap-4 text-sm">
+    <nav aria-label="เมนูหลัก" class="flex items-center gap-2 text-xs font-mono">
       <a
         href="/curriculum"
-        class="px-2.5 py-1 rounded-[6px] transition-colors"
+        class="px-2.5 py-1.5 rounded-[6px] border transition-colors"
         style={isCurriculum
-          ? 'background: var(--bg-elevated); color: var(--ink-primary); font-weight: 600;'
-          : 'color: var(--ink-secondary);'}
+          ? 'background: #1f232a; border-color: #363c47; color: var(--ink-primary); font-weight: 600;'
+          : 'border-color: transparent; color: var(--ink-secondary);'}
       >
-        หลักสูตร (v1 Core)
+        หลักสูตร (50 บท)
       </a>
     </nav>
   </div>
@@ -37,60 +36,34 @@ const isCurriculum = pathname.startsWith('/curriculum');
   <div class="flex items-center gap-2.5">
     <span
       data-streak-badge
-      class="font-mono text-xs px-2.5 py-1 rounded-[6px] border"
-      style="background: var(--bg-elevated); border-color: var(--border-subtle); color: var(--ink-secondary);"
+      class="inline-flex items-center gap-2 font-mono text-[11px] px-2.5 py-1 rounded-[6px] border"
+      style="background: #101216; border-color: #282d36; color: var(--ink-secondary);"
     >
-      Streak: 0d
+      <span class="w-1.5 h-1.5 rounded-full anim-led-breathe" style="background: var(--eng-hit); box-shadow: 0 0 6px var(--eng-hit);" aria-hidden="true"></span>
+      <span data-streak-text>STREAK 0d</span>
     </span>
-    <button
-      type="button"
-      data-theme-toggle
-      class="tactile-switch px-2.5 py-1 rounded-[6px] text-xs font-mono cursor-pointer"
-      style="color: var(--ink-primary);"
-      aria-label="สลับโหมดสี Dark หรือ Light"
-    >
-      Dark / Light
-    </button>
   </div>
 </header>
 
 <script>
   import { $streak, deriveStreakStats } from '../../stores/streak';
-  import { $prefs, setTheme } from '../../stores/preferences';
 
   function bindHeader() {
-    const streakEl = document.querySelector<HTMLElement>('[data-streak-badge]');
-    const themeBtn = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+    const streakTextEl = document.querySelector<HTMLElement>('[data-streak-text]');
 
     const renderStreak = () => {
-      if (!streakEl) return;
+      if (!streakTextEl) return;
       const { currentStreak } = deriveStreakStats($streak.get().activeDates);
-      streakEl.textContent = `Streak: ${currentStreak}d`;
-    };
-
-    const renderThemeLabel = () => {
-      if (!themeBtn) return;
-      const current = $prefs.get().theme;
-      themeBtn.textContent = current === 'dark' ? 'Theme: Dark' : 'Theme: Light';
+      streakTextEl.textContent = `STREAK ${currentStreak}d`;
     };
 
     renderStreak();
-    renderThemeLabel();
     const unsubStreak = $streak.subscribe(renderStreak);
-    const unsubPrefs = $prefs.subscribe(renderThemeLabel);
-
-    const onThemeClick = () => {
-      const next = $prefs.get().theme === 'dark' ? 'light' : 'dark';
-      setTheme(next);
-    };
-    themeBtn?.addEventListener('click', onThemeClick);
 
     document.addEventListener(
       'astro:before-swap',
       () => {
         unsubStreak();
-        unsubPrefs();
-        themeBtn?.removeEventListener('click', onThemeClick);
       },
       { once: true }
     );

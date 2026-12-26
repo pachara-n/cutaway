@@ -16,35 +16,55 @@ for (const lesson of lessons) {
 for (const [, list] of lessonsByPillar) {
   list.sort((a, b) => a.data.orderInPillar - b.data.orderInPillar);
 }
+
+const publishedCount = lessons.filter((l) => l.data.publishStatus === 'published').length;
 ---
 <BaseLayout title="หลักสูตรทั้งหมด (v1 Core)">
-  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-10 space-y-8">
-    <header class="space-y-3">
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 pt-8 pb-16 space-y-8">
+    <!-- Top Header Bench -->
+    <header
+      class="rounded-[12px] border p-6 sm:p-7 workbench-grid relative overflow-hidden space-y-4"
+      style="border-color: var(--border-strong);"
+    >
+      <span class="pointer-events-none absolute top-2.5 left-3 font-mono text-xs text-white/30 select-none" aria-hidden="true">+</span>
+      <span class="pointer-events-none absolute top-2.5 right-3 font-mono text-xs text-white/30 select-none" aria-hidden="true">+</span>
+
       <div class="flex flex-wrap items-center justify-between gap-3">
-        <HardwareTag pillarNumber="50" label="v1 Core Curriculum · 12 Pillars" accentRole="hit" />
-        <span data-visible-count class="font-mono text-xs" style="color: var(--ink-secondary);">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <HardwareTag pillarNumber="50" label="v1 Core Curriculum · 12 Pillars" accentRole="hit" />
+          <span
+            class="font-mono text-[11px] px-2 py-0.5 rounded-[4px] border"
+            style="background: #14161a; border-color: #2b303a; color: var(--eng-hit);"
+          >
+            {publishedCount} Ready
+          </span>
+        </div>
+        <span
+          data-visible-count
+          class="font-mono text-xs px-2.5 py-1 rounded-[5px] border"
+          style="background: #14161a; border-color: #2b303a; color: var(--ink-primary);"
+        >
           แสดง {lessons.length} / {lessons.length} บท
         </span>
       </div>
-      <h1 class="text-2xl sm:text-3xl font-bold">หลักสูตรวิศวกรรมซอฟต์แวร์ v1 Core</h1>
-      <p class="text-sm max-w-3xl" style="color: var(--ink-secondary);">
-        กรองตามเส้นทางการเรียน (Guided Tracks) หรือสถานะความคล่องของคุณ เพื่อวางแผนเก็บพื้นฐานทีละบท
-      </p>
+
+      <div class="space-y-1.5">
+        <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">หลักสูตรวิศวกรรมซอฟต์แวร์ v1 Core</h1>
+        <p class="text-sm max-w-3xl" style="color: var(--ink-secondary);">
+          กรองตามเส้นทางการเรียน (Guided Tracks) หรือสถานะความคล่องของคุณ เพื่อไล่เก็บพื้นฐานทีละเสาหลักตามลำดับ Prerequisite
+        </p>
+      </div>
     </header>
 
-    <!-- Filter Controls (Vanilla JS) -->
-    <section
-      class="rounded-[8px] border p-4 space-y-3"
-      style="background: var(--bg-surface); border-color: var(--border-subtle);"
-      aria-label="ตัวกรองหลักสูตร"
-    >
+    <!-- Hardware Radio-LED Filter Deck (Vanilla JS) -->
+    <section class="hw-deck p-4 space-y-3" aria-label="ตัวกรองหลักสูตร">
       <div class="flex flex-wrap items-center gap-2">
-        <span class="font-mono text-xs mr-1" style="color: var(--ink-muted);">สายการเรียน:</span>
+        <span class="font-mono text-[11px] uppercase tracking-wider mr-1.5" style="color: var(--ink-muted);">TRACK:</span>
         <button
           type="button"
           data-track-filter="all"
           aria-pressed="true"
-          class="tactile-switch px-3 py-1 rounded-[6px] text-xs cursor-pointer"
+          class="hw-radio px-3 py-1.5 rounded-[6px] text-xs font-mono cursor-pointer inline-flex items-center gap-1.5"
           style="color: var(--ink-primary);"
         >
           ทั้งหมด
@@ -54,7 +74,7 @@ for (const [, list] of lessonsByPillar) {
             type="button"
             data-track-filter={track.id}
             aria-pressed="false"
-            class="tactile-switch px-3 py-1 rounded-[6px] text-xs cursor-pointer"
+            class="hw-radio px-3 py-1.5 rounded-[6px] text-xs font-mono cursor-pointer inline-flex items-center gap-1.5"
             style="color: var(--ink-primary);"
             title={track.taglineTh}
           >
@@ -63,96 +83,136 @@ for (const [, list] of lessonsByPillar) {
         ))}
       </div>
 
-      <div class="flex flex-wrap items-center gap-2 pt-2 border-t" style="border-color: var(--border-subtle);">
-        <span class="font-mono text-xs mr-1" style="color: var(--ink-muted);">สถานะ:</span>
+      <div class="flex flex-wrap items-center gap-2 pt-3 border-t" style="border-color: var(--border-subtle);">
+        <span class="font-mono text-[11px] uppercase tracking-wider mr-1.5" style="color: var(--ink-muted);">STATUS:</span>
         {[
-          { id: 'all', label: 'ทุกสถานะ' },
-          { id: 'not_started', label: 'ยังไม่เริ่ม' },
-          { id: 'learning', label: 'กำลังเรียน' },
-          { id: 'practiced', label: 'ซ้อมแล้ว' },
-          { id: 'mastered', label: 'คล่องแล้ว' },
+          { id: 'all', label: 'ทุกสถานะ', dot: '#9ca3af' },
+          { id: 'not_started', label: 'ยังไม่เริ่ม', dot: '#636b78' },
+          { id: 'learning', label: 'กำลังเรียน', dot: '#38bdf8' },
+          { id: 'practiced', label: 'ซ้อมแล้ว', dot: '#f59e0b' },
+          { id: 'mastered', label: 'คล่องแล้ว', dot: '#10b981' },
         ].map((st) => (
           <button
             type="button"
             data-status-filter={st.id}
             aria-pressed={st.id === 'all' ? 'true' : 'false'}
-            class="tactile-switch px-2.5 py-1 rounded-[6px] text-xs cursor-pointer"
+            class="hw-radio px-2.5 py-1.5 rounded-[6px] text-xs font-mono cursor-pointer inline-flex items-center gap-1.5"
             style="color: var(--ink-primary);"
           >
-            {st.label}
+            <span class="w-1.5 h-1.5 rounded-full" style={`background: ${st.dot};`} aria-hidden="true" />
+            <span>{st.label}</span>
           </button>
         ))}
       </div>
     </section>
 
-    <!-- Pillar Sections -->
-    <div class="space-y-8">
+    <!-- Precision Technical Index by Pillar -->
+    <div class="space-y-9">
       {pillars.map((pillar) => {
         const pNum = String(pillar.data.order).padStart(2, '0');
         const pillarLessons = lessonsByPillar.get(pillar.id) ?? [];
         return (
           <section data-pillar-section={pillar.id} class="space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b" style="border-color: var(--border-subtle);">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b" style="border-color: var(--border-subtle);">
               <div class="flex flex-wrap items-center gap-3">
                 <HardwareTag pillarNumber={pNum} label={pillar.data.titleEn} accentRole={pillar.data.accentRole} />
-                <h2 class="text-lg font-bold">
-                  <a href={`/curriculum/${pillar.data.slug}`} class="hover:underline">
+                <h2 class="text-base sm:text-lg font-bold">
+                  <a href={`/curriculum/${pillar.data.slug}`} class="hover:text-white transition-colors">
                     {pillar.data.titleTh}
                   </a>
                 </h2>
               </div>
               <a
                 href={`/curriculum/${pillar.data.slug}`}
-                class="font-mono text-xs"
+                class="font-mono text-xs transition-colors"
                 style="color: var(--ink-secondary);"
               >
-                หน้าเสา {pNum} ({pillarLessons.length} บท) →
+                เจาะเสา {pNum} ({pillarLessons.length} บท) →
               </a>
             </div>
 
-            <div class="grid gap-3 md:grid-cols-2">
-              {pillarLessons.map((lesson) => (
-                <a
-                  href={`/learn/${lesson.id}`}
-                  data-lesson-card
-                  data-slug={lesson.id}
-                  data-tracks={lesson.data.tracks.join(',')}
-                  data-mastery="not_started"
-                  class="group rounded-[8px] border p-4 flex flex-col justify-between gap-3 transition-colors"
-                  style="background: var(--bg-surface); border-color: var(--border-subtle);"
-                >
-                  <div class="space-y-1.5">
-                    <div class="flex items-center justify-between gap-2">
-                      <span class="font-mono text-[11px]" style="color: var(--ink-muted);">
-                        {pNum}.{String(lesson.data.orderInPillar).padStart(2, '0')} · {lesson.data.shortTitleTh}
+            <div class="space-y-1.5">
+              {pillarLessons.map((lesson) => {
+                const isPublished = lesson.data.publishStatus === 'published';
+                const engineLabel = lesson.data.stageEngine === 'webgl-3d' ? '3D WebGL' : '2D Lab';
+                return (
+                  <a
+                    href={`/learn/${lesson.id}`}
+                    data-lesson-card
+                    data-slug={lesson.id}
+                    data-tracks={lesson.data.tracks.join(',')}
+                    data-mastery="not_started"
+                    class="hw-row group px-4 py-3 flex flex-col md:flex-row md:items-center justify-between gap-3"
+                  >
+                    <div class="flex items-start md:items-center gap-3.5 min-w-0">
+                      <span
+                        class="font-mono text-[11px] px-2 py-0.5 rounded-[4px] border shrink-0 mt-0.5 md:mt-0"
+                        style="background: #0d0f12; border-color: #292e37; color: var(--ink-secondary);"
+                      >
+                        {pNum}.{String(lesson.data.orderInPillar).padStart(2, '0')}
                       </span>
-                      <div class="flex items-center gap-1.5">
-                        {lesson.data.publishStatus === 'planned' && (
-                          <span
-                            class="font-mono text-[10px] px-1.5 py-0.5 rounded-[4px] border"
-                            style="border-color: var(--border-strong); color: var(--ink-muted);"
-                          >
-                            Planned
+
+                      <span
+                        data-status-led
+                        class="w-2 h-2 rounded-full shrink-0 mt-2 md:mt-0"
+                        style={`background: ${isPublished ? '#10b981' : '#3d4450'}; box-shadow: ${isPublished ? '0 0 8px rgba(16,185,129,0.65)' : 'none'};`}
+                        aria-hidden="true"
+                      />
+
+                      <div class="min-w-0">
+                        <div class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                          <h3 class="text-sm font-bold group-hover:text-white transition-colors" style="color: var(--ink-primary);">
+                            {lesson.data.titleTh}
+                          </h3>
+                          <span class="font-mono text-[10px]" style="color: var(--ink-muted);">
+                            {lesson.data.shortTitleTh}
                           </span>
-                        )}
-                        <span
-                          data-status-pill
-                          class="font-mono text-[11px] px-2 py-0.5 rounded-[4px] border"
-                          style="background: var(--bg-elevated); border-color: var(--border-subtle); color: var(--ink-secondary);"
-                        >
-                          ยังไม่เริ่ม
-                        </span>
+                        </div>
+                        <p class="text-xs truncate max-w-2xl mt-0.5" style="color: var(--ink-secondary);">
+                          {lesson.data.summaryTh}
+                        </p>
                       </div>
                     </div>
-                    <h3 class="text-sm font-bold leading-snug group-hover:underline" style="color: var(--ink-primary);">
-                      {lesson.data.titleTh}
-                    </h3>
-                    <p class="text-xs leading-relaxed" style="color: var(--ink-secondary);">
-                      {lesson.data.summaryTh}
-                    </p>
-                  </div>
-                </a>
-              ))}
+
+                    <div class="flex flex-wrap items-center gap-2 shrink-0 pl-12 md:pl-0 font-mono text-[11px]">
+                      <span
+                        class="px-1.5 py-0.5 rounded-[4px] border"
+                        style="background: #101216; border-color: #262a32; color: var(--ink-muted);"
+                      >
+                        {engineLabel}
+                      </span>
+
+                      {isPublished ? (
+                        <span
+                          class="px-1.5 py-0.5 rounded-[4px] border"
+                          style="background: rgba(16,185,129,0.1); border-color: rgba(16,185,129,0.35); color: var(--eng-hit);"
+                        >
+                          พร้อมเรียน
+                        </span>
+                      ) : (
+                        <span
+                          class="px-1.5 py-0.5 rounded-[4px] border"
+                          style="border-color: var(--border-subtle); color: var(--ink-muted);"
+                        >
+                          Planned
+                        </span>
+                      )}
+
+                      <span
+                        data-status-pill
+                        class="px-2 py-0.5 rounded-[4px] border min-w-[78px] text-center"
+                        style="background: #1b1e24; border-color: #2b303a; color: var(--ink-secondary);"
+                      >
+                        ยังไม่เริ่ม
+                      </span>
+
+                      <span class="transition-transform group-hover:translate-x-1" style="color: var(--ink-muted);" aria-hidden="true">
+                        →
+                      </span>
+                    </div>
+                  </a>
+                );
+              })}
             </div>
           </section>
         );

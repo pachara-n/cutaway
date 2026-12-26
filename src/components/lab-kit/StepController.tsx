@@ -1,4 +1,5 @@
-import { useEffect } from 'react';
+import { Fragment, useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import type { StudioStep } from '@/lib/studioTypes';
 
 export function isInteractiveTarget(target: EventTarget | null): boolean {
@@ -23,6 +24,18 @@ export function StepController({
   predictAccent = 'hit',
   enableKeyboardShortcuts = true,
 }: StepControllerProps) {
+  const [portalEl, setPortalEl] = useState<HTMLElement | null>(null);
+  const [isDesktop, setIsDesktop] = useState(true);
+
+  useEffect(() => {
+    setPortalEl(document.getElementById('cutaway-topbar-stepper'));
+    const mq = window.matchMedia('(min-width: 768px)');
+    const sync = () => setIsDesktop(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
+
   useEffect(() => {
     if (!enableKeyboardShortcuts) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -41,57 +54,90 @@ export function StepController({
 
   const activeStep = steps[activeIndex] ?? steps[0]!;
 
-  return (
-    <>
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5 flex-wrap" role="tablist" aria-label="ลำดับขั้นตอนบทเรียน">
-          {steps.map((s, idx) => {
-            const isActive = idx === activeIndex;
-            const roleSuffix = idx === 4 ? 'Scenario' : idx === 5 ? 'Rubric' : idx === 6 ? 'Mastery' : s.eyebrowTh;
-            return (
+  const dottedStepper = (
+    <div className="flex items-center gap-3">
+      <div className="flex items-center" role="tablist" aria-label="ลำดับขั้นตอนบทเรียน">
+        {steps.map((s, idx) => {
+          const isActive = idx === activeIndex;
+          const isDone = idx < activeIndex;
+          const roleSuffix = idx === 4 ? 'Scenario' : idx === 5 ? 'Rubric' : idx === 6 ? 'Mastery' : s.eyebrowTh;
+          return (
+            <Fragment key={s.id}>
               <button
-                key={s.id}
                 type="button"
                 onClick={() => onChange(idx)}
                 aria-label={`Step ${idx + 1}: ${roleSuffix}`}
                 aria-pressed={isActive}
-                className={`tactile-switch h-7 min-w-7 px-2 rounded-[5px] font-mono text-[11px] cursor-pointer ${
-                  isActive ? 'tactile-switch-active' : ''
-                }`}
-                style={{ color: isActive ? 'var(--brand-ink)' : 'var(--ink-secondary)' }}
+                title={`Step ${idx + 1}: ${s.headingTh}`}
+                className="p-1.5 cursor-pointer flex items-center justify-center"
               >
-                {idx + 1}
+                <span
+                  className="block rounded-full transition-all"
+                  style={{
+                    width: isActive ? 9 : 8,
+                    height: isActive ? 9 : 8,
+                    background: isActive ? '#f2f4f7' : isDone ? '#9ca3af' : 'transparent',
+                    border: isActive ? '2px solid #ffffff' : isDone ? '1.5px solid #9ca3af' : '1.5px solid #525866',
+                    boxShadow: isActive ? '0 0 8px rgba(255, 255, 255, 0.55)' : 'none',
+                  }}
+                />
               </button>
-            );
-          })}
-        </div>
-        <span className="font-mono text-[11px] shrink-0" style={{ color: 'var(--ink-muted)' }}>
-          Step {activeIndex + 1} / {steps.length}
-        </span>
+              {idx < steps.length - 1 && (
+                <span
+                  className="w-3.5 h-px block"
+                  style={{ background: idx < activeIndex ? '#9ca3af' : '#323741' }}
+                  aria-hidden="true"
+                />
+              )}
+            </Fragment>
+          );
+        })}
       </div>
+      <span className="font-mono text-xs shrink-0" style={{ color: 'var(--ink-secondary)' }}>
+        Step {activeIndex + 1} of {steps.length}
+      </span>
+    </div>
+  );
 
-      <section
-        className="rounded-[8px] border p-4 space-y-2.5"
-        style={{ background: 'var(--bg-canvas)', borderColor: 'var(--border-subtle)' }}
-      >
-        <div className="font-mono text-[11px] tracking-wide" style={{ color: 'var(--brand-signal)' }}>
+  return (
+    <>
+      {/* Single-instance stepper: portal into 56px Top Bar on desktop, inline fallback on mobile */}
+      {portalEl && isDesktop ? (
+        createPortal(dottedStepper, portalEl)
+      ) : (
+        <div className="flex items-center justify-between px-1">{dottedStepper}</div>
+      )}
+
+      {/* Top Sculpted Matte Graphite Concept Deck */}
+      <section className="hw-deck p-4 space-y-3">
+        <div
+          className="inline-block px-2 py-0.5 rounded-[4px] font-mono text-[10px] tracking-wider uppercase"
+          style={{ background: '#21252c', color: '#9ca3af', border: '1px solid #2e333d' }}
+        >
           {activeStep.eyebrowTh}
         </div>
-        <h1 className="text-lg font-bold leading-snug">{activeStep.headingTh}</h1>
-        <p className="text-sm leading-relaxed" style={{ color: 'var(--ink-secondary)' }}>
+        <h1 className="text-[17px] font-bold leading-snug">{activeStep.headingTh}</h1>
+        <p className="text-[13px] leading-relaxed" style={{ color: 'var(--ink-secondary)' }}>
           {activeStep.bodyTh}
         </p>
         {activeStep.predictPromptTh && (
           <div
-            className="rounded-[6px] border px-3 py-2 text-xs flex items-start gap-2"
-            style={{ background: 'var(--bg-surface)', borderColor: 'var(--border-strong)', color: 'var(--ink-primary)' }}
+            className="rounded-[7px] border px-3 py-2.5 text-xs flex items-start gap-2.5"
+            style={{
+              background: '#101216',
+              borderColor: '#292e37',
+              color: 'var(--ink-primary)',
+            }}
           >
             <span
               className="w-2 h-2 rounded-full mt-1.5 shrink-0"
-              style={{ background: `var(--eng-${predictAccent})` }}
+              style={{
+                background: `var(--eng-${predictAccent})`,
+                boxShadow: `0 0 8px var(--eng-${predictAccent})`,
+              }}
               aria-hidden="true"
             />
-            <span>{activeStep.predictPromptTh}</span>
+            <span className="leading-relaxed">{activeStep.predictPromptTh}</span>
           </div>
         )}
       </section>
@@ -109,21 +155,22 @@ export function StepFooterNav({
   onChange: (nextIndex: number) => void;
 }) {
   return (
-    <div className="flex items-center justify-between gap-2 pt-3 border-t" style={{ borderColor: 'var(--border-subtle)' }}>
+    <div className="flex items-center justify-between gap-2">
       <button
         type="button"
         disabled={activeIndex === 0}
         onClick={() => onChange(Math.max(0, activeIndex - 1))}
-        className="tactile-switch px-3 py-1.5 rounded-[6px] text-xs font-mono cursor-pointer disabled:opacity-40"
+        className="tactile-switch px-3 py-1.5 rounded-[6px] text-xs font-mono cursor-pointer disabled:opacity-35"
+        style={{ color: 'var(--ink-primary)' }}
       >
         ← ก่อนหน้า
       </button>
-      <span className="font-mono text-[10px]" style={{ color: 'var(--ink-muted)' }}>←/→ เปลี่ยนขั้น · R รีเซ็ต</span>
+      <span className="font-mono text-[10px]" style={{ color: 'var(--ink-muted)' }}>←/→ · R รีเซ็ต</span>
       <button
         type="button"
         disabled={activeIndex === totalSteps - 1}
         onClick={() => onChange(Math.min(totalSteps - 1, activeIndex + 1))}
-        className="tactile-switch tactile-switch-active px-3 py-1.5 rounded-[6px] text-xs font-mono cursor-pointer disabled:opacity-40"
+        className="tactile-switch tactile-switch-active px-3 py-1.5 rounded-[6px] text-xs font-mono cursor-pointer disabled:opacity-35"
       >
         ถัดไป →
       </button>

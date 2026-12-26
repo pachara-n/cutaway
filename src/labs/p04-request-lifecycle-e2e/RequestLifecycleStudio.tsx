@@ -16,14 +16,14 @@ import { AnswerComparison } from '@/components/lab-kit/AnswerComparison';
 import { InterviewPhrasingCard } from '@/components/lab-kit/InterviewPhrasingCard';
 import { simulateRequestJourney, type FaultMode, type StationTrace } from './logic';
 
-const STATION_XS = [-4.5, -3.0, -1.5, 0.0, 1.5, 3.0, 4.5];
+const STATION_XS = [-3.9, -2.6, -1.3, 0.0, 1.3, 2.6, 3.9];
 
 const FAULT_BUTTONS: Array<{ id: FaultMode; label: string; code: string; isFault: boolean }> = [
-  { id: 'healthy', label: 'Healthy Flow', code: '200 OK', isFault: false },
+  { id: 'healthy', label: 'Healthy', code: '200 OK', isFault: false },
   { id: 'dns_fail', label: 'DNS ล่ม', code: 'NXDOMAIN', isFault: true },
-  { id: 'tls_expired', label: 'Cert หมดอายุ', code: 'TLS ERR', isFault: true },
-  { id: 'bad_gateway_502', label: 'App Process ตาย', code: '502', isFault: true },
-  { id: 'db_timeout_504', label: 'DB ค้าง Timeout', code: '504', isFault: true },
+  { id: 'tls_expired', label: 'Cert หมด', code: 'TLS ERR', isFault: true },
+  { id: 'bad_gateway_502', label: 'App ตาย', code: '502', isFault: true },
+  { id: 'db_timeout_504', label: 'DB ค้าง', code: '504', isFault: true },
 ];
 
 const STATUS_OPTIONS: Array<{ id: MasteryStatus; label: string }> = [
@@ -45,14 +45,14 @@ function LifecycleFallbackSvg({ stations, code }: { stations: StationTrace[]; co
       <svg viewBox="0 0 740 240" className="w-full max-w-3xl h-auto" role="img" aria-label="แผนภาพ 7 สถานี Request Lifecycle แบบ 2 มิติ">
         {stations.map((st, idx) => {
           const x = 20 + idx * 102;
-          const color = st.status === 'fault' ? '#f43f5e' : st.status === 'ok' ? '#10b981' : '#475569';
+          const color = st.status === 'fault' ? '#f43f5e' : st.status === 'ok' ? '#10b981' : '#525866';
           return (
             <g key={st.id}>
               {idx < stations.length - 1 && (
-                <line x1={x + 84} y1={105} x2={x + 102} y2={105} stroke={st.status === 'ok' ? '#38bdf8' : '#334155'} strokeWidth="3" />
+                <line x1={x + 84} y1={105} x2={x + 102} y2={105} stroke={st.status === 'ok' ? '#38bdf8' : '#363c47'} strokeWidth="3" />
               )}
-              <rect x={x} y={70} width={84} height={70} rx="6" fill="#182234" stroke={color} strokeWidth="2" />
-              <text x={x + 42} y={100} textAnchor="middle" fill="#f3f6fc" fontSize="10" fontFamily="monospace">{st.label.split(' ')[0]}</text>
+              <rect x={x} y={70} width={84} height={70} rx="6" fill="#181b20" stroke={color} strokeWidth="2" />
+              <text x={x + 42} y="100" textAnchor="middle" fill="#f2f4f7" fontSize="10" fontFamily="monospace">{st.label.split(' ')[0]}</text>
               <text x={x + 42} y={120} textAnchor="middle" fill={color} fontSize="10" fontFamily="monospace">
                 {st.status === 'skipped' ? 'SKIP' : `${st.latencyMs}ms`}
               </text>
@@ -117,26 +117,28 @@ export default function RequestLifecycleStudio({
 
   const buildScene = useCallback((stage: BlueprintStageHandle) => {
     const blades = STATION_XS.map((x) => {
-      const blade = createServerBlade({ width: 1.0, height: 0.72, depth: 0.85, state: 'active' });
+      const blade = createServerBlade({ width: 0.88, height: 0.68, depth: 0.82, state: 'active' });
       blade.group.position.set(x, 0, 0);
       return blade;
     });
 
     const pipes: OpticalPipeHandle[] = [];
     for (let i = 0; i < STATION_XS.length - 1; i++) {
-      const x1 = STATION_XS[i]! + 0.52;
-      const x2 = STATION_XS[i + 1]! - 0.52;
+      const x1 = STATION_XS[i]! + 0.45;
+      const x2 = STATION_XS[i + 1]! - 0.45;
       pipes.push(
         createOpticalPipe(
           [new THREE.Vector3(x1, 0, 0), new THREE.Vector3((x1 + x2) / 2, 0.22, 0), new THREE.Vector3(x2, 0, 0)],
-          0x38bdf8
+          0x38bdf8,
+          { radius: 0.02 }
         )
       );
     }
 
     stage.scene.add(...blades.map((b) => b.group), ...pipes.map((p) => p.group));
-    stage.camera.position.set(0, 4.4, 8.8);
-    stage.controls.maxDistance = 16;
+    stage.camera.position.set(0.4, 4.6, 13.6);
+    stage.controls.target.set(0.3, 0, 0);
+    stage.controls.maxDistance = 20;
 
     sceneRef.current = { stage, blades, pipes };
 
@@ -176,11 +178,11 @@ export default function RequestLifecycleStudio({
     const focusIdx = journey.failedAtIndex ?? focusedStationIdx;
     const fx = STATION_XS[focusIdx] ?? 0;
     if (journey.failedAtIndex !== null) {
-      h.stage.setCameraPreset([fx + 1.2, 2.6, 5.2], [fx, 0, 0]);
+      h.stage.setCameraPreset([fx + 1.2, 2.5, 5.4], [fx, 0, 0]);
     } else if (activeStep.stagePreset === 'overview') {
-      h.stage.setCameraPreset([0, 4.4, 9.2], [0, 0, 0]);
+      h.stage.setCameraPreset([0.4, 4.6, 13.6], [0.3, 0, 0]);
     } else {
-      h.stage.setCameraPreset([fx + 1.6, 3.2, 6.4], [fx, 0, 0]);
+      h.stage.setCameraPreset([fx + 1.4, 3.1, 6.8], [fx, 0, 0]);
     }
   }, [journey, focusedStationIdx, activeStep.stagePreset]);
 
@@ -188,9 +190,9 @@ export default function RequestLifecycleStudio({
     () =>
       journey.stations.map((st, idx) => ({
         id: st.id,
-        text: `${idx + 1}. ${st.label}`,
-        subtext: st.status === 'skipped' ? 'skipped' : `${st.latencyMs}ms`,
-        position: [STATION_XS[idx]!, 0.72, 0] as [number, number, number],
+        text: `${idx + 1}. ${st.label.split(' ')[0]}`,
+        subtext: st.status === 'skipped' ? 'skip' : `${st.latencyMs}ms`,
+        position: [STATION_XS[idx]!, idx % 2 === 0 ? 0.78 : -0.78, 0] as [number, number, number],
         tone: st.status === 'fault' ? 'fault' : st.status === 'skipped' ? 'neutral' : idx === focusedStationIdx ? 'hit' : 'flow',
       })),
     [journey.stations, focusedStationIdx]
@@ -213,7 +215,7 @@ export default function RequestLifecycleStudio({
           {stepIdx <= 3 && (
             <ControlBar>
               <div className="space-y-2">
-                <div className="font-mono text-xs" style={{ color: 'var(--ink-secondary)' }}>4 Fault Injectors (แกล้งระบบพังทีละสถานี)</div>
+                <div className="font-mono text-[11px]" style={{ color: 'var(--ink-secondary)' }}>4 Fault Injectors</div>
                 <div className="grid grid-cols-2 gap-2">
                   {FAULT_BUTTONS.map((btn) => {
                     const active = fault === btn.id;
@@ -223,49 +225,54 @@ export default function RequestLifecycleStudio({
                         type="button"
                         onClick={() => setFault(btn.id)}
                         aria-pressed={active}
-                        className={`tactile-switch rounded-[6px] px-3 py-2 text-left cursor-pointer ${active ? 'tactile-switch-active' : ''}`}
+                        className="hw-radio rounded-[7px] px-2.5 py-2 flex items-center gap-2 text-left cursor-pointer"
                         style={{
-                          borderColor: !active && btn.isFault ? 'var(--eng-fault)' : undefined,
-                          color: active ? 'var(--brand-ink)' : 'var(--ink-primary)',
+                          borderColor: !active && btn.isFault ? 'rgba(244,63,94,0.45)' : undefined,
+                          color: active ? '#0c0e11' : 'var(--ink-primary)',
                         }}
                       >
-                        <div className="text-xs font-mono font-bold">{btn.label}</div>
-                        <div className="text-[10px] font-mono opacity-80">{btn.code}</div>
+                        <span
+                          className="w-2.5 h-2.5 rounded-full shrink-0"
+                          style={{ background: active ? '#0c0e11' : btn.isFault ? '#f43f5e' : '#10b981' }}
+                          aria-hidden="true"
+                        />
+                        <div className="min-w-0">
+                          <div className="text-xs font-mono font-semibold truncate">{btn.label}</div>
+                          <div className="text-[10px] font-mono opacity-75">{btn.code}</div>
+                        </div>
                       </button>
                     );
                   })}
                 </div>
               </div>
 
-              <div className="space-y-2">
-                <div className="font-mono text-xs" style={{ color: 'var(--ink-secondary)' }}>เจาะดูรายสถานี (1–7)</div>
-                <div className="space-y-1.5">
-                  {journey.stations.map((st, idx) => {
-                    const selected = (journey.failedAtIndex ?? focusedStationIdx) === idx;
-                    const dotColor = st.status === 'fault' ? 'var(--eng-fault)' : st.status === 'skipped' ? 'var(--ink-muted)' : 'var(--eng-hit)';
-                    return (
-                      <button
-                        key={st.id}
-                        type="button"
-                        onClick={() => {
-                          if (fault !== 'healthy') setFault('healthy');
-                          setFocusedStationIdx(idx);
-                        }}
-                        className="w-full rounded-[6px] border px-3 py-2 flex items-center justify-between text-xs font-mono cursor-pointer transition-colors"
-                        style={{
-                          background: selected ? 'var(--bg-elevated)' : 'var(--bg-surface)',
-                          borderColor: selected ? 'var(--border-strong)' : 'var(--border-subtle)',
-                        }}
-                      >
-                        <span className="flex items-center gap-2">
-                          <span className="w-2 h-2 rounded-full" style={{ background: dotColor }} aria-hidden="true" />
-                          <span>{idx + 1}. {st.label}</span>
-                        </span>
-                        <span style={{ color: dotColor }}>{st.status === 'skipped' ? 'SKIP' : `${st.latencyMs}ms`}</span>
-                      </button>
-                    );
-                  })}
-                </div>
+              <div className="space-y-1.5">
+                <div className="font-mono text-[11px]" style={{ color: 'var(--ink-secondary)' }}>เจาะดูรายสถานี (1–7)</div>
+                {journey.stations.map((st, idx) => {
+                  const selected = (journey.failedAtIndex ?? focusedStationIdx) === idx;
+                  const dotColor = st.status === 'fault' ? 'var(--eng-fault)' : st.status === 'skipped' ? 'var(--ink-muted)' : 'var(--eng-hit)';
+                  return (
+                    <button
+                      key={st.id}
+                      type="button"
+                      onClick={() => {
+                        if (fault !== 'healthy') setFault('healthy');
+                        setFocusedStationIdx(idx);
+                      }}
+                      className="w-full rounded-[6px] border px-2.5 py-1.5 flex items-center justify-between text-xs font-mono cursor-pointer transition-colors"
+                      style={{
+                        background: selected ? 'var(--bg-elevated)' : 'rgba(13, 15, 18, 0.72)',
+                        borderColor: selected ? 'var(--border-strong)' : 'var(--border-subtle)',
+                      }}
+                    >
+                      <span className="flex items-center gap-2">
+                        <span className="w-2 h-2 rounded-full" style={{ background: dotColor }} aria-hidden="true" />
+                        <span>{idx + 1}. {st.label}</span>
+                      </span>
+                      <span style={{ color: dotColor }}>{st.status === 'skipped' ? 'SKIP' : `${st.latencyMs}ms`}</span>
+                    </button>
+                  );
+                })}
               </div>
             </ControlBar>
           )}
@@ -276,7 +283,7 @@ export default function RequestLifecycleStudio({
             <section className="space-y-3">
               <RubricChecklist slug={slug} items={rubrics} />
               <AnswerComparison juniorTh={comparison.juniorTh} solidMidTh={comparison.solidMidTh} />
-              <div className="rounded-[8px] border p-4 space-y-2" style={{ background: 'var(--bg-canvas)', borderColor: 'var(--eng-ai)' }}>
+              <div className="hw-deck p-4 space-y-2" style={{ borderColor: 'var(--eng-ai)' }}>
                 <div className="font-mono text-xs font-bold" style={{ color: 'var(--eng-ai)' }}>AI-Era Pitfall: {aiPitfall.titleTh}</div>
                 <p className="text-xs leading-relaxed" style={{ color: 'var(--ink-secondary)' }}>{aiPitfall.explanationTh}</p>
                 <ul className="list-disc pl-4 space-y-1 text-xs">
@@ -288,7 +295,7 @@ export default function RequestLifecycleStudio({
           )}
 
           {stepIdx === 6 && (
-            <section className="rounded-[8px] border p-4 space-y-3" style={{ background: 'var(--bg-canvas)', borderColor: 'var(--border-subtle)' }}>
+            <section className="hw-deck p-4 space-y-3">
               <div className="font-mono text-xs" style={{ color: 'var(--ink-secondary)' }}>บันทึกสถานะความคล่องของบทนี้</div>
               <div className="grid grid-cols-2 gap-2">
                 {STATUS_OPTIONS.map((opt) => (
@@ -324,9 +331,9 @@ export default function RequestLifecycleStudio({
         </div>
       }
       hud={[
-        { label: 'Browser Status', value: journey.browserErrorCode, tone: journey.failedAtIndex !== null ? 'fault' : 'hit' },
-        { label: 'Total Latency', value: `${journey.totalLatencyMs} ms`, tone: journey.totalLatencyMs > 1000 ? 'fault' : 'flow' },
-        { label: 'Active Hops', value: `${journey.stations.filter((s) => s.status !== 'skipped').length} / 7`, tone: 'warn' },
+        { label: 'Status', value: journey.browserErrorCode, tone: journey.failedAtIndex !== null ? 'fault' : 'hit' },
+        { label: 'Latency', value: `${journey.totalLatencyMs} ms`, tone: journey.totalLatencyMs > 1000 ? 'fault' : 'flow' },
+        { label: 'Stations', value: `${journey.stations.filter((s) => s.status !== 'skipped').length} / 7`, tone: 'warn' },
       ]}
       narratorCaption={`${focusedStation.label}: ${focusedStation.detailTh}`}
       statusLabel={journey.browserErrorCode}

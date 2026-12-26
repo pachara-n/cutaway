@@ -6,20 +6,22 @@
 @import "@fontsource/jetbrains-mono/400.css";
 @import "@fontsource/jetbrains-mono/600.css";
 
+/* Neutral Matte Carbon Graphite — Zero blue/navy tint (Concept 1 Reference) */
 :root,
 html[data-theme="dark"] {
-  --bg-canvas: #0c0f14;
-  --bg-surface: #131822;
-  --bg-elevated: #1a2130;
-  --border-subtle: #242e40;
-  --border-strong: #394863;
-  --ink-primary: #f3f6fc;
-  --ink-secondary: #99a6be;
-  --ink-muted: #66748e;
+  --bg-canvas: #0d0f12;
+  --bg-surface: #14161a;
+  --bg-elevated: #1b1e24;
+  --bg-recessed: #101216;
+  --border-subtle: #242830;
+  --border-strong: #363c47;
+  --ink-primary: #f2f4f7;
+  --ink-secondary: #9ca3af;
+  --ink-muted: #636b78;
 
   --brand-signal: #f97316;
   --brand-signal-hover: #fb923c;
-  --brand-ink: #0b0f17;
+  --brand-ink: #0c0e11;
 
   --eng-flow: #38bdf8;
   --eng-hit: #10b981;
@@ -27,32 +29,8 @@ html[data-theme="dark"] {
   --eng-fault: #f43f5e;
   --eng-ai: #a78bfa;
 
-  --grid-line: rgba(148, 163, 184, 0.08);
+  --grid-line: rgba(255, 255, 255, 0.045);
   color-scheme: dark;
-}
-
-html[data-theme="light"] {
-  --bg-canvas: #f5f6f8;
-  --bg-surface: #ffffff;
-  --bg-elevated: #eceff4;
-  --border-subtle: #dce1ea;
-  --border-strong: #b8c3d6;
-  --ink-primary: #11141b;
-  --ink-secondary: #4c566a;
-  --ink-muted: #748096;
-
-  --brand-signal: #ea580c;
-  --brand-signal-hover: #f97316;
-  --brand-ink: #ffffff;
-
-  --eng-flow: #0284c7;
-  --eng-hit: #059669;
-  --eng-warn: #d97706;
-  --eng-fault: #e11d48;
-  --eng-ai: #7c3aed;
-
-  --grid-line: rgba(15, 23, 42, 0.06);
-  color-scheme: light;
 }
 
 @layer base {
@@ -61,7 +39,7 @@ html[data-theme="light"] {
     background-color: var(--bg-canvas);
     color: var(--ink-primary);
     font-family: "IBM Plex Sans Thai Looped", system-ui, -apple-system, sans-serif;
-    line-height: 1.8;
+    line-height: 1.72;
   }
 
   h1,
@@ -85,38 +63,255 @@ html[data-theme="light"] {
   }
 }
 
-/* Blueprint drafting grid for right-hand Cutaway stage */
+/* Neutral Matte Graphite Blueprint Drafting Grid (zero blue haze) */
 .workbench-grid {
-  background-color: #0c0f14;
+  background-color: #0b0d10;
   background-image:
-    linear-gradient(to right, rgba(148, 163, 184, 0.07) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(148, 163, 184, 0.07) 1px, transparent 1px);
-  background-size: 32px 32px;
+    radial-gradient(ellipse 65% 58% at 54% 48%, rgba(255, 255, 255, 0.032), transparent 70%),
+    linear-gradient(to right, rgba(255, 255, 255, 0.038) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.038) 1px, transparent 1px),
+    linear-gradient(to right, rgba(255, 255, 255, 0.072) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.072) 1px, transparent 1px);
+  background-size: 100% 100%, 28px 28px, 28px 28px, 112px 112px, 112px 112px;
 }
 
-/* Tactile Hardware Switch (no fuzzy ghost-card drop shadows) */
-.tactile-switch {
-  background: var(--bg-elevated);
+/* Perimeter drafting caliper tick marks */
+.drafting-ruler-left {
+  position: absolute;
+  left: 0;
+  top: 18%;
+  bottom: 18%;
+  width: 6px;
+  background-image: linear-gradient(to bottom, rgba(255, 255, 255, 0.24) 1px, transparent 1px);
+  background-size: 6px 8px;
+}
+.drafting-ruler-right {
+  position: absolute;
+  right: 0;
+  top: 18%;
+  bottom: 18%;
+  width: 6px;
+  background-image: linear-gradient(to bottom, rgba(255, 255, 255, 0.24) 1px, transparent 1px);
+  background-size: 6px 8px;
+}
+.drafting-ruler-bottom {
+  position: absolute;
+  bottom: 0;
+  left: 26%;
+  right: 26%;
+  height: 6px;
+  background-image: linear-gradient(to right, rgba(255, 255, 255, 0.24) 1px, transparent 1px);
+  background-size: 8px 6px;
+}
+
+/* Sculpted matte graphite recessed deck */
+.hw-deck {
+  background: linear-gradient(180deg, #181a1f 0%, #131519 100%);
   border: 1px solid var(--border-subtle);
-  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.45);
-  transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.15s ease, background-color 0.15s ease;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.045);
+  border-radius: 10px;
+}
+
+/* Mouse-tracked Precision Hardware Exhibit Surface */
+.hw-exhibit {
+  position: relative;
+  background: linear-gradient(180deg, #17191e 0%, #121418 100%);
+  border: 1px solid #252930;
+  border-radius: 10px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.045);
+  transition: border-color 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.hw-exhibit::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.22s ease;
+  background: radial-gradient(
+    280px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(249, 115, 22, 0.1),
+    transparent 65%
+  );
+}
+.hw-exhibit:hover {
+  border-color: #3c424d;
+  transform: translateY(-2px);
+}
+.hw-exhibit:hover::before {
+  opacity: 1;
+}
+
+/* Precision Technical Index Row (for 12 Pillars Layer Matrix & Curriculum) */
+.hw-row {
+  position: relative;
+  background: #14161a;
+  border: 1px solid #22262d;
+  border-radius: 8px;
+  transition: background-color 0.16s ease, border-color 0.16s ease;
+}
+.hw-row:hover {
+  background: #191c22;
+  border-color: #383e49;
+}
+
+/* Tactile Hardware Switch */
+.tactile-switch {
+  background: #1b1e24;
+  border: 1px solid #2a2f38;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.045);
+  transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
 }
 .tactile-switch:hover {
-  border-color: var(--border-strong);
+  border-color: #414854;
 }
 .tactile-switch:active {
-  transform: translateY(2px);
+  transform: translateY(1.5px);
   box-shadow: none;
 }
 .tactile-switch[aria-pressed="true"],
 .tactile-switch-active {
-  background: var(--brand-signal);
-  border-color: var(--brand-signal);
-  color: var(--brand-ink) !important;
+  background: linear-gradient(180deg, #fb923c 0%, #f97316 100%);
+  border-color: #fdba74;
+  color: #0c0e11 !important;
   font-weight: 700;
+  box-shadow: 0 0 14px rgba(249, 115, 22, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.35);
 }
 
-/* CSS-Driven Cram Mode (zero JS layout animation, zero CLS) */
+/* Hardware Radio-LED Switch (Teenage Engineering matte graphite) */
+.hw-radio {
+  background: linear-gradient(180deg, #1d2026 0%, #15181d 100%);
+  border: 1px solid #2c313b;
+  box-shadow: 0 2px 0 #08090c, inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  transition: all 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.hw-radio:hover {
+  border-color: #434a57;
+}
+.hw-radio:active {
+  transform: translateY(1.5px);
+  box-shadow: none;
+}
+.hw-radio[aria-pressed="true"] {
+  background: linear-gradient(180deg, #fb923c 0%, #f97316 100%);
+  border-color: #fdba74;
+  color: #0c0e11 !important;
+  box-shadow: 0 0 18px rgba(249, 115, 22, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.42);
+}
+
+/* Machined Hardware Action Button (Run Query) */
+.hw-action-btn {
+  background: linear-gradient(180deg, #fb923c 0%, #ea580c 100%);
+  border: 1px solid #fdba74;
+  color: #ffffff;
+  box-shadow: 0 3px 0 #7c2d12, 0 0 20px rgba(249, 115, 22, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), filter 0.15s ease;
+}
+.hw-action-btn:hover {
+  filter: brightness(1.07);
+}
+.hw-action-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #7c2d12;
+}
+
+/* Machined Fader Slider with neutral ruler ticks */
+.hw-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: #0d0f12;
+  border: 1px solid #2b303a;
+  outline: none;
+  cursor: pointer;
+}
+.hw-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 22px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #f4f5f7 0%, #bfc5ce 52%, #8c939f 100%);
+  border: 1px solid #484f5c;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.7), inset 0 1px 0 #ffffff;
+  cursor: ew-resize;
+}
+.hw-slider::-moz-range-thumb {
+  width: 12px;
+  height: 22px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #f4f5f7 0%, #bfc5ce 52%, #8c939f 100%);
+  border: 1px solid #484f5c;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
+  cursor: ew-resize;
+}
+
+.hw-slider-ticks {
+  height: 6px;
+  margin-top: 5px;
+  background-image: linear-gradient(to right, rgba(255, 255, 255, 0.22) 1px, transparent 1px);
+  background-size: 7.5% 100%;
+}
+
+/* Cram Mode Sliding Pill Toggle */
+.cram-pill {
+  background: #1b1e24;
+  border: 1px solid #2f3540;
+  transition: border-color 0.15s ease;
+}
+.cram-pill .cram-track {
+  background: #2b303b;
+  transition: background-color 0.18s ease;
+}
+.cram-pill .cram-knob {
+  transform: translateX(0);
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.cram-pill[aria-pressed="true"] {
+  border-color: var(--brand-signal);
+}
+.cram-pill[aria-pressed="true"] .cram-track {
+  background: var(--brand-signal);
+}
+.cram-pill[aria-pressed="true"] .cram-knob {
+  transform: translateX(14px);
+}
+
+/* Precision Hardware Mechanical Motion */
+@keyframes hw-pulse-flow {
+  0% { stroke-dashoffset: 32; }
+  100% { stroke-dashoffset: 0; }
+}
+@keyframes hw-led-breathe {
+  0%, 100% { opacity: 0.75; }
+  50% { opacity: 1; }
+}
+@keyframes hw-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.anim-signal-flow {
+  stroke-dasharray: 6 10;
+  animation: hw-pulse-flow 1.4s linear infinite;
+}
+.anim-led-breathe {
+  animation: hw-led-breathe 2.4s ease-in-out infinite;
+}
+.anim-hw-reveal {
+  animation: hw-reveal 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* CSS-Driven Cram Mode */
 html[data-cram="true"] [data-view="studio"] {
   display: none !important;
 }
@@ -126,7 +321,17 @@ html:not([data-cram]) [data-view="cram"] {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tactile-switch {
+  .tactile-switch,
+  .hw-radio,
+  .hw-action-btn,
+  .hw-exhibit,
+  .hw-row,
+  .cram-pill .cram-knob {
     transition: none;
+  }
+  .anim-signal-flow,
+  .anim-led-breathe,
+  .anim-hw-reveal {
+    animation: none;
   }
 }

@@ -56,10 +56,10 @@ interviewPhrasing:
   en: "Before adding an index, I inspect the real execution plan with EXPLAIN ANALYZE. Most databases back indexes with a wide, shallow B+Tree (3–4 hops) whose leaves form a linked list for range scans. For composite indexes, I follow the left-prefix rule and weigh ESR versus ERS based on selectivity and LIMIT—ESR avoids expensive sorts on wide ranges with LIMIT, while ERS wins when the range is very narrow. Finally, I consider covering indexes to cut heap fetches while balancing write amplification and RAM working set."
 studioSteps:
   - id: step-1-full-scan
-    eyebrowTh: "01 · THE BOTTLENECK"
-    headingTh: "ทำไมไม่มี Index แล้วคิวรีถึงช้าลงเป็นเส้นตรง"
-    bodyTh: "เมื่อตาราง orders โตถึง 100,000 แถวและไม่มี Index ฐานข้อมูลไม่มีทางลัดเลย ต้องไล่เปิดทุกบล็อกบนจานดิสก์ตั้งแต่หน้าแรกจนหน้าสุดท้าย (Seq Scan) ยิ่งข้อมูลโตเวลาก็พุ่งตามทันที"
-    predictPromptTh: "ลองสังเกตจานดิสก์สีแดงทางขวา ดูตัวเลข Leaf Rows และ Latency ตอนยังไม่มี Index"
+    eyebrowTh: "CONCEPT · THE INDEX TRAVERSAL"
+    headingTh: "ผ่าโหนดแก้ว B+Tree ที่ย่อแสนแถวเหลือ 3 ก้าว"
+    bodyTh: "แทนที่จะไล่เปิดทุกบล็อกบนจานดิสก์ ฐานข้อมูลโดดลงต้นไม้ B+Tree แค่ 3 ชั้นไปยังโหนดใบที่เรียงรอไว้แล้ว ลองสลับระหว่าง ESR Index กับ No Index เพื่อเทียบจำนวนแถวที่อ่านจริง"
+    predictPromptTh: "ลองสลับไป No Index แล้วเทียบกับ ESR Index ดูตัวเลข Rows และ Latency มุมซ้ายล่าง"
     stagePreset: overview
   - id: step-2-btree
     eyebrowTh: "02 · B+TREE MECHANICS"
