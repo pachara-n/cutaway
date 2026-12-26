@@ -1,0 +1,8 @@
+id: p08
+slug: debugging-observability
+order: 8
+layer: production
+titleTh: การไล่บั๊ก Observability และวิธีคิด Production
+titleEn: Debugging, Observability & Production Mindset
+taglineTh: สืบหาต้นตอปัญหาแบบเป็นระบบ อ่าน Stack Trace, Waterfall, Metrics และรับมือ Incident ให้ทันเวลา
+accentRole: fault

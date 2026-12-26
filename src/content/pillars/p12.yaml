@@ -1,0 +1,8 @@
+id: p12
+slug: agentic-ai-era
+order: 12
+layer: delivery-ai
+titleTh: วิศวกรรมซอฟต์แวร์ในยุค Agentic AI
+titleEn: Software Engineering in the Agentic AI Era
+taglineTh: ผ่า Tokens, Prefix/KV Cache, Agent Loop/MCP, จุดตายโค้ด AI และรั้ว Deterministic Guardrails
+accentRole: ai

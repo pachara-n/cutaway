@@ -1,0 +1,8 @@
+id: p06
+slug: databases-storage
+order: 6
+layer: web-storage
+titleTh: ฐานข้อมูลและกลไกเก็บข้อมูล
+titleEn: Databases & Storage Engine Internals
+taglineTh: ผ่าโครงสร้าง B+Tree, กฎ ESR vs ERS, Query Planner, MVCC และ Connection Pool ให้เห็นภาพจริง
+accentRole: hit

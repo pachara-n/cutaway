@@ -1,0 +1,8 @@
+id: p07
+slug: backend-scaling
+order: 7
+layer: production
+titleTh: สถาปัตยกรรมหลังบ้าน Cache และ Scaling
+titleEn: Backend Architecture, Caching & Scaling
+taglineTh: ออกแบบ API ที่ทนมือ, ระบบ Auth/JWT, Caching, Message Queue และ Stateless Scaling
+accentRole: hit

@@ -1,0 +1,8 @@
+id: p10
+slug: security
+order: 10
+layer: production
+titleTh: ความปลอดภัยพื้นฐานสำหรับวิศวกรซอฟต์แวร์
+titleEn: Security Fundamentals
+taglineTh: แยก Encoding/Hashing/Encryption ให้ขาด และปิดช่องโหว่ Injection, XSS/CSRF และ IDOR ให้ถูกชั้น
+accentRole: fault

@@ -1,0 +1,8 @@
+id: p09
+slug: design-testing-craft
+order: 9
+layer: production
+titleTh: ออกแบบซอฟต์แวร์ การเทส และงานคราฟต์
+titleEn: Software Design, Testing & Engineering Craft
+taglineTh: วางขอบเขตโมดูล State Machine ความทนทานเมื่อปลายทางล่ม และกลยุทธ์เทสที่จับบั๊กได้จริง
+accentRole: warn

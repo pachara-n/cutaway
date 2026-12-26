@@ -1,0 +1,8 @@
+id: p02
+slug: data-structures
+order: 2
+layer: foundations
+titleTh: โครงสร้างข้อมูลและความซับซ้อนในงานจริง
+titleEn: Practical Data Structures & Complexity
+taglineTh: เข้าใจเครื่องยนต์จริงเบื้องหลัง Big-O, Cache Locality, Hash Table และ B+Tree/Trie
+accentRole: flow
