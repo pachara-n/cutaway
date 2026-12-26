@@ -10,6 +10,7 @@
     "typecheck": "astro check && tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:e2e": "playwright test",
     "verify:graph": "tsx scripts/verify-graph.ts",
     "check": "npm run typecheck && npm run verify:graph && npm run test"
   },
@@ -31,12 +32,13 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.4",
+    "@playwright/test": "^1.66.1",
+    "@types/js-yaml": "^4.0.9",
     "@types/node": "^22.0.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "@types/three": "^0.174.0",
     "js-yaml": "^4.1.0",
-    "@types/js-yaml": "^4.0.9",
     "tsx": "^4.19.0",
     "typescript": "^5.8.0",
     "vitest": "^3.0.0"

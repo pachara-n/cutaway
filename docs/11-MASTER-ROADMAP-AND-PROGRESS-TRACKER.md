@@ -55,7 +55,7 @@
 | 01 | `p01-memory-stack-heap` | `v1` | P2 | Stack กับ Heap ต่างกันยังไง และหน่วยความจำทำงานยังไง | Stack vs Heap | ⬜ Blueprint |
 | 02 | `p01-data-representation-utf8-floats` | `v1` | P2 | ทำไม 0.1 + 0.2 !== 0.3, UTF-8 ภาษาไทย และ 64-bit ID | Floats, UTF-8 & IDs | ⬜ Blueprint |
 | 03 | `p01-process-vs-thread` | `v1` | P2 | Process กับ Thread ต่างกันตรงไหน และ OS สลับงานยังไง | Process vs Thread | ⬜ Blueprint |
-| 04 | `p01-concurrency-race-conditions` | `v1` | P1 ★ | Concurrency และ Race Condition เมื่อหลายงานแย่งแก้ข้อมูล | Concurrency & Races | ⬜ Blueprint |
+| 04 | `p01-concurrency-race-conditions` | `v1` | P1 ★ | Concurrency และ Race Condition เมื่อหลายงานแย่งแก้ข้อมูล | Concurrency & Races | ✅ Published |
 | 05 | `p01-event-loop-vs-thread-pool` | `v1` | P2 | Event Loop กับ Thread Pool รับ Request เยอะๆ ต่างกันยังไง | Event Loop vs Pool | ⬜ Blueprint |
 | 06 | `p01-garbage-collection` | `v2` | P5 | Garbage Collection เก็บขยะยังไง และทำไมยัง Leak ได้ | Garbage Collection | ⬜ Blueprint |
 | 07 | `p01-locks-mutex-deadlock` | `v2` | P5 | Lock, Mutex และ Deadlock ในระดับ Thread ป้องกันยังไง | Locks & Deadlocks | ⬜ Blueprint |
@@ -87,7 +87,7 @@
 ### Pillar 04 — Networking & The Web End-to-End (`networking-web` · 7 บท: 5 v1 / 2 v2)
 | # | Slug | Tier | Phase | titleTh | shortTitleTh | สถานะ |
 |---:|---|---|---|---|---|---|
-| 24 | `p04-request-lifecycle-e2e` | `v1` | P1 ★ | พิมพ์ URL แล้วกด Enter เกิดอะไรขึ้นตั้งแต่ต้นจนหน้าเว็บขึ้น | URL to Pixels Flow | ⬜ Blueprint |
+| 24 | `p04-request-lifecycle-e2e` | `v1` | P1 ★ | พิมพ์ URL แล้วกด Enter เกิดอะไรขึ้นตั้งแต่ต้นจนหน้าเว็บขึ้น | URL to Pixels Flow | ✅ Published |
 | 25 | `p04-tcp-vs-udp` | `v1` | P2 | TCP 3-Way Handshake, Retransmission กับ UDP: ชัวร์ vs ไว | TCP vs UDP | ⬜ Blueprint |
 | 26 | `p04-tls-https-handshake` | `v1` | P2 | HTTPS & TLS 1.3: คุยแบบเข้ารหัสได้ยังไงทั้งที่ไม่เคยเจอกัน | HTTPS & TLS 1.3 | ⬜ Blueprint |
 | 27 | `p04-http-evolution` | `v1` | P3 | HTTP/1.1 → HTTP/2 → HTTP/3: แก้คอขวด Head-of-Line ยังไง | HTTP/1.1 to HTTP/3 | ⬜ Blueprint |
@@ -110,7 +110,7 @@
 |---:|---|---|---|---|---|---|
 | 37 | `p06-db-paradigms-storage` | `v1` | P2 | Relational, Document, Key-Value และ Columnar เลือกยังไง | DB Paradigms | ⬜ Blueprint |
 | 38 | `p06-sql-semantics-joins-windows` | `v1` | P3 | SQL Query Semantics: ลำดับรัน, กับดัก JOIN/NULL และ Windows | SQL Joins & Windows | ⬜ Blueprint |
-| 39 | `p06-indexing-deep-dive` | `v1` | P1 ★ | Database Indexing: B+Tree, Compound ESR vs ERS และ Trade-off | Indexing & B+Tree | ⬜ Blueprint |
+| 39 | `p06-indexing-deep-dive` | `v1` | P1 ★ | Database Indexing: B+Tree, Compound ESR vs ERS และ Trade-off | Indexing & B+Tree | ✅ Published |
 | 40 | `p06-query-plans-explain` | `v1` | P3 | อ่าน Query Plan (EXPLAIN) ให้เป็น: จับ Full Scan และ Sort | Reading EXPLAIN | ⬜ Blueprint |
 | 41 | `p06-acid-isolation-levels` | `v1` | P3 | ACID, MVCC และ Isolation Levels: ป้องกันข้อมูลเพี้ยน | ACID & Isolation | ⬜ Blueprint |
 | 42 | `p06-n-plus-one-and-pooling` | `v1` | P3 | N+1 Query และ Connection Pooling: สองคอขวดยอดฮิตฝั่ง DB | N+1 & Conn Pooling | ⬜ Blueprint |
