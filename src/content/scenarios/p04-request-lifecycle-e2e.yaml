@@ -1,0 +1,77 @@
+lessonSlug: p04-request-lifecycle-e2e
+mode: production-incident
+titleTh: เว็บขึ้นหน้า Error หลัง Deploy ใหม่ใน 10 วินาทีแรกต้องแยกชั้นยังไง
+briefingTh: ลูกค้าแจ้งว่าเปิดเว็บแล้วขึ้น Error หลังทีมเพิ่งปรับตั้งค่าโดเมนและปล่อย Release ใหม่ คุณต้องแยกให้ออกทันทีว่าพังที่ DNS, TLS, Edge Proxy หรือ Database
+startNodeId: n1
+nodes:
+  - id: n1
+    contextTh: หน้าจอผู้ใช้กลุ่มหนึ่งขึ้น ERR_NAME_NOT_RESOLVED อีกกลุ่มขึ้น 502 Bad Gateway คุณจะสรุปชั้นปัญหาของ 502 ยังไง
+    evidenceSnippet: "HTTP/2 502 Bad Gateway | server: nginx/1.25 | x-request-id: req_71a2"
+    options:
+      - id: n1_upstream
+        labelTh: ชี้เป้าไปที่รอยต่อระหว่าง Edge Proxy กับ App Server (DNS/TLS ผ่านแล้ว แต่ Upstream Process ไม่ตอบหรือพอร์ตปิด)
+        outcomeQuality: optimal
+        consequenceTh: แม่นมาก! เพราะเห็น Response Header จาก Nginx แล้ว แปลว่า DNS, TCP และ TLS จบเรียบร้อย เหลือแค่ตรวจ App Process / Health Check
+        telemetryDelta:
+          - metric: Triage Time
+            value: "-80%"
+            tone: hit
+        nextNodeId: n2
+      - id: n1_dns
+        labelTh: รีบแก้ DNS Record และสั่งล้าง Cache DNS ของโดเมนทันที
+        outcomeQuality: pitfall
+        consequenceTh: เสียเวลาและเสี่ยงทำเว็บล่มซ้ำ เพราะ 502 มาจาก Proxy ปลายทางแล้ว แปลว่า DNS หา IP เจอตั้งแต่แรก
+        telemetryDelta:
+          - metric: Downtime
+            value: "+15m"
+            tone: fault
+        nextNodeId: null
+        endingType: dead_end
+  - id: n2
+    contextTh: ปลุก App Server กลับมาได้แล้ว แต่หน้าคำสั่งซื้อหมุนค้าง 30 วินาทีแล้วเด้ง 504 Gateway Timeout คุณจะเช็กจุดไหนต่อ
+    evidenceSnippet: "nginx: upstream timed out (110: Connection timed out) while reading response header from upstream"
+    options:
+      - id: n2_db
+        labelTh: ตรวจ Slow Query / DB Connection Pool และ Timeout ฝั่ง App ที่ต่อออกไปฐานข้อมูลหรือ 3rd-Party
+        outcomeQuality: optimal
+        consequenceTh: "จับตัวการเจอทันที: คำสั่งคิวรีหนึ่งติด Lock บน Database นานกว่า 30 วินาทีจน Proxy ตัดสายออกก่อน"
+        telemetryDelta:
+          - metric: Root Cause Found
+            value: "DB Lock"
+            tone: hit
+        nextNodeId: n3
+      - id: n2_tls
+        labelTh: ออก SSL/TLS Certificate ใบใหม่เพราะคิดว่าการเข้ารหัสค้าง
+        outcomeQuality: suboptimal
+        consequenceTh: ไม่ตรงจุด เพราะ Proxy ส่งคำขอเข้า App Server ไปแล้ว (504 เกิดช่วงรอ Upstream ตอบกลับ ไม่ใช่ช่วง TLS Handshake)
+        telemetryDelta:
+          - metric: Wasted Effort
+            value: "+10m"
+            tone: warn
+        nextNodeId: n3
+  - id: n3
+    contextTh: หลังแก้ Lock และเว็บกลับมา 200 OK แล้ว ทีมถามว่าควรใส่ Cache ตรงสถานีไหนบ้างเพื่อลดโหลดซ้ำซ้อน
+    options:
+      - id: n3_layers
+        labelTh: "วาง Cache แยกตามธรรมชาติข้อมูล: ไฟล์ Static ไว้ที่ Browser/CDN Edge ด้วย Content Hash และข้อมูลร้อนฝั่งหลังบ้านไว้ที่ Redis App Cache"
+        outcomeQuality: optimal
+        consequenceTh: ลดทั้งระยะทาง Latency ข้ามทวีปและลดโหลดยิงทะลุถึง Database โดยไม่เกิดข้อมูลส่วนบุคคลรั่วข้ามผู้ใช้บน CDN
+        telemetryDelta:
+          - metric: P95 Latency
+            value: "-68%"
+            tone: hit
+        nextNodeId: null
+        endingType: resolved
+      - id: n3_cdn_all
+        labelTh: เปิด CDN Edge Cache ทับทุก API Endpoint รวมถึง /api/me เพื่อลดโหลดให้สุด
+        outcomeQuality: pitfall
+        consequenceTh: ข้อมูลส่วนตัวของลูกค้ารายหนึ่งถูกแคชบน CDN แล้วแจกให้ลูกค้ารายอื่นเห็นแทน เกิด Incident ด้านความปลอดภัยทันที
+        telemetryDelta:
+          - metric: Data Leak Risk
+            value: "CRITICAL"
+            tone: fault
+        nextNodeId: null
+        endingType: dead_end
+debrief:
+  optimalPathSummaryTh: แยกชั้นปัญหาจาก Error Code (NXDOMAIN → DNS, CERT → TLS, 502 → App Upstream ตาย, 504 → Upstream/DB ช้าเกินเวลา) แล้ววาง Cache ให้ตรงชั้นและตรงประเภทข้อมูล
+  keyLessonTh: Error Code แต่ละตัวคือป้ายบอกสถานีว่าแพ็กเก็ตหยุดลงตรงด่านไหน ไม่ต้องเดาสุ่มทุกชั้นพร้อมกัน

@@ -3,7 +3,8 @@ pillarId: p04
 orderInPillar: 1
 tier: v1
 phase: 1
-publishStatus: planned
+publishStatus: published
+estimatedMinutes: 15
 titleTh: "พิมพ์ URL แล้วกด Enter เกิดอะไรขึ้นตั้งแต่ต้นจนหน้าเว็บขึ้น"
 shortTitleTh: "URL to Pixels Flow"
 titleEn: "End-to-End Request Lifecycle (URL to Pixels)"
@@ -14,4 +15,94 @@ stageEngine: webgl-3d
 prerequisites: []
 relatedLessons: [p05-browser-rendering-pipeline, p08-systematic-bug-triage, p08-reading-stack-traces-waterfalls]
 tracks: [web-e2e, interview-core]
+interviewTrap:
+  questionTh: "พิมพ์ URL เว็บแล้วกด Enter เกิดอะไรขึ้นบ้างตั้งแต่ต้นจนหน้าเว็บแสดงผล?"
+  shallowAnswerTh: "เบราว์เซอร์ส่ง Request ไปที่เซิร์ฟเวอร์ แล้วเซิร์ฟเวอร์ส่ง HTML กลับมาให้เบราว์เซอร์แสดงผล"
+  whyItFailsTh: "ข้ามชั้นสำคัญทั้งหมด ทั้ง DNS Resolution, TCP 3-Way Handshake, TLS 1.3, Reverse Proxy/CDN, App/DB และ Browser Rendering Pipeline"
+cramSummaryBullets:
+  - "Request วิ่งผ่าน 7 สถานีหลัก: DNS (หา IP) → TCP 3-Way (เปิดท่อ 1-RTT) → TLS 1.3 ECDHE (ยืนยันตัวตน+กุญแจ 1-RTT) → Edge/Reverse Proxy → App Server → Database → Browser Render"
+  - "แยกชั้นพังจาก Error Code ได้ใน 10 วินาที: ERR_NAME_NOT_RESOLVED (DNS), ERR_CERT_DATE_INVALID (TLS), 502 Bad Gateway (Proxy ต่อ App ไม่ได้), 504 Timeout (App/DB ช้าเกินเวลา)"
+  - "Cache ซ่อนอยู่หลายชั้นตลอดทาง: Browser Cache, OS/Recursive DNS Cache, CDN Edge Cache และ App/Redis Cache"
+  - "วิธีตอบสัมภาษณ์ให้เฉียบ: ปูภาพรวม 7 สถานีให้จบใน 45 วินาทีก่อน แล้วค่อยเปิดช่องให้คนสัมภาษณ์เลือกว่าอยากเจาะลึกสถานีไหน"
+aiEraPitfall:
+  titleTh: "AI แก้โค้ด Endpoint ได้ไว แต่เวลา Deploy จริงพังข้ามชั้น DNS/TLS/Proxy มักเดาผิดชั้น"
+  explanationTh: "เวลาเจอ 502 หรือ SSL Error หลัง Deploy ถ้าโยนอาการลอยๆ ให้ AI โดยไม่ระบุว่าพังที่ด่านไหน AI มักไปแก้โค้ด Application แทนที่จะเช็ก Port Binding, Health Check หรือ Reverse Proxy Config"
+  reviewChecklistTh:
+    - "แยกจาก HTTP Status หรือ Browser Error Code ให้ขาดก่อนว่าคำขอไปถึงเซิร์ฟเวอร์หรือยัง"
+    - "เช็กว่าการตั้งค่า Proxy ส่งต่อ X-Forwarded-For / X-Forwarded-Proto ครบและไม่แคช Endpoint ส่วนบุคคลบน CDN"
+rubricCheckpoints:
+  - id: seven-stations
+    labelTh: "ไล่ลำดับ 7 สถานีหลักได้ครบไม่ข้ามขั้น"
+    detailTh: "ไล่ตั้งแต่เช็ก Cache/DNS → TCP 3-Way → TLS 1.3 → HTTP ผ่าน Edge/Proxy → App Server → Database → Browser DOM/CSSOM/Paint"
+  - id: error-isolation
+    labelTh: "จับคู่อาการ Error กับสถานีที่พังได้แม่นยำ"
+    detailTh: "แยก ERR_NAME_NOT_RESOLVED (DNS), ERR_CERT_* (TLS), 502 (Upstream ตาย) และ 504 (Upstream/DB ช้าเกิน Timeout) ได้ทันที"
+  - id: cache-layers
+    labelTh: "ระบุจุดที่มี Cache ซ่อนอยู่ตลอดเส้นทางได้"
+    detailTh: "บอกได้ว่ามี Browser Cache, DNS TTL Cache, CDN Edge และ Application/Redis Cache ช่วยลดรอบวิ่งข้ามเน็ต"
+  - id: top-down-story
+    labelTh: "เล่าแบบ Top-Down ภาพรวมก่อนแล้วค่อยเจาะลึกได้"
+    detailTh: "สรุปเส้นทางทั้ง 7 สถานีกระชับก่อน ไม่หลงจมรายละเอียดแพ็กเก็ตตั้งแต่ 10 วินาทีแรก"
+answerComparison:
+  juniorTh: "พอพิมพ์ URL เบราว์เซอร์จะแปลงชื่อเป็น IP แล้วยิง HTTP GET ไปที่เซิร์ฟเวอร์ เซิร์ฟเวอร์ก็ดึงข้อมูลจาก Database แล้วส่ง HTML กลับมาวาดหน้าจอ"
+  solidMidTh: "คำขอจะวิ่งผ่าน 7 ด่าน: เริ่มจากเช็ก Browser/OS Cache และถาม DNS หา IP, จับมือ TCP 3-Way (1-RTT), คุย TLS 1.3 ตรวจใบรับรอง CA และแลกกุญแจแบบ ECDHE (อีก 1-RTT), ส่ง HTTP Request ผ่าน CDN/Reverse Proxy เข้า App Server เพื่อคุย Cache/Database แล้วส่ง Response กลับมาให้เบราว์เซอร์สร้าง DOM/CSSOM และวาดพิกเซล ซึ่งแต่ละด่านทิ้งลายเซ็น Error ต่างกันชัด เช่น NXDOMAIN ที่ DNS, 502 ที่รอยต่อ Proxy-App และ 504 เมื่อ DB หรือ Upstream ค้าง"
+interviewPhrasing:
+  th: "การเปิดเว็บหนึ่งครั้งวิ่งผ่าน 7 สถานีหลัก เริ่มจากเบราว์เซอร์เช็กแคชและถาม DNS เพื่อหา IP ปลายทาง จากนั้นเปิดท่อ TCP ด้วย 3-Way Handshake และเข้ารหัสด้วย TLS 1.3 (ตรวจ Certificate ผ่าน CA และแลก Session Key ด้วย ECDHE) พอท่อพร้อมจึงส่ง HTTP Request ผ่าน CDN หรือ Reverse Proxy เข้า App Server ไปดึงข้อมูลจาก Cache หรือ Database แล้วส่ง HTML/JSON กลับมาให้เบราว์เซอร์แกะ DOM, CSSOM และวาดพิกเซลบนจอ จุดสำคัญในงานจริงคือ Error แต่ละแบบชี้สถานีที่พังได้ทันที เช่น 502 แปลว่า Proxy ต่อ App ไม่ได้ ส่วน 504 แปลว่าปลายทางตอบช้าเกิน Timeout"
+  en: "Loading a URL is a 7-stage relay: first the browser checks local caches and resolves the IP via DNS, opens a TCP connection via the 3-way handshake, and negotiates TLS 1.3 with CA verification and ECDHE key exchange. Over that encrypted channel, it sends an HTTP request through a CDN or reverse proxy to the app server, which queries cache or the database and returns HTML or JSON for the browser to parse into DOM/CSSOM and paint pixels. In production, each stage leaves a clear failure signature—like NXDOMAIN at DNS, 502 between proxy and app, or 504 on upstream timeout."
+studioSteps:
+  - id: step-1-relay
+    eyebrowTh: "01 · THE 7-STATION RELAY"
+    headingTh: "ภาพรวม 7 สถานีตั้งแต่พิมพ์ URL จนพิกเซลขึ้นจอ"
+    bodyTh: "การโหลดเว็บ 1 ครั้งไม่ใช่แค่ยิงตรงไปเซิร์ฟเวอร์ แต่คือการส่งไม้ต่อข้าม 7 โมดูลฮาร์ดแวร์และโปรโตคอล ลองหมุนเวที 3 มิติทางขวาและคลิกแต่ละสถานีดูเวลาและหน้าที่ของมัน"
+    predictPromptTh: "สังเกตลำดับ 1→7 บนเวที 3 มิติ และดูเวลา Latency รวมของรอบปกติ (200 OK)"
+    stagePreset: overview
+  - id: step-2-dns-tcp-tls
+    eyebrowTh: "02 · CONNECTION SETUP"
+    headingTh: "ด่านแรก 3 สถานี: DNS หา IP, TCP จับมือ, TLS 1.3 เข้ารหัส"
+    bodyTh: "ก่อนส่ง HTTP บรรทัดแรก เบราว์เซอร์ต้องรู้ IP จาก DNS ก่อน แล้วเปิดท่อ TCP (1-RTT) ต่อด้วย TLS 1.3 ตรวจใบรับรองและแลกกุญแจชั่วคราวแบบ ECDHE (อีก 1-RTT) รวมเป็นต้นทุนตั้งต้นของ Connection ใหม่"
+    predictPromptTh: "ลองคลิกสถานี DNS, TCP และ TLS 1.3 ทางซ้ายเพื่อซูมกล้อง 3 มิติไปดูแต่ละโมดูล"
+    stagePreset: dns_tcp_tls
+  - id: step-3-edge-app-db
+    eyebrowTh: "03 · SERVER PIPELINE"
+    headingTh: "ด่านหลังบ้าน: Edge Proxy, App Server, Database และ Render"
+    bodyTh: "Reverse Proxy รับงาน TLS Termination และส่งต่อเข้า App Server ซึ่งตรวจสิทธิ์และดึงข้อมูลจาก Cache หรือ Database ก่อนคืน Response ให้เบราว์เซอร์สร้าง DOM/CSSOM และวาดเฟรม"
+    predictPromptTh: "คลิกสถานี 4, 5, 6 และ 7 เพื่อไล่ดูเวลาตั้งแต่ Proxy จนถึง Browser Render"
+    stagePreset: edge_app_db
+  - id: step-4-faults
+    eyebrowTh: "04 · 4 FAULT INJECTORS"
+    headingTh: "แกล้งทำพังทีละสถานีเพื่อจำลายเซ็น Error ขึ้นใจ"
+    bodyTh: "พอกดปุ่ม Fault Injector แต่ละตัว แพ็กเก็ตแสงจะหยุดตรงสถานีที่พังและสถานีถัดไปทั้งหมดจะกลายเป็น SKIP ทันที ทำให้เราแยก ERR_NAME_NOT_RESOLVED, CERT, 502 และ 504 ออกได้ในเสี้ยววินาที"
+    predictPromptTh: "ลองกดสลับทั้ง 4 Fault Injectors ดูตำแหน่งไฟแดงบนเวที 3 มิติและโค้ด Error ที่ Browser ได้รับ"
+    stagePreset: fault_injectors
+  - id: step-5-scenario
+    eyebrowTh: "05 · INCIDENT TRIAGE"
+    headingTh: "ซ้อมแยกชั้นปัญหาจาก Error จริงหลัง Deploy"
+    bodyTh: "ลองตัดสินใจแก้เหตุจริง 3 เทิร์นต่อเนื่อง ตั้งแต่แยก 502, ไล่หาต้นตอ 504 ไปจนถึงวางชั้น Cache โดยไม่ทำข้อมูลรั่ว"
+    stagePreset: scenario
+  - id: step-6-rubric
+    eyebrowTh: "06 · INTERVIEW CHECKLIST"
+    headingTh: "เช็กความเข้าใจ 4 ข้อและซ้อมเล่าแบบ Top-Down"
+    bodyTh: "ติ๊กเช็กประเด็นหลัก เทียบคำตอบผิวๆ กับคำตอบที่ไล่ครบ 7 สถานี และลองอ่านบทพูดสัมภาษณ์ทั้งไทยและอังกฤษ"
+    stagePreset: rubric
+  - id: step-7-mastery
+    eyebrowTh: "07 · MASTERY & NEXT"
+    headingTh: "บันทึกสถานะความคล่องและไปต่อบท Concurrency"
+    bodyTh: "เลือกสถานะความมั่นใจของบทนี้ หรือลองกดเปิด Cram Mode ด้านบนเพื่อดูสรุป 30 วินาที"
+    stagePreset: mastery
+scenarioId: p04-request-lifecycle-e2e
 ---
+
+import RequestLifecycleStudio from '../../../labs/p04-request-lifecycle-e2e/RequestLifecycleStudio.tsx';
+import { loadScenario } from '../../../lib/loadScenario';
+
+<RequestLifecycleStudio
+  client:visible
+  slug="p04-request-lifecycle-e2e"
+  steps={frontmatter.studioSteps}
+  scenario={loadScenario('p04-request-lifecycle-e2e')}
+  rubrics={frontmatter.rubricCheckpoints}
+  comparison={frontmatter.answerComparison}
+  phrasing={frontmatter.interviewPhrasing}
+  aiPitfall={frontmatter.aiEraPitfall}
+  nextLesson={{ slug: 'p01-concurrency-race-conditions', labelTh: 'Concurrency & Races (2D)' }}
+/>
