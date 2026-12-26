@@ -1,0 +1,255 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import HardwareTag from '../../components/ui/HardwareTag.astro';
+import { LEARNING_TRACKS } from '../../data/tracks';
+
+const pillars = (await getCollection('pillars')).sort((a, b) => a.data.order - b.data.order);
+const lessons = await getCollection('lessons');
+
+const lessonsByPillar = new Map<string, typeof lessons>();
+for (const lesson of lessons) {
+  const list = lessonsByPillar.get(lesson.data.pillarId) ?? [];
+  list.push(lesson);
+  lessonsByPillar.set(lesson.data.pillarId, list);
+}
+for (const [, list] of lessonsByPillar) {
+  list.sort((a, b) => a.data.orderInPillar - b.data.orderInPillar);
+}
+---
+<BaseLayout title="หลักสูตรทั้งหมด (v1 Core)">
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-10 space-y-8">
+    <header class="space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <HardwareTag pillarNumber="50" label="v1 Core Curriculum · 12 Pillars" accentRole="hit" />
+        <span data-visible-count class="font-mono text-xs" style="color: var(--ink-secondary);">
+          แสดง {lessons.length} / {lessons.length} บท
+        </span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-bold">หลักสูตรวิศวกรรมซอฟต์แวร์ v1 Core</h1>
+      <p class="text-sm max-w-3xl" style="color: var(--ink-secondary);">
+        กรองตามเส้นทางการเรียน (Guided Tracks) หรือสถานะความคล่องของคุณ เพื่อวางแผนเก็บพื้นฐานทีละบท
+      </p>
+    </header>
+
+    <!-- Filter Controls (Vanilla JS) -->
+    <section
+      class="rounded-[8px] border p-4 space-y-3"
+      style="background: var(--bg-surface); border-color: var(--border-subtle);"
+      aria-label="ตัวกรองหลักสูตร"
+    >
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="font-mono text-xs mr-1" style="color: var(--ink-muted);">สายการเรียน:</span>
+        <button
+          type="button"
+          data-track-filter="all"
+          aria-pressed="true"
+          class="tactile-switch px-3 py-1 rounded-[6px] text-xs cursor-pointer"
+          style="color: var(--ink-primary);"
+        >
+          ทั้งหมด
+        </button>
+        {LEARNING_TRACKS.map((track) => (
+          <button
+            type="button"
+            data-track-filter={track.id}
+            aria-pressed="false"
+            class="tactile-switch px-3 py-1 rounded-[6px] text-xs cursor-pointer"
+            style="color: var(--ink-primary);"
+            title={track.taglineTh}
+          >
+            {track.titleTh}
+          </button>
+        ))}
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 pt-2 border-t" style="border-color: var(--border-subtle);">
+        <span class="font-mono text-xs mr-1" style="color: var(--ink-muted);">สถานะ:</span>
+        {[
+          { id: 'all', label: 'ทุกสถานะ' },
+          { id: 'not_started', label: 'ยังไม่เริ่ม' },
+          { id: 'learning', label: 'กำลังเรียน' },
+          { id: 'practiced', label: 'ซ้อมแล้ว' },
+          { id: 'mastered', label: 'คล่องแล้ว' },
+        ].map((st) => (
+          <button
+            type="button"
+            data-status-filter={st.id}
+            aria-pressed={st.id === 'all' ? 'true' : 'false'}
+            class="tactile-switch px-2.5 py-1 rounded-[6px] text-xs cursor-pointer"
+            style="color: var(--ink-primary);"
+          >
+            {st.label}
+          </button>
+        ))}
+      </div>
+    </section>
+
+    <!-- Pillar Sections -->
+    <div class="space-y-8">
+      {pillars.map((pillar) => {
+        const pNum = String(pillar.data.order).padStart(2, '0');
+        const pillarLessons = lessonsByPillar.get(pillar.id) ?? [];
+        return (
+          <section data-pillar-section={pillar.id} class="space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b" style="border-color: var(--border-subtle);">
+              <div class="flex flex-wrap items-center gap-3">
+                <HardwareTag pillarNumber={pNum} label={pillar.data.titleEn} accentRole={pillar.data.accentRole} />
+                <h2 class="text-lg font-bold">
+                  <a href={`/curriculum/${pillar.data.slug}`} class="hover:underline">
+                    {pillar.data.titleTh}
+                  </a>
+                </h2>
+              </div>
+              <a
+                href={`/curriculum/${pillar.data.slug}`}
+                class="font-mono text-xs"
+                style="color: var(--ink-secondary);"
+              >
+                หน้าเสา {pNum} ({pillarLessons.length} บท) →
+              </a>
+            </div>
+
+            <div class="grid gap-3 md:grid-cols-2">
+              {pillarLessons.map((lesson) => (
+                <a
+                  href={`/learn/${lesson.id}`}
+                  data-lesson-card
+                  data-slug={lesson.id}
+                  data-tracks={lesson.data.tracks.join(',')}
+                  data-mastery="not_started"
+                  class="group rounded-[8px] border p-4 flex flex-col justify-between gap-3 transition-colors"
+                  style="background: var(--bg-surface); border-color: var(--border-subtle);"
+                >
+                  <div class="space-y-1.5">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="font-mono text-[11px]" style="color: var(--ink-muted);">
+                        {pNum}.{String(lesson.data.orderInPillar).padStart(2, '0')} · {lesson.data.shortTitleTh}
+                      </span>
+                      <div class="flex items-center gap-1.5">
+                        {lesson.data.publishStatus === 'planned' && (
+                          <span
+                            class="font-mono text-[10px] px-1.5 py-0.5 rounded-[4px] border"
+                            style="border-color: var(--border-strong); color: var(--ink-muted);"
+                          >
+                            Planned
+                          </span>
+                        )}
+                        <span
+                          data-status-pill
+                          class="font-mono text-[11px] px-2 py-0.5 rounded-[4px] border"
+                          style="background: var(--bg-elevated); border-color: var(--border-subtle); color: var(--ink-secondary);"
+                        >
+                          ยังไม่เริ่ม
+                        </span>
+                      </div>
+                    </div>
+                    <h3 class="text-sm font-bold leading-snug group-hover:underline" style="color: var(--ink-primary);">
+                      {lesson.data.titleTh}
+                    </h3>
+                    <p class="text-xs leading-relaxed" style="color: var(--ink-secondary);">
+                      {lesson.data.summaryTh}
+                    </p>
+                  </div>
+                </a>
+              ))}
+            </div>
+          </section>
+        );
+      })}
+    </div>
+  </main>
+</BaseLayout>
+
+<script>
+  import { $progress, type MasteryStatus } from '../../stores/progress';
+
+  const STATUS_META: Record<MasteryStatus, { label: string; color: string }> = {
+    not_started: { label: 'ยังไม่เริ่ม', color: 'var(--ink-secondary)' },
+    learning: { label: 'กำลังเรียน', color: 'var(--eng-flow)' },
+    practiced: { label: 'ซ้อมแล้ว', color: 'var(--eng-warn)' },
+    mastered: { label: 'คล่องแล้ว', color: 'var(--eng-hit)' },
+  };
+
+  function bindCurriculumFilters() {
+    const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-lesson-card]'));
+    if (cards.length === 0) return;
+
+    const sections = Array.from(document.querySelectorAll<HTMLElement>('[data-pillar-section]'));
+    const trackBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-track-filter]'));
+    const statusBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-status-filter]'));
+    const countEl = document.querySelector<HTMLElement>('[data-visible-count]');
+
+    let activeTrack = 'all';
+    let activeStatus = 'all';
+
+    const syncProgressAndFilter = () => {
+      const lessonsStore = $progress.get().lessons;
+      let visible = 0;
+
+      for (const card of cards) {
+        const slug = card.dataset.slug ?? '';
+        const status: MasteryStatus = lessonsStore[slug]?.status ?? 'not_started';
+        card.dataset.mastery = status;
+
+        const pill = card.querySelector<HTMLElement>('[data-status-pill]');
+        if (pill) {
+          const meta = STATUS_META[status];
+          pill.textContent = meta.label;
+          pill.style.color = meta.color;
+        }
+
+        const tracks = (card.dataset.tracks ?? '').split(',').filter(Boolean);
+        const matchTrack = activeTrack === 'all' || tracks.includes(activeTrack);
+        const matchStatus = activeStatus === 'all' || status === activeStatus;
+        const show = matchTrack && matchStatus;
+        card.style.display = show ? '' : 'none';
+        if (show) visible += 1;
+      }
+
+      for (const sec of sections) {
+        const anyVisible = Array.from(sec.querySelectorAll<HTMLElement>('[data-lesson-card]')).some(
+          (c) => c.style.display !== 'none'
+        );
+        sec.style.display = anyVisible ? '' : 'none';
+      }
+
+      if (countEl) countEl.textContent = `แสดง ${visible} / ${cards.length} บท`;
+    };
+
+    const cleanups: Array<() => void> = [];
+
+    for (const btn of trackBtns) {
+      const handler = () => {
+        activeTrack = btn.dataset.trackFilter ?? 'all';
+        for (const b of trackBtns) b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+        syncProgressAndFilter();
+      };
+      btn.addEventListener('click', handler);
+      cleanups.push(() => btn.removeEventListener('click', handler));
+    }
+
+    for (const btn of statusBtns) {
+      const handler = () => {
+        activeStatus = btn.dataset.statusFilter ?? 'all';
+        for (const b of statusBtns) b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+        syncProgressAndFilter();
+      };
+      btn.addEventListener('click', handler);
+      cleanups.push(() => btn.removeEventListener('click', handler));
+    }
+
+    syncProgressAndFilter();
+    const unsub = $progress.subscribe(syncProgressAndFilter);
+
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        unsub();
+        cleanups.forEach((fn) => fn());
+      },
+      { once: true }
+    );
+  }
+  document.addEventListener('astro:page-load', bindCurriculumFilters);
+</script>

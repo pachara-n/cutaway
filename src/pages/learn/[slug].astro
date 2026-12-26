@@ -1,0 +1,220 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import HardwareTag from '../../components/ui/HardwareTag.astro';
+
+export async function getStaticPaths() {
+  const lessons = await getCollection('lessons');
+  const pillars = await getCollection('pillars');
+  const pillarMap = new Map(pillars.map((p) => [p.id, p.data]));
+  const lessonTitleMap = new Map(lessons.map((l) => [l.id, l.data.shortTitleTh]));
+
+  return lessons.map((entry) => ({
+    params: { slug: entry.id },
+    props: {
+      entry,
+      pillar: pillarMap.get(entry.data.pillarId)!,
+      prereqLinks: entry.data.prerequisites.map((id) => ({
+        id,
+        label: lessonTitleMap.get(id) ?? id,
+      })),
+      relatedLinks: entry.data.relatedLessons.map((id) => ({
+        id,
+        label: lessonTitleMap.get(id) ?? id,
+      })),
+    },
+  }));
+}
+
+const { entry, pillar, prereqLinks, relatedLinks } = Astro.props;
+const { Content } = await render(entry);
+const pillarNum = String(pillar.order).padStart(2, '0');
+---
+<BaseLayout title={entry.data.titleTh} hideGlobalHeader={entry.data.publishStatus === 'published'}>
+  {entry.data.publishStatus === 'planned' ? (
+    <main class="max-w-3xl mx-auto px-4 sm:px-6 py-12 space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <a
+          href={`/curriculum/${pillar.slug}`}
+          class="font-mono text-xs px-2.5 py-1 rounded-[6px] border"
+          style="border-color: var(--border-subtle); color: var(--ink-secondary);"
+        >
+          ← {pillar.titleTh}
+        </a>
+        <span
+          class="font-mono text-xs px-2.5 py-1 rounded-[6px] border"
+          style="background: var(--bg-elevated); border-color: var(--border-strong); color: var(--ink-secondary);"
+        >
+          Planned · Phase {entry.data.phase}
+        </span>
+      </div>
+
+      <div class="space-y-3">
+        <HardwareTag pillarNumber={pillarNum} label={entry.data.shortTitleTh} accentRole={pillar.accentRole} />
+        <h1 class="text-2xl sm:text-3xl font-bold">{entry.data.titleTh}</h1>
+        <p class="font-mono text-xs" style="color: var(--ink-muted);">{entry.data.titleEn}</p>
+        <p class="text-base" style="color: var(--ink-secondary);">{entry.data.summaryTh}</p>
+      </div>
+
+      <section
+        class="rounded-[8px] border p-5 space-y-3"
+        style="background: var(--bg-surface); border-color: var(--border-subtle);"
+      >
+        <h2 class="text-sm font-bold">สเปกของเวทีจำลองในบทนี้</h2>
+        <div class="flex flex-wrap gap-2 font-mono text-xs">
+          <span class="px-2.5 py-1 rounded-[6px] border" style="background: var(--bg-elevated); border-color: var(--border-subtle);">
+            Engine: {entry.data.stageEngine === 'webgl-3d' ? 'Three.js 3D WebGL' : 'Precision 2D Workbench'}
+          </span>
+          <span class="px-2.5 py-1 rounded-[6px] border" style="background: var(--bg-elevated); border-color: var(--border-subtle);">
+            Archetype: {entry.data.labArchetypes.join(' + ')}
+          </span>
+        </div>
+        <p class="text-xs" style="color: var(--ink-muted);">
+          บทเรียนนี้กำลังเตรียมสร้างตามแผน Phase {entry.data.phase} พร้อม Lab กดลองสด, Branching Scenario และโหมดทวนด่วน (Cram Mode)
+        </p>
+      </section>
+
+      {prereqLinks.length > 0 && (
+        <section
+          class="p-4 rounded-[8px] border space-y-2.5"
+          style="background: var(--bg-surface); border-color: var(--border-subtle);"
+        >
+          <h2 class="text-sm font-semibold">บทพื้นฐานที่ควรเรียนก่อน</h2>
+          <div class="flex flex-wrap gap-2">
+            {prereqLinks.map((pre) => (
+              <a
+                href={`/learn/${pre.id}`}
+                class="tactile-switch font-mono text-xs px-2.5 py-1.5 rounded-[6px]"
+                style="color: var(--ink-primary);"
+              >
+                {pre.label} →
+              </a>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {relatedLinks.length > 0 && (
+        <section
+          class="p-4 rounded-[8px] border space-y-2.5"
+          style="background: var(--bg-surface); border-color: var(--border-subtle);"
+        >
+          <h2 class="text-sm font-semibold">บทที่เชื่อมโยงกันข้ามเสา</h2>
+          <div class="flex flex-wrap gap-2">
+            {relatedLinks.map((rel) => (
+              <a
+                href={`/learn/${rel.id}`}
+                class="font-mono text-xs px-2.5 py-1 rounded-[6px] border"
+                style="border-color: var(--border-strong); color: var(--ink-secondary);"
+              >
+                {rel.label}
+              </a>
+            ))}
+          </div>
+        </section>
+      )}
+    </main>
+  ) : (
+    <div class="min-h-screen flex flex-col">
+      <!-- Concept 1 Compact Top Bar (56px) -->
+      <header
+        class="h-14 border-b px-4 flex items-center justify-between gap-3 shrink-0"
+        style="background: var(--bg-surface); border-color: var(--border-subtle);"
+      >
+        <div class="flex items-center gap-3 min-w-0">
+          <a
+            href="/curriculum"
+            class="font-mono text-xs px-2.5 py-1 rounded-[6px] border shrink-0"
+            style="border-color: var(--border-subtle); color: var(--ink-secondary);"
+          >
+            ← Curriculum
+          </a>
+          <HardwareTag pillarNumber={pillarNum} label={entry.data.shortTitleTh} accentRole={pillar.accentRole} />
+        </div>
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            data-cram-toggle
+            class="tactile-switch px-3 py-1.5 rounded-[6px] text-xs font-mono cursor-pointer"
+            style="color: var(--ink-primary);"
+            aria-pressed="false"
+          >
+            Cram Mode
+          </button>
+        </div>
+      </header>
+
+      <!-- Full Interactive Studio View -->
+      <div data-view="studio" class="flex-1 min-h-0">
+        <Content />
+      </div>
+
+      <!-- 1-Page CSS-Driven Interview Cram Sheet -->
+      <article data-view="cram" class="max-w-3xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <h1 class="text-2xl font-bold">{entry.data.titleTh}</h1>
+          <button
+            type="button"
+            data-cram-breakout
+            class="tactile-switch px-3 py-1.5 rounded-[6px] text-xs font-mono cursor-pointer"
+            style="color: var(--ink-primary);"
+          >
+            เปิด Lab ชั่วคราว ↗
+          </button>
+        </div>
+        <section class="p-4 rounded-[8px] border space-y-2" style="background: var(--bg-surface); border-color: var(--border-subtle);">
+          <h2 class="text-sm font-semibold">สรุป 30 วินาทีก่อนเข้าห้องสัมภาษณ์</h2>
+          <ul class="list-disc pl-5 space-y-1 text-sm" style="color: var(--ink-secondary);">
+            {entry.data.cramSummaryBullets.map((b) => <li>{b}</li>)}
+          </ul>
+        </section>
+        <section class="p-4 rounded-[8px] border space-y-2" style="background: var(--bg-surface); border-color: var(--border-subtle);">
+          <h2 class="text-sm font-semibold">AI-Era Pitfall: {entry.data.aiEraPitfall.titleTh}</h2>
+          <p class="text-sm" style="color: var(--ink-secondary);">{entry.data.aiEraPitfall.explanationTh}</p>
+        </section>
+        <section class="p-4 rounded-[8px] border space-y-3" style="background: var(--bg-surface); border-color: var(--border-subtle);">
+          <h2 class="text-sm font-semibold">Interview Phrasing (TH / EN)</h2>
+          <p class="text-sm">{entry.data.interviewPhrasing.th}</p>
+          <p class="text-xs font-mono" style="color: var(--ink-secondary);">{entry.data.interviewPhrasing.en}</p>
+        </section>
+      </article>
+    </div>
+  )}
+</BaseLayout>
+
+<script>
+  import { $cramMode, setCramMode } from '../../stores/preferences';
+  import { touchLessonVisit } from '../../stores/progress';
+
+  function bindLessonShell() {
+    const match = window.location.pathname.match(/^\/learn\/([^/]+)\/?$/);
+    if (match?.[1]) touchLessonVisit(match[1]);
+
+    const cramBtn = document.querySelector<HTMLButtonElement>('[data-cram-toggle]');
+    const breakoutBtn = document.querySelector<HTMLButtonElement>('[data-cram-breakout]');
+    const syncBtn = () => {
+      if (!cramBtn) return;
+      const active = $cramMode.get();
+      cramBtn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      cramBtn.textContent = active ? 'Cram Mode: ON' : 'Cram Mode';
+    };
+    syncBtn();
+    const unsub = $cramMode.subscribe(syncBtn);
+
+    const onToggle = () => setCramMode(!$cramMode.get(), true);
+    const onBreakout = () => setCramMode(false, false);
+    cramBtn?.addEventListener('click', onToggle);
+    breakoutBtn?.addEventListener('click', onBreakout);
+
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        unsub();
+        cramBtn?.removeEventListener('click', onToggle);
+        breakoutBtn?.removeEventListener('click', onBreakout);
+      },
+      { once: true }
+    );
+  }
+  document.addEventListener('astro:page-load', bindLessonShell);
+</script>

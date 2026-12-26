@@ -1,33 +1,86 @@
 import { atom } from 'nanostores';
-import { z } from 'zod';
-import { defaultStorage } from './storageAdapter';
+import { defaultStorage, type SafeParser } from './storageAdapter';
 import { recordDailyActivity } from './streak';
 
 const PROGRESS_KEY = 'cutaway:v1:progress';
 
-export const masteryStatusSchema = z.enum(['not_started', 'learning', 'practiced', 'mastered']);
-export type MasteryStatus = z.infer<typeof masteryStatusSchema>;
+export type MasteryStatus = 'not_started' | 'learning' | 'practiced' | 'mastered';
 
-export const lessonProgressRecordSchema = z.object({
-  status: masteryStatusSchema,
-  checkedRubricIds: z.array(z.string()),
-  scenarioCompleted: z.boolean(),
-  lastVisitedAt: z.string(),
-  updatedAt: z.string(),
-  reviewMeta: z.object({
-    nextReviewAt: z.string().optional(),
-    intervalDays: z.number().optional(),
-  }).optional(),
-});
+const VALID_STATUSES = new Set<MasteryStatus>(['not_started', 'learning', 'practiced', 'mastered']);
 
-export const progressStoreSchema = z.object({
-  schemaVersion: z.literal(1),
-  lastActiveSlug: z.string().nullable(),
-  lessons: z.record(z.string(), lessonProgressRecordSchema),
-});
+export interface LessonProgressRecord {
+  status: MasteryStatus;
+  checkedRubricIds: string[];
+  scenarioCompleted: boolean;
+  lastVisitedAt: string;
+  updatedAt: string;
+  reviewMeta?: {
+    nextReviewAt?: string;
+    intervalDays?: number;
+  };
+}
 
-export type LessonProgressRecord = z.infer<typeof lessonProgressRecordSchema>;
-export type CutawayProgressStore = z.infer<typeof progressStoreSchema>;
+export interface CutawayProgressStore {
+  schemaVersion: 1;
+  lastActiveSlug: string | null;
+  lessons: Record<string, LessonProgressRecord>;
+}
+
+function parseLessonRecord(input: unknown): LessonProgressRecord | null {
+  if (!input || typeof input !== 'object') return null;
+  const rec = input as Record<string, unknown>;
+  if (typeof rec.status !== 'string' || !VALID_STATUSES.has(rec.status as MasteryStatus)) return null;
+  if (!Array.isArray(rec.checkedRubricIds) || !rec.checkedRubricIds.every((x) => typeof x === 'string')) return null;
+  if (typeof rec.scenarioCompleted !== 'boolean') return null;
+  if (typeof rec.lastVisitedAt !== 'string' || typeof rec.updatedAt !== 'string') return null;
+
+  let reviewMeta: LessonProgressRecord['reviewMeta'];
+  if (rec.reviewMeta !== undefined) {
+    if (!rec.reviewMeta || typeof rec.reviewMeta !== 'object') return null;
+    const rm = rec.reviewMeta as Record<string, unknown>;
+    if (rm.nextReviewAt !== undefined && typeof rm.nextReviewAt !== 'string') return null;
+    if (rm.intervalDays !== undefined && typeof rm.intervalDays !== 'number') return null;
+    reviewMeta = {
+      ...(rm.nextReviewAt !== undefined ? { nextReviewAt: rm.nextReviewAt } : {}),
+      ...(rm.intervalDays !== undefined ? { intervalDays: rm.intervalDays } : {}),
+    };
+  }
+
+  return {
+    status: rec.status as MasteryStatus,
+    checkedRubricIds: rec.checkedRubricIds,
+    scenarioCompleted: rec.scenarioCompleted,
+    lastVisitedAt: rec.lastVisitedAt,
+    updatedAt: rec.updatedAt,
+    ...(reviewMeta ? { reviewMeta } : {}),
+  };
+}
+
+export const progressStoreSchema: SafeParser<CutawayProgressStore> = {
+  safeParse(input: unknown) {
+    if (!input || typeof input !== 'object') return { success: false };
+    const obj = input as Record<string, unknown>;
+    if (obj.schemaVersion !== 1) return { success: false };
+    if (obj.lastActiveSlug !== null && typeof obj.lastActiveSlug !== 'string') return { success: false };
+    if (!obj.lessons || typeof obj.lessons !== 'object' || Array.isArray(obj.lessons)) return { success: false };
+
+    const lessons: Record<string, LessonProgressRecord> = {};
+    for (const [slug, raw] of Object.entries(obj.lessons as Record<string, unknown>)) {
+      const parsed = parseLessonRecord(raw);
+      if (!parsed) return { success: false };
+      lessons[slug] = parsed;
+    }
+
+    return {
+      success: true,
+      data: {
+        schemaVersion: 1,
+        lastActiveSlug: obj.lastActiveSlug,
+        lessons,
+      },
+    };
+  },
+};
 
 const DEFAULT_PROGRESS: CutawayProgressStore = {
   schemaVersion: 1,

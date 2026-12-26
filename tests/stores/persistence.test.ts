@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { createSafeStorage } from '@/stores/storageAdapter';
-import { deriveStreakStats, toLocalDateKey } from '@/stores/streak';
-import { $progress, markScenarioCompleted, setLessonStatus, toggleRubricCheck } from '@/stores/progress';
+import { deriveStreakStats, streakStoreSchema, toLocalDateKey } from '@/stores/streak';
+import { $progress, markScenarioCompleted, progressStoreSchema, setLessonStatus, toggleRubricCheck } from '@/stores/progress';
+import { prefsSchema } from '@/stores/preferences';
 
 describe('storageAdapter', () => {
   it('falls back safely when JSON is corrupted', () => {
@@ -64,5 +65,12 @@ describe('progress store transitions', () => {
     setLessonStatus(slug, 'mastered');
     markScenarioCompleted(slug);
     expect($progress.get().lessons[slug]?.status).toBe('mastered');
+  });
+
+  it('rejects malformed store schemas safely', () => {
+    expect(streakStoreSchema.safeParse({ schemaVersion: 2, activeDates: [] }).success).toBe(false);
+    expect(streakStoreSchema.safeParse({ schemaVersion: 1, activeDates: ['not-a-date'] }).success).toBe(false);
+    expect(prefsSchema.safeParse({ theme: 'neon', reducedMotion: false, stickyCramMode: false }).success).toBe(false);
+    expect(progressStoreSchema.safeParse({ schemaVersion: 1, lastActiveSlug: null, lessons: { x: { status: 'invalid' } } }).success).toBe(false);
   });
 });

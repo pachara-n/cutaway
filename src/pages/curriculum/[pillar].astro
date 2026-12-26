@@ -1,0 +1,126 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import HardwareTag from '../../components/ui/HardwareTag.astro';
+
+export async function getStaticPaths() {
+  const pillars = await getCollection('pillars');
+  const lessons = await getCollection('lessons');
+  return pillars.map((pillar) => ({
+    params: { pillar: pillar.data.slug },
+    props: {
+      pillar,
+      lessons: lessons
+        .filter((l) => l.data.pillarId === pillar.id)
+        .sort((a, b) => a.data.orderInPillar - b.data.orderInPillar),
+    },
+  }));
+}
+
+const { pillar, lessons } = Astro.props;
+const pillarNum = String(pillar.data.order).padStart(2, '0');
+---
+<BaseLayout title={`${pillarNum} ${pillar.data.titleTh}`}>
+  <main class="max-w-4xl mx-auto px-4 sm:px-6 py-10 space-y-8">
+    <div class="space-y-4">
+      <a
+        href="/curriculum"
+        class="inline-flex items-center gap-1.5 font-mono text-xs px-2.5 py-1 rounded-[6px] border"
+        style="border-color: var(--border-subtle); color: var(--ink-secondary);"
+      >
+        ← กลับไปหลักสูตรทั้งหมด
+      </a>
+      <div class="flex flex-wrap items-center gap-3">
+        <HardwareTag pillarNumber={pillarNum} label={pillar.data.titleEn} accentRole={pillar.data.accentRole} />
+        <span class="font-mono text-xs" style="color: var(--ink-muted);">
+          v1 Core · {lessons.length} บท
+        </span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-bold">{pillar.data.titleTh}</h1>
+      <p class="text-sm" style="color: var(--ink-secondary);">{pillar.data.taglineTh}</p>
+    </div>
+
+    <div class="space-y-3">
+      {lessons.map((lesson) => (
+        <a
+          href={`/learn/${lesson.id}`}
+          data-pillar-lesson
+          data-slug={lesson.id}
+          class="group rounded-[8px] border p-5 flex flex-col gap-2.5 transition-colors"
+          style="background: var(--bg-surface); border-color: var(--border-subtle);"
+        >
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-mono text-xs" style="color: var(--ink-muted);">
+              บทที่ {pillarNum}.{String(lesson.data.orderInPillar).padStart(2, '0')} · {lesson.data.shortTitleTh}
+            </span>
+            <div class="flex items-center gap-2">
+              {lesson.data.publishStatus === 'planned' && (
+                <span
+                  class="font-mono text-[11px] px-2 py-0.5 rounded-[4px] border"
+                  style="border-color: var(--border-strong); color: var(--ink-muted);"
+                >
+                  Planned · Phase {lesson.data.phase}
+                </span>
+              )}
+              <span
+                data-status-pill
+                class="font-mono text-[11px] px-2 py-0.5 rounded-[4px] border"
+                style="background: var(--bg-elevated); border-color: var(--border-subtle); color: var(--ink-secondary);"
+              >
+                ยังไม่เริ่ม
+              </span>
+            </div>
+          </div>
+          <h2 class="text-base font-bold group-hover:underline" style="color: var(--ink-primary);">
+            {lesson.data.titleTh}
+          </h2>
+          <p class="text-sm" style="color: var(--ink-secondary);">{lesson.data.summaryTh}</p>
+          {lesson.data.prerequisites.length > 0 && (
+            <div class="flex flex-wrap items-center gap-1.5 pt-1 text-[11px] font-mono" style="color: var(--ink-muted);">
+              <span>Prerequisites:</span>
+              {lesson.data.prerequisites.map((pre) => (
+                <span class="px-1.5 py-0.5 rounded-[4px] border" style="border-color: var(--border-subtle);">
+                  {pre}
+                </span>
+              ))}
+            </div>
+          )}
+        </a>
+      ))}
+    </div>
+  </main>
+</BaseLayout>
+
+<script>
+  import { $progress, type MasteryStatus } from '../../stores/progress';
+
+  const LABELS: Record<MasteryStatus, { label: string; color: string }> = {
+    not_started: { label: 'ยังไม่เริ่ม', color: 'var(--ink-secondary)' },
+    learning: { label: 'กำลังเรียน', color: 'var(--eng-flow)' },
+    practiced: { label: 'ซ้อมแล้ว', color: 'var(--eng-warn)' },
+    mastered: { label: 'คล่องแล้ว', color: 'var(--eng-hit)' },
+  };
+
+  function bindPillarStatuses() {
+    const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-pillar-lesson]'));
+    if (cards.length === 0) return;
+
+    const render = () => {
+      const store = $progress.get().lessons;
+      for (const card of cards) {
+        const slug = card.dataset.slug ?? '';
+        const status: MasteryStatus = store[slug]?.status ?? 'not_started';
+        const pill = card.querySelector<HTMLElement>('[data-status-pill]');
+        if (pill) {
+          pill.textContent = LABELS[status].label;
+          pill.style.color = LABELS[status].color;
+        }
+      }
+    };
+
+    render();
+    const unsub = $progress.subscribe(render);
+    document.addEventListener('astro:before-swap', () => unsub(), { once: true });
+  }
+  document.addEventListener('astro:page-load', bindPillarStatuses);
+</script>

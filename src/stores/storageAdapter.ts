@@ -1,4 +1,10 @@
-import type { z } from 'zod';
+export type SafeParseResult<T> =
+  | { success: true; data: T }
+  | { success: false };
+
+export interface SafeParser<T> {
+  safeParse(input: unknown): SafeParseResult<T>;
+}
 
 export interface StorageLike {
   getItem(key: string): string | null;
@@ -23,7 +29,7 @@ export function createSafeStorage(backing?: StorageLike) {
 
   return {
     isMemoryFallback: () => fallback,
-    read<T>(key: string, schema: z.ZodType<T>, defaultValue: T): T {
+    read<T>(key: string, schema: SafeParser<T>, defaultValue: T): T {
       let raw: string | null = null;
       const store = resolveBacking();
       if (store && !fallback) {

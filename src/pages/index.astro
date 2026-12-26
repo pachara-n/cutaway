@@ -1,0 +1,244 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HardwareTag from '../components/ui/HardwareTag.astro';
+
+const pillars = (await getCollection('pillars')).sort((a, b) => a.data.order - b.data.order);
+const lessons = await getCollection('lessons');
+
+const lessonCountByPillar = new Map<string, { total: number; published: number }>();
+for (const lesson of lessons) {
+  const cur = lessonCountByPillar.get(lesson.data.pillarId) ?? { total: 0, published: 0 };
+  cur.total += 1;
+  if (lesson.data.publishStatus === 'published') cur.published += 1;
+  lessonCountByPillar.set(lesson.data.pillarId, cur);
+}
+
+const flagshipSlugs = [
+  'p06-indexing-deep-dive',
+  'p04-request-lifecycle-e2e',
+  'p01-concurrency-race-conditions',
+] as const;
+
+const lessonMap = new Map(lessons.map((l) => [l.id, l]));
+const pillarMap = new Map(pillars.map((p) => [p.id, p]));
+
+const flagships = flagshipSlugs
+  .map((slug) => {
+    const entry = lessonMap.get(slug);
+    if (!entry) return null;
+    const pillar = pillarMap.get(entry.data.pillarId);
+    if (!pillar) return null;
+    return { entry, pillar };
+  })
+  .filter((x): x is NonNullable<typeof x> => x !== null);
+
+const lessonLookup: Record<string, { titleTh: string; shortTitleTh: string }> = {};
+for (const l of lessons) {
+  lessonLookup[l.id] = { titleTh: l.data.titleTh, shortTitleTh: l.data.shortTitleTh };
+}
+---
+<BaseLayout title="Software Engineering, Cut Open">
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-10 space-y-12">
+    <!-- Hero Workbench -->
+    <section
+      class="rounded-[10px] border p-6 sm:p-10 workbench-grid relative overflow-hidden"
+      style="border-color: var(--border-strong);"
+    >
+      <span class="pointer-events-none absolute top-3 left-3 font-mono text-xs select-none" style="color: var(--ink-muted);" aria-hidden="true">+</span>
+      <span class="pointer-events-none absolute top-3 right-3 font-mono text-xs select-none" style="color: var(--ink-muted);" aria-hidden="true">+</span>
+      <span class="pointer-events-none absolute bottom-3 left-3 font-mono text-xs select-none" style="color: var(--ink-muted);" aria-hidden="true">+</span>
+      <span class="pointer-events-none absolute bottom-3 right-3 font-mono text-xs select-none" style="color: var(--ink-muted);" aria-hidden="true">+</span>
+
+      <div class="grid gap-8 lg:grid-cols-[1.35fr_0.85fr] items-center">
+        <div class="space-y-5">
+          <HardwareTag pillarNumber="V1" label="12 Pillars · 50 Core Lessons" accentRole="flow" />
+          <h1 class="text-3xl sm:text-4xl font-bold tracking-tight" style="color: #f3f6fc;">
+            ผ่าไส้ในระบบให้เห็นจริง ไม่ใช่อ่านตำราแห้งๆ
+          </h1>
+          <p class="text-base max-w-2xl" style="color: #99a6be;">
+            เรียนรู้พื้นฐานวิศวกรรมซอฟต์แวร์ระดับ Junior ถึง Mid-Level ผ่านเวทีจำลองกลไก 3 มิติและ 2 มิติที่กดทดลองเองได้ พร้อมบทซ้อมสถานการณ์จริงและโหมดทวนด่วนก่อนเข้าห้องสัมภาษณ์
+          </p>
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <a
+              href="/curriculum"
+              class="tactile-switch tactile-switch-active px-4 py-2 rounded-[6px] text-sm font-mono inline-flex items-center gap-2"
+            >
+              สำรวจหลักสูตร v1 Core →
+            </a>
+            <a
+              href="/learn/p06-indexing-deep-dive"
+              class="tactile-switch px-4 py-2 rounded-[6px] text-sm font-mono inline-flex items-center gap-2"
+              style="color: #f3f6fc; background: #1a2130; border-color: #394863;"
+            >
+              ดูโครงบทนำร่อง Indexing
+            </a>
+          </div>
+        </div>
+
+        <!-- Continue where you left off (Vanilla Nanostores) -->
+        <aside
+          data-resume-card
+          class="rounded-[8px] border p-5 space-y-3"
+          style="background: rgba(19, 24, 34, 0.94); border-color: #394863;"
+        >
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-mono text-xs" style="color: #99a6be;">สถานะการเรียนของคุณ</span>
+            <span data-mastered-count class="font-mono text-xs px-2 py-0.5 rounded-[4px]" style="background: #1a2130; color: #10b981;">
+              คล่องแล้ว 0 / {lessons.length}
+            </span>
+          </div>
+          <div class="space-y-1">
+            <p data-resume-heading class="text-sm font-semibold" style="color: #f3f6fc;">
+              ยังไม่เริ่มบทแรก
+            </p>
+            <p data-resume-subtitle class="text-xs" style="color: #99a6be;">
+              เริ่มจากบทฐานรากหรือเปิดดู 3 บทนำร่อง Phase 1 ด้านล่างได้เลย
+            </p>
+          </div>
+          <a
+            data-resume-link
+            href="/learn/p04-request-lifecycle-e2e"
+            class="tactile-switch w-full px-3 py-2 rounded-[6px] text-xs font-mono flex items-center justify-between"
+            style="background: #1a2130; border-color: #394863; color: #f3f6fc;"
+          >
+            <span data-resume-cta>เริ่มบท URL to Pixels Flow</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 3 Phase 1 Flagship Spotlight -->
+    <section class="space-y-4">
+      <div class="flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <h2 class="text-xl font-bold">3 บทนำร่อง Phase 1 (Flagship Cutaways)</h2>
+          <p class="text-sm" style="color: var(--ink-secondary);">
+            ครอบคลุมครบ 3 รูปแบบเวทีจำลอง: B+Tree 3D, Request Lifecycle 3D และ Concurrency Timeline 2D
+          </p>
+        </div>
+        <a href="/curriculum" class="font-mono text-xs underline underline-offset-4" style="color: var(--brand-signal);">
+          ดูทั้งหมด {lessons.length} บท →
+        </a>
+      </div>
+
+      <div class="grid gap-4 md:grid-cols-3">
+        {flagships.map(({ entry, pillar }) => {
+          const pNum = String(pillar.data.order).padStart(2, '0');
+          const engineLabel = entry.data.stageEngine === 'webgl-3d' ? '3D WebGL' : 'Precision 2D';
+          return (
+            <a
+              href={`/learn/${entry.id}`}
+              class="group rounded-[8px] border p-5 flex flex-col justify-between gap-4 transition-colors"
+              style="background: var(--bg-surface); border-color: var(--border-subtle);"
+            >
+              <div class="space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                  <HardwareTag pillarNumber={pNum} label={entry.data.shortTitleTh} accentRole={pillar.data.accentRole} />
+                  <span
+                    class="font-mono text-[11px] px-2 py-0.5 rounded-[4px] border"
+                    style="background: var(--bg-elevated); border-color: var(--border-subtle); color: var(--ink-secondary);"
+                  >
+                    {engineLabel}
+                  </span>
+                </div>
+                <h3 class="text-base font-bold leading-snug group-hover:underline" style="color: var(--ink-primary);">
+                  {entry.data.titleTh}
+                </h3>
+                <p class="text-xs leading-relaxed" style="color: var(--ink-secondary);">
+                  {entry.data.summaryTh}
+                </p>
+              </div>
+              <div class="flex items-center justify-between pt-2 border-t text-xs font-mono" style="border-color: var(--border-subtle); color: var(--ink-muted);">
+                <span>{entry.data.publishStatus === 'published' ? 'พร้อมเรียน' : `Planned · Phase ${entry.data.phase}`}</span>
+                <span style="color: var(--brand-signal);">เปิดดู →</span>
+              </div>
+            </a>
+          );
+        })}
+      </div>
+    </section>
+
+    <!-- 12 Pillars Blueprint Grid -->
+    <section class="space-y-4">
+      <div>
+        <h2 class="text-xl font-bold">โครงสร้าง 12 เสาหลัก (v1 Core)</h2>
+        <p class="text-sm" style="color: var(--ink-secondary);">
+          กราฟความรู้พื้นฐานที่เรียงลำดับ Prerequisite ปิดครบ 50 บท ตั้งแต่ OS, โครงสร้างข้อมูล, เน็ตเวิร์ก, ฐานข้อมูล จนถึง Agentic AI
+        </p>
+      </div>
+
+      <div class="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+        {pillars.map((pillar) => {
+          const num = String(pillar.data.order).padStart(2, '0');
+          const counts = lessonCountByPillar.get(pillar.id) ?? { total: 0, published: 0 };
+          return (
+            <a
+              href={`/curriculum/${pillar.data.slug}`}
+              class="group rounded-[8px] border p-4 flex flex-col justify-between gap-3 transition-colors"
+              style="background: var(--bg-surface); border-color: var(--border-subtle);"
+            >
+              <div class="space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <HardwareTag pillarNumber={num} label={pillar.data.titleEn} accentRole={pillar.data.accentRole} />
+                </div>
+                <h3 class="text-sm font-bold group-hover:underline" style="color: var(--ink-primary);">
+                  {pillar.data.titleTh}
+                </h3>
+                <p class="text-xs leading-relaxed" style="color: var(--ink-secondary);">
+                  {pillar.data.taglineTh}
+                </p>
+              </div>
+              <div class="flex items-center justify-between text-xs font-mono pt-2 border-t" style="border-color: var(--border-subtle); color: var(--ink-muted);">
+                <span>{counts.total} บท (พร้อมเรียน {counts.published})</span>
+                <span style="color: var(--ink-secondary);">ดูรายบท →</span>
+              </div>
+            </a>
+          );
+        })}
+      </div>
+    </section>
+  </main>
+</BaseLayout>
+
+<script id="cutaway-lesson-lookup" type="application/json" set:html={JSON.stringify(lessonLookup)} />
+
+<script>
+  import { $progress } from '../stores/progress';
+
+  function bindHomeHub() {
+    const lookupEl = document.getElementById('cutaway-lesson-lookup');
+    const lookup: Record<string, { titleTh: string; shortTitleTh: string }> = lookupEl?.textContent
+      ? JSON.parse(lookupEl.textContent)
+      : {};
+
+    const headingEl = document.querySelector<HTMLElement>('[data-resume-heading]');
+    const subtitleEl = document.querySelector<HTMLElement>('[data-resume-subtitle]');
+    const linkEl = document.querySelector<HTMLAnchorElement>('[data-resume-link]');
+    const ctaEl = document.querySelector<HTMLElement>('[data-resume-cta]');
+    const masteredEl = document.querySelector<HTMLElement>('[data-mastered-count]');
+
+    const totalLessons = Object.keys(lookup).length;
+
+    const render = () => {
+      const store = $progress.get();
+      const masteredCount = Object.values(store.lessons).filter((r) => r.status === 'mastered').length;
+      if (masteredEl) masteredEl.textContent = `คล่องแล้ว ${masteredCount} / ${totalLessons}`;
+
+      const lastSlug = store.lastActiveSlug;
+      if (lastSlug && lookup[lastSlug]) {
+        const meta = lookup[lastSlug];
+        if (headingEl) headingEl.textContent = 'เรียนต่อจากจุดล่าสุด';
+        if (subtitleEl) subtitleEl.textContent = meta.titleTh;
+        if (linkEl) linkEl.href = `/learn/${lastSlug}`;
+        if (ctaEl) ctaEl.textContent = `เปิดบท ${meta.shortTitleTh}`;
+      }
+    };
+
+    render();
+    const unsub = $progress.subscribe(render);
+    document.addEventListener('astro:before-swap', () => unsub(), { once: true });
+  }
+  document.addEventListener('astro:page-load', bindHomeHub);
+</script>

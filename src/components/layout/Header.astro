@@ -1,0 +1,99 @@
+---
+const pathname = Astro.url.pathname;
+const isCurriculum = pathname.startsWith('/curriculum');
+---
+<header
+  class="sticky top-0 z-40 h-14 border-b flex items-center justify-between px-4 sm:px-6"
+  style="background: var(--bg-surface); border-color: var(--border-subtle);"
+>
+  <div class="flex items-center gap-6">
+    <a
+      href="/"
+      class="flex items-center gap-2.5 font-mono font-bold tracking-wider text-sm"
+      style="color: var(--ink-primary);"
+    >
+      <span
+        class="w-5 h-5 rounded-[4px] border flex items-center justify-center text-[10px]"
+        style="background: var(--brand-signal); border-color: var(--brand-signal); color: var(--brand-ink);"
+        aria-hidden="true"
+      >
+        ◈
+      </span>
+      <span>CUTAWAY</span>
+    </a>
+    <nav aria-label="เมนูหลัก" class="flex items-center gap-4 text-sm">
+      <a
+        href="/curriculum"
+        class="px-2.5 py-1 rounded-[6px] transition-colors"
+        style={isCurriculum
+          ? 'background: var(--bg-elevated); color: var(--ink-primary); font-weight: 600;'
+          : 'color: var(--ink-secondary);'}
+      >
+        หลักสูตร (v1 Core)
+      </a>
+    </nav>
+  </div>
+
+  <div class="flex items-center gap-2.5">
+    <span
+      data-streak-badge
+      class="font-mono text-xs px-2.5 py-1 rounded-[6px] border"
+      style="background: var(--bg-elevated); border-color: var(--border-subtle); color: var(--ink-secondary);"
+    >
+      Streak: 0d
+    </span>
+    <button
+      type="button"
+      data-theme-toggle
+      class="tactile-switch px-2.5 py-1 rounded-[6px] text-xs font-mono cursor-pointer"
+      style="color: var(--ink-primary);"
+      aria-label="สลับโหมดสี Dark หรือ Light"
+    >
+      Dark / Light
+    </button>
+  </div>
+</header>
+
+<script>
+  import { $streak, deriveStreakStats } from '../../stores/streak';
+  import { $prefs, setTheme } from '../../stores/preferences';
+
+  function bindHeader() {
+    const streakEl = document.querySelector<HTMLElement>('[data-streak-badge]');
+    const themeBtn = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+
+    const renderStreak = () => {
+      if (!streakEl) return;
+      const { currentStreak } = deriveStreakStats($streak.get().activeDates);
+      streakEl.textContent = `Streak: ${currentStreak}d`;
+    };
+
+    const renderThemeLabel = () => {
+      if (!themeBtn) return;
+      const current = $prefs.get().theme;
+      themeBtn.textContent = current === 'dark' ? 'Theme: Dark' : 'Theme: Light';
+    };
+
+    renderStreak();
+    renderThemeLabel();
+    const unsubStreak = $streak.subscribe(renderStreak);
+    const unsubPrefs = $prefs.subscribe(renderThemeLabel);
+
+    const onThemeClick = () => {
+      const next = $prefs.get().theme === 'dark' ? 'light' : 'dark';
+      setTheme(next);
+    };
+    themeBtn?.addEventListener('click', onThemeClick);
+
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        unsubStreak();
+        unsubPrefs();
+        themeBtn?.removeEventListener('click', onThemeClick);
+      },
+      { once: true }
+    );
+  }
+  document.addEventListener('astro:page-load', bindHeader);
+</script>

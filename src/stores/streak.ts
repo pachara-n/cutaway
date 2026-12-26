@@ -1,16 +1,30 @@
 import { atom } from 'nanostores';
-import { z } from 'zod';
-import { defaultStorage } from './storageAdapter';
+import { defaultStorage, type SafeParser } from './storageAdapter';
 
 const STREAK_KEY = 'cutaway:v1:streak';
 const MAX_DAYS_RETAINED = 400;
+const DATE_KEY_RE = /^\d{4}-\d{2}-\d{2}$/;
 
-export const streakStoreSchema = z.object({
-  schemaVersion: z.literal(1),
-  activeDates: z.array(z.string().regex(/^\d{4}-\d{2}-\d{2}$/)),
-});
+export interface CutawayStreakStore {
+  schemaVersion: 1;
+  activeDates: string[];
+}
 
-export type CutawayStreakStore = z.infer<typeof streakStoreSchema>;
+export const streakStoreSchema: SafeParser<CutawayStreakStore> = {
+  safeParse(input: unknown) {
+    if (!input || typeof input !== 'object') return { success: false };
+    const obj = input as Record<string, unknown>;
+    if (obj.schemaVersion !== 1) return { success: false };
+    if (!Array.isArray(obj.activeDates)) return { success: false };
+    if (!obj.activeDates.every((d): d is string => typeof d === 'string' && DATE_KEY_RE.test(d))) {
+      return { success: false };
+    }
+    return {
+      success: true,
+      data: { schemaVersion: 1, activeDates: obj.activeDates },
+    };
+  },
+};
 
 export function toLocalDateKey(date: Date): string {
   const y = date.getFullYear();

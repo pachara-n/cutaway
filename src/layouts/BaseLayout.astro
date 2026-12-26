@@ -1,0 +1,32 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import HeadBootstrap from '../components/layout/HeadBootstrap.astro';
+import Header from '../components/layout/Header.astro';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+  hideGlobalHeader?: boolean;
+}
+const {
+  title,
+  description = 'Cutaway: Software Engineering, Cut Open. เรียนรู้พื้นฐานวิศวกรรมซอฟต์แวร์แบบผ่าไส้ในให้เห็นภาพจริง',
+  hideGlobalHeader = false,
+} = Astro.props;
+---
+<!doctype html>
+<html lang="th" data-theme="dark" data-cram="false">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <title>{title} · Cutaway</title>
+    <HeadBootstrap />
+    <ClientRouter />
+  </head>
+  <body class="min-h-screen antialiased">
+    {!hideGlobalHeader && <Header />}
+    <slot />
+  </body>
+</html>

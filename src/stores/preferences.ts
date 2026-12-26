@@ -1,16 +1,31 @@
 import { atom } from 'nanostores';
-import { z } from 'zod';
-import { defaultStorage } from './storageAdapter';
+import { defaultStorage, type SafeParser } from './storageAdapter';
 
 const PREFS_KEY = 'cutaway:v1:prefs';
 
-export const prefsSchema = z.object({
-  theme: z.enum(['dark', 'light']),
-  reducedMotion: z.boolean(),
-  stickyCramMode: z.boolean(),
-});
+export interface CutawayPrefs {
+  theme: 'dark' | 'light';
+  reducedMotion: boolean;
+  stickyCramMode: boolean;
+}
 
-export type CutawayPrefs = z.infer<typeof prefsSchema>;
+export const prefsSchema: SafeParser<CutawayPrefs> = {
+  safeParse(input: unknown) {
+    if (!input || typeof input !== 'object') return { success: false };
+    const obj = input as Record<string, unknown>;
+    if (obj.theme !== 'dark' && obj.theme !== 'light') return { success: false };
+    if (typeof obj.reducedMotion !== 'boolean') return { success: false };
+    if (typeof obj.stickyCramMode !== 'boolean') return { success: false };
+    return {
+      success: true,
+      data: {
+        theme: obj.theme,
+        reducedMotion: obj.reducedMotion,
+        stickyCramMode: obj.stickyCramMode,
+      },
+    };
+  },
+};
 
 const DEFAULT_PREFS: CutawayPrefs = {
   theme: 'dark',
