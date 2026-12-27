@@ -1,11 +1,13 @@
-import { useCallback, useEffect, useId, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { BaseStudioProps } from '@/lib/studioTypes';
 import { $progress, setLessonStatus, type MasteryStatus } from '@/stores/progress';
 import { LabFrame } from '@/components/lab-kit/LabFrame';
 import { BranchingSimulator } from '@/components/lab-kit/BranchingSimulator';
 import { MasteryReviewSection } from '@/components/lab-kit/MasteryReviewSection';
 import { CodeSnippet } from '@/components/lab-kit/CodeSnippet';
-import { simulateDoubleSpend, type TimelineSlot } from './logic';
+import { DioramaCanvas } from '@/components/diorama/DioramaCanvas';
+import type { DioramaSceneSpec } from '@/components/diorama/types';
+import { simulateDoubleSpend } from './logic';
 
 const STATUS_OPTIONS: Array<{ id: MasteryStatus; label: string }> = [
   { id: 'not_started', label: 'ยังไม่เริ่ม' },
@@ -14,15 +16,7 @@ const STATUS_OPTIONS: Array<{ id: MasteryStatus; label: string }> = [
   { id: 'mastered', label: 'คล่องแล้ว' },
 ];
 
-const STEP_SHORT_LABELS = ['รอดเพราะโชค', 'แทรกคิว', 'ชนพร้อมกัน', 'Atomic CAS', 'สถานการณ์', 'Rubric', 'สรุป'];
-
-const OP_STYLE: Record<TimelineSlot['op'], { bg: string; border: string; text: string; label: string }> = {
-  READ: { bg: 'var(--tone-blue-bg)', border: 'var(--tone-blue-border)', text: 'var(--tone-blue-ink)', label: 'READ' },
-  CHECK: { bg: 'var(--tone-amber-bg)', border: 'var(--tone-amber-border)', text: 'var(--tone-amber-ink)', label: 'CHECK' },
-  WRITE: { bg: 'var(--green-soft)', border: 'var(--green-border)', text: 'var(--green-ink)', label: 'WRITE' },
-  WAIT_LOCK: { bg: 'var(--tone-violet-bg)', border: 'var(--tone-violet-border)', text: 'var(--tone-violet-ink)', label: 'WAIT LOCK' },
-  REJECT: { bg: 'var(--tone-red-bg)', border: 'var(--tone-red-border)', text: 'var(--tone-red-ink)', label: 'REJECT' },
-};
+const STEP_SHORT_LABELS = ['รอดเพราะโชค', 'แทรกคิว', 'ชนพร้อมกัน', 'ล็อก Atomic', 'ซ้อมแก้จริง', 'Rubric', 'สรุป'];
 
 export default function RaceConditionStudio({
   slug,
@@ -34,12 +28,13 @@ export default function RaceConditionStudio({
   aiPitfall,
   nextLesson,
 }: BaseStudioProps) {
-  const uid = useId().replace(/:/g, '');
   const [stepIdx, setStepIdx] = useState(0);
   const [reqBOffsetSlots, setReqBOffsetSlots] = useState(1);
   const [atomicGuard, setAtomicGuard] = useState(false);
   const [cursorTick, setCursorTick] = useState(5);
   const [showCode, setShowCode] = useState(false);
+  const [isPaused, setIsPaused] = useState(false);
+  const [replayNonce, setReplayNonce] = useState(0);
   const [masteryStatus, setMasteryStatus] = useState<MasteryStatus>('not_started');
 
   useEffect(() => {
@@ -83,15 +78,10 @@ export default function RaceConditionStudio({
     }
   }, [activeStep.stagePreset]);
 
-  const handleReset = useCallback(() => {
-    setReqBOffsetSlots(1);
-    setAtomicGuard(false);
-    setCursorTick(5);
+  const handleReplay = useCallback(() => {
+    setIsPaused(false);
+    setReplayNonce((n) => n + 1);
   }, []);
-
-  const ticks = Array.from({ length: maxTick + 1 }, (_, i) => i);
-  const slotAt = (actor: 'A' | 'B', tick: number) =>
-    sim.timeline.find((s) => s.actor === actor && s.tick === tick);
 
   const balanceAtCursor = useMemo(() => {
     const past = sim.timeline.filter((s) => s.tick <= cursorTick);
@@ -99,174 +89,202 @@ export default function RaceConditionStudio({
     return last ? last.dbBalanceAfter : 1000;
   }, [sim.timeline, cursorTick]);
 
+  const reqALatest = useMemo(() => {
+    const list = sim.timeline.filter((s) => s.actor === 'A' && s.tick <= cursorTick);
+    return list[list.length - 1];
+  }, [sim.timeline, cursorTick]);
+
+  const reqBLatest = useMemo(() => {
+    const list = sim.timeline.filter((s) => s.actor === 'B' && s.tick <= cursorTick);
+    return list[list.length - 1];
+  }, [sim.timeline, cursorTick]);
+
+  const scene = useMemo<DioramaSceneSpec>(() => {
+    const race = sim.doubleSpendOccurred;
+    const reqABadge = reqALatest
+      ? `${reqALatest.op} · เห็น ${reqALatest.seenBalance} ฿`
+      : 'รอเริ่ม (ถอน 800 ฿)';
+    const reqBBadge = reqBLatest
+      ? reqBLatest.op === 'WAIT_LOCK'
+        ? 'รอคิวล็อก (WAIT)'
+        : reqBLatest.op === 'REJECT'
+          ? 'ถูกปฏิเสธ (ยอดไม่พอ)'
+          : `${reqBLatest.op} · เห็น ${reqBLatest.seenBalance} ฿`
+      : `มาช้ากว่า T+${reqBOffsetSlots}`;
+
+    return {
+      viewBox: [36, 26, 730, 395],
+      ariaLabel: 'แผนภาพ 2.5 มิติแสดงคำขอถอนเงิน 2 เครื่องแย่งอ่านและหักยอดจากบัญชีเดียวกัน',
+      nodes: [
+        {
+          id: 'client-a',
+          x: 150,
+          y: 146,
+          kind: 'laptop',
+          color: 'teal',
+          label: 'เครื่อง A · ถอน 800 ฿',
+          sublabel: sim.reqAApproved ? 'อนุมัติจ่าย 800 ฿' : 'ปฏิเสธ',
+          badge: reqABadge,
+          badgeTone: 'teal',
+          visible: true,
+          scale: 0.9,
+        },
+        {
+          id: 'client-b',
+          x: 150,
+          y: 316,
+          kind: 'laptop',
+          color: race ? 'rose' : 'amber',
+          label: `เครื่อง B · ถอน 800 ฿`,
+          sublabel: sim.reqBApproved ? 'อนุมัติจ่ายซ้ำ!' : 'ปฏิเสธ (ปลอดภัย)',
+          badge: reqBBadge,
+          badgeTone: race ? 'fault' : atomicGuard ? 'violet' : 'amber',
+          visible: true,
+          fault: race,
+          scale: 0.9,
+        },
+        {
+          id: 'app',
+          x: 410,
+          y: 230,
+          kind: atomicGuard ? 'shield' : 'server',
+          color: atomicGuard ? 'teal' : race ? 'rose' : 'blue',
+          label: atomicGuard ? 'ด่าน Atomic Guard' : 'App Server (if เช็กยอด)',
+          sublabel: atomicGuard ? 'ต่อคิวทีละคำสั่ง' : 'อ่านแล้วเช็กแยกกัน',
+          badge: atomicGuard ? 'LOCKED · ปลอดภัย' : race ? 'แทรกคิวชนกัน!' : 'ไม่ชนเพราะโชคช่วย',
+          badgeTone: atomicGuard ? 'teal' : race ? 'fault' : 'amber',
+          visible: true,
+          fault: race,
+        },
+        {
+          id: 'vault',
+          x: 660,
+          y: 230,
+          kind: 'database',
+          color: race ? 'rose' : 'violet',
+          label: 'ตู้เซฟยอดเงิน (DB)',
+          sublabel: `คงเหลือ ${balanceAtCursor.toLocaleString()} ฿`,
+          badge: `จ่ายออกรวม ${sim.totalPaidOut.toLocaleString()} ฿`,
+          badgeTone: race ? 'fault' : 'teal',
+          visible: true,
+          fault: race,
+        },
+      ],
+      links: [
+        {
+          id: 'a-to-app',
+          from: { x: 205, y: 158 },
+          to: { x: 356, y: 212 },
+          visible: true,
+          color: 'teal',
+          label: 'Req A (T0)',
+          labelTone: 'teal',
+          packet: { mode: 'bounce', outboundColor: '#fbbf24', returnColor: '#2dd4bf' },
+        },
+        {
+          id: 'b-to-app',
+          from: { x: 205, y: 304 },
+          to: { x: 356, y: 248 },
+          visible: true,
+          color: race ? 'rose' : atomicGuard ? 'violet' : 'amber',
+          dashed: atomicGuard && reqBLatest?.op === 'WAIT_LOCK',
+          label: `Req B (T+${reqBOffsetSlots})`,
+          labelTone: race ? 'fault' : atomicGuard ? 'violet' : 'amber',
+          fault: race,
+          packet: { mode: 'bounce', outboundColor: '#fbbf24', returnColor: '#2dd4bf' },
+        },
+        {
+          id: 'app-to-vault',
+          from: { x: 468, y: 230 },
+          to: { x: 604, y: 230 },
+          control: { x: 536, y: 202 },
+          visible: true,
+          color: race ? 'rose' : atomicGuard ? 'teal' : 'violet',
+          label: atomicGuard ? 'WHERE balance >= 800' : 'READ → IF → WRITE',
+          labelTone: race ? 'fault' : atomicGuard ? 'teal' : 'neutral',
+          fault: race,
+          packet: { mode: 'bounce', outboundColor: '#a78bfa', returnColor: '#2dd4bf' },
+        },
+      ],
+      annotations: [
+        {
+          id: 'race-alert',
+          x: 410,
+          y: 66,
+          text: race
+            ? 'Double-Spend! เงินต้น 1,000 แต่จ่ายออก 1,600 ฿'
+            : atomicGuard
+              ? 'Atomic CAS: รอด 100% ทุกจังหวะเวลา'
+              : 'รอดเพราะ Req B มาช้า (T+3) ไม่ใช่เพราะโค้ดปลอดภัย',
+          tone: race ? 'fault' : atomicGuard ? 'teal' : 'amber',
+          visible: true,
+        },
+      ],
+    };
+  }, [sim, reqALatest, reqBLatest, reqBOffsetSlots, atomicGuard, balanceAtCursor]);
+
+  const ticks = Array.from({ length: maxTick + 1 }, (_, i) => i);
+
   const narratorCaption = useMemo(() => {
-    if (atomicGuard) return 'Atomic CAS: Req B รอคิวจน Req A เขียนเสร็จ จึงเห็นยอด 200 แล้ว REJECT ทันที';
-    if (sim.doubleSpendOccurred) return 'Double-Spend เกิดแล้ว! Req B อ่านยอดเก่า 1,000 ก่อน Req A เขียน 200 เงินออก 1,600 บาท';
-    return 'รอดหวุดหวิดเพราะ Req B มาอ่านหลัง Req A เขียน 200 เสร็จแล้ว (Flaky Race)';
+    if (atomicGuard) return 'เปิด Atomic Guard แล้ว: คำขอ B ต้องรอจน A หักเงินเสร็จ จึงเห็นยอด 200 และถูกปฏิเสธทันที';
+    if (sim.doubleSpendOccurred) return 'เกิด Double-Spend! เครื่อง B เข้ามาอ่านยอด 1,000 ก่อนที่เครื่อง A จะบันทึก 200 เงินเลยออก 1,600 บาท';
+    return 'รอดหวุดหวิดเพราะเครื่อง B มาช้ากว่าจนเครื่อง A บันทึกเสร็จแล้ว (Flaky Race — พังเมื่อไรก็ได้)';
   }, [atomicGuard, sim.doubleSpendOccurred]);
 
   return (
     <LabFrame
       meta={{
-        breadcrumb: '01. OS, Memory & Runtime / Lesson 4 of 5',
-        titleTh: 'Concurrency และ Race Condition เมื่อหลายงานแย่งแก้ข้อมูล',
-        subtitleTh: 'ลากจังหวะ Read-Check-Write พิสูจน์ Double-Spend และกดสวิตช์ Atomic CAS กันพังทุกตารางเวลา',
-        durationLabel: '10 min',
-        engineLabel: 'Precision 2D',
+        breadcrumb: '01. ระบบปฏิบัติการและหน่วยความจำ / บทที่ 4 จาก 5',
+        titleTh: 'Concurrency & Race Condition: เมื่อ 2 คนกดถอนเงินพร้อมกัน',
+        subtitleTh: 'ดูจังหวะแทรกคิว Read-Check-Write ที่ทำให้เงิน 1,000 ถูกถอน 1,600 และพิสูจน์การป้องกันด้วย Atomic Lock',
+        durationLabel: '10 นาที',
+        engineLabel: 'Beginner → Mid',
       }}
       steps={steps}
       stepShortLabels={STEP_SHORT_LABELS}
       activeIndex={stepIdx}
       onStepChange={setStepIdx}
-      onReset={handleReset}
+      onReplay={handleReplay}
+      isPaused={isPaused}
+      onTogglePause={() => setIsPaused((p) => !p)}
       hud={[
-        { label: `DB @ T${cursorTick}`, value: `${balanceAtCursor.toLocaleString()} ฿`, tone: 'flow' },
-        { label: 'FINAL DB', value: `${sim.finalBalance.toLocaleString()} ฿`, tone: 'warn' },
-        { label: 'PAID OUT', value: `${sim.totalPaidOut.toLocaleString()} ฿`, tone: sim.doubleSpendOccurred ? 'fault' : 'hit' },
-        { label: 'REQ A / B', value: `${sim.reqAApproved ? 'OK' : 'NO'} / ${sim.reqBApproved ? 'OK' : 'NO'}`, tone: sim.doubleSpendOccurred ? 'fault' : 'hit' },
+        { label: `ยอด DB @ T${cursorTick}`, value: `${balanceAtCursor.toLocaleString()} ฿`, tone: 'flow' },
+        { label: 'จ่ายออกรวม', value: `${sim.totalPaidOut.toLocaleString()} ฿`, tone: sim.doubleSpendOccurred ? 'fault' : 'hit' },
+        { label: 'เครื่อง A', value: sim.reqAApproved ? 'จ่าย 800 ฿' : 'ปฏิเสธ', tone: 'hit' },
+        { label: 'เครื่อง B', value: sim.reqBApproved ? 'จ่ายซ้ำ!' : 'ปฏิเสธ', tone: sim.doubleSpendOccurred ? 'fault' : 'hit' },
       ]}
       legend={[
-        { label: 'read', color: '#5b9fe0' },
-        { label: 'check', color: '#e3ae3c' },
-        { label: 'write', color: '#62d26f' },
-        { label: 'wait lock', color: '#9d88e2' },
-        { label: 'reject / race', color: '#ef6a61' },
+        { label: 'เครื่อง A (ผ่าน)', color: '#2dd4bf' },
+        { label: 'เครื่อง B (แทรกคิว)', color: '#fbbf24' },
+        { label: 'ชนกัน / Double-Spend', color: '#fb7185' },
       ]}
       narratorCaption={narratorCaption}
-      stage={
-        <div className="relative flex-1 p-5 sm:p-7 flex flex-col justify-center gap-4 overflow-y-auto dts-scroll" style={{ background: 'var(--stage-bg)' }}>
-          {/* Isometric Diamond Lattice SVG */}
-          <svg className="pointer-events-none absolute inset-0 w-full h-full" aria-hidden="true" preserveAspectRatio="none">
-            <defs>
-              <pattern id={`race-iso-${uid}`} patternUnits="userSpaceOnUse" x="0" y="-7" width="28" height="14">
-                <path d="M0 7 L14 0 L28 7 L14 14 Z" fill="none" stroke="var(--iso-stroke)" strokeWidth="0.75" />
-              </pattern>
-              <radialGradient id={`race-fade-${uid}`} cx="50%" cy="50%" r="55%">
-                <stop offset="0%" stopColor="white" stopOpacity="1" />
-                <stop offset="50%" stopColor="white" stopOpacity="0.85" />
-                <stop offset="100%" stopColor="white" stopOpacity="0" />
-              </radialGradient>
-              <mask id={`race-mask-${uid}`}>
-                <rect width="100%" height="100%" fill={`url(#race-fade-${uid})`} />
-              </mask>
-            </defs>
-            <rect width="100%" height="100%" fill={`url(#race-iso-${uid})`} mask={`url(#race-mask-${uid})`} />
-          </svg>
-
-          {/* Status Banner */}
-          <div
-            className="relative z-10 rounded-[12px] border p-4 flex flex-wrap items-center justify-between gap-3"
-            style={{
-              background: 'var(--card)',
-              borderColor: sim.doubleSpendOccurred ? 'var(--tone-red-border)' : 'var(--green-border)',
-            }}
-          >
-            <div className="space-y-0.5">
-              <div
-                className="font-mono text-[11px] font-bold uppercase tracking-wider"
-                style={{ color: sim.doubleSpendOccurred ? 'var(--tone-red-ink)' : 'var(--green-bright)' }}
-              >
-                {sim.doubleSpendOccurred
-                  ? 'ALERT · DOUBLE-SPEND RACE DETECTED'
-                  : atomicGuard
-                    ? 'SAFE · ATOMIC GUARD SERIALIZED'
-                    : 'SAFE (BY LUCK) · NON-ATOMIC SCHEDULE'}
-              </div>
-              <div className="text-sm font-bold" style={{ color: 'var(--ink)' }}>
-                บัญชีเริ่มต้น 1,000 บาท · ถอนพร้อมกัน 2 คำขอ (800 + 800)
-              </div>
-            </div>
-            <span className={`dts-pill ${sim.doubleSpendOccurred ? 'dts-pill--red' : 'dts-pill--green'}`}>
-              {atomicGuard ? 'ATOMIC CAS' : sim.doubleSpendOccurred ? 'RACE FAULT' : 'LUCKY RUN'}
-            </span>
-          </div>
-
-          {/* Interactive Execution Timeline Matrix */}
-          <div className="relative z-10 dts-card p-4 overflow-x-auto">
-            <div className="min-w-[520px] space-y-2.5">
-              <div className="grid gap-2 items-center font-mono text-[11px]" style={{ gridTemplateColumns: `104px repeat(${ticks.length}, minmax(70px, 1fr))` }}>
-                <div style={{ color: 'var(--muted)' }}>EXECUTION</div>
-                {ticks.map((t) => (
-                  <button
-                    key={t}
-                    type="button"
-                    onClick={() => setCursorTick(t)}
-                    className={`py-1 rounded-[7px] font-mono text-xs cursor-pointer ${cursorTick === t ? 'dts-btn-pop' : 'dts-btn-ghost'}`}
-                  >
-                    T{t}
-                  </button>
-                ))}
-              </div>
-
-              {(['A', 'B'] as const).map((actor) => {
-                const approved = actor === 'A' ? sim.reqAApproved : sim.reqBApproved;
-                return (
-                  <div key={actor} className="grid gap-2 items-stretch" style={{ gridTemplateColumns: `104px repeat(${ticks.length}, minmax(70px, 1fr))` }}>
-                    <div className="rounded-[9px] border px-2.5 py-2 flex flex-col justify-center font-mono" style={{ background: 'var(--card-2)', borderColor: 'var(--line)' }}>
-                      <span className="text-xs font-bold" style={{ color: 'var(--ink)' }}>Req {actor}</span>
-                      <span className="text-[10px]" style={{ color: approved ? 'var(--green-bright)' : 'var(--eng-fault)' }}>
-                        {approved ? 'จ่าย 800 ฿' : 'ปฏิเสธ'}
-                      </span>
-                    </div>
-
-                    {ticks.map((t) => {
-                      const slot = slotAt(actor, t);
-                      const dimmed = t > cursorTick;
-                      if (!slot) {
-                        return (
-                          <div
-                            key={t}
-                            className="rounded-[9px] border border-dashed min-h-[60px]"
-                            style={{ borderColor: 'var(--line)', opacity: dimmed ? 0.3 : 0.65 }}
-                          />
-                        );
-                      }
-                      const style = OP_STYLE[slot.op];
-                      return (
-                        <div
-                          key={t}
-                          className="rounded-[9px] border p-2 flex flex-col justify-between font-mono min-h-[60px] transition-opacity"
-                          style={{ background: style.bg, borderColor: style.border, opacity: dimmed ? 0.3 : 1 }}
-                        >
-                          <span className="text-[10px] font-bold" style={{ color: style.text }}>{style.label}</span>
-                          <span className="text-[10px]" style={{ color: 'var(--ink)' }}>
-                            {slot.op === 'WAIT_LOCK' ? 'รอ Lock' : slot.op === 'WRITE' ? `DB=${slot.dbBalanceAfter}` : `เห็น ${slot.seenBalance}`}
-                          </span>
-                        </div>
-                      );
-                    })}
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      }
+      stage={<DioramaCanvas scene={scene} isPaused={isPaused} replayNonce={replayNonce} />}
       stageControls={
         <div className="space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex flex-wrap items-center gap-1.5">
+            <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="โหมดป้องกัน Race Condition">
               <button
                 type="button"
                 onClick={() => setAtomicGuard(false)}
                 aria-pressed={!atomicGuard}
-                className="hw-radio px-2.5 py-1 text-[11px] font-mono cursor-pointer"
+                className="hw-radio px-3 py-1.5 text-[12px] cursor-pointer"
               >
-                Non-Atomic (Race Risk)
+                แยก Read-Check-Write (เสี่ยงพัง)
               </button>
               <button
                 type="button"
                 onClick={() => setAtomicGuard(true)}
                 aria-pressed={atomicGuard}
-                className="hw-radio px-2.5 py-1 text-[11px] font-mono cursor-pointer"
+                className="hw-radio px-3 py-1.5 text-[12px] cursor-pointer"
               >
-                Atomic CAS (Serialized)
+                Atomic CAS (ล็อกใน DB)
               </button>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3 font-mono text-[11px]">
-              <label className="flex items-center gap-2">
-                <span style={{ color: 'var(--muted)' }}>Req B Offset T+{reqBOffsetSlots}</span>
+            <div className="flex flex-wrap items-center gap-3 font-mono text-[11.5px]">
+              <label className="flex items-center gap-2 whitespace-nowrap">
+                <span style={{ color: 'var(--muted)' }}>B มาช้า T+{reqBOffsetSlots}</span>
                 <input
                   type="range"
                   min={0}
@@ -277,23 +295,27 @@ export default function RaceConditionStudio({
                   className="hw-slider w-20"
                 />
               </label>
-              <label className="flex items-center gap-2">
-                <span style={{ color: 'var(--muted)' }}>Tick T{cursorTick}</span>
-                <input
-                  type="range"
-                  min={0}
-                  max={maxTick}
-                  step={1}
-                  value={Math.min(cursorTick, maxTick)}
-                  onChange={(e) => setCursorTick(Number(e.target.value))}
-                  className="hw-slider w-20"
-                />
-              </label>
+
+              {/* Compact Tick Scrubber Pills */}
+              <div className="flex items-center gap-1" role="group" aria-label="เลือกจังหวะเวลา">
+                {ticks.map((t) => (
+                  <button
+                    key={t}
+                    type="button"
+                    onClick={() => setCursorTick(t)}
+                    aria-pressed={cursorTick === t}
+                    className="tactile-switch px-2 py-0.5 text-[11px] font-mono cursor-pointer"
+                  >
+                    T{t}
+                  </button>
+                ))}
+              </div>
+
               <button
                 type="button"
                 onClick={() => setShowCode((c) => !c)}
                 aria-pressed={showCode}
-                className="tactile-switch px-2 py-1 text-[10.5px] font-mono cursor-pointer"
+                className="tactile-switch px-2.5 py-1 text-[11px] font-mono cursor-pointer"
               >
                 Code
               </button>
@@ -303,13 +325,13 @@ export default function RaceConditionStudio({
           {showCode && (
             <CodeSnippet
               language={atomicGuard ? 'sql' : 'ts'}
-              caption={atomicGuard ? 'Atomic Conditional Update' : 'Check-Then-Act (เสี่ยง Race)'}
+              caption={atomicGuard ? 'Atomic Conditional Update (ปลอดภัยทุกจังหวะ)' : 'Check-Then-Act (เสี่ยง Double-Spend)'}
               code={
                 atomicGuard
                   ? `UPDATE accounts SET balance = balance - 800
 WHERE id = 1 AND balance >= 800;`
-                  : `const bal = await db.getBalance(1); // READ
-if (bal >= 800) await db.setBalance(1, bal - 800);`
+                  : `const bal = await db.getBalance(1); // 1. READ
+if (bal >= 800) await db.setBalance(1, bal - 800); // 2-3. CHECK + WRITE`
               }
             />
           )}

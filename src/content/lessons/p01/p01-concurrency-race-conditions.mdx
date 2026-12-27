@@ -4,119 +4,118 @@ orderInPillar: 4
 tier: v1
 phase: 1
 publishStatus: published
-estimatedMinutes: 16
-titleTh: "Concurrency และ Race Condition เมื่อหลายงานแย่งแก้ข้อมูล"
+estimatedMinutes: 10
+titleTh: "Concurrency & Race Condition: เมื่อ 2 คนกดถอนเงินพร้อมกัน"
 shortTitleTh: "Concurrency & Races"
-titleEn: "Concurrency vs Parallelism & Race Conditions"
-summaryTh: "แยก Concurrency กับ Parallelism ให้ขาด และลากจังหวะ Read-Check-Write พิสูจน์ Double-Spend พร้อมสวิตช์ Atomic CAS กันพังทุกตารางเวลา"
-keywords: [concurrency, parallelism, race-condition, double-spend, atomic, cas, check-then-act]
+titleEn: "Concurrency, Parallelism & Race Conditions"
+summaryTh: "เห็นภาพจังหวะแทรกคิวที่ทำให้เงิน 1,000 บาทถูกถอนออก 1,600 บาท และวิธีล็อกแบบ Atomic ให้ปลอดภัย 100% ทุกจังหวะเวลา"
+keywords: [concurrency, parallelism, race-condition, atomic, lock, double-spend]
 labArchetypes: [C]
 stageEngine: precision-2d
 prerequisites: [p01-process-vs-thread]
-relatedLessons: [p06-acid-isolation-levels, p07-api-design-idempotency, p12-auditing-ai-generated-code]
-tracks: [prod-debugging, interview-core]
+relatedLessons: [p06-acid-isolation-levels, p07-api-design-idempotency]
+tracks: [db-backend, prod-debugging, interview-core]
 interviewTrap:
-  questionTh: "Concurrency กับ Parallelism ต่างกันยังไง และทำไมโค้ด if (balance >= 800) balance -= 800 ถึงยังมีช่องให้ถอนเงินเกินได้?"
-  shallowAnswerTh: "Concurrency คือรันพร้อมกันหลาย Thread ส่วนโค้ดนั้นมี if ดักไว้แล้ว น่าจะกันถอนเกินได้เว้นแต่เซิร์ฟเวอร์พัง"
-  whyItFailsTh: "สับสน Concurrency กับ Parallelism และไม่เห็นว่า Read → Check → Write ไม่ใช่ 1 ก้าวที่เป็นเนื้อเดียวกัน (Non-Atomic) จึงถูกสลับแทรกกลางทางได้"
+  questionTh: "Concurrency กับ Parallelism ต่างกันยังไง? แล้วทำไมโค้ดเช็กยอดเงินด้วย if ธรรมดาถึงยังจ่ายเงินซ้ำได้?"
+  shallowAnswerTh: "Concurrency คือทำงานหลายอย่างพร้อมกัน ถ้ากลัวถอนเกินก็ใส่ if เช็กยอดก่อนหัก หรือใส่ตัวแปรล็อกไว้ในโค้ดฝั่ง Backend"
+  whyItFailsTh: "แยกการสลับงานกับรันพร้อมกันไม่ออก ไม่เห็นช่องว่างระหว่าง Read → Check → Write และลืมว่าระบบจริงมี App Server หลายเครื่อง"
 cramSummaryBullets:
-  - "Concurrency = การสลับจัดการหลายงานในช่วงเวลาเดียวกัน (เกิดได้แม้มี 1 CPU Core) · Parallelism = รันหลายงานพร้อมกันจริงบนหลาย Core"
-  - "Race Condition เกิดเมื่อผลลัพธ์ขึ้นกับจังหวะการจัดตารางรันของหลายงานที่เข้าถึงข้อมูลชุดเดียวกัน ทำให้บั๊กโผล่บ้างหายบ้าง (Flaky / Heisenbug)"
-  - "กับดัก Check-Then-Act: โค้ดอ่านค่า → เช็กเงื่อนไข → เขียนทับ แตกเป็น 3 ขั้นแยกกัน หาก Request B มาอ่านก่อน Request A เขียนเสร็จ เงิน 1,000 บาทจะถูกถอนออกไป 1,600 บาทได้ทันที"
-  - "ทางแก้ที่ระดับ Database: ใช้ Atomic Conditional Update (UPDATE ... SET balance = balance - 800 WHERE id = ? AND balance >= 800) หรือ SELECT ... FOR UPDATE แทน In-Memory Lock ที่ข้ามเครื่องไม่ได้"
+  - "Concurrency คือการสลับจัดการหลายงานในช่วงเวลาเดียวกัน (เกิดได้แม้บน 1 CPU) ส่วน Parallelism คือรันพร้อมกันจริงหลายแกน"
+  - "Race Condition เกิดบ่อยสุดจากท่า Read → Check → Write ที่แยกคนละจังหวะ ทำให้ 2 คำขออ่านยอดเก่าพร้อมกันก่อนอีกฝั่งจะบันทึก"
+  - "ล็อกด้วยตัวแปรใน RAM ช่วยได้แค่เครื่องเดียว ถ้าขึ้น Production ที่มีหลาย Server ต้องใช้ Atomic Conditional Update หรือ Database Row Lock"
+  - "Unit Test ยิงทีละคำขอจะไม่มีวันเจอบั๊กนี้ ต้องทดสอบด้วยการยิงพร้อมกันหลายคำขอ (Concurrent Integration Test)"
 aiEraPitfall:
-  titleTh: "แพตเทิร์น Check-Then-Act คือบั๊กอันดับต้นๆ ที่ AI เขียนบ่อยที่สุด"
-  explanationTh: "โค้ดสไตล์ find → if (stock > 0) → update อ่านทีละบรรทัดแล้วดูถูกต้อง 100% และผ่าน Unit Test ทีละคำขอเสมอ แต่ทันทีที่ขึ้น Production แล้วมี 2 คำขอวิ่งเข้าพร้อมกันจะเกิด Double-Spend หรือขายเกินสต็อกทันที"
+  titleTh: "แพตเทิร์น find → if → save คือบั๊กอันดับต้นๆ ที่ AI เขียนให้บ่อยที่สุด"
+  explanationTh: "โค้ดสไตล์อ่านยอดมาเช็ก if แล้วค่อยอัปเดต อ่านทีละบรรทัดแล้วดูถูกต้อง 100% และผ่านเทสทีละคำขอเสมอ แต่ทันทีที่ขึ้นเว็บจริงแล้วมีคนกดพร้อมกัน 2 จอ จะเกิดขายเกินสต็อกหรือถอนเงินเกินยอดทันที"
   reviewChecklistTh:
-    - "กวาดหาคู่คำสั่งอ่านแล้วเช็กแล้วค่อยเขียนแยก Query (find → if → save) ในจุดที่เกี่ยวกับเงิน, สต็อก หรือโควตา"
-    - "เปลี่ยนเป็น Atomic Conditional Update หรือ Pessimistic/Optimistic Locking ใน Database ที่แชร์ร่วมกันทุกเครื่อง"
-    - "เขียน Concurrent Test ยิงหลายคำขอพร้อมกันจริง (เช่น Promise.all) เพื่อยืนยันผล"
+    - "กวาดหาคู่คำสั่งอ่านแล้วเช็กแล้วค่อยเขียนแยก Query ในจุดที่เกี่ยวกับเงิน สต็อก หรือโควตา"
+    - "เปลี่ยนเป็นคำสั่งเดียวจบใน Database (Atomic Conditional Update) หรือใช้ Row Lock ที่ทุกเครื่องแชร์ร่วมกัน"
 rubricCheckpoints:
   - id: conc-vs-par
-    labelTh: "แยก Concurrency กับ Parallelism ได้ชัด"
-    detailTh: "อธิบายได้ว่า Concurrency คือโครงสร้างการสลับจัดการหลายงาน (เกิดได้บน 1 Core) ส่วน Parallelism คือการรันพร้อมกันจริงบนหลาย Core"
+    labelTh: "แยก Concurrency กับ Parallelism ได้ชัดด้วยตัวอย่างง่ายๆ"
+    detailTh: "Concurrency คือพ่อครัว 1 คนสลับต้มน้ำกับหั่นผักในช่วงเวลาเดียวกัน ส่วน Parallelism คือมีพ่อครัว 2 คนทำคนละจานพร้อมกันจริง"
   - id: read-check-write
-    labelTh: "ไล่วงจร Read → Check → Write ที่ทำให้เกิด Double-Spend / Lost Update ได้"
-    detailTh: "ชี้จังหวะที่ Request B อ่านค่าเก่าก่อน Request A เขียนเสร็จ จนทั้งคู่ผ่าน if และจ่ายเงินออกซ้ำซ้อน"
-  - id: timing-flakiness
-    labelTh: "อธิบายได้ว่าทำไม Race Condition ถึงไม่พังทุกครั้งบนเครื่อง Dev"
-    detailTh: "ขึ้นกับจังหวะ Scheduling (Offset) ของ OS/Network บนเครื่องตัวเองมักยิงทีละคำขอเลยรอด แต่บน Production ที่มีคนกดพร้อมกันจะพัง"
-  - id: atomic-fixes
-    labelTh: "เสนอทางป้องกันระดับระบบจริงได้ (Atomic Update, Locking, ลด Shared State)"
-    detailTh: "รู้ว่า In-Memory Mutex กันข้าม App Server หลายเครื่องไม่ได้ ต้องใช้ Atomic Conditional Update หรือ DB Lock"
+    labelTh: "ชี้ช่องโหว่ของจังหวะ Read → Check → Write ได้"
+    detailTh: "อธิบายได้ว่าถ้าเครื่อง B เข้ามาอ่านยอด 1,000 ก่อนที่เครื่อง A จะเขียนยอด 200 ลง Database ทั้งคู่จะผ่านเงื่อนไขและจ่ายเงินซ้ำ"
+  - id: flaky-tests
+    labelTh: "อธิบายได้ว่าทำไมเทสในเครื่องถึงผ่านหมดแต่พังบน Production"
+    detailTh: "เพราะในเครื่องยิงทีละคำขอไม่เคยซ้อนจังหวะกัน (เหมือน Offset T+3) แต่บน Production มีคนกดพร้อมกันจริง"
+  - id: real-defense
+    labelTh: "เลือกวิธีป้องกันที่ใช้ได้จริงเมื่อมี App Server หลายเครื่อง"
+    detailTh: "ใช้ Atomic Conditional Update (WHERE balance >= 800) หรือ Database Row Lock แทนตัวแปรล็อกในหน่วยความจำเครื่องเดียว"
 answerComparison:
   juniorTh: "Concurrency คือทำงานหลายอย่างพร้อมกัน ถ้ากลัวถอนเงินเกินก็ใส่ if เช็กยอดก่อนหัก หรือใส่ตัวแปรล็อกไว้ในโค้ดฝั่ง Backend"
-  solidMidTh: "Concurrency คือการสลับจัดการหลายงานในช่วงเวลาเดียวกัน (เกิดได้แม้บน 1 Core) ต่างจาก Parallelism ที่รันพร้อมกันจริงหลาย Core จุดอันตรายของ if (balance >= 800) คือมันแยกเป็น 3 ก้าว Read → Check → Write ถ้า 2 Request สลับจังหวะมาอ่านยอด 1,000 พร้อมกันก่อนอีกฝั่งเขียนเสร็จ จะเกิด Double-Spend ทันที ทางแก้ในระบบจริงที่มีหลาย App Server คือทำเป็น Atomic Conditional Update (UPDATE ... WHERE balance >= 800) หรือ Row Lock ใน Database และพิสูจน์ด้วย Concurrent Integration Test"
+  solidMidTh: "Concurrency คือการสลับจัดการหลายงานในช่วงเวลาเดียวกัน (เกิดได้แม้บน 1 Core) ต่างจาก Parallelism ที่รันพร้อมกันจริงหลาย Core จุดอันตรายของ if (balance >= 800) คือมันแยกเป็น 3 ก้าว Read → Check → Write ถ้า 2 คำขอแทรกคิวมาอ่านยอด 1,000 พร้อมกันก่อนอีกฝั่งเขียนเสร็จจะเกิด Double-Spend ทันที ทางแก้บนระบบจริงที่มีหลาย Server คือทำเป็น Atomic Conditional Update (UPDATE ... WHERE balance >= 800) หรือ Row Lock ใน Database"
 interviewPhrasing:
-  th: "Concurrency คือการสลับจัดการหลายงานในช่วงเวลาเดียวกันซึ่งเกิดได้แม้มี CPU แกนเดียว ต่างจาก Parallelism ที่รันพร้อมกันจริงบนหลายแกน ส่วน Race Condition มักโผล่ในท่า Check-Then-Act อย่างการอ่านยอดเงิน เช็กเงื่อนไข แล้วค่อยเขียนทับ ซึ่งไม่ได้เป็นคำสั่งเดียว (Atomic) ถ้าสองคำขอเข้ามาอ่านยอดเดิมพร้อมกันก่อนอีกฝั่งบันทึกเสร็จ ก็จะผ่านเงื่อนไขทั้งคู่จนเกิด Double-Spend ทางแก้ที่ใช้จริงในระบบหลายเครื่องคือย้ายไปทำเป็น Atomic Conditional Update ในฐานข้อมูล (WHERE balance >= 800) หรือใช้ Row Lock แล้วเทสด้วยการยิงคำขอพร้อมกันจริง"
-  en: "Concurrency is about structuring and interleaving multiple tasks over overlapping time—even on a single core—whereas parallelism is executing them simultaneously across multiple cores. Race conditions commonly arise from non-atomic check-then-act sequences (read, check, write): if two requests read the same balance before either writes back, both pass the check and cause a double-spend. Across multiple app instances, I prevent this at the shared data layer using an atomic conditional update (UPDATE ... WHERE balance >= amount) or row-level locking, verified with a concurrent integration test."
+  th: "Concurrency คือการสลับจัดการหลายงานในช่วงเวลาเดียวกันซึ่งเกิดได้แม้มี CPU แกนเดียว ต่างจาก Parallelism ที่รันพร้อมกันจริงหลายแกน ส่วน Race Condition มักโผล่ในท่า Read → Check → Write ที่ไม่ได้จบในคำสั่งเดียว ถ้าสองคำขอเข้ามาอ่านยอดเดิมพร้อมกันก่อนอีกฝั่งบันทึกเสร็จ ก็จะผ่านเงื่อนไขทั้งคู่จนเกิด Double-Spend ทางแก้ที่ใช้จริงในระบบหลายเครื่องคือย้ายไปทำเป็น Atomic Conditional Update ในฐานข้อมูล (WHERE balance >= 800) หรือใช้ Row Lock"
+  en: "Concurrency is structuring and interleaving multiple tasks over overlapping time—even on one core—while parallelism executes them simultaneously across cores. Race conditions commonly arise from non-atomic check-then-act sequences (read, check, write). Across multiple app instances, I prevent double-spends at the shared database layer using an atomic conditional update (UPDATE ... WHERE balance >= amount) or row-level locking."
 studioSteps:
   - id: step-1-lucky
-    eyebrowTh: "01 · THE ILLUSION OF SAFETY"
-    headingTh: "ทำไมเทสในเครื่องถึงผ่านหมด (จังหวะที่ไม่ชนกัน)"
-    bodyTh: "เมื่อยิงคำขอถอน 800 บาททีละครั้ง (Offset T+3) คำขอ A อ่าน 1,000 → เช็กผ่าน → เขียนเหลือ 200 จบก่อนที่คำขอ B จะเริ่มอ่าน คำขอ B จึงเห็น 200 และถูกปฏิเสธ โค้ดจึงดูเหมือนถูกต้อง 100%"
-    predictPromptTh: "ดูแกนเวลาตอน T+3: Req A เขียน DB=200 เสร็จที่ T2 ก่อน Req B เริ่ม READ ที่ T3"
+    eyebrowTh: "PROBLEM"
+    headingTh: "ทำไมเทสในเครื่องผ่านหมด แต่ขึ้นเว็บจริงแล้วเงินหาย?"
+    bodyTh: "สมมติบัญชีมีเงิน 1,000 บาท แล้วลูกค้ากดถอน 800 บาท 2 ครั้ง ตอนเทสในเครื่องเรามักกดทีละครั้ง (เครื่อง B มาช้ากว่าที่ T+3) เครื่อง A เลยอ่าน 1,000 → หักเหลือ 200 เสร็จก่อนที่เครื่อง B จะเริ่มอ่าน เครื่อง B จึงเห็น 200 และถูกปฏิเสธ โค้ดเลยดูเหมือนปลอดภัย 100%"
+    predictPromptTh: "สังเกตแถบด้านบน: เครื่อง A จ่าย 800 บาท, เครื่อง B ถูกปฏิเสธ แต่ที่รอดเป็นเพราะมาคนละเวลา ไม่ใช่เพราะโค้ดปลอดภัย!"
     subSteps:
-      - labelTh: "Req A จบครบ Read → Check → Write"
-        detailTh: "ยอดในฐานข้อมูลถูกอัปเดตเป็น 200 บาทเรียบร้อยที่ T2"
+      - labelTh: "เครื่อง A จบครบ Read → Check → Write"
+        detailTh: "ตู้เซฟอัปเดตยอดคงเหลือเป็น 200 บาทเรียบร้อยที่ T2"
         metric: "DB = 200"
-      - labelTh: "Req B มาอ่านทีหลังจึงเห็นยอดจริง"
-        detailTh: "เงื่อนไข 200 >= 800 เป็นเท็จ จึงถูกปฏิเสธอย่างปลอดภัย"
+      - labelTh: "เครื่อง B มาอ่านทีหลังจึงเห็นยอดจริง"
+        detailTh: "เงื่อนไข 200 >= 800 ไม่ผ่าน จึงถูกปฏิเสธอย่างปลอดภัย"
         metric: "REJECT"
     stagePreset: serial_safe
   - id: step-2-interleave
-    eyebrowTh: "02 · CHECK-THEN-ACT RACE"
-    headingTh: "แค่ขยับจังหวะเข้ามาแทรกกลาง เงิน 1,000 ก็ถูกถอน 1,600!"
-    bodyTh: "เมื่อ Req B เริ่มที่ Tick T+1 (หลัง Req A อ่านไปแล้วแต่ยังเขียนไม่เสร็จ) Req B ก็อ่านได้ยอด 1,000 เหมือนกัน! ทั้งคู่เช็กผ่าน if (1000 >= 800) แล้วจ่ายเงินออกคนละ 800 บาท รวม 1,600 บาท"
-    predictPromptTh: "ลองเลื่อน Step Scrubber ทีละ Tick (T0 → T4) เพื่อจับจังหวะที่ทั้ง Req A และ Req B เห็น 1,000"
+    eyebrowTh: "CONCEPT"
+    headingTh: "แค่เครื่อง B กดเร็วขึ้นนิดเดียว เงิน 1,000 ก็ถูกถอน 1,600!"
+    bodyTh: "เมื่อเครื่อง B กดถอนเข้ามาแทรกกลางที่ T+1 (หลังเครื่อง A อ่านยอด 1,000 ไปแล้วแต่ยังหักเงินไม่เสร็จ) เครื่อง B ก็จะอ่านได้ยอด 1,000 เหมือนกัน! ทั้งคู่จึงผ่านเงื่อนไข if (1000 >= 800) และอนุมัติจ่ายเงินคนละ 800 บาท รวมเป็น 1,600 บาททันที"
+    predictPromptTh: "ดูบนเวที 2.5 มิติ: ทั้งเครื่อง A และเครื่อง B ต่างเห็น 1,000 บาท ทำให้ตู้เซฟจ่ายเงินเกินยอดจริง!"
     subSteps:
-      - labelTh: "ทั้งคู่ผ่านด่าน READ ได้ยอดเก่า 1,000"
-        detailTh: "ช่องว่างระหว่าง Read กับ Write เปิดโอกาสให้อีกคำขอแทรกคิวได้"
+      - labelTh: "ช่องว่างระหว่าง READ กับ WRITE"
+        detailTh: "แค่เสี้ยววินาทีที่คำขอแรกยังไม่บันทึก อีกคำขอก็แทรกเข้ามาอ่านยอดเก่าได้"
         metric: "T0 & T1"
-      - labelTh: "จ่ายเงินออกซ้ำ (Double-Spend)"
-        detailTh: "ทั้ง A และ B อนุมัติจ่าย 800 บาทจากเงินต้นแค่ 1,000 บาท"
+      - labelTh: "อนุมัติจ่ายซ้ำ (Double-Spend)"
+        detailTh: "เงินต้นมีแค่ 1,000 แต่ระบบยอมจ่ายออกถึง 1,600 บาท"
         metric: "1,600 ฿"
     stagePreset: race_interleave
   - id: step-3-same-tick
-    eyebrowTh: "03 · LOST UPDATE AT T+0"
-    headingTh: "ยิงพร้อมกันเป๊ะ (T+0): ทั้งจ่ายซ้ำแถม Lost Update"
-    bodyTh: "ไม่ว่าจะเป็น T+0 หรือ T+1 ตราบใดที่การ READ ของคำขอที่สองเกิดก่อนการ WRITE ของคำขอแรก ผลลัพธ์จะพังเสมอ แถมยอด DB สุดท้ายยังโดนเขียนทับเหลือ 200 เหมือนไม่มีใครรู้ว่าเงินหายไป 800 บาท"
-    predictPromptTh: "ลองลาก Slider Offset ระหว่าง T+0, T+1, T+2 และ T+3 ดูว่าตารางเวลาไหนพังและไหนรอด"
+    eyebrowTh: "DEEP DIVE"
+    headingTh: "กดพร้อมกันเป๊ะ (T+0): ทั้งจ่ายซ้ำแถมเขียนทับยอดกันเอง"
+    bodyTh: "ไม่ว่าจะมาก่อนกันนิดเดียวหรือกดพร้อมกันเป๊ะที่ T+0 ตราบใดที่การอ่านของเครื่องที่สองเกิดก่อนการเขียนของเครื่องแรก บั๊กจะเกิดเสมอ แถมเครื่อง B ยังเอา 1,000 - 800 = 200 ไปเขียนทับยอด 200 ของเครื่อง A ทำให้ในบัญชีดูเหมือนเงินหายไปแค่ก้อนเดียว (Lost Update)"
+    predictPromptTh: "ลองลากแถบ 'B มาช้า T+0..T+3' ด้านล่าง แล้วดูว่าพังทุกจังหวะที่ T+0, T+1, T+2 และรอดแค่ T+3 เท่านั้น"
     subSteps:
-      - labelTh: "เขียนทับกันเอง (Lost Update)"
-        detailTh: "Req B คำนวณ 1,000 - 800 = 200 แล้วเขียนทับค่า 200 ของ Req A"
+      - labelTh: "เขียนทับข้อมูลกันเอง (Lost Update)"
+        detailTh: "ทั้งสองเครื่องต่างคำนวณจากยอด 1,000 แล้วเขียนเลข 200 ทับกัน"
         metric: "DB = 200"
-      - labelTh: "ยอดเงินจริงไม่ตรงกับบัญชี"
-        detailTh: "เงินออกไป 1,600 แต่ในฐานข้อมูลหายไปแค่ 800 บาท"
+      - labelTh: "ยอดในบัญชีไม่ตรงกับเงินที่จ่ายจริง"
+        detailTh: "เงินออก 1,600 แต่ในฐานข้อมูลหายไปแค่ 800 บาท"
         metric: "-800 ฿"
     stagePreset: same_tick
   - id: step-4-atomic
-    eyebrowTh: "04 · ATOMIC CAS / ROW LOCK"
-    headingTh: "เปิด Atomic Guard พิสูจน์ว่ารอดทุกตารางเวลา 100%"
-    bodyTh: "เมื่อเปลี่ยนเป็นการอัปเดตแบบ Atomic ในฐานข้อมูล (UPDATE ... WHERE balance >= 800) คำขอ B จะติด WAIT LOCK รอจนคำขอ A จบ พอถึงคิวอ่านจะได้ยอด 200 จริงและถูก REJECT ทุก Offset!"
-    predictPromptTh: "เปิดสวิตช์ Atomic CAS แล้วลองลาก Slider Offset ตั้งแต่ T+0 ถึง T+3 ดูว่า Double-Spend เป็น 0 ทุกค่า"
+    eyebrowTh: "EXPERIMENT"
+    headingTh: "เปิดโล่ Atomic Lock: รอด 100% ไม่ว่าจะกดพร้อมกันแค่ไหน"
+    bodyTh: "วิธีแก้ที่ทำงานได้จริงแม้มี App Server หลายเครื่องคือยุบ Read + Check + Write เป็นคำสั่งเดียวในฐานข้อมูล (UPDATE ... WHERE balance >= 800) ฐานข้อมูลจะล็อกแถวบัญชีนั้นไว้ชั่วคราว คำขอ B จึงต้องรอจน A จบ แล้วค่อยเห็นยอด 200 จริงและถูกปฏิเสธทุกจังหวะเวลา!"
+    predictPromptTh: "ลองลากแถบ 'B มาช้า T+0..T+3' ตอนเปิดโหมด Atomic CAS ดูว่าจ่ายออกรวมอยู่ที่ 800 บาทปลอดภัยทุกค่า"
     subSteps:
-      - labelTh: "รวม Read + Check + Write เป็นคำสั่งเดียว"
-        detailTh: "Database ล็อกแถวบัญชีชั่วคราวระหว่างหักยอด ไม่มีใครแทรกกลางได้"
+      - labelTh: "ยุบ 3 ขั้นตอนเป็นคำสั่งเดียว (Atomic)"
+        detailTh: "Database ล็อกแถวบัญชีระหว่างหักยอด ไม่มีใครแทรกกลางได้"
         metric: "Atomic"
-      - labelTh: "รอดทุกจังหวะแม้กระจายหลาย App Server"
-        detailTh: "เพราะตัวคุมคิวอยู่ที่ Database กลาง ไม่ใช่ตัวแปรใน RAM เครื่องเดียว"
+      - labelTh: "ใช้ได้จริงแม้มีหลาย App Server"
+        detailTh: "เพราะตัวคุมคิวอยู่ที่ฐานข้อมูลกลาง ไม่ใช่ตัวแปรในเครื่องเดียว"
         metric: "0 Race"
     stagePreset: atomic_guard
   - id: step-5-scenario
-    eyebrowTh: "05 · PRODUCTION SCENARIO"
-    headingTh: "ซ้อมแก้ระบบขายตั๋วคอนเสิร์ตทะลุสต็อกบนคลัสเตอร์ 4 เครื่อง"
-    bodyTh: "ไล่วินิจฉัยต้นตอ Check-Then-Act เลือกชั้นป้องกันที่ทำงานข้าม 4 App Server ได้จริง และเลือกวิธีเขียน Regression Test ที่ไม่หลอกตัวเอง"
+    eyebrowTh: "SCENARIO"
+    headingTh: "ซ้อมแก้เหตุจริง: ระบบขายตั๋วคอนเสิร์ตขายเกินสต็อกบน 4 Server"
+    bodyTh: "ลองไล่จับต้นตอ Race Condition และเลือกวิธีป้องกันที่ทำงานข้ามเซิร์ฟเวอร์ 4 เครื่องได้จริง"
     stagePreset: scenario
   - id: step-6-rubric
-    eyebrowTh: "06 · INTERVIEW CHECKLIST"
-    headingTh: "เช็กความเข้าใจ 4 ข้อและจับจุดตายโค้ดจาก AI"
-    bodyTh: "ทวนความต่าง Concurrency vs Parallelism, Check-Then-Act, Atomic Guard และฝึกพูดคำตอบสัมภาษณ์ทั้ง TH/EN"
+    eyebrowTh: "SUMMARY"
+    headingTh: "เช็กความเข้าใจและจุดตายโค้ดจาก AI"
+    bodyTh: "ทวน 4 ข้อหลัก เปรียบเทียบคำตอบระดับ Junior vs Solid Mid และฝึกประโยคอธิบายทั้งไทย/อังกฤษ"
     stagePreset: rubric
   - id: step-7-mastery
-    eyebrowTh: "07 · MASTERY & NEXT"
-    headingTh: "บันทึกสถานะความคล่องของบทนี้"
-    bodyTh: "เลือกสถานะความมั่นใจของคุณ หรือกลับไปสำรวจหลักสูตรทั้งหมดเพื่อวางแผนบทถัดไป"
+    eyebrowTh: "MASTERY"
+    headingTh: "บันทึกความมั่นใจของบทนี้"
+    bodyTh: "เลือกสถานะความคล่องของคุณ หรือกดไปเรียนบทถัดไปในหลักสูตรได้ทันที"
     stagePreset: mastery
 scenarioId: p01-concurrency-race-conditions
 ---
@@ -133,5 +132,5 @@ import { loadScenario } from '../../../lib/loadScenario';
   comparison={frontmatter.answerComparison}
   phrasing={frontmatter.interviewPhrasing}
   aiPitfall={frontmatter.aiEraPitfall}
-  nextLesson={{ slug: 'p06-indexing-deep-dive', labelTh: 'Indexing & B+Tree (3D)' }}
+  nextLesson={{ slug: 'p01-memory-stack-heap', labelTh: 'Stack vs Heap' }}
 />

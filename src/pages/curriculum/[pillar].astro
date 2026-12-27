@@ -23,39 +23,42 @@ const folder = getPillarFolderStyle(pillar.data.order);
 const readyCount = lessons.filter((l) => l.data.publishStatus === 'published').length;
 ---
 <BaseLayout title={`${pillarNum} ${pillar.data.titleTh}`}>
-  <main class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 space-y-7">
-    <header class="dts-sheet p-6 space-y-4">
+  <main class="max-w-5xl w-full mx-auto px-5 sm:px-8 py-10 space-y-10">
+    <!-- Clean Editorial Header -->
+    <header class="space-y-4 border-b pb-6" style="border-color: var(--line);">
       <div class="flex flex-wrap items-center justify-between gap-3">
-        <a href="/curriculum" class="dts-btn-ghost px-3 py-1.5 text-xs font-mono inline-flex items-center gap-1.5">
-          ← กลับไปหลักสูตรทั้งหมด
+        <a
+          href="/curriculum"
+          class="text-[13px] font-medium inline-flex items-center gap-1.5 transition-colors hover:text-[var(--ink)]"
+          style="color: var(--muted);"
+        >
+          <span aria-hidden="true">←</span>
+          <span>กลับไปหลักสูตรทั้งหมด</span>
         </a>
-        <div class="flex items-center gap-2">
-          <span class="dts-pill dts-pill--green">{readyCount} ready</span>
-          <span class="dts-pill dts-pill--neutral">{lessons.length} lessons</span>
+        <div class="flex items-center gap-3 text-[13px]" style="color: var(--muted);">
+          <span class="dts-pill dts-pill--brand">{readyCount} บทพร้อมเรียน</span>
+          <span class="font-mono text-[12.5px]">{lessons.length} บทในเสานี้</span>
         </div>
       </div>
 
-      <div class="flex items-start gap-4 pt-1">
-        <span
-          class="font-mono text-sm font-bold px-2.5 py-1.5 rounded-[8px] border inline-flex items-center gap-2 shrink-0 mt-1"
-          style={`background: var(--card-2); border-color: ${folder.fill}; color: var(--ink);`}
-        >
-          <span class="w-2.5 h-2.5 rounded-full" style={`background: ${folder.fill};`} aria-hidden="true"></span>
-          <span>{pillarNum}</span>
-        </span>
-        <div class="space-y-1.5">
-          <div class="font-mono text-xs" style="color: var(--muted);">
-            PILLAR {pillarNum} · {pillar.data.titleEn}
-          </div>
-          <h1 class="text-2xl sm:text-[32px] font-extrabold tracking-tight" style="color: var(--ink);">
-            {pillar.data.titleTh}
-          </h1>
-          <p class="text-[15px] max-w-2xl" style="color: var(--muted);">{pillar.data.taglineTh}</p>
+      <div class="space-y-2 pt-1">
+        <div class="flex items-center gap-2.5 text-[13px]" style="color: var(--muted);">
+          <span class="w-2.5 h-2.5 rounded-full shrink-0" style={`background: ${folder.fill};`} aria-hidden="true"></span>
+          <span class="font-mono font-semibold">เสาที่ {pillarNum}</span>
+          <span>·</span>
+          <span>{pillar.data.titleEn}</span>
         </div>
+        <h1 class="text-[28px] sm:text-[34px] font-bold leading-tight" style="color: var(--ink);">
+          {pillar.data.titleTh}
+        </h1>
+        <p class="text-[15.5px] max-w-2xl leading-[1.75]" style="color: var(--ink-2);">
+          {pillar.data.taglineTh}
+        </p>
       </div>
     </header>
 
-    <section class="space-y-3">
+    <!-- Apple Hairline Lesson Directory (Matches /curriculum) -->
+    <section class="divide-y border-b" style="border-color: var(--line-soft);">
       {lessons.map((lesson) => {
         const isPublished = lesson.data.publishStatus === 'published';
         return (
@@ -63,38 +66,56 @@ const readyCount = lessons.filter((l) => l.data.publishStatus === 'published').l
             href={`/learn/${lesson.id}`}
             data-pillar-lesson
             data-slug={lesson.id}
-            class="dts-card-interactive p-5 flex flex-col gap-3"
+            class="group flex flex-col sm:flex-row sm:items-center justify-between gap-4 py-5 px-3 -mx-3 rounded-[10px] transition-colors hover:bg-[var(--ctrl-bg)]"
+            style="border-color: var(--line-soft);"
           >
-            <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
-              <span style="color: var(--muted);">
-                {pillarNum}.{String(lesson.data.orderInPillar).padStart(2, '0')} · {lesson.data.shortTitleTh}
+            <div class="flex items-start gap-4 min-w-0 flex-1">
+              <span class="font-mono text-[12.5px] pt-1 shrink-0 w-11" style="color: var(--muted-2);">
+                {pillarNum}.{String(lesson.data.orderInPillar).padStart(2, '0')}
               </span>
-              <div class="flex flex-wrap items-center gap-2">
-                <span class={`dts-pill ${isPublished ? 'dts-pill--green' : 'dts-pill--neutral'}`}>
-                  {isPublished ? 'READY' : `Planned · Phase ${lesson.data.phase}`}
-                </span>
-                <span class="dts-pill dts-pill--violet">
-                  {lesson.data.stageEngine === 'webgl-3d' ? '3D WebGL' : 'Precision 2D'}
-                </span>
-                <span data-status-pill class="dts-pill dts-pill--neutral">ยังไม่เริ่ม</span>
+              <div class="min-w-0 space-y-1.5">
+                <h2
+                  class="text-[16.5px] font-bold leading-snug transition-colors group-hover:text-[var(--brand-ink)]"
+                  style="color: var(--ink);"
+                >
+                  {lesson.data.titleTh}
+                </h2>
+                <p class="text-[14px] leading-[1.68]" style="color: var(--muted);">
+                  {lesson.data.summaryTh}
+                </p>
+                {lesson.data.prerequisites.length > 0 && (
+                  <div class="flex flex-wrap items-center gap-1.5 pt-1 text-[12px]" style="color: var(--muted-2);">
+                    <span>ควรเรียนก่อน:</span>
+                    {lesson.data.prerequisites.map((pre) => (
+                      <span
+                        class="font-mono text-[11px] px-2 py-0.5 rounded-[6px]"
+                        style="background: var(--ctrl-bg); color: var(--muted);"
+                      >
+                        {pre}
+                      </span>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
 
-            <div class="space-y-1">
-              <h2 class="text-base font-extrabold" style="color: var(--ink);">{lesson.data.titleTh}</h2>
-              <p class="text-sm leading-relaxed" style="color: var(--muted);">{lesson.data.summaryTh}</p>
+            <div class="flex items-center gap-3 pl-15 sm:pl-0 shrink-0">
+              {isPublished ? (
+                <span class="dts-pill dts-pill--brand">พร้อมเรียน</span>
+              ) : (
+                <span class="text-[12px]" style="color: var(--muted-2);">Phase {lesson.data.phase}</span>
+              )}
+              <span data-status-pill class="text-[12px] font-medium w-16 text-right" style="color: var(--muted);">
+                ยังไม่เริ่ม
+              </span>
+              <span
+                class="text-[14px] transition-transform group-hover:translate-x-0.5"
+                style="color: var(--muted);"
+                aria-hidden="true"
+              >
+                →
+              </span>
             </div>
-
-            {lesson.data.prerequisites.length > 0 && (
-              <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t text-[11px] font-mono" style="border-color: var(--line); color: var(--muted);">
-                <span>Prerequisites:</span>
-                {lesson.data.prerequisites.map((pre) => (
-                  <span class="px-1.5 py-0.5 rounded-[4px] border" style="background: var(--paper); border-color: var(--line);">
-                    {pre}
-                  </span>
-                ))}
-              </div>
-            )}
           </a>
         );
       })}
