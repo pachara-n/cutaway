@@ -29,6 +29,8 @@ export interface LabFrameProps {
   onStepChange: (nextIndex: number) => void;
   onReset?: () => void;
   onReplay?: () => void;
+  isPaused?: boolean;
+  onTogglePause?: () => void;
   hud?: TelemetryChip[];
   legend?: StageLegendItem[];
   stage: ReactNode;
@@ -55,6 +57,8 @@ export function LabFrame({
   onStepChange,
   onReset,
   onReplay,
+  isPaused,
+  onTogglePause,
   hud = [],
   legend = [],
   stage,
@@ -74,11 +78,14 @@ export function LabFrame({
         onStepChange(Math.max(0, activeIndex - 1));
       } else if ((e.key === 'r' || e.key === 'R') && (onReplay || onReset)) {
         (onReplay ?? onReset)?.();
+      } else if (e.key === ' ' && onTogglePause) {
+        e.preventDefault();
+        onTogglePause();
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [steps.length, activeIndex, onStepChange, onReplay, onReset]);
+  }, [steps.length, activeIndex, onStepChange, onReplay, onReset, onTogglePause]);
 
   const activeStep = steps[activeIndex] ?? steps[0]!;
   const badge = CHAPTER_BADGE[activeIndex] ?? { label: 'STEP', pillClass: 'dts-pill--blue' };
@@ -155,7 +162,16 @@ export function LabFrame({
                   <span>Replay</span>
                 </button>
               )}
-              {onReset && (
+              {onTogglePause && (
+                <button
+                  type="button"
+                  onClick={onTogglePause}
+                  className="dts-btn-ghost h-9 px-3 inline-flex items-center gap-1.5 text-xs font-semibold cursor-pointer whitespace-nowrap"
+                >
+                  <span>{isPaused ? '▶ Play' : '⏸ Pause'}</span>
+                </button>
+              )}
+              {onReset && !onTogglePause && (
                 <button
                   type="button"
                   onClick={onReset}
@@ -223,7 +239,7 @@ export function LabFrame({
             >
               <div
                 className="h-full rounded-full transition-all duration-200"
-                style={{ width: `${progressPct}%`, background: 'var(--brand-solid)' }}
+                style={{ width: `${progressPct}%`, background: 'var(--green-bright)' }}
               />
             </div>
 
@@ -254,9 +270,9 @@ export function LabFrame({
                       style={
                         isActive
                           ? {
-                              background: 'linear-gradient(180deg, var(--brand-solid) 0%, var(--brand-solid-2) 100%)',
-                              border: '1.5px solid var(--brand-border)',
-                              color: 'var(--brand-on-solid)',
+                              background: 'var(--green-bg)',
+                              border: '1.5px solid var(--green-border)',
+                              color: 'var(--green-ink)',
                             }
                           : isDone
                             ? {
@@ -367,7 +383,7 @@ export function LabFrame({
               </button>
             </div>
             <div className="text-center font-mono text-[11px]" style={{ color: 'var(--muted-2)' }}>
-              ← → step &nbsp;·&nbsp; R reset
+              ← → step &nbsp;·&nbsp; R replay{onTogglePause ? ' · Space pause' : ''}
             </div>
           </div>
         </div>

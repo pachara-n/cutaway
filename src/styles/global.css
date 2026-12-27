@@ -11,72 +11,66 @@
 @import "@fontsource/jetbrains-mono/600.css";
 
 /* ==========================================================================
-   Cutaway — Precision Engineering Cutaway Workspace
-   Typography: Plus Jakarta Sans + Anuphan (loopless modern Thai) + JetBrains Mono
-   Identity: Carbon Obsidian + Signal Amber/Orange brand accent + Semantic Emerald
-   Dual Theme: Obsidian Dark (default) + Warm Studio Light
+   Cutaway — Clean 2.5D Interactive Engineering Workspace
+   Typography: Plus Jakarta Sans + Anuphan (clean Thai) + JetBrains Mono
+   Dual Theme: Calm Obsidian Dark (default) + Warm Paper Light
    ========================================================================== */
 
 :root,
 html[data-theme="dark"] {
-  /* Core Surfaces (Carbon Obsidian) */
-  --paper: #0c0e13;
-  --paper-2: #11141b;
-  --sheet: #13161e;
-  --card: #151922;
-  --card-2: #10131a;
-  --stage-bg: #0d1016;
-  --ctrl-bg: #1a1f2b;
-  --ctrl-hover: #222836;
+  --paper: #0b0c11;
+  --paper-2: #101116;
+  --sheet: #111318;
+  --card: #12141a;
+  --card-2: #0f1116;
+  --stage-bg: #0d0f14;
+  --ctrl-bg: #171921;
+  --ctrl-hover: #20232d;
 
-  /* Hairline Borders */
-  --line: #232834;
-  --line-soft: #1b202b;
-  --line-strong: #323949;
-  --stroke-hi: #4b5569;
+  --line: #23262f;
+  --line-soft: #1b1d24;
+  --line-strong: #343844;
+  --stroke-hi: #4b5060;
 
-  /* Inks */
-  --ink: #f3f5f8;
-  --ink-2: #cfd5e0;
-  --muted: #939cad;
-  --muted-2: #6d7687;
+  --ink: #f2f3f6;
+  --ink-2: #d3d6df;
+  --muted: #969aa6;
+  --muted-2: #757985;
 
-  /* Cutaway Signature Brand Accent (Signal Orange) */
-  --brand-bg: rgba(249, 115, 22, 0.14);
-  --brand-border: rgba(249, 115, 22, 0.58);
-  --brand-solid: #f97316;
-  --brand-solid-2: #ea580c;
-  --brand-ink: #fdba74;
-  --brand-on-solid: #ffffff;
+  /* Calm Emerald Active Accent */
+  --brand-bg: #183020;
+  --brand-border: #5cc96a;
+  --brand-solid: #2f8f46;
+  --brand-solid-2: #247337;
+  --brand-ink: #b9efbf;
+  --brand-on-solid: #f2fff4;
 
-  /* Semantic Emerald (Completion / Target Hit / Ready) */
-  --green-bg: rgba(52, 211, 153, 0.14);
-  --green-soft: rgba(52, 211, 153, 0.1);
-  --green-border: rgba(52, 211, 153, 0.55);
-  --green-solid: #10b981;
-  --green-ink: #a7f3d0;
-  --green-bright: #34d399;
+  --green-bg: #183020;
+  --green-soft: #13241a;
+  --green-border: #5cc96a;
+  --green-solid: #3f9a4d;
+  --green-ink: #b9efbf;
+  --green-bright: #62d26f;
 
-  /* Semantic Pills & Callout Tones */
-  --tone-red-bg: rgba(244, 63, 94, 0.13);
-  --tone-red-border: rgba(251, 113, 133, 0.52);
-  --tone-red-ink: #fda4af;
+  --tone-red-bg: #27161a;
+  --tone-red-border: #ef6a61;
+  --tone-red-ink: #ffb3ac;
 
-  --tone-blue-bg: rgba(56, 189, 248, 0.12);
-  --tone-blue-border: rgba(56, 189, 248, 0.48);
-  --tone-blue-ink: #bae6fd;
+  --tone-blue-bg: #122132;
+  --tone-blue-border: #5b9fe0;
+  --tone-blue-ink: #b8d8f8;
 
-  --tone-amber-bg: rgba(245, 158, 11, 0.13);
-  --tone-amber-border: rgba(251, 191, 36, 0.48);
-  --tone-amber-ink: #fde68a;
+  --tone-amber-bg: #27210f;
+  --tone-amber-border: #e3ae3c;
+  --tone-amber-ink: #f6d58f;
 
-  --tone-violet-bg: rgba(167, 139, 250, 0.11);
-  --tone-violet-tile: rgba(167, 139, 250, 0.2);
-  --tone-violet-border: rgba(167, 139, 250, 0.48);
-  --tone-violet-ink: #ddd6fe;
+  --tone-violet-bg: #1b192b;
+  --tone-violet-tile: #2a2543;
+  --tone-violet-border: #9d88e2;
+  --tone-violet-ink: #d5caff;
 
-  --iso-stroke: rgba(148, 163, 184, 0.11);
-  --card-sheen: inset 0 1px 0 rgba(255, 255, 255, 0.045);
+  --iso-stroke: rgba(168, 145, 111, 0.22);
+  --card-sheen: inset 0 1px 0 rgba(255, 255, 255, 0.035);
 
   /* Legacy alias tokens */
   --bg-canvas: var(--paper);
@@ -88,78 +82,71 @@ html[data-theme="dark"] {
   --ink-primary: var(--ink);
   --ink-secondary: var(--muted);
   --ink-muted: var(--muted-2);
-  --brand-signal: var(--brand-solid);
-  --brand-signal-hover: #fb923c;
-  --eng-flow: #38bdf8;
-  --eng-hit: #34d399;
-  --eng-warn: #fbbf24;
-  --eng-fault: #fb7185;
-  --eng-ai: #a78bfa;
+  --brand-signal: var(--green-bright);
+  --brand-signal-hover: var(--green-ink);
+  --eng-flow: #5b9fe0;
+  --eng-hit: #62d26f;
+  --eng-warn: #e3ae3c;
+  --eng-fault: #ef6a61;
+  --eng-ai: #9d88e2;
 
   color-scheme: dark;
 }
 
 html[data-theme="light"] {
-  /* Core Surfaces (Clean Studio Paper) */
-  --paper: #f3f1ec;
-  --paper-2: #faf9f6;
-  --sheet: #ffffff;
-  --card: #ffffff;
-  --card-2: #f7f5f0;
-  --stage-bg: #f6f4ef;
-  --ctrl-bg: #f3f1ec;
-  --ctrl-hover: #eae6dd;
+  --paper: #f4eee4;
+  --paper-2: #f8f3ea;
+  --sheet: #fbf7f0;
+  --card: #faf5ec;
+  --card-2: #f5efe5;
+  --stage-bg: #fbf7f0;
+  --ctrl-bg: #ffffff;
+  --ctrl-hover: #f3ece0;
 
-  /* Hairline Borders */
-  --line: #e2dfd7;
-  --line-soft: #ece9e2;
-  --line-strong: #cbc6bb;
-  --stroke-hi: #8c8578;
+  --line: #dfd6c8;
+  --line-soft: #eae2d6;
+  --line-strong: #c8beae;
+  --stroke-hi: #4a453d;
 
-  /* Inks */
-  --ink: #16181d;
-  --ink-2: #363b47;
-  --muted: #5d6473;
-  --muted-2: #7d8594;
+  --ink: #1d1b18;
+  --ink-2: #38342e;
+  --muted: #6c665d;
+  --muted-2: #8c857b;
 
-  /* Cutaway Signature Brand Accent */
-  --brand-bg: #fff3eb;
-  --brand-border: #ea580c;
-  --brand-solid: #ea580c;
-  --brand-solid-2: #c2410c;
-  --brand-ink: #c2410c;
+  --brand-bg: #d4e8bf;
+  --brand-border: #2c6e37;
+  --brand-solid: #2f7d3a;
+  --brand-solid-2: #24632d;
+  --brand-ink: #1a3b1e;
   --brand-on-solid: #ffffff;
 
-  /* Semantic Emerald */
-  --green-bg: #ecfdf5;
-  --green-soft: #ecfdf5;
-  --green-border: #059669;
-  --green-solid: #059669;
-  --green-ink: #065f46;
-  --green-bright: #059669;
+  --green-bg: #d4e8bf;
+  --green-soft: #e6f2d8;
+  --green-border: #2c6e37;
+  --green-solid: #3a8c46;
+  --green-ink: #1a3b1e;
+  --green-bright: #2b7a36;
 
-  /* Semantic Pills & Callout Tones */
-  --tone-red-bg: #fff1f2;
-  --tone-red-border: #e11d48;
-  --tone-red-ink: #9f1239;
+  --tone-red-bg: #fae1dc;
+  --tone-red-border: #d96b62;
+  --tone-red-ink: #84231b;
 
-  --tone-blue-bg: #f0f9ff;
-  --tone-blue-border: #0284c7;
-  --tone-blue-ink: #075985;
+  --tone-blue-bg: #dceaf9;
+  --tone-blue-border: #558ec7;
+  --tone-blue-ink: #1c4c7c;
 
-  --tone-amber-bg: #fffbeb;
-  --tone-amber-border: #d97706;
-  --tone-amber-ink: #92400e;
+  --tone-amber-bg: #f7e8ca;
+  --tone-amber-border: #c5953c;
+  --tone-amber-ink: #6b490f;
 
-  --tone-violet-bg: #f5f3ff;
-  --tone-violet-tile: #ede9fe;
-  --tone-violet-border: #7c3aed;
-  --tone-violet-ink: #5b21b6;
+  --tone-violet-bg: #ece5f6;
+  --tone-violet-tile: #e0d4f2;
+  --tone-violet-border: #8b72d4;
+  --tone-violet-ink: #472f85;
 
-  --iso-stroke: rgba(120, 113, 108, 0.2);
-  --card-sheen: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --iso-stroke: rgba(154, 134, 104, 0.25);
+  --card-sheen: inset 0 1px 0 rgba(255, 255, 255, 0.85);
 
-  /* Legacy alias tokens */
   --bg-canvas: var(--paper);
   --bg-surface: var(--sheet);
   --bg-elevated: var(--ctrl-bg);
@@ -169,13 +156,13 @@ html[data-theme="light"] {
   --ink-primary: var(--ink);
   --ink-secondary: var(--muted);
   --ink-muted: var(--muted-2);
-  --brand-signal: #ea580c;
-  --brand-signal-hover: #c2410c;
-  --eng-flow: #0284c7;
-  --eng-hit: #059669;
-  --eng-warn: #d97706;
-  --eng-fault: #e11d48;
-  --eng-ai: #7c3aed;
+  --brand-signal: #2b7a36;
+  --brand-signal-hover: #1f5e28;
+  --eng-flow: #2563eb;
+  --eng-hit: #2b7a36;
+  --eng-warn: #b45309;
+  --eng-fault: #dc2626;
+  --eng-ai: #6d28d9;
 
   color-scheme: light;
 }
@@ -200,7 +187,6 @@ html[data-theme="light"] {
     text-wrap: balance;
   }
 
-  /* Include Anuphan right after JetBrains Mono so Thai text in technical UI never falls back to system Tahoma */
   code,
   pre,
   .font-mono {
@@ -209,14 +195,10 @@ html[data-theme="light"] {
   }
 
   :focus-visible {
-    outline: 2px solid var(--brand-solid);
+    outline: 2px solid var(--green-bright);
     outline-offset: 2px;
   }
 }
-
-/* ==========================================================================
-   Cutaway Precision Surfaces & Controls
-   ========================================================================== */
 
 .dts-sheet {
   background: var(--sheet);
@@ -242,17 +224,16 @@ html[data-theme="light"] {
 .dts-card-interactive:hover {
   background: var(--ctrl-bg);
   border-color: var(--stroke-hi);
-  transform: translateY(-2px);
+  transform: translateY(-1.5px);
 }
 
-/* Cutaway Primary Signal Button (Next CTA, Primary Actions) */
+/* Primary Calm Emerald Action Button */
 .dts-btn-pop {
-  background: linear-gradient(180deg, var(--brand-solid) 0%, var(--brand-solid-2) 100%);
-  border: 1px solid color-mix(in srgb, var(--brand-solid) 80%, white 20%);
-  color: var(--brand-on-solid);
+  background: var(--green-bg);
+  border: 1.5px solid var(--green-border);
+  color: var(--green-ink);
   border-radius: 9px;
   font-weight: 700;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
   transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), filter 0.15s ease;
 }
 .dts-btn-pop:hover:not(:disabled) {
@@ -262,7 +243,7 @@ html[data-theme="light"] {
   transform: translateY(1px);
 }
 
-/* Secondary Hardware Control Button */
+/* Secondary Ghost Button */
 .dts-btn-ghost {
   background: var(--ctrl-bg);
   border: 1px solid var(--line-strong);
@@ -294,9 +275,9 @@ html[data-theme="light"] {
   white-space: nowrap;
 }
 .dts-pill--brand {
-  background: var(--brand-bg);
-  border-color: var(--brand-border);
-  color: var(--brand-ink);
+  background: var(--green-soft);
+  border-color: var(--green-border);
+  color: var(--green-ink);
 }
 .dts-pill--amber {
   background: var(--tone-amber-bg);
@@ -332,21 +313,21 @@ html[data-theme="light"] {
 /* Tinted Callout Boxes */
 .dts-callout-violet {
   background: var(--tone-violet-bg);
-  border: 1px solid var(--tone-violet-border);
+  border: 1px solid color-mix(in srgb, var(--tone-violet-border) 55%, transparent);
   border-radius: 11px;
 }
 .dts-callout-green {
   background: var(--green-soft);
-  border: 1px solid var(--green-border);
+  border: 1px solid color-mix(in srgb, var(--green-border) 50%, transparent);
   border-radius: 11px;
 }
 .dts-callout-red {
   background: var(--tone-red-bg);
-  border: 1px solid var(--tone-red-border);
+  border: 1px solid color-mix(in srgb, var(--tone-red-border) 55%, transparent);
   border-radius: 11px;
 }
 
-/* Topbar Nav Pill (Cutaway Signal Orange active state) */
+/* Topbar Nav Pill */
 .dts-nav-link {
   display: inline-flex;
   align-items: center;
@@ -356,7 +337,7 @@ html[data-theme="light"] {
   font-size: 13.5px;
   font-weight: 600;
   color: var(--muted);
-  border: 1px solid transparent;
+  border: 1.5px solid transparent;
   transition: color 0.14s ease, background-color 0.14s ease, border-color 0.14s ease;
 }
 .dts-nav-link:hover {
@@ -364,19 +345,19 @@ html[data-theme="light"] {
   background: var(--ctrl-bg);
 }
 .dts-nav-link[data-active="true"] {
-  background: var(--brand-bg);
-  border-color: var(--brand-border);
-  color: var(--brand-ink);
+  background: var(--green-bg);
+  border-color: var(--green-border);
+  color: var(--green-ink);
 }
 
-/* Telemetry Chip (Top of Center Stage — generous readable proportions) */
+/* Telemetry Chip */
 .dts-chip {
   position: relative;
   background: var(--card-2);
   border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 7px 12px 7px 14px;
-  min-width: 106px;
+  border-radius: 9px;
+  padding: 6px 9px 6px 11px;
+  min-width: 82px;
   overflow: hidden;
 }
 .dts-chip::before {
@@ -394,7 +375,6 @@ html[data-theme="light"] {
 .dts-chip[data-tone="warn"]::before { background: var(--eng-warn); }
 .dts-chip[data-tone="fault"]::before { background: var(--eng-fault); }
 
-/* Stage Surface */
 .dts-stage-surface {
   background-color: var(--stage-bg);
   border: 1px solid var(--line);
@@ -411,7 +391,6 @@ html[data-theme="light"] {
   border-radius: 11px;
 }
 
-/* Segmented Radio & Tactile Switches (Cutaway Signal Orange when pressed) */
 .hw-radio {
   background: var(--ctrl-bg);
   border: 1px solid var(--line-strong);
@@ -426,9 +405,9 @@ html[data-theme="light"] {
   color: var(--ink);
 }
 .hw-radio[aria-pressed="true"] {
-  background: var(--brand-bg);
-  border-color: var(--brand-border);
-  color: var(--brand-ink) !important;
+  background: var(--green-bg);
+  border-color: var(--green-border);
+  color: var(--green-ink) !important;
   font-weight: 700;
 }
 
@@ -450,13 +429,12 @@ html[data-theme="light"] {
 }
 .tactile-switch[aria-pressed="true"],
 .tactile-switch-active {
-  background: var(--brand-bg);
-  border-color: var(--brand-border);
-  color: var(--brand-ink) !important;
+  background: var(--green-bg);
+  border-color: var(--green-border);
+  color: var(--green-ink) !important;
   font-weight: 700;
 }
 
-/* Precision Range Slider */
 .hw-slider {
   -webkit-appearance: none;
   appearance: none;
@@ -474,21 +452,19 @@ html[data-theme="light"] {
   width: 15px;
   height: 15px;
   border-radius: 50%;
-  background: var(--brand-solid);
+  background: var(--green-bright);
   border: 2px solid var(--sheet);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
   cursor: ew-resize;
 }
 .hw-slider::-moz-range-thumb {
   width: 15px;
   height: 15px;
   border-radius: 50%;
-  background: var(--brand-solid);
+  background: var(--green-bright);
   border: 2px solid var(--sheet);
   cursor: ew-resize;
 }
 
-/* Custom thin scrollbars inside 3-column panels */
 .dts-scroll::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -501,20 +477,30 @@ html[data-theme="light"] {
   border-radius: 999px;
 }
 
-/* Sidebar Course Tree Connector Lines */
+/* Clean Folder Tree Connector Lines (horizontal + vertical branches) */
 .dts-tree-list {
   position: relative;
-  margin-left: 14px;
-  padding-left: 13px;
+  margin-left: 15px;
+  padding-left: 14px;
   border-left: 1px solid var(--line-strong);
 }
-
-/* Cutaway Brand Mark */
-.dts-brand-mark {
-  color: var(--brand-solid);
+.dts-tree-item {
+  position: relative;
+}
+.dts-tree-item::before {
+  content: "";
+  position: absolute;
+  left: -14px;
+  top: 50%;
+  width: 10px;
+  height: 1px;
+  background: var(--line-strong);
 }
 
-/* Subtle Animations */
+.dts-brand-mark {
+  color: var(--green-bright);
+}
+
 @keyframes dts-pulse-flow {
   0% { stroke-dashoffset: 28; }
   100% { stroke-dashoffset: 0; }
@@ -524,7 +510,6 @@ html[data-theme="light"] {
   animation: dts-pulse-flow 1.4s linear infinite;
 }
 
-/* CSS-Driven Cram Mode */
 html[data-cram="true"] [data-view="studio"] {
   display: none !important;
 }

@@ -4,90 +4,90 @@ orderInPillar: 1
 tier: v1
 phase: 1
 publishStatus: published
-estimatedMinutes: 15
-titleTh: "พิมพ์ URL แล้วกด Enter เกิดอะไรขึ้นตั้งแต่ต้นจนหน้าเว็บขึ้น"
-shortTitleTh: "URL to Pixels Flow"
-titleEn: "End-to-End Request Lifecycle (URL to Pixels)"
-summaryTh: "ไล่เส้นทาง Request ข้าม 7 สถานีตั้งแต่ DNS, TCP, TLS, Proxy, App, DB จนวาดพิกเซลบนจอ พร้อมจำลอง 4 อาการพังเพื่อชี้จุดเกิดเหตุทันที"
-keywords: [dns, tcp, tls, http, lifecycle, reverse-proxy, rendering]
+estimatedMinutes: 10
+titleTh: "พิมพ์ชื่อเว็บแล้วกด Enter เกิดอะไรขึ้นบ้าง?"
+shortTitleTh: "How a Request Travels"
+titleEn: "How a Request Travels (URL to Page)"
+summaryTh: "ตามรอย 1 คลิกตั้งแต่เครื่องของคุณ ผ่าน DNS, Web Server และ Database จนหน้าเว็บขึ้นบนจอ พร้อมลองแกล้งทำพังทีละจุด"
+keywords: [dns, tcp, https, http, lifecycle, server, database]
 labArchetypes: [B]
-stageEngine: webgl-3d
+stageEngine: precision-2d
 prerequisites: []
 relatedLessons: [p05-browser-rendering-pipeline, p08-systematic-bug-triage, p08-reading-stack-traces-waterfalls]
 tracks: [web-e2e, interview-core]
 interviewTrap:
-  questionTh: "พิมพ์ URL เว็บแล้วกด Enter เกิดอะไรขึ้นบ้างตั้งแต่ต้นจนหน้าเว็บแสดงผล?"
-  shallowAnswerTh: "เบราว์เซอร์ส่ง Request ไปที่เซิร์ฟเวอร์ แล้วเซิร์ฟเวอร์ส่ง HTML กลับมาให้เบราว์เซอร์แสดงผล"
-  whyItFailsTh: "ข้ามชั้นสำคัญทั้งหมด ทั้ง DNS Resolution, TCP 3-Way Handshake, TLS 1.3, Reverse Proxy/CDN, App/DB และ Browser Rendering Pipeline"
+  questionTh: "เวลาเราพิมพ์ชื่อเว็บแล้วกด Enter เกิดอะไรขึ้นบ้างกว่าหน้าเว็บจะขึ้นมา?"
+  shallowAnswerTh: "เบราว์เซอร์ส่งคำขอไปที่เซิร์ฟเวอร์ แล้วเซิร์ฟเวอร์ส่งหน้าเว็บกลับมาให้ดู"
+  whyItFailsTh: "ข้ามขั้นตอนสำคัญที่ทำให้เว็บช้าหรือเข้าไม่ได้จริงในชีวิตการทำงาน เช่น การถามหา IP (DNS), การต่อสายเข้ารหัส (HTTPS), และการที่ Server ต้องไปดึงข้อมูลจาก Database"
 cramSummaryBullets:
-  - "Request วิ่งผ่าน 7 สถานีหลัก: DNS (หา IP) → TCP 3-Way (เปิดท่อ 1-RTT) → TLS 1.3 ECDHE (ยืนยันตัวตน+กุญแจ 1-RTT) → Edge/Reverse Proxy → App Server → Database → Browser Render"
-  - "แยกชั้นพังจาก Error Code ได้ใน 10 วินาที: ERR_NAME_NOT_RESOLVED (DNS), ERR_CERT_DATE_INVALID (TLS), 502 Bad Gateway (Proxy ต่อ App ไม่ได้), 504 Timeout (App/DB ช้าเกินเวลา)"
-  - "Cache ซ่อนอยู่หลายชั้นตลอดทาง: Browser Cache, OS/Recursive DNS Cache, CDN Edge Cache และ App/Redis Cache"
-  - "วิธีตอบสัมภาษณ์ให้เฉียบ: ปูภาพรวม 7 สถานีให้จบใน 45 วินาทีก่อน แล้วค่อยเปิดช่องให้คนสัมภาษณ์เลือกว่าอยากเจาะลึกสถานีไหน"
+  - "1 คลิกไม่ได้ยิงตรงถึงหน้าเว็บทันที แต่คุยกันเป็นทอดๆ: ถาม DNS หาเลข IP → ต่อสายและเข้ารหัส HTTPS → ส่งคำขอไป Web Server → ดึงข้อมูลจาก Database → วาดหน้าเว็บ"
+  - "รหัส Error บอกจุดพังได้ทันที: หาเว็บไม่เจอ (DNS), เตือนไม่ปลอดภัย (HTTPS หมดอายุ), 502 (Web Server ข้างในตาย), 504 (รอ Database ตอบนานเกินไป)"
+  - "ข้อมูลที่เคยถามไปแล้วมักถูกจำไว้ชั่วคราว (Cache) เช่น เลข IP จาก DNS จะถูกจำไว้ไม่กี่นาที เพื่อไม่ให้เสียเวลาถามซ้ำทุกคลิก"
 aiEraPitfall:
-  titleTh: "AI แก้โค้ด Endpoint ได้ไว แต่เวลา Deploy จริงพังข้ามชั้น DNS/TLS/Proxy มักเดาผิดชั้น"
-  explanationTh: "เวลาเจอ 502 หรือ SSL Error หลัง Deploy ถ้าโยนอาการลอยๆ ให้ AI โดยไม่ระบุว่าพังที่ด่านไหน AI มักไปแก้โค้ด Application แทนที่จะเช็ก Port Binding, Health Check หรือ Reverse Proxy Config"
+  titleTh: "อย่าโยนคำว่า 'เว็บเข้าไม่ได้' ให้ AI แบบกว้างๆ"
+  explanationTh: "เวลาเว็บขึ้น 502 หรือ 504 ถ้าบอก AI แค่ว่าเว็บพัง มันมักจะเดาสุ่มไปแก้โค้ดผิดที่ แค่ดูรหัส Error ให้รู้ก่อนว่าพังที่ DNS, HTTPS, Web Server หรือ Database แล้วค่อยส่งให้ AI จะแก้จบเร็วกว่ามาก"
   reviewChecklistTh:
-    - "แยกจาก HTTP Status หรือ Browser Error Code ให้ขาดก่อนว่าคำขอไปถึงเซิร์ฟเวอร์หรือยัง"
-    - "เช็กว่าการตั้งค่า Proxy ส่งต่อ X-Forwarded-For / X-Forwarded-Proto ครบและไม่แคช Endpoint ส่วนบุคคลบน CDN"
+    - "ดูรหัส Error บนหน้าจอให้ชัดก่อนว่าคำขอวิ่งไปถึง Web Server หรือยัง"
+    - "ถ้าเป็น 502 ให้เช็กว่าตัวแอปยังรันอยู่ไหม ส่วน 504 ให้เช็กว่า Database ค้างหรือเปล่า"
 rubricCheckpoints:
-  - id: seven-stations
-    labelTh: "ไล่ลำดับ 7 สถานีหลักได้ครบไม่ข้ามขั้น"
-    detailTh: "ไล่ตั้งแต่เช็ก Cache/DNS → TCP 3-Way → TLS 1.3 → HTTP ผ่าน Edge/Proxy → App Server → Database → Browser DOM/CSSOM/Paint"
+  - id: four-stops
+    labelTh: "เล่าลำดับ 4 ขั้นตอนหลักได้ไม่ข้ามขั้น"
+    detailTh: "เริ่มจากถาม DNS หาเลข IP → ต่อสายและเข้ารหัส HTTPS → ส่งคำขอไป Web Server และดึงข้อมูลจาก Database → ส่งกลับมาวาดบนหน้าจอ"
   - id: error-isolation
-    labelTh: "จับคู่อาการ Error กับสถานีที่พังได้แม่นยำ"
-    detailTh: "แยก ERR_NAME_NOT_RESOLVED (DNS), ERR_CERT_* (TLS), 502 (Upstream ตาย) และ 504 (Upstream/DB ช้าเกิน Timeout) ได้ทันที"
-  - id: cache-layers
-    labelTh: "ระบุจุดที่มี Cache ซ่อนอยู่ตลอดเส้นทางได้"
-    detailTh: "บอกได้ว่ามี Browser Cache, DNS TTL Cache, CDN Edge และ Application/Redis Cache ช่วยลดรอบวิ่งข้ามเน็ต"
-  - id: top-down-story
-    labelTh: "เล่าแบบ Top-Down ภาพรวมก่อนแล้วค่อยเจาะลึกได้"
-    detailTh: "สรุปเส้นทางทั้ง 7 สถานีกระชับก่อน ไม่หลงจมรายละเอียดแพ็กเก็ตตั้งแต่ 10 วินาทีแรก"
+    labelTh: "แยกรหัส Error ออกว่าพังตรงจุดไหน"
+    detailTh: "รู้ว่า หาเว็บไม่เจอ = พังที่ DNS, เตือนไม่ปลอดภัย = ใบรับรอง HTTPS, 502 = Web Server ตาย, 504 = รอ Database ช้าเกินเวลา"
+  - id: cache-idea
+    labelTh: "อธิบายได้ว่าทำไมเข้าเว็บครั้งที่สองถึงเร็วกว่าครั้งแรก"
+    detailTh: "เพราะเครื่องจำเลข IP จาก DNS และไฟล์รูป/สไตล์บางส่วนไว้แล้ว (Cache) ไม่ต้องเริ่มนับหนึ่งใหม่ทุกครั้ง"
+  - id: https-safety
+    labelTh: "รู้ว่าทำไมต้องต่อสายเข้ารหัส HTTPS ก่อนส่งข้อมูล"
+    detailTh: "เพื่อล็อกกุญแจระหว่างเบราว์เซอร์กับ Web Server กันไม่ให้คนกลางแอบดักอ่านรหัสผ่านหรือข้อมูลส่วนตัว"
 answerComparison:
-  juniorTh: "พอพิมพ์ URL เบราว์เซอร์จะแปลงชื่อเป็น IP แล้วยิง HTTP GET ไปที่เซิร์ฟเวอร์ เซิร์ฟเวอร์ก็ดึงข้อมูลจาก Database แล้วส่ง HTML กลับมาวาดหน้าจอ"
-  solidMidTh: "คำขอจะวิ่งผ่าน 7 ด่าน: เริ่มจากเช็ก Browser/OS Cache และถาม DNS หา IP, จับมือ TCP 3-Way (1-RTT), คุย TLS 1.3 ตรวจใบรับรอง CA และแลกกุญแจแบบ ECDHE (อีก 1-RTT), ส่ง HTTP Request ผ่าน CDN/Reverse Proxy เข้า App Server เพื่อคุย Cache/Database แล้วส่ง Response กลับมาให้เบราว์เซอร์สร้าง DOM/CSSOM และวาดพิกเซล ซึ่งแต่ละด่านทิ้งลายเซ็น Error ต่างกันชัด เช่น NXDOMAIN ที่ DNS, 502 ที่รอยต่อ Proxy-App และ 504 เมื่อ DB หรือ Upstream ค้าง"
+  juniorTh: "พิมพ์ชื่อเว็บแล้วเบราว์เซอร์ก็ส่งคำขอไปเซิร์ฟเวอร์ เซิร์ฟเวอร์ส่งหน้าเว็บกลับมาให้แสดงผล"
+  solidMidTh: "เริ่มจากเบราว์เซอร์ถาม DNS (เหมือนสมุดโทรศัพท์) เพื่อแปลงชื่อเว็บเป็นเลข IP ก่อน จากนั้นค่อยต่อสายและตกลงกุญแจเข้ารหัส HTTPS กับ Web Server พอสายปลอดภัยแล้วจึงส่งคำขอเช่นขอรายการสินค้าไปให้ Web Server หยิบข้อมูลจาก Database แล้วส่งกลับมาวาดหน้าจอ ซึ่งถ้าพังตรงจุดไหน รหัส Error ก็จะฟ้องตำแหน่งนั้นทันที เช่น 502 คือ Server ตาย ส่วน 504 คือรอ Database นานเกินไป"
 interviewPhrasing:
-  th: "การเปิดเว็บหนึ่งครั้งวิ่งผ่าน 7 สถานีหลัก เริ่มจากเบราว์เซอร์เช็กแคชและถาม DNS เพื่อหา IP ปลายทาง จากนั้นเปิดท่อ TCP ด้วย 3-Way Handshake และเข้ารหัสด้วย TLS 1.3 (ตรวจ Certificate ผ่าน CA และแลก Session Key ด้วย ECDHE) พอท่อพร้อมจึงส่ง HTTP Request ผ่าน CDN หรือ Reverse Proxy เข้า App Server ไปดึงข้อมูลจาก Cache หรือ Database แล้วส่ง HTML/JSON กลับมาให้เบราว์เซอร์แกะ DOM, CSSOM และวาดพิกเซลบนจอ จุดสำคัญในงานจริงคือ Error แต่ละแบบชี้สถานีที่พังได้ทันที เช่น 502 แปลว่า Proxy ต่อ App ไม่ได้ ส่วน 504 แปลว่าปลายทางตอบช้าเกิน Timeout"
-  en: "Loading a URL is a 7-stage relay: first the browser checks local caches and resolves the IP via DNS, opens a TCP connection via the 3-way handshake, and negotiates TLS 1.3 with CA verification and ECDHE key exchange. Over that encrypted channel, it sends an HTTP request through a CDN or reverse proxy to the app server, which queries cache or the database and returns HTML or JSON for the browser to parse into DOM/CSSOM and paint pixels. In production, each stage leaves a clear failure signature—like NXDOMAIN at DNS, 502 between proxy and app, or 504 on upstream timeout."
+  th: "ตอนพิมพ์ชื่อเว็บแล้วกด Enter เบราว์เซอร์จะเริ่มจากถาม DNS เพื่อแปลงชื่อเว็บเป็นเลข IP ก่อน จากนั้นต่อสายคุยกับ Web Server พร้อมเข้ารหัสแบบ HTTPS เพื่อความปลอดภัย แล้วค่อยส่งคำขอไปให้ Web Server ดึงข้อมูลจาก Database กลับมาวาดบนหน้าจอ เวลาใช้งานจริงถ้าเกิด Error เราก็ใช้รหัสแยกจุดพังได้เลย เช่น 502 แปลว่าตัว Server ข้างในไม่ตอบ ส่วน 504 แปลว่ารอ Database หรือบริการปลายทางช้าเกินเวลา"
+  en: "When you press Enter on a URL, the browser first asks DNS to translate the domain into an IP address, connects to the web server and sets up HTTPS encryption, then sends the request so the server can fetch data from the database and return the page. In practice, error codes pinpoint where it stopped—for example, 502 means the app server is down, while 504 means it timed out waiting for the database."
 studioSteps:
-  - id: step-1-relay
-    eyebrowTh: "01 · THE 7-STATION RELAY"
-    headingTh: "ภาพรวม 7 สถานีตั้งแต่พิมพ์ URL จนพิกเซลขึ้นจอ"
-    bodyTh: "การโหลดเว็บ 1 ครั้งไม่ใช่แค่ยิงตรงไปเซิร์ฟเวอร์ แต่คือการส่งไม้ต่อข้าม 7 โมดูลฮาร์ดแวร์และโปรโตคอล ลองหมุนเวที 3 มิติทางขวาและคลิกแต่ละสถานีดูเวลาและหน้าที่ของมัน"
-    predictPromptTh: "สังเกตลำดับ 1→7 บนเวที 3 มิติ และดูเวลา Latency รวมของรอบปกติ (200 OK)"
+  - id: step-1-enter
+    eyebrowTh: "PROBLEM"
+    headingTh: "ลูกค้าบ่นว่ากดเข้าหน้าร้านแล้วหมุนนาน"
+    bodyTh: "ก่อนจะทำให้เว็บเร็วขึ้นได้ เราต้องรู้ก่อนว่าเวลาที่หายไปมันไปกองอยู่ตรงไหน ลองตามดูทีละก้าวตั้งแต่ตอนที่คุณพิมพ์ชื่อเว็บ shop.example แล้วกด Enter ปกติทั้งหมดนี้จบในไม่กี่เสี้ยววินาที แต่เบื้องหลังมีหลายเครื่องช่วยกันทำงานอยู่"
+    predictPromptTh: "ทุกครั้งที่เปิดหน้าเว็บ เบราว์เซอร์ไม่ได้เสกหน้าเว็บขึ้นมาเอง แต่ต้องส่งข้อความคุยกับเครื่องอื่นอีกหลายต่อ แต่ละต่อมีต้นทุนเวลาของมัน"
     stagePreset: overview
-  - id: step-2-dns-tcp-tls
-    eyebrowTh: "02 · CONNECTION SETUP"
-    headingTh: "ด่านแรก 3 สถานี: DNS หา IP, TCP จับมือ, TLS 1.3 เข้ารหัส"
-    bodyTh: "ก่อนส่ง HTTP บรรทัดแรก เบราว์เซอร์ต้องรู้ IP จาก DNS ก่อน แล้วเปิดท่อ TCP (1-RTT) ต่อด้วย TLS 1.3 ตรวจใบรับรองและแลกกุญแจชั่วคราวแบบ ECDHE (อีก 1-RTT) รวมเป็นต้นทุนตั้งต้นของ Connection ใหม่"
-    predictPromptTh: "ลองคลิกสถานี DNS, TCP และ TLS 1.3 ทางซ้ายเพื่อซูมกล้อง 3 มิติไปดูแต่ละโมดูล"
-    stagePreset: dns_tcp_tls
-  - id: step-3-edge-app-db
-    eyebrowTh: "03 · SERVER PIPELINE"
-    headingTh: "ด่านหลังบ้าน: Edge Proxy, App Server, Database และ Render"
-    bodyTh: "Reverse Proxy รับงาน TLS Termination และส่งต่อเข้า App Server ซึ่งตรวจสิทธิ์และดึงข้อมูลจาก Cache หรือ Database ก่อนคืน Response ให้เบราว์เซอร์สร้าง DOM/CSSOM และวาดเฟรม"
-    predictPromptTh: "คลิกสถานี 4, 5, 6 และ 7 เพื่อไล่ดูเวลาตั้งแต่ Proxy จนถึง Browser Render"
-    stagePreset: edge_app_db
-  - id: step-4-faults
-    eyebrowTh: "04 · 4 FAULT INJECTORS"
-    headingTh: "แกล้งทำพังทีละสถานีเพื่อจำลายเซ็น Error ขึ้นใจ"
-    bodyTh: "พอกดปุ่ม Fault Injector แต่ละตัว แพ็กเก็ตแสงจะหยุดตรงสถานีที่พังและสถานีถัดไปทั้งหมดจะกลายเป็น SKIP ทันที ทำให้เราแยก ERR_NAME_NOT_RESOLVED, CERT, 502 และ 504 ออกได้ในเสี้ยววินาที"
-    predictPromptTh: "ลองกดสลับทั้ง 4 Fault Injectors ดูตำแหน่งไฟแดงบนเวที 3 มิติและโค้ด Error ที่ Browser ได้รับ"
+  - id: step-2-dns
+    eyebrowTh: "CONCEPT"
+    headingTh: "ถามหาที่อยู่จากสมุดโทรศัพท์ (DNS)"
+    bodyTh: "คอมพิวเตอร์ไม่รู้จักชื่อเว็บภาษาอังกฤษอย่าง shop.example มันรู้จักแต่ตัวเลขที่เรียกว่า IP Address (คิดง่ายๆ เหมือนเบอร์โทรศัพท์) เครื่องของคุณเลยต้องส่งคำถามไปหา DNS ซึ่งทำหน้าที่เหมือนสมุดโทรศัพท์ เพื่อขอเลขที่อยู่ของร้านนี้มาก่อน"
+    predictPromptTh: "ถ้าเพิ่งเคยเข้าเว็บนี้เมื่อกี้ เครื่องจะจำเลข IP ไว้ชั่วคราวสัก 5 นาที (เรียกว่า Cache) ครั้งหน้าจะได้ไม่ต้องเสียเวลาเปิดสมุดโทรศัพท์ซ้ำ"
+    stagePreset: dns_step
+  - id: step-3-connect
+    eyebrowTh: "CONCEPT"
+    headingTh: "ต่อสายทักทายและล็อกกุญแจ (HTTPS)"
+    bodyTh: "พอได้เลขที่อยู่แล้ว เบราว์เซอร์จะส่งสัญญาณไปทักทาย Web Server เพื่อเช็กว่าปลายทางพร้อมคุยไหม แล้วทั้งสองฝั่งจะตกลงกุญแจเข้ารหัส (HTTPS) ร่วมกัน เพื่อกันไม่ให้ใครแอบดักอ่านรหัสผ่านหรือข้อมูลระหว่างทาง"
+    predictPromptTh: "สังเกตเส้นไปหา DNS จะจางลงพร้อมป้าย 'จำไว้ 5 นาที' เพราะเครื่องจำเลข IP ได้แล้ว และเวลารวมตอนนี้ขยับเป็น 68 ms"
+    stagePreset: connect_step
+  - id: step-4-fetch
+    eyebrowTh: "CONCEPT"
+    headingTh: "ส่งคำขอไปหยิบสินค้าจาก Database"
+    bodyTh: "เมื่อสายปลอดภัยพร้อมแล้ว เบราว์เซอร์ก็ส่งคำขอ GET /products ไปที่ Web Server จากนั้น Web Server จะหันไปดึงรายการสินค้าจาก Database แล้วแพ็กข้อมูลส่งกลับมาให้เบราว์เซอร์วาดเป็นหน้าร้านที่คุณเห็นบนจอ"
+    predictPromptTh: "สังเกตหน้าจอโน้ตบุ๊กด้านซ้ายที่เพิ่งเปลี่ยนเป็นหน้าร้านมีสีสัน! เวลาเว็บช้า บ่อยครั้งไม่ได้เป็นที่เน็ต แต่เป็นที่ Database ค้นข้อมูลช้า"
+    stagePreset: fetch_step
+  - id: step-5-faults
+    eyebrowTh: "EXPERIMENT"
+    headingTh: "ลองแกล้งทำพังทีละจุด เพื่อจำรหัส Error"
+    bodyTh: "เวลาเว็บเข้าไม่ได้ คนส่วนใหญ่มักเดาสุ่มว่า 'เน็ตพังหรือเซิร์ฟเวอร์ล่ม?' ลองกดปุ่มแกล้งทำพังด้านล่างเวทีทีละปุ่ม แล้วสังเกตว่าเมื่อพังคนละกล่อง หน้าจอจะฟ้อง Error ต่างกันชัดเจน"
+    predictPromptTh: "จำง่ายๆ แค่ 2 เลขที่ใช้บ่อยสุด: 502 = Web Server ตาย/ไม่ตอบ, ส่วน 504 = Web Server ยังอยู่ดี แต่รอ Database นานจนหมดเวลา"
     stagePreset: fault_injectors
-  - id: step-5-scenario
-    eyebrowTh: "05 · INCIDENT TRIAGE"
-    headingTh: "ซ้อมแยกชั้นปัญหาจาก Error จริงหลัง Deploy"
-    bodyTh: "ลองตัดสินใจแก้เหตุจริง 3 เทิร์นต่อเนื่อง ตั้งแต่แยก 502, ไล่หาต้นตอ 504 ไปจนถึงวางชั้น Cache โดยไม่ทำข้อมูลรั่ว"
+  - id: step-6-scenario
+    eyebrowTh: "SCENARIO"
+    headingTh: "ซ้อมแก้เหตุจริง: ปล่อยเว็บใหม่แล้วขึ้น Error!"
+    bodyTh: "ลองสวมบทเป็นคนดูแลระบบเมื่อเว็บจริงมีปัญหา ตัดสินใจทีละขั้นตอนจากรหัส Error ที่เห็นบนจอ ไม่ต้องเดาสุ่ม"
     stagePreset: scenario
-  - id: step-6-rubric
-    eyebrowTh: "06 · INTERVIEW CHECKLIST"
-    headingTh: "เช็กความเข้าใจ 4 ข้อและซ้อมเล่าแบบ Top-Down"
-    bodyTh: "ติ๊กเช็กประเด็นหลัก เทียบคำตอบผิวๆ กับคำตอบที่ไล่ครบ 7 สถานี และลองอ่านบทพูดสัมภาษณ์ทั้งไทยและอังกฤษ"
-    stagePreset: rubric
-  - id: step-7-mastery
-    eyebrowTh: "07 · MASTERY & NEXT"
-    headingTh: "บันทึกสถานะความคล่องและไปต่อบท Concurrency"
-    bodyTh: "เลือกสถานะความมั่นใจของบทนี้ หรือลองกดเปิด Cram Mode ด้านบนเพื่อดูสรุป 30 วินาที"
+  - id: step-7-recap
+    eyebrowTh: "SUMMARY"
+    headingTh: "เช็กความเข้าใจและสรุปสั้นๆ"
+    bodyTh: "ลองติ๊กเช็ก 3 ข้อหลักด้านล่างเพื่อทวนความจำ หรือกดปุ่ม Cram Mode ด้านบนเพื่อดูสรุปหน้าเดียวก่อนเข้าห้องสัมภาษณ์"
     stagePreset: mastery
 scenarioId: p04-request-lifecycle-e2e
 ---
@@ -104,5 +104,5 @@ import { loadScenario } from '../../../lib/loadScenario';
   comparison={frontmatter.answerComparison}
   phrasing={frontmatter.interviewPhrasing}
   aiPitfall={frontmatter.aiEraPitfall}
-  nextLesson={{ slug: 'p01-concurrency-race-conditions', labelTh: 'Concurrency & Races (2D)' }}
+  nextLesson={{ slug: 'p01-concurrency-race-conditions', labelTh: 'Concurrency & Race Condition' }}
 />

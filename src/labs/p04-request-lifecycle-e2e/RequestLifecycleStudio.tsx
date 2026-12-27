@@ -1,10 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import * as THREE from 'three';
-import { CutawayCanvas } from '@/lib/cutaway3d/CutawayCanvas';
-import type { BlueprintStageHandle } from '@/lib/cutaway3d/blueprintStage';
-import { createServerBlade, type ServerBladeHandle } from '@/lib/cutaway3d/hardwareParts';
-import { createOpticalPipe, type OpticalPipeHandle } from '@/lib/cutaway3d/opticalPipe';
-import type { CanvasLabel3D } from '@/lib/cutaway3d/labels3d';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { BaseStudioProps } from '@/lib/studioTypes';
 import { $progress, setLessonStatus, type MasteryStatus } from '@/stores/progress';
 import { LabFrame } from '@/components/lab-kit/LabFrame';
@@ -12,16 +6,15 @@ import { BranchingSimulator } from '@/components/lab-kit/BranchingSimulator';
 import { RubricChecklist } from '@/components/lab-kit/RubricChecklist';
 import { AnswerComparison } from '@/components/lab-kit/AnswerComparison';
 import { InterviewPhrasingCard } from '@/components/lab-kit/InterviewPhrasingCard';
-import { simulateRequestJourney, type FaultMode, type StationTrace } from './logic';
-
-const STATION_XS = [-3.9, -2.6, -1.3, 0.0, 1.3, 2.6, 3.9];
+import { IsometricRequestStage } from './IsometricRequestStage';
+import { simulateRequestJourney, type FaultMode } from './logic';
 
 const FAULT_BUTTONS: Array<{ id: FaultMode; label: string; code: string; isFault: boolean }> = [
-  { id: 'healthy', label: 'Healthy', code: '200 OK', isFault: false },
-  { id: 'dns_fail', label: 'DNS ล่ม', code: 'NXDOMAIN', isFault: true },
-  { id: 'tls_expired', label: 'Cert หมด', code: 'TLS ERR', isFault: true },
-  { id: 'bad_gateway_502', label: 'App ตาย', code: '502', isFault: true },
-  { id: 'db_timeout_504', label: 'DB ค้าง', code: '504', isFault: true },
+  { id: 'healthy', label: 'ปกติ', code: '200 OK', isFault: false },
+  { id: 'dns_fail', label: 'DNS พัง', code: 'หาเว็บไม่เจอ', isFault: true },
+  { id: 'tls_expired', label: 'HTTPS หมดอายุ', code: 'SSL Error', isFault: true },
+  { id: 'bad_gateway_502', label: 'Server ตาย', code: '502', isFault: true },
+  { id: 'db_timeout_504', label: 'Database ค้าง', code: '504', isFault: true },
 ];
 
 const STATUS_OPTIONS: Array<{ id: MasteryStatus; label: string }> = [
@@ -31,39 +24,15 @@ const STATUS_OPTIONS: Array<{ id: MasteryStatus; label: string }> = [
   { id: 'mastered', label: 'คล่องแล้ว' },
 ];
 
-const STEP_SHORT_LABELS = ['ภาพรวม', 'DNS/TLS', 'Edge/DB', 'จุดพัง 4 แบบ', 'สถานการณ์', 'Rubric', 'สรุป'];
-
-interface SceneHandles {
-  stage: BlueprintStageHandle;
-  blades: ServerBladeHandle[];
-  pipes: OpticalPipeHandle[];
-}
-
-function LifecycleFallbackSvg({ stations, code }: { stations: StationTrace[]; code: string }) {
-  return (
-    <div className="w-full h-full flex flex-col items-center justify-center p-6" style={{ background: '#0e1015' }}>
-      <svg viewBox="0 0 740 240" className="w-full max-w-3xl h-auto" role="img" aria-label="แผนภาพ 7 สถานี Request Lifecycle แบบ 2 มิติ">
-        {stations.map((st, idx) => {
-          const x = 20 + idx * 102;
-          const color = st.status === 'fault' ? '#ef6a61' : st.status === 'ok' ? '#62d26f' : '#4b505d';
-          return (
-            <g key={st.id}>
-              {idx < stations.length - 1 && (
-                <line x1={x + 84} y1={105} x2={x + 102} y2={105} stroke={st.status === 'ok' ? '#5b9fe0' : '#343740'} strokeWidth="3" />
-              )}
-              <rect x={x} y={70} width={84} height={70} rx="6" fill="#16181e" stroke={color} strokeWidth="2" />
-              <text x={x + 42} y="100" textAnchor="middle" fill="#f2f3f5" fontSize="10" fontFamily="monospace">{st.label.split(' ')[0]}</text>
-              <text x={x + 42} y="120" textAnchor="middle" fill={color} fontSize="10" fontFamily="monospace">
-                {st.status === 'skipped' ? 'SKIP' : `${st.latencyMs}ms`}
-              </text>
-            </g>
-          );
-        })}
-        <text x="370" y="196" textAnchor="middle" fill="#f2f3f5" fontSize="13" fontFamily="monospace">Browser Status: {code}</text>
-      </svg>
-    </div>
-  );
-}
+const STEP_SHORT_LABELS = [
+  'พิมพ์ชื่อเว็บ',
+  'ถามหา IP',
+  'ต่อสาย HTTPS',
+  'ดึงข้อมูล',
+  'ลองทำพัง',
+  'ซ้อมแก้จริง',
+  'เช็ก & สรุป',
+];
 
 export default function RequestLifecycleStudio({
   slug,
@@ -77,7 +46,8 @@ export default function RequestLifecycleStudio({
 }: BaseStudioProps) {
   const [stepIdx, setStepIdx] = useState(0);
   const [fault, setFault] = useState<FaultMode>('healthy');
-  const [focusedStationIdx, setFocusedStationIdx] = useState<number>(0);
+  const [isPaused, setIsPaused] = useState(false);
+  const [replayNonce, setReplayNonce] = useState(0);
   const [masteryStatus, setMasteryStatus] = useState<MasteryStatus>('not_started');
 
   useEffect(() => {
@@ -91,155 +61,106 @@ export default function RequestLifecycleStudio({
 
   useEffect(() => {
     const preset = activeStep.stagePreset;
-    if (preset === 'overview') {
+    if (preset === 'overview' || preset === 'dns_step' || preset === 'connect_step' || preset === 'fetch_step') {
       setFault('healthy');
-      setFocusedStationIdx(0);
-    } else if (preset === 'dns_tcp_tls') {
-      setFault('healthy');
-      setFocusedStationIdx(2);
-    } else if (preset === 'edge_app_db') {
-      setFault('healthy');
-      setFocusedStationIdx(4);
     } else if (preset === 'fault_injectors') {
       setFault('bad_gateway_502');
-      setFocusedStationIdx(3);
     }
   }, [activeStep.stagePreset]);
 
-  const handleReset = useCallback(() => {
-    setFault('healthy');
-    setFocusedStationIdx(0);
+  const handleReplay = useCallback(() => {
+    setIsPaused(false);
+    setReplayNonce((n) => n + 1);
   }, []);
 
-  const sceneRef = useRef<SceneHandles | null>(null);
-  const journeyRef = useRef(journey);
-  journeyRef.current = journey;
-
-  const buildScene = useCallback((stage: BlueprintStageHandle) => {
-    const blades = STATION_XS.map((x) => {
-      const blade = createServerBlade({ width: 0.88, height: 0.68, depth: 0.82, state: 'active' });
-      blade.group.position.set(x, 0, 0);
-      return blade;
-    });
-
-    const pipes: OpticalPipeHandle[] = [];
-    for (let i = 0; i < STATION_XS.length - 1; i++) {
-      const x1 = STATION_XS[i]! + 0.45;
-      const x2 = STATION_XS[i + 1]! - 0.45;
-      pipes.push(
-        createOpticalPipe(
-          [new THREE.Vector3(x1, 0, 0), new THREE.Vector3((x1 + x2) / 2, 0.22, 0), new THREE.Vector3(x2, 0, 0)],
-          0x38bdf8,
-          { radius: 0.02 }
-        )
-      );
-    }
-
-    stage.scene.add(...blades.map((b) => b.group), ...pipes.map((p) => p.group));
-    stage.camera.position.set(0.4, 4.6, 13.6);
-    stage.controls.target.set(0.3, 0, 0);
-    stage.controls.maxDistance = 20;
-
-    sceneRef.current = { stage, blades, pipes };
-
-    stage.onTick((elapsed) => {
-      const maxEdge = journeyRef.current.failedAtIndex ?? 6;
-      const segT = (elapsed * 0.65) % 1;
-      pipes.forEach((p, idx) => {
-        if (idx < maxEdge) p.updatePulse((segT + idx * 0.14) % 1);
-      });
-    });
-
-    return {
-      dispose() {
-        sceneRef.current = null;
-        blades.forEach((b) => b.dispose());
-        pipes.forEach((p) => p.dispose());
-      },
-    };
+  const handleTogglePause = useCallback(() => {
+    setIsPaused((p) => !p);
   }, []);
 
-  useEffect(() => {
-    const h = sceneRef.current;
-    if (!h) return;
+  // Progressive telemetry numbers (appear step by step, just like designed-to-scale!)
+  const dnsVal = stepIdx < 1 ? '—' : fault === 'dns_fail' ? 'ERROR' : '18 ms';
+  const connectVal =
+    stepIdx < 2 || fault === 'dns_fail'
+      ? '—'
+      : fault === 'tls_expired'
+        ? 'BLOCKED'
+        : '50 ms';
+  const serverDbVal =
+    stepIdx < 3 || fault === 'dns_fail' || fault === 'tls_expired'
+      ? '—'
+      : fault === 'bad_gateway_502'
+        ? '502 DOWN'
+        : fault === 'db_timeout_504'
+          ? '30,000 ms'
+          : '46 ms';
+  const renderVal = stepIdx < 3 || fault !== 'healthy' ? '—' : '28 ms';
+  const totalVal =
+    stepIdx === 0
+      ? '—'
+      : stepIdx === 1
+        ? fault === 'dns_fail'
+          ? 'ล่มที่ DNS'
+          : '18 ms'
+        : stepIdx === 2
+          ? fault === 'tls_expired'
+            ? 'ติด HTTPS'
+            : '68 ms'
+          : `${journey.totalLatencyMs.toLocaleString()} ms`;
 
-    journey.stations.forEach((st, idx) => {
-      const blade = h.blades[idx];
-      if (!blade) return;
-      if (st.status === 'fault') blade.setState('fault');
-      else if (st.status === 'skipped') blade.setState('idle');
-      else if (idx === focusedStationIdx) blade.setState('hit');
-      else blade.setState('active');
-    });
-
-    const maxActivePipe = journey.failedAtIndex !== null ? journey.failedAtIndex - 1 : 5;
-    h.pipes.forEach((pipe, idx) => pipe.setHighlight(idx <= maxActivePipe));
-
-    const focusIdx = journey.failedAtIndex ?? focusedStationIdx;
-    const fx = STATION_XS[focusIdx] ?? 0;
-    if (journey.failedAtIndex !== null) {
-      h.stage.setCameraPreset([fx + 1.2, 2.5, 5.4], [fx, 0, 0]);
-    } else if (activeStep.stagePreset === 'overview') {
-      h.stage.setCameraPreset([0.4, 4.6, 13.6], [0.3, 0, 0]);
-    } else {
-      h.stage.setCameraPreset([fx + 1.4, 3.1, 6.8], [fx, 0, 0]);
-    }
-  }, [journey, focusedStationIdx, activeStep.stagePreset]);
-
-  const labels: CanvasLabel3D[] = useMemo(
-    () =>
-      journey.stations.map((st, idx) => ({
-        id: st.id,
-        text: `${idx + 1}. ${st.label.split(' ')[0]}`,
-        subtext: st.status === 'skipped' ? 'skip' : `${st.latencyMs}ms`,
-        position: [STATION_XS[idx]!, idx % 2 === 0 ? 0.78 : -0.78, 0] as [number, number, number],
-        tone: st.status === 'fault' ? 'fault' : st.status === 'skipped' ? 'neutral' : idx === focusedStationIdx ? 'hit' : 'flow',
-      })),
-    [journey.stations, focusedStationIdx]
-  );
-
-  const focusedStation = journey.stations[journey.failedAtIndex ?? focusedStationIdx] ?? journey.stations[0]!;
-  const dnsMs = journey.stations[0]?.status === 'skipped' ? '—' : `${journey.stations[0]?.latencyMs ?? 0} ms`;
-  const connectMs = journey.stations[2]?.status === 'skipped' ? '—' : `${(journey.stations[1]?.latencyMs ?? 0) + (journey.stations[2]?.latencyMs ?? 0)} ms`;
-  const appDbMs = journey.stations[5]?.status === 'skipped' ? '—' : `${(journey.stations[4]?.latencyMs ?? 0) + (journey.stations[5]?.latencyMs ?? 0)} ms`;
+  const narratorCaption = useMemo(() => {
+    if (fault === 'dns_fail') return 'DNS หาเลข IP ไม่เจอ เบราว์เซอร์เลยไม่รู้จะติดต่อไปที่ไหน (ยังไม่ทันถึง Server)';
+    if (fault === 'tls_expired') return 'ใบรับรอง HTTPS หมดอายุ เบราว์เซอร์สั่งหยุดทันทีเพื่อกันข้อมูลรั่ว';
+    if (fault === 'bad_gateway_502') return '502 Bad Gateway: ต่อถึงหน้าบ้านแล้ว แต่โปรแกรม Web Server ข้างในไม่ตอบหรือปิดอยู่';
+    if (fault === 'db_timeout_504') return '504 Timeout: Web Server รอ Database ค้นข้อมูลนานเกิน 30 วินาทีจนต้องตัดสาย';
+    if (stepIdx === 0) return 'กดปุ่ม Next ด้านขวาเพื่อดูขั้นตอนแรกหลังจากกด Enter';
+    if (stepIdx === 1) return 'ขั้นตอน DNS: แปลงชื่อเว็บเป็นเลข IP (18 ms)';
+    if (stepIdx === 2) return 'ขั้นตอนต่อสาย: ทักทายและเข้ารหัส HTTPS (50 ms)';
+    return 'ครบทุกขั้นตอน: ดึงข้อมูลจาก Database กลับมาแสดงบนหน้าจอใน ~142 ms (200 OK)';
+  }, [fault, stepIdx]);
 
   return (
     <LabFrame
       meta={{
-        breadcrumb: '04. Networking & The Web / Lesson 1 of 5',
-        titleTh: 'พิมพ์ URL แล้วกด Enter เกิดอะไรขึ้นตั้งแต่ต้นจนจบ',
-        subtitleTh: 'ไล่เส้นทาง Request ข้าม 7 สถานี (DNS → TCP → TLS → Edge → App → DB → Browser) พร้อม 4 Fault Injectors',
-        durationLabel: '10 min',
-        engineLabel: '3D Pipeline',
+        breadcrumb: '04. เน็ตเวิร์กและเว็บ / บทที่ 1 จาก 5',
+        titleTh: 'พิมพ์ชื่อเว็บแล้วกด Enter เกิดอะไรขึ้นบ้าง?',
+        subtitleTh: 'ตามรอย 1 คลิกตั้งแต่เครื่องของคุณจนหน้าเว็บโผล่ขึ้นจอ พร้อมลองแกล้งทำพังทีละจุด',
+        durationLabel: '10 นาที',
+        engineLabel: 'Beginner',
       }}
       steps={steps}
       stepShortLabels={STEP_SHORT_LABELS}
       activeIndex={stepIdx}
       onStepChange={setStepIdx}
-      onReset={handleReset}
+      onReplay={handleReplay}
+      isPaused={isPaused}
+      onTogglePause={handleTogglePause}
       hud={[
-        { label: 'DNS LOOKUP', value: dnsMs, tone: journey.stations[0]?.status === 'fault' ? 'fault' : 'flow' },
-        { label: 'TCP + TLS', value: connectMs, tone: journey.stations[2]?.status === 'fault' ? 'fault' : 'flow' },
-        { label: 'APP + DB', value: appDbMs, tone: journey.failedAtIndex !== null && journey.failedAtIndex >= 3 ? 'fault' : 'warn' },
-        { label: 'STATUS', value: journey.browserErrorCode, tone: journey.failedAtIndex !== null ? 'fault' : 'hit' },
-        { label: 'TOTAL', value: `${journey.totalLatencyMs} ms`, tone: journey.totalLatencyMs > 1000 ? 'fault' : 'hit' },
+        { label: 'หาที่อยู่ (DNS)', value: dnsVal, tone: fault === 'dns_fail' ? 'fault' : stepIdx >= 1 ? 'warn' : 'flow' },
+        { label: 'ต่อสาย + HTTPS', value: connectVal, tone: fault === 'tls_expired' ? 'fault' : stepIdx >= 2 ? 'flow' : 'flow' },
+        { label: 'SERVER + DB', value: serverDbVal, tone: fault === 'bad_gateway_502' || fault === 'db_timeout_504' ? 'fault' : stepIdx >= 3 ? 'hit' : 'flow' },
+        { label: 'วาดหน้าจอ', value: renderVal, tone: stepIdx >= 3 && fault === 'healthy' ? 'hit' : 'flow' },
+        { label: 'เวลารวม', value: totalVal, tone: fault !== 'healthy' ? 'fault' : stepIdx >= 3 ? 'hit' : 'flow' },
       ]}
       legend={[
-        { label: 'active relay', color: '#5b9fe0' },
-        { label: 'focused station', color: '#62d26f' },
-        { label: 'injected fault', color: '#ef6a61' },
+        { label: 'คำขอ (request)', color: '#f3b47f' },
+        { label: 'ข้อมูลตอบกลับ (response)', color: '#89e091' },
+        { label: 'ทักทาย/เข้ารหัส', color: '#f4fbef' },
       ]}
-      narratorCaption={`${focusedStation.label}: ${focusedStation.detailTh}`}
+      narratorCaption={narratorCaption}
       stage={
-        <CutawayCanvas
-          buildScene={buildScene}
-          labels={labels}
-          fallback={<LifecycleFallbackSvg stations={journey.stations} code={journey.browserErrorCode} />}
+        <IsometricRequestStage
+          stepIdx={stepIdx}
+          fault={fault}
+          isPaused={isPaused}
+          replayNonce={replayNonce}
         />
       }
       stageControls={
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="4 Fault Injectors">
+        stepIdx >= 4 ? (
+          <div className="flex flex-wrap items-center gap-2" role="group" aria-label="ปุ่มลองทำพังทีละจุด">
+            <span className="font-mono text-[11px] font-semibold mr-1" style={{ color: 'var(--muted)' }}>
+              ลองกดทำพัง:
+            </span>
             {FAULT_BUTTONS.map((btn) => {
               const active = fault === btn.id;
               return (
@@ -248,52 +169,32 @@ export default function RequestLifecycleStudio({
                   type="button"
                   onClick={() => setFault(btn.id)}
                   aria-pressed={active}
-                  className="hw-radio px-2.5 py-1 text-[11px] font-mono inline-flex items-center gap-1.5 cursor-pointer"
+                  className="hw-radio px-3 py-1.5 text-xs inline-flex items-center gap-1.5 cursor-pointer"
                 >
                   <span
-                    className="w-1.5 h-1.5 rounded-full"
+                    className="w-2 h-2 rounded-full"
                     style={{ background: btn.isFault ? '#ef6a61' : '#62d26f' }}
                     aria-hidden="true"
                   />
                   <span>{btn.label}</span>
-                  <span className="opacity-70 text-[10px]">{btn.code}</span>
+                  <span className="font-mono text-[10.5px] opacity-75">({btn.code})</span>
                 </button>
               );
             })}
           </div>
-
-          <div className="flex flex-wrap items-center gap-1 font-mono text-[10.5px]">
-            {journey.stations.map((st, idx) => {
-              const selected = (journey.failedAtIndex ?? focusedStationIdx) === idx;
-              return (
-                <button
-                  key={st.id}
-                  type="button"
-                  onClick={() => {
-                    if (fault !== 'healthy') setFault('healthy');
-                    setFocusedStationIdx(idx);
-                  }}
-                  aria-pressed={selected}
-                  className="tactile-switch px-2 py-1 text-[10.5px] font-mono cursor-pointer"
-                >
-                  {idx + 1}.{st.label.split(' ')[0]}
-                </button>
-              );
-            })}
-          </div>
-        </div>
+        ) : undefined
       }
       rightExtra={
         <>
-          {stepIdx === 4 && <BranchingSimulator slug={slug} scenario={scenario} />}
+          {stepIdx === 5 && <BranchingSimulator slug={slug} scenario={scenario} />}
 
-          {stepIdx === 5 && (
+          {stepIdx === 6 && (
             <section className="space-y-3">
               <RubricChecklist slug={slug} items={rubrics} />
               <AnswerComparison juniorTh={comparison.juniorTh} solidMidTh={comparison.solidMidTh} />
-              <div className="dts-callout-violet p-3 space-y-1.5">
+              <div className="dts-callout-violet p-3.5 space-y-1.5">
                 <div className="font-mono text-[11px] font-bold" style={{ color: 'var(--tone-violet-ink)' }}>
-                  AI-Era Pitfall: {aiPitfall.titleTh}
+                  ข้อควรระวังเวลาให้ AI ช่วยแก้บั๊ก
                 </div>
                 <p className="text-xs leading-relaxed" style={{ color: 'var(--ink-2)' }}>{aiPitfall.explanationTh}</p>
                 <ul className="list-disc pl-4 space-y-1 text-xs" style={{ color: 'var(--ink)' }}>
@@ -301,33 +202,30 @@ export default function RequestLifecycleStudio({
                 </ul>
               </div>
               <InterviewPhrasingCard th={phrasing.th} en={phrasing.en} />
-            </section>
-          )}
-
-          {stepIdx === 6 && (
-            <section className="space-y-3 pt-1">
-              <div className="font-mono text-[11px] font-bold uppercase tracking-wider" style={{ color: 'var(--muted)' }}>
-                บันทึกสถานะความคล่อง
+              <div className="pt-2 space-y-2 border-t" style={{ borderColor: 'var(--line)' }}>
+                <div className="font-mono text-[11px] font-bold uppercase tracking-wider" style={{ color: 'var(--muted)' }}>
+                  บันทึกความมั่นใจของคุณ
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  {STATUS_OPTIONS.map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => setLessonStatus(slug, opt.id)}
+                      aria-pressed={masteryStatus === opt.id}
+                      className={`tactile-switch py-2 px-3 text-xs cursor-pointer ${masteryStatus === opt.id ? 'tactile-switch-active' : ''}`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+                {nextLesson && (
+                  <a href={`/learn/${nextLesson.slug}`} className="dts-btn-pop w-full py-2 px-3 text-xs flex items-center justify-between">
+                    <span>บทถัดไป: {nextLesson.labelTh}</span>
+                    <span>→</span>
+                  </a>
+                )}
               </div>
-              <div className="grid grid-cols-2 gap-2">
-                {STATUS_OPTIONS.map((opt) => (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    onClick={() => setLessonStatus(slug, opt.id)}
-                    aria-pressed={masteryStatus === opt.id}
-                    className={`tactile-switch py-2 px-3 text-xs font-mono cursor-pointer ${masteryStatus === opt.id ? 'tactile-switch-active' : ''}`}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
-              </div>
-              {nextLesson && (
-                <a href={`/learn/${nextLesson.slug}`} className="dts-btn-pop w-full py-2 px-3 text-xs font-mono flex items-center justify-between">
-                  <span>บทถัดไป: {nextLesson.labelTh}</span>
-                  <span>→</span>
-                </a>
-              )}
             </section>
           )}
         </>

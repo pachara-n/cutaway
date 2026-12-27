@@ -7,8 +7,8 @@ const pillars = await getCollection('pillars');
 const pillarMap = new Map(pillars.map((p) => [p.id, p.data]));
 const lessonTitleMap = new Map(lessons.map((l) => [l.id, l.data.shortTitleTh]));
 
-// Open directly into the 3-column Interactive Learn Workspace (Designed-to-Scale style)
-const entry = lessons.find((l) => l.id === 'p06-indexing-deep-dive') ?? lessons[0]!;
+// Open directly into our clean 2.5D Isometric Beginner Prototype lesson
+const entry = lessons.find((l) => l.id === 'p04-request-lifecycle-e2e') ?? lessons[0]!;
 const pillar = pillarMap.get(entry.data.pillarId)!;
 const pillarLessonCount = lessons.filter((l) => l.data.pillarId === entry.data.pillarId).length;
 const prereqLinks = entry.data.prerequisites.map((id) => ({

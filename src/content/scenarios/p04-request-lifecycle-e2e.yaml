@@ -1,77 +1,77 @@
 lessonSlug: p04-request-lifecycle-e2e
 mode: production-incident
-titleTh: เว็บขึ้นหน้า Error หลัง Deploy ใหม่ใน 10 วินาทีแรกต้องแยกชั้นยังไง
-briefingTh: ลูกค้าแจ้งว่าเปิดเว็บแล้วขึ้น Error หลังทีมเพิ่งปรับตั้งค่าโดเมนและปล่อย Release ใหม่ คุณต้องแยกให้ออกทันทีว่าพังที่ DNS, TLS, Edge Proxy หรือ Database
+titleTh: ปล่อยโค้ดใหม่แล้วลูกค้าเข้าเว็บไม่ได้ จะเช็กตรงไหนก่อน?
+briefingTh: ทีมเพิ่งอัปเดตหน้าร้านเสร็จไม่ถึง 5 นาที ลูกค้าทักเข้ามาว่าเปิดเว็บแล้วขึ้น Error 502 ลองเลือกวิธีเช็กที่ตรงจุดที่สุด
 startNodeId: n1
 nodes:
   - id: n1
-    contextTh: หน้าจอผู้ใช้กลุ่มหนึ่งขึ้น ERR_NAME_NOT_RESOLVED อีกกลุ่มขึ้น 502 Bad Gateway คุณจะสรุปชั้นปัญหาของ 502 ยังไง
-    evidenceSnippet: "HTTP/2 502 Bad Gateway | server: nginx/1.25 | x-request-id: req_71a2"
+    contextTh: หน้าจอขึ้นว่า "502 Bad Gateway" คุณจะเริ่มเช็กจุดไหนก่อนดี?
+    evidenceSnippet: "HTTP 502 Bad Gateway (หน้าด่านตอบกลับมา แต่ติดต่อตัวแอปข้างในไม่ได้)"
     options:
       - id: n1_upstream
-        labelTh: ชี้เป้าไปที่รอยต่อระหว่าง Edge Proxy กับ App Server (DNS/TLS ผ่านแล้ว แต่ Upstream Process ไม่ตอบหรือพอร์ตปิด)
+        labelTh: เช็กว่าตัวแอป Web Server ยังเปิดรันอยู่ไหม หรือแครชตอนเริ่มระบบหลังอัปเดต
         outcomeQuality: optimal
-        consequenceTh: แม่นมาก! เพราะเห็น Response Header จาก Nginx แล้ว แปลว่า DNS, TCP และ TLS จบเรียบร้อย เหลือแค่ตรวจ App Process / Health Check
+        consequenceTh: ถูกต้อง! พอเห็นรหัส 502 แปลว่า DNS และ HTTPS ผ่านเรียบร้อยแล้ว ปัญหาอยู่ที่ตัวแอป Web Server ข้างในไม่ตอบสนอง
         telemetryDelta:
-          - metric: Triage Time
+          - metric: เวลาหาจุดพัง
             value: "-80%"
             tone: hit
         nextNodeId: n2
       - id: n1_dns
-        labelTh: รีบแก้ DNS Record และสั่งล้าง Cache DNS ของโดเมนทันที
+        labelTh: รีบเข้าไปแก้ชื่อโดเมนและล้างค่า DNS ใหม่ทั้งหมด
         outcomeQuality: pitfall
-        consequenceTh: เสียเวลาและเสี่ยงทำเว็บล่มซ้ำ เพราะ 502 มาจาก Proxy ปลายทางแล้ว แปลว่า DNS หา IP เจอตั้งแต่แรก
+        consequenceTh: แก้ผิดจุด! เพราะถ้า DNS พัง มันจะขึ้นว่า "หาเว็บไม่เจอ" ตั้งแต่แรก ไม่มีทางขึ้นรหัส 502 กลับมาได้
         telemetryDelta:
-          - metric: Downtime
-            value: "+15m"
+          - metric: เสียเวลาเพิ่ม
+            value: "+15 นาที"
             tone: fault
         nextNodeId: null
         endingType: dead_end
   - id: n2
-    contextTh: ปลุก App Server กลับมาได้แล้ว แต่หน้าคำสั่งซื้อหมุนค้าง 30 วินาทีแล้วเด้ง 504 Gateway Timeout คุณจะเช็กจุดไหนต่อ
-    evidenceSnippet: "nginx: upstream timed out (110: Connection timed out) while reading response header from upstream"
+    contextTh: สตาร์ต Web Server กลับมาได้แล้ว แต่พอกดเข้าหน้าคำสั่งซื้อ กลับหมุนค้าง 30 วินาทีแล้วเด้ง "504 Gateway Timeout" ควรดูที่ไหนต่อ?
+    evidenceSnippet: "504 Gateway Timeout (Web Server รอคำตอบนานเกิน 30 วินาที)"
     options:
       - id: n2_db
-        labelTh: ตรวจ Slow Query / DB Connection Pool และ Timeout ฝั่ง App ที่ต่อออกไปฐานข้อมูลหรือ 3rd-Party
+        labelTh: เช็กฝั่ง Database ว่ามีคำสั่งค้นข้อมูลไหนช้าหรือค้างอยู่ไหม
         outcomeQuality: optimal
-        consequenceTh: "จับตัวการเจอทันที: คำสั่งคิวรีหนึ่งติด Lock บน Database นานกว่า 30 วินาทีจน Proxy ตัดสายออกก่อน"
+        consequenceTh: ตรงเผง! เจอคำสั่งดึงประวัติออเดอร์ที่ค้นช้าจนค้างเกิน 30 วินาที ทำให้ Web Server รอไม่ไหวแล้วตัดสาย
         telemetryDelta:
-          - metric: Root Cause Found
-            value: "DB Lock"
+          - metric: เจอต้นเหตุ
+            value: "Database ช้า"
             tone: hit
         nextNodeId: n3
       - id: n2_tls
-        labelTh: ออก SSL/TLS Certificate ใบใหม่เพราะคิดว่าการเข้ารหัสค้าง
+        labelTh: ต่ออายุใบรับรอง HTTPS ใหม่เพราะคิดว่าติดขั้นตอนเข้ารหัส
         outcomeQuality: suboptimal
-        consequenceTh: ไม่ตรงจุด เพราะ Proxy ส่งคำขอเข้า App Server ไปแล้ว (504 เกิดช่วงรอ Upstream ตอบกลับ ไม่ใช่ช่วง TLS Handshake)
+        consequenceTh: ไม่ใช่จุดนี้ เพราะคำขอผ่าน HTTPS เข้ามาถึง Web Server และกำลังรอข้อมูลจาก Database อยู่แล้ว
         telemetryDelta:
-          - metric: Wasted Effort
-            value: "+10m"
+          - metric: เสียเวลาเพิ่ม
+            value: "+10 นาที"
             tone: warn
         nextNodeId: n3
   - id: n3
-    contextTh: หลังแก้ Lock และเว็บกลับมา 200 OK แล้ว ทีมถามว่าควรใส่ Cache ตรงสถานีไหนบ้างเพื่อลดโหลดซ้ำซ้อน
+    contextTh: เว็บกลับมาเปิดได้ปกติแล้ว เพื่อนในทีมอยากใส่ Cache (ตัวช่วยจำข้อมูล) เพื่อให้เว็บเร็วขึ้น ควรจำข้อมูลแบบไหนไว้ให้ทุกคนใช้ร่วมกันได้?
     options:
       - id: n3_layers
-        labelTh: "วาง Cache แยกตามธรรมชาติข้อมูล: ไฟล์ Static ไว้ที่ Browser/CDN Edge ด้วย Content Hash และข้อมูลร้อนฝั่งหลังบ้านไว้ที่ Redis App Cache"
+        labelTh: จำเฉพาะของที่ทุกคนเห็นเหมือนกัน เช่น รูปสินค้าและหน้ารายการสินค้า ส่วนข้อมูลส่วนตัวของแต่ละคนไม่แชร์ข้ามผู้ใช้
         outcomeQuality: optimal
-        consequenceTh: ลดทั้งระยะทาง Latency ข้ามทวีปและลดโหลดยิงทะลุถึง Database โดยไม่เกิดข้อมูลส่วนบุคคลรั่วข้ามผู้ใช้บน CDN
+        consequenceTh: เยี่ยมมาก! เว็บโหลดเร็วขึ้นเยอะ ลดภาระ Database และปลอดภัยไม่ทำให้ข้อมูลลูกค้าหลุดไปโผล่จอคนอื่น
         telemetryDelta:
-          - metric: P95 Latency
-            value: "-68%"
+          - metric: ความเร็วหน้าเว็บ
+            value: "เร็วขึ้น 3x"
             tone: hit
         nextNodeId: null
         endingType: resolved
       - id: n3_cdn_all
-        labelTh: เปิด CDN Edge Cache ทับทุก API Endpoint รวมถึง /api/me เพื่อลดโหลดให้สุด
+        labelTh: เปิดจำทุกหน้าและทุกข้อมูลรวมถึงหน้าโปรไฟล์ส่วนตัวไว้แชร์กันหมดเลย จะได้เร็วที่สุด
         outcomeQuality: pitfall
-        consequenceTh: ข้อมูลส่วนตัวของลูกค้ารายหนึ่งถูกแคชบน CDN แล้วแจกให้ลูกค้ารายอื่นเห็นแทน เกิด Incident ด้านความปลอดภัยทันที
+        consequenceTh: อันตรายมาก! ข้อมูลส่วนตัวของลูกค้าคนหนึ่งจะถูกจำไว้แล้วไปโผล่บนหน้าจอของลูกค้าอีกคนทันที
         telemetryDelta:
-          - metric: Data Leak Risk
-            value: "CRITICAL"
+          - metric: ความปลอดภัย
+            value: "ข้อมูลรั่ว!"
             tone: fault
         nextNodeId: null
         endingType: dead_end
 debrief:
-  optimalPathSummaryTh: แยกชั้นปัญหาจาก Error Code (NXDOMAIN → DNS, CERT → TLS, 502 → App Upstream ตาย, 504 → Upstream/DB ช้าเกินเวลา) แล้ววาง Cache ให้ตรงชั้นและตรงประเภทข้อมูล
-  keyLessonTh: Error Code แต่ละตัวคือป้ายบอกสถานีว่าแพ็กเก็ตหยุดลงตรงด่านไหน ไม่ต้องเดาสุ่มทุกชั้นพร้อมกัน
+  optimalPathSummaryTh: แยกจุดพังจากรหัส Error (หาเว็บไม่เจอ = DNS, 502 = Web Server ตาย, 504 = Database ช้าเกินรอ) และจำเฉพาะข้อมูลที่แชร์กันได้
+  keyLessonTh: รหัส Error คือป้ายบอกทางว่าปัญหาหยุดอยู่ตรงกล่องไหน ไม่ต้องไล่เดาใหม่หมดทั้งระบบ
