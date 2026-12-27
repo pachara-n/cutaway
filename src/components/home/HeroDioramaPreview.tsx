@@ -2,214 +2,194 @@ import { useMemo, useState } from 'react';
 import { DioramaCanvas } from '@/components/diorama/DioramaCanvas';
 import type { DioramaSceneSpec } from '@/components/diorama/types';
 
-type PreviewMode = 'healthy' | 'db_timeout' | 'indexed';
+type HeroTab = 'request_flow' | 'cache_hit' | 'timeout_recovery';
 
-interface ModeSpec {
-  id: PreviewMode;
-  questionTh: string;
-  latency: string;
-  tone: 'flow' | 'fault' | 'hit';
-  noteTh: string;
-  lessonHref: string;
-  lessonLabel: string;
-}
-
-const MODES: ModeSpec[] = [
-  {
-    id: 'healthy',
-    questionTh: 'เวลาเปิดหน้าเว็บ ข้อมูลวิ่งผ่านอะไรบ้าง?',
-    latency: '128 ms',
-    tone: 'flow',
-    noteTh: 'คำขอเดินทางจากเบราว์เซอร์ไปที่ Web Server แล้วดึงข้อมูลจาก Database กลับมาแสดงบนหน้าจอ',
-    lessonHref: '/learn/p04-request-lifecycle-e2e',
-    lessonLabel: 'เปิดบท Request Lifecycle',
-  },
-  {
-    id: 'db_timeout',
-    questionTh: 'ทำไมไม่มี Index แล้วเว็บหมุนค้างจนขึ้น 504?',
-    latency: '4,200 ms',
-    tone: 'fault',
-    noteTh: 'ฐานข้อมูลต้องไล่อ่านครบ 100,000 แถวทีละบรรทัด จน Web Server รอไม่ไหวและตัดสายเป็น 504',
-    lessonHref: '/learn/p06-indexing-deep-dive',
-    lessonLabel: 'เปิดบท Database Indexing',
-  },
-  {
-    id: 'indexed',
-    questionTh: 'พอใส่ B+Tree Index แล้วเร็วขึ้น 300 เท่ายังไง?',
-    latency: '14 ms',
-    tone: 'hit',
-    noteTh: 'ฐานข้อมูลเปิดข้ามตามสารบัญ B+Tree แค่ 3 ก้าวก็เจอแถวเป้าหมายทันที ไม่ต้องอ่านทั้งตาราง',
-    lessonHref: '/learn/p06-indexing-deep-dive',
-    lessonLabel: 'ทดลองเทียบ Index แบบละเอียด',
-  },
+const TABS: Array<{ id: HeroTab; label: string }> = [
+  { id: 'request_flow', label: 'Request Flow' },
+  { id: 'cache_hit', label: 'Cache Hit' },
+  { id: 'timeout_recovery', label: 'Timeout 504' },
 ];
 
 export default function HeroDioramaPreview() {
-  const [mode, setMode] = useState<PreviewMode>('healthy');
+  const [tab, setTab] = useState<HeroTab>('request_flow');
 
   const scene = useMemo<DioramaSceneSpec>(() => {
-    const isFault = mode === 'db_timeout';
-    const isIndexed = mode === 'indexed';
+    const isCache = tab === 'cache_hit';
+    const isFault = tab === 'timeout_recovery';
 
     return {
-      viewBox: [35, 38, 730, 355],
-      ariaLabel: 'เวทีจำลองการทำงานของระบบแบบ 2.5 มิติ',
+      viewBox: [30, 35, 740, 345],
+      ariaLabel: 'แผนภาพ 2.5 มิติแสดงการไหลของคำขอระหว่าง Client, API Gateway และ Postgres DB',
       nodes: [
         {
           id: 'client',
           x: 145,
-          y: 225,
+          y: 220,
           kind: 'laptop',
-          color: isFault ? 'rose' : 'blue',
-          label: 'เบราว์เซอร์ผู้ใช้',
-          sublabel: isFault ? 'รอคำตอบเกินเวลา' : 'GET /orders',
-          badge: isFault ? '504 Timeout' : '200 OK',
+          color: isFault ? 'rose' : 'teal',
+          label: 'Client',
+          sublabel: isFault ? 'Timeout 504' : 'GET /orders',
+          badge: isFault ? '504 Error' : '200 OK',
           badgeTone: isFault ? 'fault' : 'teal',
           visible: true,
           fault: isFault,
         },
         {
-          id: 'api',
+          id: 'gateway',
           x: 400,
-          y: 225,
+          y: 220,
           kind: 'server',
-          color: isFault ? 'amber' : 'teal',
-          label: 'Web Server',
-          sublabel: isFault ? 'รอ DB จนตัดสาย' : 'รับคำขอและดึงข้อมูล',
-          badge: isFault ? 'Waiting...' : isIndexed ? '14 ms' : '128 ms',
-          badgeTone: isFault ? 'amber' : 'teal',
+          color: isFault ? 'amber' : isCache ? 'teal' : 'blue',
+          label: 'API Gateway',
+          sublabel: isCache ? 'ตอบจาก Cache ทันที' : isFault ? 'รอ DB จนตัดสาย' : 'ตรวจสอบและส่งต่อ',
+          badge: isCache ? '8 ms · HIT' : isFault ? 'Waiting...' : '128 ms',
+          badgeTone: isCache ? 'teal' : isFault ? 'amber' : 'teal',
           visible: true,
+          highlight: isCache,
         },
         {
           id: 'db',
           x: 655,
-          y: 225,
-          kind: isIndexed ? 'tree' : 'database',
-          color: isFault ? 'rose' : isIndexed ? 'emerald' : 'violet',
-          label: isIndexed ? 'DB + B+Tree Index' : 'Database',
-          sublabel: isFault ? 'Seq Scan 100,000 แถว' : isIndexed ? 'หาเจอใน 3 ก้าว' : 'ดึงรายการออเดอร์',
-          badge: isFault ? 'CPU 100%' : isIndexed ? '2 ms Seek' : '32 ms',
-          badgeTone: isFault ? 'fault' : isIndexed ? 'teal' : 'violet',
-          metaSlots: isIndexed ? ['1..30', '31..70', '71..99'] : undefined,
+          y: 220,
+          kind: 'database',
+          color: isFault ? 'rose' : isCache ? 'slate' : 'emerald',
+          label: 'Postgres DB',
+          sublabel: isCache ? 'ไม่ต้องแตะดิสก์' : isFault ? 'Seq Scan 100k แถว' : 'Index Seek 3 hops',
+          badge: isCache ? 'Bypassed' : isFault ? '4,200 ms!' : '14 ms',
+          badgeTone: isCache ? 'neutral' : isFault ? 'fault' : 'teal',
           visible: true,
+          dimmed: isCache,
           fault: isFault,
-          highlight: isIndexed,
         },
       ],
       links: [
         {
-          id: 'c-api',
-          from: { x: 205, y: 225 },
-          to: { x: 342, y: 225 },
-          control: { x: 274, y: 185 },
+          id: 'c-gw-out',
+          from: { x: 205, y: 205 },
+          to: { x: 342, y: 205 },
+          control: { x: 274, y: 158 },
           visible: true,
-          color: isFault ? 'rose' : 'blue',
-          label: isFault ? 'หมดเวลารอ (504)' : 'HTTPS Request',
-          labelTone: isFault ? 'fault' : 'neutral',
+          color: isFault ? 'rose' : 'teal',
+          label: isCache ? 'GET /orders' : '200 OK',
+          labelTone: isFault ? 'fault' : 'teal',
           fault: isFault,
-          packet: { mode: 'bounce', outboundColor: '#38bdf8', returnColor: '#2dd4bf' },
+          packet: { mode: 'forward', outboundColor: '#2dd4bf' },
         },
         {
-          id: 'api-db',
-          from: { x: 458, y: 225 },
-          to: { x: 595, y: 225 },
-          control: { x: 526, y: 185 },
+          id: 'gw-c-ret',
+          from: { x: 342, y: 238 },
+          to: { x: 205, y: 238 },
+          control: { x: 274, y: 282 },
           visible: true,
-          color: isFault ? 'rose' : isIndexed ? 'emerald' : 'violet',
-          label: isFault ? 'Full Scan 100k แถว' : isIndexed ? 'Index Seek (3 hops)' : 'SQL Query',
-          labelTone: isFault ? 'fault' : isIndexed ? 'teal' : 'violet',
+          color: isFault ? 'rose' : 'amber',
           fault: isFault,
-          packet: { mode: 'bounce', outboundColor: '#fbbf24', returnColor: '#2dd4bf' },
+          packet: { mode: 'forward', outboundColor: '#fbbf24' },
+        },
+        {
+          id: 'gw-db-out',
+          from: { x: 458, y: 205 },
+          to: { x: 595, y: 205 },
+          control: { x: 526, y: 158 },
+          visible: true,
+          color: isFault ? 'rose' : 'amber',
+          dashed: isCache,
+          dimmed: isCache,
+          label: isCache ? '0 DB calls' : isFault ? 'Seq Scan ช้ามาก' : '128 ms',
+          labelTone: isFault ? 'fault' : isCache ? 'neutral' : 'amber',
+          fault: isFault,
+          packet: { mode: isCache ? 'none' : 'forward', outboundColor: '#fbbf24' },
+        },
+        {
+          id: 'db-gw-ret',
+          from: { x: 595, y: 238 },
+          to: { x: 458, y: 238 },
+          control: { x: 526, y: 282 },
+          visible: !isCache,
+          color: isFault ? 'rose' : 'teal',
+          label: isFault ? 'หมดเวลารอ' : '14 ms',
+          labelTone: isFault ? 'fault' : 'teal',
+          fault: isFault,
+          packet: { mode: 'forward', outboundColor: '#2dd4bf' },
         },
       ],
     };
-  }, [mode]);
-
-  const activeSpec = MODES.find((m) => m.id === mode) ?? MODES[0]!;
+  }, [tab]);
 
   return (
-    <div
-      className="rounded-[14px] border overflow-hidden grid grid-cols-1 lg:grid-cols-[minmax(0,1.45fr)_340px]"
-      style={{
-        background: 'var(--sheet)',
-        borderColor: 'var(--line-strong)',
-      }}
-    >
-      {/* Left: Wide Cinematic 2.5D Stage */}
-      <div className="flex flex-col min-w-0" style={{ background: '#0b0d12' }}>
-        <div className="h-[300px] sm:h-[360px] w-full">
-          <DioramaCanvas scene={scene} />
-        </div>
-        <div
-          className="px-5 py-3 border-t flex items-center justify-between gap-4 text-[13px]"
-          style={{ borderColor: 'var(--line)', background: 'var(--paper)' }}
+    <div className="relative flex flex-col items-center">
+      {/* Subtle Isometric Diamond Floor Behind the Floating 2.5D Stage */}
+      <div className="relative w-full max-w-[920px] h-[300px] sm:h-[360px] flex items-center justify-center">
+        <svg
+          className="pointer-events-none absolute inset-0 w-full h-full opacity-55"
+          viewBox="0 0 920 360"
+          preserveAspectRatio="xMidYMid slice"
+          aria-hidden="true"
         >
-          <p className="truncate" style={{ color: 'var(--ink-2)' }}>
-            {activeSpec.noteTh}
-          </p>
-          <a
-            href={activeSpec.lessonHref}
-            className="shrink-0 font-semibold hover:underline"
-            style={{ color: 'var(--brand-ink)' }}
-          >
-            {activeSpec.lessonLabel} →
-          </a>
+          <defs>
+            <pattern id="hero-iso-grid" width="48" height="28" patternUnits="userSpaceOnUse">
+              <path
+                d="M 24 0 L 48 14 L 24 28 L 0 14 Z"
+                fill="none"
+                stroke="rgba(148, 163, 184, 0.16)"
+                strokeWidth="0.8"
+              />
+            </pattern>
+            <radialGradient id="hero-iso-fade" cx="50%" cy="52%" r="48%">
+              <stop offset="0%" stopColor="white" stopOpacity="1" />
+              <stop offset="72%" stopColor="white" stopOpacity="0.45" />
+              <stop offset="100%" stopColor="white" stopOpacity="0" />
+            </radialGradient>
+            <mask id="hero-iso-mask">
+              <rect width="920" height="360" fill="url(#hero-iso-fade)" />
+            </mask>
+          </defs>
+          <rect width="920" height="360" fill="url(#hero-iso-grid)" mask="url(#hero-iso-mask)" />
+        </svg>
+
+        <div className="relative z-10 w-full h-full">
+          <DioramaCanvas scene={scene} transparent />
         </div>
       </div>
 
-      {/* Right: Clean Interactive Scenario Selector List */}
+      {/* Minimal Floating 3-Tab Switcher Pill Directly Underneath */}
       <div
-        className="border-t lg:border-t-0 lg:border-l flex flex-col justify-between"
-        style={{ borderColor: 'var(--line)', background: 'var(--sheet)' }}
+        className="relative z-10 -mt-2 inline-flex items-center gap-1 p-1 rounded-[12px] border"
+        style={{
+          background: 'rgba(17, 20, 28, 0.88)',
+          borderColor: 'rgba(255, 255, 255, 0.12)',
+          backdropFilter: 'blur(10px)',
+        }}
+        role="tablist"
+        aria-label="สลับสถานะจำลองบนหน้าแรก"
       >
-        <div className="divide-y" style={{ borderColor: 'var(--line-soft)' }} role="group" aria-label="เลือกสถานการณ์จำลองบนหน้าแรก">
-          {MODES.map((item) => {
-            const isActive = item.id === mode;
-            const latencyColor =
-              item.tone === 'fault'
-                ? 'var(--tone-red-ink)'
-                : item.tone === 'hit'
-                  ? 'var(--brand-ink)'
-                  : 'var(--tone-blue-ink)';
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setMode(item.id)}
-                aria-pressed={isActive}
-                className="w-full text-left px-5 py-4.5 transition-colors cursor-pointer space-y-1.5"
-                style={{
-                  borderColor: 'var(--line-soft)',
-                  background: isActive ? 'var(--tint-brand)' : 'transparent',
-                }}
-              >
-                <div className="flex items-center justify-between gap-3">
-                  <span
-                    className="font-mono text-[12px] font-semibold"
-                    style={{ color: latencyColor }}
-                  >
-                    {item.latency}
-                  </span>
-                  {isActive && (
-                    <span className="text-[11.5px] font-semibold" style={{ color: 'var(--brand-ink)' }}>
-                      กำลังแสดง
-                    </span>
-                  )}
-                </div>
-                <div
-                  className="text-[14.5px] font-semibold leading-snug"
-                  style={{ color: isActive ? 'var(--ink)' : 'var(--ink-2)' }}
-                >
-                  {item.questionTh}
-                </div>
-              </button>
-            );
-          })}
-        </div>
-
-        <div className="px-5 py-3.5 border-t text-[12.5px]" style={{ borderColor: 'var(--line)', color: 'var(--muted)' }}>
-          กดสลับแต่ละหัวข้อด้านบนเพื่อดูการเปลี่ยนแปลงของระบบแบบเรียลไทม์
-        </div>
+        {TABS.map((t) => {
+          const active = tab === t.id;
+          return (
+            <button
+              key={t.id}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => setTab(t.id)}
+              className="px-4 py-1.5 rounded-[8px] text-[13px] font-semibold transition-all cursor-pointer"
+              style={
+                active
+                  ? {
+                      background: 'rgba(20, 184, 166, 0.18)',
+                      color: '#5eead4',
+                      border: '1px solid rgba(45, 212, 191, 0.42)',
+                    }
+                  : {
+                      background: 'transparent',
+                      color: '#94a0b5',
+                      border: '1px solid transparent',
+                    }
+              }
+            >
+              {t.label}
+            </button>
+          );
+        })}
       </div>
     </div>
   );

@@ -7,6 +7,7 @@ export interface DioramaCanvasProps {
   scene: DioramaSceneSpec;
   isPaused?: boolean;
   replayNonce?: number;
+  transparent?: boolean;
 }
 
 interface BurstItem {
@@ -56,6 +57,7 @@ export function DioramaCanvas({
   scene,
   isPaused = false,
   replayNonce = 0,
+  transparent = false,
 }: DioramaCanvasProps) {
   const uid = useId().replace(/:/g, '');
   const resolved = useMemo(() => resolveDioramaLayout(scene), [scene]);
@@ -299,7 +301,7 @@ export function DioramaCanvas({
   return (
     <div
       className="relative w-full h-full flex items-center justify-center overflow-hidden select-none p-2"
-      style={{ background: '#0b0d12' }}
+      style={{ background: transparent ? 'transparent' : '#0b0d12' }}
     >
       <svg
         viewBox={vbString}

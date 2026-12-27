@@ -2,259 +2,111 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import HeroDioramaPreview from '../components/home/HeroDioramaPreview';
-import { GlossaryText } from '../components/lab-kit/GlossaryText';
+import SplitCourseExplorer from '../components/home/SplitCourseExplorer';
 import { getPillarFolderStyle } from '../data/pillarVisuals';
 
 const pillars = (await getCollection('pillars')).sort((a, b) => a.data.order - b.data.order);
 const lessons = await getCollection('lessons');
 
 const firstLessonByPillar = new Map<string, string>();
-const countByPillar = new Map<string, number>();
 const lessonMetaMap: Record<string, { title: string; short: string }> = {};
 
 for (const lesson of lessons) {
   lessonMetaMap[lesson.id] = { title: lesson.data.titleTh, short: lesson.data.shortTitleTh };
-  countByPillar.set(lesson.data.pillarId, (countByPillar.get(lesson.data.pillarId) ?? 0) + 1);
   if (lesson.data.orderInPillar === 1) {
     firstLessonByPillar.set(lesson.data.pillarId, lesson.id);
   }
 }
-
-const START_TRACKS = [
-  {
-    audience: 'เพิ่งเริ่มเขียนเว็บ ยังไม่เคยเรียนพื้นฐาน CS',
-    reason: 'เริ่มจากภาพรวมที่จับต้องได้ก่อน ดูว่าเวลาพิมพ์ชื่อเว็บแล้วกด Enter ข้อมูลวิ่งผ่านอะไรบ้าง และทำไมถึงขึ้น 502 หรือ 504',
-    slug: 'p04-request-lifecycle-e2e',
-    lessonName: 'พิมพ์ชื่อเว็บแล้วกด Enter เกิดอะไรขึ้นบ้าง?',
-  },
-  {
-    audience: 'เขียนโค้ดเป็นแล้ว แต่อยากเข้าใจกลไกเบื้องหลังให้แม่น',
-    reason: 'เคลียร์เรื่องที่มักสับสนตอนทำงานจริง ตั้งแต่ Stack กับ Heap, ทำไม 0.1 + 0.2 !== 0.3 ไปจนถึงการทำงานของ B+Tree Index',
-    slug: 'p01-memory-stack-heap',
-    lessonName: 'Stack กับ Heap ต่างกันยังไง',
-  },
-  {
-    audience: 'กำลังแก้ระบบ Production หรือเตรียมสัมภาษณ์สายวิศวกร',
-    reason: 'ลงลึกเคสที่ระบบจริงพังบ่อย เช่น เงินตัดซ้ำจาก Race Condition, คิวรีช้า, ช่องโหว่ Security และการคุม AI Agent ให้ปลอดภัย',
-    slug: 'p01-concurrency-race-conditions',
-    lessonName: 'Concurrency & Race Condition',
-  },
-];
-
-const LEARNING_FLOW = [
-  {
-    title: 'ดูภาพการทำงานของระบบทีละขั้น',
-    detail: 'แทนที่จะอ่านข้อความยาวๆ ทุกบทเริ่มจากแผนภาพ 2.5 มิติที่เห็นเส้นทางข้อมูลและตัวเลข latency ขยับจริง',
-  },
-  {
-    title: 'ทดลองปรับเงื่อนไขและจำลองจุดพัง',
-    detail: 'ลองปิด Index ลองเพิ่มโหลด หรือตัดการเชื่อมต่อแต่ละจุด เพื่อดูอาการจริงของระบบและรหัส Error ที่เกิดขึ้น',
-  },
-  {
-    title: 'ฝึกตัดสินใจจากสถานการณ์จริงในทุกบท',
-    detail: 'ปิดท้ายด้วยโจทย์เหตุการณ์จำลองและเช็กลิสต์ความเข้าใจ เพื่อตรวจว่าสามารถนำกลับไปอธิบายและใช้งานจริงได้',
-  },
-];
-
-const GLOSSARY_DEMO_TEXT =
-  'เวลาเว็บหมุนค้างจนขึ้น 504 บ่อยครั้งไม่ได้เป็นที่ DNS แต่เพราะฐานข้อมูลต้องทำ Seq Scan ไล่อ่านข้อมูลทั้งตารางโดยไม่มี B+Tree Index ช่วยค้นหา หรือในโค้ดฝั่งแอปอาจเผลอสร้าง Race Condition จนข้อมูลบน Heap เพี้ยน';
 ---
 <BaseLayout
-  title="Cutaway Studio · Software Engineering, Cut Open"
-  description="เรียนรู้เบื้องหลังระบบซอฟต์แวร์ผ่านภาพจำลอง 2.5 มิติที่กดทดลองได้จริง ครบ 50 บทเรียน 12 เสา พร้อมคำอธิบายศัพท์ภาษาไทยเข้าใจง่าย"
+  title="Cutaway Studio · Software Engineering, Visualized"
+  description="เรียนรู้วิศวกรรมซอฟต์แวร์แบบเห็นภาพจริง ผ่านแผนภาพจำลอง 2.5 มิติครบ 50 บทเรียน 12 หมวด ตั้งแต่หน่วยความจำ เครือข่าย ฐานข้อมูล ไปจนถึง AI Agent"
 >
   <main class="flex-1 w-full">
-    <!-- ==================== 1. EDITORIAL HERO + PANORAMIC 2.5D WORKBENCH ==================== -->
-    <section class="max-w-6xl mx-auto px-5 sm:px-8 pt-12 sm:pt-16 pb-16 space-y-10">
-      <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.9fr)] gap-8 lg:gap-12 items-end">
-        <div class="space-y-4">
-          <h1 class="cutaway-enter text-[30px] sm:text-[36px] lg:text-[40px] font-bold leading-[1.22]" style="color: var(--ink);">
-            เข้าใจเบื้องหลังระบบซอฟต์แวร์<br />
-            <span style="color: var(--brand-ink);">ผ่านภาพจำลองที่ทดลองได้จริง</span>
-          </h1>
-        </div>
+    <!-- ==================== 1. DIRECTION A — CENTERED MONUMENTAL HERO + BORDERLESS 2.5D STAGE ==================== -->
+    <section
+      class="relative overflow-hidden"
+      style="background-color: #0b0d12; background-image: radial-gradient(52% 48% at 32% 58%, rgba(20, 184, 166, 0.14), transparent 72%), radial-gradient(circle, rgba(148, 163, 184, 0.14) 1px, transparent 1px); background-size: 100% 100%, 24px 24px;"
+    >
+      <div class="max-w-5xl mx-auto px-5 sm:px-8 pt-14 sm:pt-18 pb-10 flex flex-col items-center text-center">
+        <h1 class="cutaway-enter text-[34px] sm:text-[46px] lg:text-[52px] font-bold leading-[1.15] text-[#f8fafc]">
+          วิศวกรรมซอฟต์แวร์ <span style="color: #2dd4bf;">แบบเห็นภาพจริง</span>
+        </h1>
 
-        <div class="cutaway-enter-1 space-y-5">
-          <p class="text-[15.5px] sm:text-[16px] leading-[1.8]" style="color: var(--ink-2);">
-            เวลาเว็บช้า ข้อมูลเพี้ยน หรือระบบล่ม คำตอบไม่ได้อยู่ในกรอบแชตของ AI แต่ซ่อนอยู่ในกลไกตั้งแต่หน่วยความจำ เครือข่าย ไปจนถึงฐานข้อมูล ทดลองปรับค่าและเห็นผลลัพธ์ทีละขั้นได้ด้วยตัวเองครบ 50 บทเรียน
-          </p>
+        <p class="cutaway-enter-1 mt-4 text-[15.5px] sm:text-[17px] leading-[1.7] max-w-2xl text-[#94a0b5]">
+          จำลองการทำงานจริงของระบบตั้งแต่หน่วยความจำ เครือข่าย ฐานข้อมูล ไปจนถึง AI Agent กดปรับค่าและลองแก้เหตุการณ์จริงได้ครบทั้ง 50 บทเรียน
+        </p>
 
-          <div class="flex flex-wrap items-center gap-3">
-            <a
-              href="/learn/p04-request-lifecycle-e2e"
-              class="dts-btn-pop h-11 px-5 text-[14.5px] inline-flex items-center gap-2"
-            >
-              <span>เริ่มเรียนบทแรก</span>
-              <span aria-hidden="true">→</span>
-            </a>
-            <a
-              href="/curriculum"
-              class="dts-btn-ghost h-11 px-4 text-[14px] font-semibold inline-flex items-center gap-2 border"
-              style="border-color: var(--line-strong);"
-            >
-              <span>ดูหลักสูตรทั้งหมด</span>
-            </a>
-            <a
-              data-home-resume
-              href="/learn/p04-request-lifecycle-e2e"
-              class="hidden text-[13.5px] font-semibold hover:underline ml-1"
-              style="color: var(--brand-ink);"
-            >
-              เรียนต่อ: <span data-home-resume-title></span> →
-            </a>
-          </div>
-        </div>
-      </div>
-
-      <!-- Wide Interactive 2.5D Preview Instrument -->
-      <div class="cutaway-enter-2">
-        <HeroDioramaPreview client:visible />
-      </div>
-    </section>
-
-    <!-- ==================== 2. ASYMMETRIC STARTING GUIDE (HAIRLINE ROWS, ZERO CARDS) ==================== -->
-    <section class="border-t" style="border-color: var(--line);">
-      <div class="max-w-6xl mx-auto px-5 sm:px-8 py-16 grid grid-cols-1 lg:grid-cols-[300px_minmax(0,1fr)] gap-10 lg:gap-16 items-start">
-        <div class="lg:sticky lg:top-[92px] space-y-3">
-          <h2 class="text-[24px] sm:text-[28px] font-bold leading-snug" style="color: var(--ink);">
-            ไม่รู้จะเริ่มจากบทไหนดี?
-          </h2>
-          <p class="text-[14.5px] leading-[1.75]" style="color: var(--muted);">
-            ไม่จำเป็นต้องอ่านเรียงจากบทแรกไปจนจบ เลือกหัวข้อที่ตรงกับสิ่งที่กำลังเจอหรืออยากเข้าใจก่อน แต่ละบทใช้เวลาประมาณ 10 นาที
-          </p>
-        </div>
-
-        <div class="divide-y border-y" style="border-color: var(--line);">
-          {START_TRACKS.map((track) => (
-            <a
-              href={`/learn/${track.slug}`}
-              class="group py-6 flex flex-col sm:flex-row sm:items-center justify-between gap-5 transition-colors hover:bg-[var(--ctrl-bg)] sm:px-4 sm:-mx-4 rounded-[10px]"
-              style="border-color: var(--line);"
-            >
-              <div class="space-y-1.5 max-w-xl">
-                <h3 class="text-[17px] font-bold group-hover:text-[var(--brand-ink)] transition-colors" style="color: var(--ink);">
-                  {track.audience}
-                </h3>
-                <p class="text-[14px] leading-[1.7]" style="color: var(--ink-2);">
-                  {track.reason}
-                </p>
-              </div>
-              <div class="shrink-0 flex items-center gap-2 text-[13.5px] font-semibold" style="color: var(--brand-ink);">
-                <span>{track.lessonName}</span>
-                <span class="transition-transform group-hover:translate-x-1" aria-hidden="true">→</span>
-              </div>
-            </a>
-          ))}
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== 3. FULL-BLEED SPLIT: LEARNING METHOD + LIVE GLOSSARY DEMO ==================== -->
-    <section class="border-y" style="border-color: var(--line); background: var(--sheet);">
-      <div class="max-w-6xl mx-auto px-5 sm:px-8 py-16 grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-start">
-        <!-- Left: Vertical Flow Rail -->
-        <div class="space-y-7">
-          <h2 class="text-[24px] sm:text-[28px] font-bold leading-snug" style="color: var(--ink);">
-            โครงสร้างบทเรียนที่ออกแบบมาให้เห็นภาพจริง
-          </h2>
-
-          <ol class="space-y-6">
-            {LEARNING_FLOW.map((step, i) => (
-              <li class="flex items-start gap-4">
-                <span
-                  class="w-7 h-7 rounded-full border font-mono text-[12px] font-bold flex items-center justify-center shrink-0 mt-0.5"
-                  style="border-color: var(--brand-border); color: var(--brand-ink); background: var(--tint-brand);"
-                >
-                  {i + 1}
-                </span>
-                <div class="space-y-1">
-                  <h3 class="text-[16px] font-bold" style="color: var(--ink);">
-                    {step.title}
-                  </h3>
-                  <p class="text-[14px] leading-[1.72]" style="color: var(--ink-2);">
-                    {step.detail}
-                  </p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </div>
-
-        <!-- Right: Live Clickable Glossary Demo (No Marketing Fluff — Try It Right Here) -->
-        <div class="space-y-4 lg:pt-2">
-          <div class="space-y-1.5">
-            <h3 class="text-[18px] font-bold" style="color: var(--ink);">
-              ไม่คุ้นศัพท์เทคนิค? กดดูคำแปลได้ในบรรทัดเดียว
-            </h3>
-            <p class="text-[14px] leading-[1.7]" style="color: var(--muted);">
-              ทุกคำที่มีเส้นประสีเขียวในบทเรียนสามารถกดเปิดคำอธิบายภาษาคนได้ทันที ลองกดที่คำด้านล่างดูได้เลย
-            </p>
-          </div>
-
-          <div
-            class="rounded-[12px] p-6 border"
-            style="background: var(--paper); border-color: var(--line-strong);"
+        <div class="cutaway-enter-2 mt-7 flex flex-wrap items-center justify-center gap-3">
+          <a
+            href="/learn/p04-request-lifecycle-e2e"
+            class="dts-btn-pop h-11 px-6 text-[14.5px] inline-flex items-center gap-2"
           >
-            <p class="text-[15.5px] leading-[1.9]" style="color: var(--ink-2);">
-              <GlossaryText client:visible text={GLOSSARY_DEMO_TEXT} />
-            </p>
-          </div>
+            <span>เริ่มเรียนบทแรก</span>
+            <span aria-hidden="true">→</span>
+          </a>
+          <a
+            data-home-resume
+            href="/learn/p04-request-lifecycle-e2e"
+            class="hidden h-11 px-4 rounded-[11px] border text-[13.5px] font-semibold items-center gap-2 transition-colors hover:border-[#2dd4bf]"
+            style="background: rgba(255,255,255,0.04); border-color: rgba(255,255,255,0.14); color: #e2e8f0;"
+          >
+            <span>เรียนต่อ:</span>
+            <span data-home-resume-title style="color: #5eead4;"></span>
+            <span aria-hidden="true">→</span>
+          </a>
+        </div>
+
+        <!-- Borderless Floating 2.5D Isometric Stage + 3 Minimal Switcher Tabs -->
+        <div class="cutaway-enter-3 w-full mt-6">
+          <HeroDioramaPreview client:visible />
         </div>
       </div>
+
+      <!-- Subtle bottom fade transitioning cleanly into the Split Explorer -->
+      <div
+        class="h-10 w-full pointer-events-none"
+        style="background: linear-gradient(to bottom, transparent, var(--paper));"
+        aria-hidden="true"
+      />
     </section>
 
-    <!-- ==================== 4. 2-COLUMN EDITORIAL DIRECTORY OF ALL 12 PILLARS ==================== -->
-    <section class="max-w-6xl mx-auto px-5 sm:px-8 py-16 space-y-8">
-      <div class="flex flex-wrap items-baseline justify-between gap-4 border-b pb-4" style="border-color: var(--line);">
-        <h2 class="text-[22px] sm:text-[26px] font-bold" style="color: var(--ink);">
-          เนื้อหาครบทั้ง 12 หมวด ({lessons.length} บทเรียน)
-        </h2>
-        <a href="/curriculum" class="text-[14px] font-semibold hover:underline" style="color: var(--brand-ink);">
-          เปิดหน้า Roadmap และสำรองความคืบหน้า →
-        </a>
-      </div>
+    <!-- ==================== 2. UNIFIED SPLIT COURSE EXPLORER (LIVE 2.5D PREVIEWS) ==================== -->
+    <section class="max-w-5xl mx-auto px-5 sm:px-8 pt-2 pb-14">
+      <SplitCourseExplorer client:visible />
+    </section>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-x-12">
-        {pillars.map((pillar) => {
-          const style = getPillarFolderStyle(pillar.data.order);
-          const count = countByPillar.get(pillar.id) ?? 0;
-          const firstSlug = firstLessonByPillar.get(pillar.id) ?? 'p04-request-lifecycle-e2e';
-          return (
-            <a
-              href={`/learn/${firstSlug}`}
-              class="group py-4 border-b flex items-center justify-between gap-4 transition-colors hover:bg-[var(--ctrl-bg)] px-2 -mx-2 rounded-[8px]"
-              style="border-color: var(--line-soft);"
-            >
-              <div class="flex items-start gap-3.5 min-w-0">
-                <svg
-                  width="24"
-                  height="20"
-                  viewBox="0 0 24 20"
-                  fill="none"
-                  class="shrink-0 mt-0.5"
-                  aria-hidden="true"
-                >
+    <!-- ==================== 3. QUIET 12-CHAPTER FOLDER INDEX ==================== -->
+    <section class="max-w-5xl mx-auto px-5 sm:px-8 pb-16">
+      <div class="pt-8 border-t space-y-5" style="border-color: var(--line);">
+        <div class="flex items-baseline justify-between gap-4">
+          <h2 class="text-[15px] font-bold" style="color: var(--ink-2);">
+            เลือกเข้าเรียนตามหมวด ({pillars.length} หมวด · {lessons.length} บท)
+          </h2>
+          <a href="/curriculum" class="text-[13.5px] font-semibold hover:underline" style="color: var(--brand-ink);">
+            เปิดหน้า Roadmap เต็ม →
+          </a>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          {pillars.map((pillar) => {
+            const style = getPillarFolderStyle(pillar.data.order);
+            const firstSlug = firstLessonByPillar.get(pillar.id) ?? 'p04-request-lifecycle-e2e';
+            return (
+              <a
+                href={`/learn/${firstSlug}`}
+                class="inline-flex items-center gap-2 px-3 py-2 rounded-[9px] border text-[13.5px] font-medium transition-colors hover:bg-[var(--ctrl-bg)] hover:border-[var(--line-strong)]"
+                style="background: var(--sheet); border-color: var(--line); color: var(--ink-2);"
+              >
+                <svg width="17" height="14" viewBox="0 0 24 20" fill="none" class="shrink-0" aria-hidden="true">
                   <path d="M2.2 4.2C2.2 3 3.1 2 4.3 2H9.1C9.8 2 10.4 2.3 10.8 2.9L12 4.5H19.7C20.9 4.5 21.8 5.4 21.8 6.6V15.8C21.8 17 20.9 18 19.7 18H4.3C3.1 18 2.2 17 2.2 15.8V4.2Z" fill={style.tab} />
                   <path d="M1.8 7.8C1.8 6.7 2.7 5.8 3.8 5.8H20.2C21.3 5.8 22.2 6.7 22.2 7.8L21.5 16.1C21.4 17.2 20.5 18 19.4 18H4.6C3.5 18 2.6 17.2 2.5 16.1L1.8 7.8Z" fill={style.fill} />
-                  <path d="M3.6 6.8H20.4" stroke="rgba(255,255,255,0.35)" stroke-width="1" stroke-linecap="round" />
                 </svg>
-                <div class="min-w-0">
-                  <div class="text-[15px] font-bold group-hover:text-[var(--brand-ink)] transition-colors truncate" style="color: var(--ink);">
-                    {style.shortLabel}
-                  </div>
-                  <p class="text-[13px] truncate" style="color: var(--muted);">
-                    {pillar.data.taglineTh}
-                  </p>
-                </div>
-              </div>
-
-              <span class="font-mono text-[12px] shrink-0 flex items-center gap-2" style="color: var(--muted-2);">
-                <span>{count} บท</span>
-                <span class="transition-transform group-hover:translate-x-0.5" aria-hidden="true">→</span>
-              </span>
-            </a>
-          );
-        })}
+                <span>{style.shortLabel}</span>
+              </a>
+            );
+          })}
+        </div>
       </div>
     </section>
   </main>
@@ -280,11 +132,13 @@ const GLOSSARY_DEMO_TEXT =
       const slug = $progress.get().lastActiveSlug;
       if (!slug || !map[slug]) {
         link.classList.add('hidden');
+        link.classList.remove('inline-flex');
         return;
       }
       link.setAttribute('href', `/learn/${slug}`);
       titleEl.textContent = map[slug].short;
       link.classList.remove('hidden');
+      link.classList.add('inline-flex');
     };
 
     sync();
