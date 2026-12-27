@@ -19,7 +19,11 @@ for (const [, list] of lessonsByPillar) {
 
 const publishedCount = lessons.filter((l) => l.data.publishStatus === 'published').length;
 ---
-<BaseLayout title="หลักสูตรทั้งหมด (v1 Core)">
+<BaseLayout
+  title="หลักสูตรทั้งหมด 50 บทเรียน · 12 เสาวิศวกรรมซอฟต์แวร์"
+  description="สำรวจหลักสูตร Cutaway v1 Core ครบ 50 บทเรียน 12 เสา ตั้งแต่ OS & Memory, Data Structures, Networking, Databases, Security ไปจนถึง AI-Era Engineering"
+  keywords={['Software Engineering Curriculum', 'System Design Course', 'CS Fundamentals', 'Cutaway Studio']}
+>
   <main class="max-w-5xl w-full mx-auto px-5 sm:px-8 py-10 space-y-10">
     <!-- Clean Editorial Header -->
     <header class="space-y-3">

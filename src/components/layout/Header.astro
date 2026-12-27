@@ -10,10 +10,10 @@ const isPractice = pathname.startsWith('/practice');
 const isCheatsheets = pathname.startsWith('/cheatsheets');
 ---
 <header
-  class="sticky top-0 z-40 h-[62px] flex items-center justify-between md:grid md:grid-cols-[1fr_auto_1fr] gap-4 px-4 sm:px-6 border-b shrink-0"
-  style="background: color-mix(in srgb, var(--paper) 90%, transparent); backdrop-filter: saturate(170%) blur(16px); border-color: var(--line);"
+  class="sticky top-0 z-40 h-[66px] flex items-center justify-between md:grid md:grid-cols-[1fr_auto_1fr] gap-4 px-4 sm:px-6 border-b shrink-0"
+  style="background: color-mix(in srgb, var(--sheet) 94%, transparent); backdrop-filter: saturate(175%) blur(16px); border-color: var(--line-strong);"
 >
-  <!-- Left Zone: Mobile Toggle + Brand Identity -->
+  <!-- Left Zone: Mobile Toggle + Bold Two-Tone Cutaway Brand -->
   <div class="flex items-center gap-3 min-w-0">
     {showSidebarToggle && (
       <button
@@ -22,7 +22,7 @@ const isCheatsheets = pathname.startsWith('/cheatsheets');
         aria-label="เปิดเมนูสารบัญบทเรียน"
         class="lg:hidden dts-btn-ghost w-9 h-9 flex items-center justify-center shrink-0 cursor-pointer"
       >
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
           <line x1="4" y1="7" x2="20" y2="7" />
           <line x1="4" y1="12" x2="20" y2="12" />
           <line x1="4" y1="17" x2="20" y2="17" />
@@ -32,44 +32,46 @@ const isCheatsheets = pathname.startsWith('/cheatsheets');
 
     <a
       href="/"
-      class="flex items-center gap-2.5 shrink-0 group"
+      class="flex items-center gap-3 shrink-0 group"
       style="color: var(--ink);"
       title="Cutaway · Software Engineering, Cut Open"
     >
-      <svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true" class="transition-transform duration-200 group-hover:scale-105">
+      <svg width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true" class="transition-transform duration-200 group-hover:scale-105 drop-shadow-[0_2px_8px_rgba(20,184,166,0.28)]">
         <polygon points="16,2 28,9 16,16 4,9" fill="#2dd4bf" />
         <polygon points="4,9 16,16 16,30 4,23" fill="#8b5cf6" />
         <polygon points="28,9 28,23 16,30 16,16" fill="#f59e0b" />
-        <polygon points="16,9 22,12.5 16,16 10,12.5" fill="#13151a" opacity="0.72" />
-        <polygon points="16,2 28,9 28,23 16,30 4,23 4,9" stroke="rgba(255,255,255,0.26)" stroke-width="1" fill="none" />
+        <polygon points="16,9 22,12.5 16,16 10,12.5" fill="#0f1219" opacity="0.78" />
+        <polygon points="16,2 28,9 28,23 16,30 4,23 4,9" stroke="rgba(255,255,255,0.3)" stroke-width="1" fill="none" />
       </svg>
-      <span class="flex items-baseline gap-2">
-        <span class="font-bold text-[18px] tracking-display leading-none">Cutaway</span>
-        <span class="hidden xl:inline text-[11.5px] font-medium" style="color: var(--muted-2);">
-          Engineering Studio
+      <span class="flex items-baseline gap-1.5 leading-none">
+        <span class="font-bold text-[20px] tracking-display">Cutaway</span>
+        <span
+          class="hidden sm:inline-block font-bold text-[19px] tracking-display pb-0.5 border-b-[2.5px]"
+          style="color: var(--brand-ink); border-color: var(--brand-solid);"
+        >
+          Studio
         </span>
       </span>
     </a>
   </div>
 
-  <!-- Center Zone: Balanced Floating Navigation Dock -->
-  <nav aria-label="เมนูหลัก" class="hidden md:flex items-center gap-1 dts-nav-dock">
+  <!-- Center Zone: Bold Free-Standing Navigation Links -->
+  <nav aria-label="เมนูหลัก" class="hidden md:flex items-center gap-1.5 lg:gap-2.5">
     <a href="/" class="dts-nav-link" data-active={isLearn ? 'true' : 'false'}>
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M12 3l9 4.5-9 4.5-9-4.5L12 3z" />
-        <path d="M3 12l9 4.5 9-4.5" />
-        <path d="M3 16.5l9 4.5 9-4.5" />
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+        <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
       </svg>
       <span>Learn</span>
     </a>
     <a href="/practice" class="dts-nav-link" data-active={isPractice ? 'true' : 'false'}>
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
       </svg>
       <span>Practice</span>
     </a>
     <a href="/curriculum" class="dts-nav-link" data-active={isCurriculum ? 'true' : 'false'}>
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <rect x="3" y="3" width="7" height="7" rx="1.5" />
         <rect x="14" y="3" width="7" height="7" rx="1.5" />
         <rect x="3" y="14" width="7" height="7" rx="1.5" />
@@ -78,32 +80,32 @@ const isCheatsheets = pathname.startsWith('/cheatsheets');
       <span>Curriculum</span>
     </a>
     <a href="/cheatsheets" class="dts-nav-link" data-active={isCheatsheets ? 'true' : 'false'}>
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
       </svg>
       <span>Cheatsheets</span>
     </a>
   </nav>
 
-  <!-- Right Zone: Search Trigger + Theme Toggle -->
+  <!-- Right Zone: Crisp Search Command Bar + Vibrant Teal Theme Toggle -->
   <div class="flex items-center justify-end gap-2.5 shrink-0">
     <button
       type="button"
       data-search-open
-      class="h-[36px] px-3 sm:w-[210px] lg:w-[238px] rounded-[10px] border flex items-center justify-between gap-2 text-[13px] cursor-pointer transition-colors hover:bg-[var(--ctrl-hover)]"
-      style="background: var(--recessed); border-color: var(--line); color: var(--muted);"
+      class="h-[40px] px-3.5 sm:w-[228px] lg:w-[266px] rounded-[11px] border flex items-center justify-between gap-2 text-[13.5px] cursor-pointer transition-colors hover:border-[var(--stroke-hi)]"
+      style="background: var(--paper); border-color: var(--line-strong); color: var(--ink-2);"
       aria-label="ค้นหาบทเรียนและคอนเซปต์ (Ctrl K)"
     >
-      <span class="flex items-center gap-2 truncate">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+      <span class="flex items-center gap-2.5 truncate">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true" style="color: var(--muted);">
           <circle cx="11" cy="11" r="8" />
           <path d="m21 21-4.3-4.3" />
         </svg>
-        <span class="hidden sm:inline truncate">ค้นหาบทเรียน...</span>
+        <span class="hidden sm:inline truncate" style="color: var(--muted);">ค้นหาบทเรียนและหัวข้อ...</span>
       </span>
       <kbd
-        class="hidden sm:inline-block px-1.5 py-0.5 font-mono text-[10px] rounded-[5px] border shrink-0"
-        style="background: var(--sheet); border-color: var(--line); color: var(--muted-2);"
+        class="hidden sm:inline-block px-2 py-0.5 font-mono text-[10.5px] font-semibold rounded-[6px] border shrink-0"
+        style="background: var(--sheet); border-color: var(--line-strong); color: var(--ink-2);"
       >
         Ctrl K
       </kbd>
@@ -114,14 +116,13 @@ const isCheatsheets = pathname.startsWith('/cheatsheets');
       data-theme-toggle
       aria-label="สลับธีมมืดและสว่าง"
       title="สลับธีม Dark / Light"
-      class="h-[36px] w-[36px] rounded-[10px] border flex items-center justify-center cursor-pointer transition-colors hover:bg-[var(--ctrl-hover)]"
-      style="background: var(--recessed); border-color: var(--line); color: var(--ink-2);"
+      class="dts-theme-btn h-[40px] w-[40px] rounded-[11px] flex items-center justify-center cursor-pointer shrink-0"
     >
-      <svg data-icon-sun width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <svg data-icon-sun width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <circle cx="12" cy="12" r="4" />
         <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
       </svg>
-      <svg data-icon-moon class="hidden" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <svg data-icon-moon class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
       </svg>
     </button>

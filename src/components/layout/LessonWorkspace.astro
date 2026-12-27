@@ -14,9 +14,57 @@ interface Props {
 const { entry, pillar, pillarLessonCount, prereqLinks, relatedLinks } = Astro.props;
 const { Content } = await render(entry);
 const pillarNum = String(pillar.order).padStart(2, '0');
+const siteOrigin = (Astro.site ?? new URL('https://cutaway.dev')).toString().replace(/\/$/, '');
+const estimatedMins = entry.data.publishStatus === 'published' ? entry.data.estimatedMinutes : 10;
+const educationalLevel =
+  pillar.layer === 'foundations'
+    ? 'Beginner to Intermediate'
+    : pillar.layer === 'web-storage'
+      ? 'Intermediate'
+      : 'Intermediate to Advanced';
+
+const lessonJsonLd: Array<Record<string, unknown>> = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'LearningResource',
+    name: entry.data.titleTh,
+    alternateName: entry.data.titleEn,
+    description: entry.data.summaryTh,
+    inLanguage: 'th',
+    learningResourceType: 'Interactive Simulation',
+    educationalLevel,
+    timeRequired: `PT${estimatedMins}M`,
+    keywords: entry.data.keywords.join(', '),
+    url: `${siteOrigin}/learn/${entry.id}`,
+    isPartOf: {
+      '@type': 'Course',
+      name: `${pillarNum}. ${pillar.titleTh} (${pillar.titleEn})`,
+      url: `${siteOrigin}/curriculum/${pillar.slug}`,
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'หลักสูตรทั้งหมด', item: `${siteOrigin}/curriculum` },
+      { '@type': 'ListItem', position: 2, name: pillar.titleTh, item: `${siteOrigin}/curriculum/${pillar.slug}` },
+      { '@type': 'ListItem', position: 3, name: entry.data.shortTitleTh, item: `${siteOrigin}/learn/${entry.id}` },
+    ],
+  },
+];
 ---
 <BaseLayout
   title={entry.data.titleTh}
+  description={entry.data.summaryTh}
+  keywords={[
+    ...entry.data.keywords,
+    entry.data.shortTitleTh,
+    entry.data.titleEn,
+    pillar.titleEn,
+    'Cutaway Studio',
+  ]}
+  ogType="article"
+  jsonLd={lessonJsonLd}
   showSidebarToggle={true}
   fixedShell={true}
 >

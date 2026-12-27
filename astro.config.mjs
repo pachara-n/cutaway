@@ -4,6 +4,7 @@ import mdx from '@astrojs/mdx';
 import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
+  site: process.env.SITE_URL || 'https://cutaway.dev',
   output: 'static',
   devToolbar: { enabled: false },
   integrations: [react(), mdx()],

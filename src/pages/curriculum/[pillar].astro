@@ -22,7 +22,11 @@ const pillarNum = String(pillar.data.order).padStart(2, '0');
 const folder = getPillarFolderStyle(pillar.data.order);
 const readyCount = lessons.filter((l) => l.data.publishStatus === 'published').length;
 ---
-<BaseLayout title={`${pillarNum} ${pillar.data.titleTh}`}>
+<BaseLayout
+  title={`${pillarNum} ${pillar.data.titleTh}`}
+  description={`${pillar.data.titleEn} — ${pillar.data.taglineTh} รวม ${lessons.length} บทเรียนแบบ Interactive 2.5D Diorama พร้อมโจทย์ซ้อมแก้เหตุจริง`}
+  keywords={[pillar.data.titleTh, pillar.data.titleEn, 'Cutaway Studio', 'Software Engineering']}
+>
   <main class="max-w-5xl w-full mx-auto px-5 sm:px-8 py-10 space-y-10">
     <!-- Clean Editorial Header -->
     <header class="space-y-4 border-b pb-6" style="border-color: var(--line);">

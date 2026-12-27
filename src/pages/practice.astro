@@ -38,7 +38,11 @@ const liveDrills = published.map((lesson) => {
 const featuredDrill = liveDrills.find((d) => d.slug === 'p04-request-lifecycle-e2e') ?? liveDrills[0];
 const otherDrills = liveDrills.filter((d) => d.slug !== featuredDrill?.slug);
 ---
-<BaseLayout title="Practice · ซ้อมแก้เหตุพังจริง">
+<BaseLayout
+  title="Practice · ซ้อมแก้เหตุพังจริงและสัมภาษณ์"
+  description="รวม 50 โจทย์สถานการณ์จำลอง Production Incident และ Follow-up Interview ครบ 12 เสาวิศวกรรมซอฟต์แวร์ ฝึกตัดสินใจก่อนลงมือแก้จริง"
+  keywords={['Practice', 'Incident Response', 'System Design Interview', 'Debugging Drills', 'Cutaway Studio']}
+>
   <main class="max-w-5xl w-full mx-auto px-5 sm:px-8 py-10 space-y-10">
     <!-- Clean Editorial Header -->
     <header class="space-y-3 border-b pb-6" style="border-color: var(--line);">

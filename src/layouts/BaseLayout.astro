@@ -8,23 +8,100 @@ import '../styles/global.css';
 interface Props {
   title: string;
   description?: string;
+  keywords?: string[];
+  ogType?: 'website' | 'article';
+  ogImage?: string;
+  canonicalPath?: string;
+  jsonLd?: Record<string, unknown> | Array<Record<string, unknown>>;
   showSidebarToggle?: boolean;
   fixedShell?: boolean;
 }
+
 const {
   title,
-  description = 'Cutaway: Software Engineering, Cut Open. เรียนรู้พื้นฐานวิศวกรรมซอฟต์แวร์แบบเห็นภาพจริง',
+  description = 'Cutaway Studio · Software Engineering, Cut Open. เรียนรู้พื้นฐานวิศวกรรมซอฟต์แวร์แบบเห็นภาพจริงครบ 50 บทเรียน 12 เสา พร้อมเวทีจำลอง 2.5D Diorama และโจทย์ซ้อมแก้เหตุพังจริง',
+  keywords = [
+    'Software Engineering',
+    'System Design',
+    'Computer Science',
+    'Interactive Learning',
+    'วิศวกรรมซอฟต์แวร์',
+    'Cutaway Studio',
+  ],
+  ogType = 'website',
+  ogImage = '/og-card.svg',
+  canonicalPath,
+  jsonLd,
   showSidebarToggle = false,
   fixedShell = false,
 } = Astro.props;
+
+const siteOrigin = (Astro.site ?? new URL('https://cutaway.dev')).toString().replace(/\/$/, '');
+const pathname = canonicalPath ?? Astro.url.pathname;
+const canonicalUrl = `${siteOrigin}${pathname === '/' ? '/' : pathname.replace(/\/$/, '')}`;
+const ogImageUrl = ogImage.startsWith('http') ? ogImage : `${siteOrigin}${ogImage}`;
+const fullTitle = title.includes('Cutaway') ? title : `${title} · Cutaway Studio`;
+
+const defaultJsonLd: Record<string, unknown> = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: 'Cutaway Studio',
+  alternateName: 'Cutaway: Software Engineering, Cut Open',
+  url: `${siteOrigin}/`,
+  inLanguage: 'th',
+  description,
+};
+
+const structuredData = jsonLd
+  ? Array.isArray(jsonLd)
+    ? [defaultJsonLd, ...jsonLd]
+    : [defaultJsonLd, jsonLd]
+  : [defaultJsonLd];
 ---
 <!doctype html>
 <html lang="th" data-theme="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#0e1015" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f5f6f8" media="(prefers-color-scheme: light)" />
+
+    <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    <title>{title} · Cutaway</title>
+    <meta name="keywords" content={keywords.join(', ')} />
+    <meta name="author" content="Cutaway Studio" />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href={canonicalUrl} />
+
+    <!-- Favicon, App Icons & Web App Manifest -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="shortcut icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="mask-icon" href="/favicon.svg" color="#14b8a6" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml" />
+
+    <!-- Open Graph / Social Sharing -->
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content="Cutaway Studio" />
+    <meta property="og:locale" content="th_TH" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Cutaway Studio — Software Engineering, Cut Open" />
+
+    <!-- Twitter / X Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
+    <!-- JSON-LD Structured Data -->
+    <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+
     <HeadBootstrap />
     <ClientRouter />
   </head>
