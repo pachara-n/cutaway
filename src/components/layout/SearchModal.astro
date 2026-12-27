@@ -1,0 +1,270 @@
+---
+import { getCollection } from 'astro:content';
+import { getPillarFolderStyle } from '../../data/pillarVisuals';
+
+const pillars = (await getCollection('pillars')).sort((a, b) => a.data.order - b.data.order);
+const lessons = await getCollection('lessons');
+
+const pillarMap = new Map(pillars.map((p) => [p.id, p]));
+const searchItems = lessons
+  .map((l) => {
+    const p = pillarMap.get(l.data.pillarId);
+    const order = p?.data.order ?? 99;
+    return {
+      slug: l.id,
+      titleTh: l.data.titleTh,
+      titleEn: l.data.titleEn,
+      shortTitleTh: l.data.shortTitleTh,
+      summaryTh: l.data.summaryTh,
+      pillarOrder: order,
+      pillarTitle: p?.data.titleEn ?? '',
+      pillarColor: getPillarFolderStyle(order).fill,
+      orderInPillar: l.data.orderInPillar,
+      published: l.data.publishStatus === 'published',
+      engine: l.data.stageEngine === 'webgl-3d' ? '3D' : '2D',
+    };
+  })
+  .sort((a, b) => a.pillarOrder - b.pillarOrder || a.orderInPillar - b.orderInPillar);
+---
+<div
+  id="cutaway-search-modal"
+  class="fixed inset-0 z-50 hidden items-start justify-center pt-[10vh] px-4"
+  style="background: rgba(5, 6, 9, 0.62); backdrop-filter: blur(3px);"
+  role="dialog"
+  aria-modal="true"
+  aria-label="ค้นหาบทเรียนและคอนเซปต์"
+>
+  <div
+    class="w-full max-w-[720px] rounded-[14px] border overflow-hidden flex flex-col max-h-[76vh]"
+    style="background: var(--card); border-color: var(--line-strong); box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);"
+  >
+    <!-- Input Row -->
+    <div class="flex items-center gap-3 px-4 py-3 border-b" style="border-color: var(--line);">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="color: var(--muted);" aria-hidden="true">
+        <circle cx="11" cy="11" r="8" />
+        <path d="m21 21-4.3-4.3" />
+      </svg>
+      <input
+        id="cutaway-search-input"
+        type="text"
+        autocomplete="off"
+        placeholder="ค้นหาบทเรียน เช่น B+Tree, Race Condition, DNS, TLS, Caching..."
+        class="flex-1 bg-transparent text-sm font-mono outline-none"
+        style="color: var(--ink);"
+      />
+      <button
+        type="button"
+        id="cutaway-search-clear"
+        class="hidden text-xs font-mono px-2 py-0.5 rounded-[5px] border cursor-pointer"
+        style="background: var(--ctrl-bg); border-color: var(--line); color: var(--muted);"
+      >
+        Clear
+      </button>
+      <kbd
+        class="text-[10px] font-mono px-1.5 py-0.5 rounded-[4px] border"
+        style="background: var(--paper); border-color: var(--line-strong); color: var(--muted);"
+      >
+        esc
+      </kbd>
+    </div>
+
+    <!-- Results List -->
+    <div id="cutaway-search-results" class="flex-1 overflow-y-auto dts-scroll p-2 space-y-1"></div>
+
+    <!-- Footer Stats -->
+    <div
+      class="px-4 py-2.5 border-t flex items-center justify-between gap-3 font-mono text-[11px]"
+      style="background: var(--card-2); border-color: var(--line); color: var(--muted);"
+    >
+      <span id="cutaway-search-stats">{searchItems.length} lessons · {pillars.length} pillars</span>
+      <span class="hidden sm:inline">↑↓ move &nbsp; ↵ open &nbsp; esc close</span>
+    </div>
+  </div>
+</div>
+
+<script id="cutaway-search-index" type="application/json" set:html={JSON.stringify(searchItems)} />
+
+<script>
+  interface SearchItem {
+    slug: string;
+    titleTh: string;
+    titleEn: string;
+    shortTitleTh: string;
+    summaryTh: string;
+    pillarOrder: number;
+    pillarTitle: string;
+    pillarColor: string;
+    orderInPillar: number;
+    published: boolean;
+    engine: string;
+  }
+
+  function bindSearchModal() {
+    const modal = document.getElementById('cutaway-search-modal');
+    const input = document.getElementById('cutaway-search-input') as HTMLInputElement | null;
+    const clearBtn = document.getElementById('cutaway-search-clear');
+    const resultsEl = document.getElementById('cutaway-search-results');
+    const statsEl = document.getElementById('cutaway-search-stats');
+    const dataEl = document.getElementById('cutaway-search-index');
+    if (!modal || !input || !resultsEl || !dataEl) return;
+
+    const items: SearchItem[] = JSON.parse(dataEl.textContent || '[]');
+    let filtered: SearchItem[] = items;
+    let activeIdx = 0;
+
+    const escapeHtml = (s: string) =>
+      s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+    const highlight = (text: string, q: string) => {
+      const safe = escapeHtml(text);
+      if (!q) return safe;
+      const re = new RegExp(`(${q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+      return safe.replace(
+        re,
+        '<mark style="background: rgba(227, 174, 60, 0.28); color: var(--ink); border-bottom: 1.5px solid #e3ae3c; border-radius: 2px; padding: 0 1px;">$1</mark>'
+      );
+    };
+
+    const renderList = () => {
+      const q = input.value.trim();
+      clearBtn?.classList.toggle('hidden', q.length === 0);
+
+      if (!q) {
+        filtered = items;
+      } else {
+        const lower = q.toLowerCase();
+        filtered = items.filter(
+          (it) =>
+            it.titleTh.toLowerCase().includes(lower) ||
+            it.titleEn.toLowerCase().includes(lower) ||
+            it.shortTitleTh.toLowerCase().includes(lower) ||
+            it.pillarTitle.toLowerCase().includes(lower) ||
+            it.summaryTh.toLowerCase().includes(lower)
+        );
+      }
+
+      if (activeIdx >= filtered.length) activeIdx = 0;
+      if (statsEl) {
+        statsEl.textContent = q
+          ? `${filtered.length} result${filtered.length === 1 ? '' : 's'}`
+          : `${items.length} lessons · 12 pillars`;
+      }
+
+      if (filtered.length === 0) {
+        resultsEl.innerHTML = `<div class="p-6 text-center font-mono text-xs" style="color: var(--muted);">ไม่พบบทเรียนที่ตรงกับ "${escapeHtml(q)}"</div>`;
+        return;
+      }
+
+      resultsEl.innerHTML = filtered
+        .map((it, idx) => {
+          const isSelected = idx === activeIdx;
+          const pNum = String(it.pillarOrder).padStart(2, '0');
+          const lNum = String(it.orderInPillar).padStart(2, '0');
+          return `
+            <a
+              href="/learn/${it.slug}"
+              data-search-idx="${idx}"
+              class="flex items-center justify-between gap-3 px-3 py-2.5 rounded-[10px] border transition-colors"
+              style="
+                background: ${isSelected ? 'var(--brand-bg)' : 'transparent'};
+                border-color: ${isSelected ? 'var(--brand-border)' : 'transparent'};
+                color: ${isSelected ? 'var(--brand-ink)' : 'var(--ink)'};
+              "
+            >
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background: ${it.pillarColor};"></span>
+                <div class="min-w-0">
+                  <div class="text-[13.5px] font-semibold truncate">${highlight(it.titleTh, q)}</div>
+                  <div class="text-xs font-mono truncate" style="color: ${isSelected ? 'var(--brand-ink)' : 'var(--muted)'}; opacity: ${isSelected ? '0.88' : '1'};">
+                    ${pNum}.${lNum} · ${highlight(it.pillarTitle, q)}
+                  </div>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0 font-mono text-[10px]">
+                ${
+                  it.published
+                    ? '<span class="px-1.5 py-0.5 rounded-[4px] border" style="background: var(--green-soft); border-color: var(--green-border); color: var(--green-ink);">READY</span>'
+                    : '<span class="px-1.5 py-0.5 rounded-[4px] border" style="border-color: var(--line); color: var(--muted);">Planned</span>'
+                }
+                ${isSelected ? '<span class="px-1.5 py-0.5 rounded-[4px]" style="background: rgba(0,0,0,0.22);">↵</span>' : ''}
+              </div>
+            </a>
+          `;
+        })
+        .join('');
+    };
+
+    const open = () => {
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      activeIdx = 0;
+      renderList();
+      requestAnimationFrame(() => input.focus());
+    };
+
+    const close = () => {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    };
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        if (modal.classList.contains('hidden')) open();
+        else close();
+        return;
+      }
+      if (modal.classList.contains('hidden')) return;
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        close();
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        activeIdx = Math.min(filtered.length - 1, activeIdx + 1);
+        renderList();
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        activeIdx = Math.max(0, activeIdx - 1);
+        renderList();
+      } else if (e.key === 'Enter' && filtered[activeIdx]) {
+        e.preventDefault();
+        close();
+        window.location.href = `/learn/${filtered[activeIdx]!.slug}`;
+      }
+    };
+
+    const onBackdropClick = (e: MouseEvent) => {
+      if (e.target === modal) close();
+    };
+    const onInput = () => {
+      activeIdx = 0;
+      renderList();
+    };
+    const onClear = () => {
+      input.value = '';
+      activeIdx = 0;
+      renderList();
+      input.focus();
+    };
+
+    const triggers = Array.from(document.querySelectorAll('[data-search-open]'));
+    triggers.forEach((btn) => btn.addEventListener('click', open));
+    window.addEventListener('keydown', onKeyDown);
+    modal.addEventListener('click', onBackdropClick);
+    input.addEventListener('input', onInput);
+    clearBtn?.addEventListener('click', onClear);
+
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        triggers.forEach((btn) => btn.removeEventListener('click', open));
+        window.removeEventListener('keydown', onKeyDown);
+        modal.removeEventListener('click', onBackdropClick);
+        input.removeEventListener('input', onInput);
+        clearBtn?.removeEventListener('click', onClear);
+      },
+      { once: true }
+    );
+  }
+  document.addEventListener('astro:page-load', bindSearchModal);
+</script>

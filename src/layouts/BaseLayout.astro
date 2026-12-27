@@ -2,17 +2,22 @@
 import { ClientRouter } from 'astro:transitions';
 import HeadBootstrap from '../components/layout/HeadBootstrap.astro';
 import Header from '../components/layout/Header.astro';
+import SearchModal from '../components/layout/SearchModal.astro';
 import '../styles/global.css';
 
 interface Props {
   title: string;
   description?: string;
-  hideGlobalHeader?: boolean;
+  showSidebarToggle?: boolean;
+  showCramToggle?: boolean;
+  fixedShell?: boolean;
 }
 const {
   title,
   description = 'Cutaway: Software Engineering, Cut Open. เรียนรู้พื้นฐานวิศวกรรมซอฟต์แวร์แบบผ่าไส้ในให้เห็นภาพจริง',
-  hideGlobalHeader = false,
+  showSidebarToggle = false,
+  showCramToggle = false,
+  fixedShell = false,
 } = Astro.props;
 ---
 <!doctype html>
@@ -25,8 +30,9 @@ const {
     <HeadBootstrap />
     <ClientRouter />
   </head>
-  <body class="min-h-screen antialiased">
-    {!hideGlobalHeader && <Header />}
+  <body class={fixedShell ? 'min-h-screen lg:h-screen lg:overflow-hidden flex flex-col antialiased' : 'min-h-screen flex flex-col antialiased'}>
+    <Header showSidebarToggle={showSidebarToggle} showCramToggle={showCramToggle} />
     <slot />
+    <SearchModal />
   </body>
 </html>

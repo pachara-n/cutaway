@@ -1,314 +1,527 @@
 @import "tailwindcss";
-@import "@fontsource/ibm-plex-sans-thai/600.css";
-@import "@fontsource/ibm-plex-sans-thai/700.css";
-@import "@fontsource/ibm-plex-sans-thai-looped/400.css";
-@import "@fontsource/ibm-plex-sans-thai-looped/500.css";
+@import "@fontsource/plus-jakarta-sans/500.css";
+@import "@fontsource/plus-jakarta-sans/600.css";
+@import "@fontsource/plus-jakarta-sans/700.css";
+@import "@fontsource/plus-jakarta-sans/800.css";
+@import "@fontsource/anuphan/400.css";
+@import "@fontsource/anuphan/500.css";
+@import "@fontsource/anuphan/600.css";
+@import "@fontsource/anuphan/700.css";
 @import "@fontsource/jetbrains-mono/400.css";
 @import "@fontsource/jetbrains-mono/600.css";
 
-/* Neutral Matte Carbon Graphite — Zero blue/navy tint (Concept 1 Reference) */
+/* ==========================================================================
+   Cutaway — Precision Engineering Cutaway Workspace
+   Typography: Plus Jakarta Sans + Anuphan (loopless modern Thai) + JetBrains Mono
+   Identity: Carbon Obsidian + Signal Amber/Orange brand accent + Semantic Emerald
+   Dual Theme: Obsidian Dark (default) + Warm Studio Light
+   ========================================================================== */
+
 :root,
 html[data-theme="dark"] {
-  --bg-canvas: #0d0f12;
-  --bg-surface: #14161a;
-  --bg-elevated: #1b1e24;
-  --bg-recessed: #101216;
-  --border-subtle: #242830;
-  --border-strong: #363c47;
-  --ink-primary: #f2f4f7;
-  --ink-secondary: #9ca3af;
-  --ink-muted: #636b78;
+  /* Core Surfaces (Carbon Obsidian) */
+  --paper: #0c0e13;
+  --paper-2: #11141b;
+  --sheet: #13161e;
+  --card: #151922;
+  --card-2: #10131a;
+  --stage-bg: #0d1016;
+  --ctrl-bg: #1a1f2b;
+  --ctrl-hover: #222836;
 
-  --brand-signal: #f97316;
+  /* Hairline Borders */
+  --line: #232834;
+  --line-soft: #1b202b;
+  --line-strong: #323949;
+  --stroke-hi: #4b5569;
+
+  /* Inks */
+  --ink: #f3f5f8;
+  --ink-2: #cfd5e0;
+  --muted: #939cad;
+  --muted-2: #6d7687;
+
+  /* Cutaway Signature Brand Accent (Signal Orange) */
+  --brand-bg: rgba(249, 115, 22, 0.14);
+  --brand-border: rgba(249, 115, 22, 0.58);
+  --brand-solid: #f97316;
+  --brand-solid-2: #ea580c;
+  --brand-ink: #fdba74;
+  --brand-on-solid: #ffffff;
+
+  /* Semantic Emerald (Completion / Target Hit / Ready) */
+  --green-bg: rgba(52, 211, 153, 0.14);
+  --green-soft: rgba(52, 211, 153, 0.1);
+  --green-border: rgba(52, 211, 153, 0.55);
+  --green-solid: #10b981;
+  --green-ink: #a7f3d0;
+  --green-bright: #34d399;
+
+  /* Semantic Pills & Callout Tones */
+  --tone-red-bg: rgba(244, 63, 94, 0.13);
+  --tone-red-border: rgba(251, 113, 133, 0.52);
+  --tone-red-ink: #fda4af;
+
+  --tone-blue-bg: rgba(56, 189, 248, 0.12);
+  --tone-blue-border: rgba(56, 189, 248, 0.48);
+  --tone-blue-ink: #bae6fd;
+
+  --tone-amber-bg: rgba(245, 158, 11, 0.13);
+  --tone-amber-border: rgba(251, 191, 36, 0.48);
+  --tone-amber-ink: #fde68a;
+
+  --tone-violet-bg: rgba(167, 139, 250, 0.11);
+  --tone-violet-tile: rgba(167, 139, 250, 0.2);
+  --tone-violet-border: rgba(167, 139, 250, 0.48);
+  --tone-violet-ink: #ddd6fe;
+
+  --iso-stroke: rgba(148, 163, 184, 0.11);
+  --card-sheen: inset 0 1px 0 rgba(255, 255, 255, 0.045);
+
+  /* Legacy alias tokens */
+  --bg-canvas: var(--paper);
+  --bg-surface: var(--sheet);
+  --bg-elevated: var(--ctrl-bg);
+  --bg-recessed: var(--stage-bg);
+  --border-subtle: var(--line);
+  --border-strong: var(--line-strong);
+  --ink-primary: var(--ink);
+  --ink-secondary: var(--muted);
+  --ink-muted: var(--muted-2);
+  --brand-signal: var(--brand-solid);
   --brand-signal-hover: #fb923c;
-  --brand-ink: #0c0e11;
-
   --eng-flow: #38bdf8;
-  --eng-hit: #10b981;
-  --eng-warn: #f59e0b;
-  --eng-fault: #f43f5e;
+  --eng-hit: #34d399;
+  --eng-warn: #fbbf24;
+  --eng-fault: #fb7185;
   --eng-ai: #a78bfa;
 
-  --grid-line: rgba(255, 255, 255, 0.045);
   color-scheme: dark;
+}
+
+html[data-theme="light"] {
+  /* Core Surfaces (Clean Studio Paper) */
+  --paper: #f3f1ec;
+  --paper-2: #faf9f6;
+  --sheet: #ffffff;
+  --card: #ffffff;
+  --card-2: #f7f5f0;
+  --stage-bg: #f6f4ef;
+  --ctrl-bg: #f3f1ec;
+  --ctrl-hover: #eae6dd;
+
+  /* Hairline Borders */
+  --line: #e2dfd7;
+  --line-soft: #ece9e2;
+  --line-strong: #cbc6bb;
+  --stroke-hi: #8c8578;
+
+  /* Inks */
+  --ink: #16181d;
+  --ink-2: #363b47;
+  --muted: #5d6473;
+  --muted-2: #7d8594;
+
+  /* Cutaway Signature Brand Accent */
+  --brand-bg: #fff3eb;
+  --brand-border: #ea580c;
+  --brand-solid: #ea580c;
+  --brand-solid-2: #c2410c;
+  --brand-ink: #c2410c;
+  --brand-on-solid: #ffffff;
+
+  /* Semantic Emerald */
+  --green-bg: #ecfdf5;
+  --green-soft: #ecfdf5;
+  --green-border: #059669;
+  --green-solid: #059669;
+  --green-ink: #065f46;
+  --green-bright: #059669;
+
+  /* Semantic Pills & Callout Tones */
+  --tone-red-bg: #fff1f2;
+  --tone-red-border: #e11d48;
+  --tone-red-ink: #9f1239;
+
+  --tone-blue-bg: #f0f9ff;
+  --tone-blue-border: #0284c7;
+  --tone-blue-ink: #075985;
+
+  --tone-amber-bg: #fffbeb;
+  --tone-amber-border: #d97706;
+  --tone-amber-ink: #92400e;
+
+  --tone-violet-bg: #f5f3ff;
+  --tone-violet-tile: #ede9fe;
+  --tone-violet-border: #7c3aed;
+  --tone-violet-ink: #5b21b6;
+
+  --iso-stroke: rgba(120, 113, 108, 0.2);
+  --card-sheen: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+
+  /* Legacy alias tokens */
+  --bg-canvas: var(--paper);
+  --bg-surface: var(--sheet);
+  --bg-elevated: var(--ctrl-bg);
+  --bg-recessed: var(--stage-bg);
+  --border-subtle: var(--line);
+  --border-strong: var(--line-strong);
+  --ink-primary: var(--ink);
+  --ink-secondary: var(--muted);
+  --ink-muted: var(--muted-2);
+  --brand-signal: #ea580c;
+  --brand-signal-hover: #c2410c;
+  --eng-flow: #0284c7;
+  --eng-hit: #059669;
+  --eng-warn: #d97706;
+  --eng-fault: #e11d48;
+  --eng-ai: #7c3aed;
+
+  color-scheme: light;
 }
 
 @layer base {
   html,
   body {
-    background-color: var(--bg-canvas);
-    color: var(--ink-primary);
-    font-family: "IBM Plex Sans Thai Looped", system-ui, -apple-system, sans-serif;
-    line-height: 1.72;
+    background-color: var(--paper);
+    color: var(--ink);
+    font-family: "Plus Jakarta Sans", "Anuphan", system-ui, -apple-system, sans-serif;
+    font-size: 15px;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
   }
 
   h1,
   h2,
   h3,
   h4 {
-    font-family: "IBM Plex Sans Thai", system-ui, -apple-system, sans-serif;
+    font-family: "Plus Jakarta Sans", "Anuphan", system-ui, sans-serif;
+    letter-spacing: -0.015em;
     text-wrap: balance;
   }
 
+  /* Include Anuphan right after JetBrains Mono so Thai text in technical UI never falls back to system Tahoma */
   code,
   pre,
   .font-mono {
-    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-family: "JetBrains Mono", "Anuphan", ui-monospace, SFMono-Regular, Menlo, monospace;
     font-variant-numeric: tabular-nums;
   }
 
   :focus-visible {
-    outline: 2px solid var(--brand-signal);
+    outline: 2px solid var(--brand-solid);
     outline-offset: 2px;
   }
 }
 
-/* Neutral Matte Graphite Blueprint Drafting Grid (zero blue haze) */
-.workbench-grid {
-  background-color: #0b0d10;
-  background-image:
-    radial-gradient(ellipse 65% 58% at 54% 48%, rgba(255, 255, 255, 0.032), transparent 70%),
-    linear-gradient(to right, rgba(255, 255, 255, 0.038) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.038) 1px, transparent 1px),
-    linear-gradient(to right, rgba(255, 255, 255, 0.072) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.072) 1px, transparent 1px);
-  background-size: 100% 100%, 28px 28px, 28px 28px, 112px 112px, 112px 112px;
+/* ==========================================================================
+   Cutaway Precision Surfaces & Controls
+   ========================================================================== */
+
+.dts-sheet {
+  background: var(--sheet);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: var(--card-sheen);
 }
 
-/* Perimeter drafting caliper tick marks */
-.drafting-ruler-left {
-  position: absolute;
-  left: 0;
-  top: 18%;
-  bottom: 18%;
-  width: 6px;
-  background-image: linear-gradient(to bottom, rgba(255, 255, 255, 0.24) 1px, transparent 1px);
-  background-size: 6px 8px;
-}
-.drafting-ruler-right {
-  position: absolute;
-  right: 0;
-  top: 18%;
-  bottom: 18%;
-  width: 6px;
-  background-image: linear-gradient(to bottom, rgba(255, 255, 255, 0.24) 1px, transparent 1px);
-  background-size: 6px 8px;
-}
-.drafting-ruler-bottom {
-  position: absolute;
-  bottom: 0;
-  left: 26%;
-  right: 26%;
-  height: 6px;
-  background-image: linear-gradient(to right, rgba(255, 255, 255, 0.24) 1px, transparent 1px);
-  background-size: 8px 6px;
+.dts-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: var(--card-sheen);
 }
 
-/* Sculpted matte graphite recessed deck */
-.hw-deck {
-  background: linear-gradient(180deg, #181a1f 0%, #131519 100%);
-  border: 1px solid var(--border-subtle);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.045);
-  border-radius: 10px;
+.dts-card-interactive {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: var(--card-sheen);
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.16s ease, background-color 0.16s ease;
 }
-
-/* Mouse-tracked Precision Hardware Exhibit Surface */
-.hw-exhibit {
-  position: relative;
-  background: linear-gradient(180deg, #17191e 0%, #121418 100%);
-  border: 1px solid #252930;
-  border-radius: 10px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.045);
-  transition: border-color 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.hw-exhibit::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.22s ease;
-  background: radial-gradient(
-    280px circle at var(--mx, 50%) var(--my, 50%),
-    rgba(249, 115, 22, 0.1),
-    transparent 65%
-  );
-}
-.hw-exhibit:hover {
-  border-color: #3c424d;
+.dts-card-interactive:hover {
+  background: var(--ctrl-bg);
+  border-color: var(--stroke-hi);
   transform: translateY(-2px);
 }
-.hw-exhibit:hover::before {
-  opacity: 1;
-}
 
-/* Precision Technical Index Row (for 12 Pillars Layer Matrix & Curriculum) */
-.hw-row {
-  position: relative;
-  background: #14161a;
-  border: 1px solid #22262d;
-  border-radius: 8px;
-  transition: background-color 0.16s ease, border-color 0.16s ease;
-}
-.hw-row:hover {
-  background: #191c22;
-  border-color: #383e49;
-}
-
-/* Tactile Hardware Switch */
-.tactile-switch {
-  background: #1b1e24;
-  border: 1px solid #2a2f38;
-  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.045);
-  transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
-}
-.tactile-switch:hover {
-  border-color: #414854;
-}
-.tactile-switch:active {
-  transform: translateY(1.5px);
-  box-shadow: none;
-}
-.tactile-switch[aria-pressed="true"],
-.tactile-switch-active {
-  background: linear-gradient(180deg, #fb923c 0%, #f97316 100%);
-  border-color: #fdba74;
-  color: #0c0e11 !important;
+/* Cutaway Primary Signal Button (Next CTA, Primary Actions) */
+.dts-btn-pop {
+  background: linear-gradient(180deg, var(--brand-solid) 0%, var(--brand-solid-2) 100%);
+  border: 1px solid color-mix(in srgb, var(--brand-solid) 80%, white 20%);
+  color: var(--brand-on-solid);
+  border-radius: 9px;
   font-weight: 700;
-  box-shadow: 0 0 14px rgba(249, 115, 22, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), filter 0.15s ease;
+}
+.dts-btn-pop:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+.dts-btn-pop:active:not(:disabled) {
+  transform: translateY(1px);
 }
 
-/* Hardware Radio-LED Switch (Teenage Engineering matte graphite) */
+/* Secondary Hardware Control Button */
+.dts-btn-ghost {
+  background: var(--ctrl-bg);
+  border: 1px solid var(--line-strong);
+  color: var(--ink-2);
+  border-radius: 9px;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.12s ease;
+}
+.dts-btn-ghost:hover:not(:disabled) {
+  background: var(--ctrl-hover);
+  border-color: var(--stroke-hi);
+  color: var(--ink);
+}
+.dts-btn-ghost:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+/* Semantic Pills */
+.dts-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-family: "JetBrains Mono", "Anuphan", ui-monospace, monospace;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+.dts-pill--brand {
+  background: var(--brand-bg);
+  border-color: var(--brand-border);
+  color: var(--brand-ink);
+}
+.dts-pill--amber {
+  background: var(--tone-amber-bg);
+  border-color: var(--tone-amber-border);
+  color: var(--tone-amber-ink);
+}
+.dts-pill--green {
+  background: var(--green-soft);
+  border-color: var(--green-border);
+  color: var(--green-ink);
+}
+.dts-pill--violet {
+  background: var(--tone-violet-tile);
+  border-color: var(--tone-violet-border);
+  color: var(--tone-violet-ink);
+}
+.dts-pill--red {
+  background: var(--tone-red-bg);
+  border-color: var(--tone-red-border);
+  color: var(--tone-red-ink);
+}
+.dts-pill--blue {
+  background: var(--tone-blue-bg);
+  border-color: var(--tone-blue-border);
+  color: var(--tone-blue-ink);
+}
+.dts-pill--neutral {
+  background: var(--ctrl-bg);
+  border-color: var(--line-strong);
+  color: var(--muted);
+}
+
+/* Tinted Callout Boxes */
+.dts-callout-violet {
+  background: var(--tone-violet-bg);
+  border: 1px solid var(--tone-violet-border);
+  border-radius: 11px;
+}
+.dts-callout-green {
+  background: var(--green-soft);
+  border: 1px solid var(--green-border);
+  border-radius: 11px;
+}
+.dts-callout-red {
+  background: var(--tone-red-bg);
+  border: 1px solid var(--tone-red-border);
+  border-radius: 11px;
+}
+
+/* Topbar Nav Pill (Cutaway Signal Orange active state) */
+.dts-nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: 9px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--muted);
+  border: 1px solid transparent;
+  transition: color 0.14s ease, background-color 0.14s ease, border-color 0.14s ease;
+}
+.dts-nav-link:hover {
+  color: var(--ink);
+  background: var(--ctrl-bg);
+}
+.dts-nav-link[data-active="true"] {
+  background: var(--brand-bg);
+  border-color: var(--brand-border);
+  color: var(--brand-ink);
+}
+
+/* Telemetry Chip (Top of Center Stage — generous readable proportions) */
+.dts-chip {
+  position: relative;
+  background: var(--card-2);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 7px 12px 7px 14px;
+  min-width: 106px;
+  overflow: hidden;
+}
+.dts-chip::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 7px;
+  bottom: 7px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--line-strong);
+}
+.dts-chip[data-tone="hit"]::before { background: var(--eng-hit); }
+.dts-chip[data-tone="flow"]::before { background: var(--eng-flow); }
+.dts-chip[data-tone="warn"]::before { background: var(--eng-warn); }
+.dts-chip[data-tone="fault"]::before { background: var(--eng-fault); }
+
+/* Stage Surface */
+.dts-stage-surface {
+  background-color: var(--stage-bg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.workbench-grid {
+  background-color: var(--stage-bg);
+}
+
+.hw-deck {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+}
+
+/* Segmented Radio & Tactile Switches (Cutaway Signal Orange when pressed) */
 .hw-radio {
-  background: linear-gradient(180deg, #1d2026 0%, #15181d 100%);
-  border: 1px solid #2c313b;
-  box-shadow: 0 2px 0 #08090c, inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  background: var(--ctrl-bg);
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  color: var(--ink-2);
+  font-weight: 500;
   transition: all 0.14s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .hw-radio:hover {
-  border-color: #434a57;
-}
-.hw-radio:active {
-  transform: translateY(1.5px);
-  box-shadow: none;
+  background: var(--ctrl-hover);
+  border-color: var(--stroke-hi);
+  color: var(--ink);
 }
 .hw-radio[aria-pressed="true"] {
-  background: linear-gradient(180deg, #fb923c 0%, #f97316 100%);
-  border-color: #fdba74;
-  color: #0c0e11 !important;
-  box-shadow: 0 0 18px rgba(249, 115, 22, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.42);
+  background: var(--brand-bg);
+  border-color: var(--brand-border);
+  color: var(--brand-ink) !important;
+  font-weight: 700;
 }
 
-/* Machined Hardware Action Button (Run Query) */
-.hw-action-btn {
-  background: linear-gradient(180deg, #fb923c 0%, #ea580c 100%);
-  border: 1px solid #fdba74;
-  color: #ffffff;
-  box-shadow: 0 3px 0 #7c2d12, 0 0 20px rgba(249, 115, 22, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.35);
-  transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), filter 0.15s ease;
+.tactile-switch {
+  background: var(--ctrl-bg);
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  color: var(--ink-2);
+  font-weight: 500;
+  transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.15s ease, background-color 0.15s ease;
 }
-.hw-action-btn:hover {
-  filter: brightness(1.07);
+.tactile-switch:hover:not(:disabled) {
+  background: var(--ctrl-hover);
+  border-color: var(--stroke-hi);
+  color: var(--ink);
 }
-.hw-action-btn:active {
-  transform: translateY(2px);
-  box-shadow: 0 1px 0 #7c2d12;
+.tactile-switch:active:not(:disabled) {
+  transform: translateY(1px);
+}
+.tactile-switch[aria-pressed="true"],
+.tactile-switch-active {
+  background: var(--brand-bg);
+  border-color: var(--brand-border);
+  color: var(--brand-ink) !important;
+  font-weight: 700;
 }
 
-/* Machined Fader Slider with neutral ruler ticks */
+/* Precision Range Slider */
 .hw-slider {
   -webkit-appearance: none;
   appearance: none;
   width: 100%;
-  height: 6px;
+  height: 5px;
   border-radius: 999px;
-  background: #0d0f12;
-  border: 1px solid #2b303a;
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
   outline: none;
   cursor: pointer;
 }
 .hw-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 12px;
-  height: 22px;
-  border-radius: 3px;
-  background: linear-gradient(180deg, #f4f5f7 0%, #bfc5ce 52%, #8c939f 100%);
-  border: 1px solid #484f5c;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.7), inset 0 1px 0 #ffffff;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--brand-solid);
+  border: 2px solid var(--sheet);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
   cursor: ew-resize;
 }
 .hw-slider::-moz-range-thumb {
-  width: 12px;
-  height: 22px;
-  border-radius: 3px;
-  background: linear-gradient(180deg, #f4f5f7 0%, #bfc5ce 52%, #8c939f 100%);
-  border: 1px solid #484f5c;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--brand-solid);
+  border: 2px solid var(--sheet);
   cursor: ew-resize;
 }
 
-.hw-slider-ticks {
+/* Custom thin scrollbars inside 3-column panels */
+.dts-scroll::-webkit-scrollbar {
+  width: 6px;
   height: 6px;
-  margin-top: 5px;
-  background-image: linear-gradient(to right, rgba(255, 255, 255, 0.22) 1px, transparent 1px);
-  background-size: 7.5% 100%;
+}
+.dts-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.dts-scroll::-webkit-scrollbar-thumb {
+  background: var(--line-strong);
+  border-radius: 999px;
 }
 
-/* Cram Mode Sliding Pill Toggle */
-.cram-pill {
-  background: #1b1e24;
-  border: 1px solid #2f3540;
-  transition: border-color 0.15s ease;
-}
-.cram-pill .cram-track {
-  background: #2b303b;
-  transition: background-color 0.18s ease;
-}
-.cram-pill .cram-knob {
-  transform: translateX(0);
-  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.cram-pill[aria-pressed="true"] {
-  border-color: var(--brand-signal);
-}
-.cram-pill[aria-pressed="true"] .cram-track {
-  background: var(--brand-signal);
-}
-.cram-pill[aria-pressed="true"] .cram-knob {
-  transform: translateX(14px);
+/* Sidebar Course Tree Connector Lines */
+.dts-tree-list {
+  position: relative;
+  margin-left: 14px;
+  padding-left: 13px;
+  border-left: 1px solid var(--line-strong);
 }
 
-/* Precision Hardware Mechanical Motion */
-@keyframes hw-pulse-flow {
-  0% { stroke-dashoffset: 32; }
+/* Cutaway Brand Mark */
+.dts-brand-mark {
+  color: var(--brand-solid);
+}
+
+/* Subtle Animations */
+@keyframes dts-pulse-flow {
+  0% { stroke-dashoffset: 28; }
   100% { stroke-dashoffset: 0; }
 }
-@keyframes hw-led-breathe {
-  0%, 100% { opacity: 0.75; }
-  50% { opacity: 1; }
-}
-@keyframes hw-reveal {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
 .anim-signal-flow {
-  stroke-dasharray: 6 10;
-  animation: hw-pulse-flow 1.4s linear infinite;
-}
-.anim-led-breathe {
-  animation: hw-led-breathe 2.4s ease-in-out infinite;
-}
-.anim-hw-reveal {
-  animation: hw-reveal 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  stroke-dasharray: 5 9;
+  animation: dts-pulse-flow 1.4s linear infinite;
 }
 
 /* CSS-Driven Cram Mode */
@@ -321,17 +534,14 @@ html:not([data-cram]) [data-view="cram"] {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .dts-card-interactive,
+  .dts-btn-pop,
+  .dts-btn-ghost,
   .tactile-switch,
-  .hw-radio,
-  .hw-action-btn,
-  .hw-exhibit,
-  .hw-row,
-  .cram-pill .cram-knob {
+  .hw-radio {
     transition: none;
   }
-  .anim-signal-flow,
-  .anim-led-breathe,
-  .anim-hw-reveal {
+  .anim-signal-flow {
     animation: none;
   }
 }

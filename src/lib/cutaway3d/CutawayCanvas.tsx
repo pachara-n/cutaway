@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import * as THREE from 'three';
 import { createBlueprintStage, type BlueprintStageHandle } from './blueprintStage';
 import { projectWorldToScreen, type CanvasLabel3D } from './labels3d';
@@ -11,6 +11,7 @@ export interface CutawayCanvasProps {
 }
 
 export function CutawayCanvas({ buildScene, labels = [], fallback, className = '' }: CutawayCanvasProps) {
+  const uid = useId().replace(/:/g, '');
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const labelElsRef = useRef<Map<string, HTMLDivElement>>(new Map());
   const labelsRef = useRef<CanvasLabel3D[]>(labels);
@@ -56,37 +57,52 @@ export function CutawayCanvas({ buildScene, labels = [], fallback, className = '
   }
 
   return (
-    <div className={`relative w-full h-full overflow-hidden workbench-grid ${className}`}>
-      {/* Drafting bench architectural corner crosshairs & perimeter ruler ticks */}
-      <div className="pointer-events-none absolute inset-3 border border-white/10" aria-hidden="true">
-        <span className="absolute -top-2.5 -left-1.5 font-mono text-xs text-white/35">+</span>
-        <span className="absolute -top-2.5 -right-1.5 font-mono text-xs text-white/35">+</span>
-        <span className="absolute -bottom-2.5 -left-1.5 font-mono text-xs text-white/35">+</span>
-        <span className="absolute -bottom-2.5 -right-1.5 font-mono text-xs text-white/35">+</span>
-        <div className="drafting-ruler-left" />
-        <div className="drafting-ruler-right" />
-        <div className="drafting-ruler-bottom" />
-      </div>
+    <div
+      className={`relative w-full h-full flex-1 min-h-[200px] overflow-hidden ${className}`}
+      style={{ background: '#0e1015' }}
+    >
+      {/* Designed-to-Scale Isometric Diamond Lattice SVG with Elliptical Radial Vignette */}
+      <svg
+        className="pointer-events-none absolute inset-0 w-full h-full"
+        aria-hidden="true"
+        preserveAspectRatio="none"
+      >
+        <defs>
+          <pattern id={`iso-grid-${uid}`} patternUnits="userSpaceOnUse" x="0" y="-7" width="28" height="14">
+            <path d="M0 7 L14 0 L28 7 L14 14 Z" fill="none" stroke="rgba(168, 145, 111, 0.24)" strokeWidth="0.75" />
+          </pattern>
+          <radialGradient id={`iso-fade-grad-${uid}`} cx="50%" cy="50%" r="55%">
+            <stop offset="0%" stopColor="white" stopOpacity="1" />
+            <stop offset="48%" stopColor="white" stopOpacity="0.88" />
+            <stop offset="82%" stopColor="white" stopOpacity="0.28" />
+            <stop offset="100%" stopColor="white" stopOpacity="0" />
+          </radialGradient>
+          <mask id={`iso-fade-mask-${uid}`}>
+            <rect width="100%" height="100%" fill={`url(#iso-fade-grad-${uid})`} />
+          </mask>
+        </defs>
+        <rect width="100%" height="100%" fill={`url(#iso-grid-${uid})`} mask={`url(#iso-fade-mask-${uid})`} />
+      </svg>
 
       <canvas
         ref={canvasRef}
-        className="block w-full h-full cursor-grab active:cursor-grabbing"
+        className="relative z-[1] block w-full h-full cursor-grab active:cursor-grabbing"
         style={{ mixBlendMode: 'screen' }}
       />
 
-      {/* Architectural leader-line callouts (matching Concept 1 technical blueprint style) */}
-      <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+      {/* Crisp Pill Callouts (Designed-to-Scale rounded badge markers) */}
+      <div className="pointer-events-none absolute inset-0 z-[2] overflow-hidden" aria-hidden="true">
         {labels.map((item) => {
           const accent =
             item.tone === 'hit'
-              ? '#34d399'
+              ? '#62d26f'
               : item.tone === 'fault'
-                ? '#fb7185'
+                ? '#ef6a61'
                 : item.tone === 'warn'
-                  ? '#fbbf24'
+                  ? '#e3ae3c'
                   : item.tone === 'flow'
-                    ? '#38bdf8'
-                    : '#94a3b8';
+                    ? '#5b9fe0'
+                    : '#9699a3';
           return (
             <div
               key={item.id}
@@ -99,17 +115,21 @@ export function CutawayCanvas({ buildScene, labels = [], fallback, className = '
             >
               <span
                 className="w-1.5 h-1.5 rounded-full shrink-0"
-                style={{ background: accent, boxShadow: `0 0 8px ${accent}` }}
+                style={{ background: accent, boxShadow: `0 0 6px ${accent}` }}
               />
-              <span className="w-7 h-px shrink-0" style={{ background: 'rgba(255, 255, 255, 0.35)' }} />
+              <span className="w-4 h-px shrink-0" style={{ background: 'rgba(255, 255, 255, 0.3)' }} />
               <span
-                className="text-[11px] font-mono tracking-tight"
-                style={{ color: '#f2f4f7', textShadow: '0 1px 6px rgba(13,15,18,0.95)' }}
+                className="text-[11px] font-mono px-2 py-0.5 rounded-full border"
+                style={{
+                  background: 'rgba(14, 16, 21, 0.88)',
+                  borderColor: 'rgba(255, 255, 255, 0.2)',
+                  color: '#f2f3f5',
+                }}
               >
                 {item.text}
                 {item.subtext && (
-                  <span className="ml-1.5 text-[10px]" style={{ color: accent }}>
-                    ({item.subtext})
+                  <span className="ml-1 text-[10px]" style={{ color: accent }}>
+                    · {item.subtext}
                   </span>
                 )}
               </span>

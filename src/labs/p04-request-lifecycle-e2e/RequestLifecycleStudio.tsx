@@ -8,8 +8,6 @@ import type { CanvasLabel3D } from '@/lib/cutaway3d/labels3d';
 import type { BaseStudioProps } from '@/lib/studioTypes';
 import { $progress, setLessonStatus, type MasteryStatus } from '@/stores/progress';
 import { LabFrame } from '@/components/lab-kit/LabFrame';
-import { StepController, StepFooterNav } from '@/components/lab-kit/StepController';
-import { ControlBar } from '@/components/lab-kit/ControlBar';
 import { BranchingSimulator } from '@/components/lab-kit/BranchingSimulator';
 import { RubricChecklist } from '@/components/lab-kit/RubricChecklist';
 import { AnswerComparison } from '@/components/lab-kit/AnswerComparison';
@@ -33,6 +31,8 @@ const STATUS_OPTIONS: Array<{ id: MasteryStatus; label: string }> = [
   { id: 'mastered', label: 'คล่องแล้ว' },
 ];
 
+const STEP_SHORT_LABELS = ['ภาพรวม', 'DNS/TLS', 'Edge/DB', 'จุดพัง 4 แบบ', 'สถานการณ์', 'Rubric', 'สรุป'];
+
 interface SceneHandles {
   stage: BlueprintStageHandle;
   blades: ServerBladeHandle[];
@@ -41,25 +41,25 @@ interface SceneHandles {
 
 function LifecycleFallbackSvg({ stations, code }: { stations: StationTrace[]; code: string }) {
   return (
-    <div className="w-full h-full workbench-grid flex flex-col items-center justify-center p-6">
+    <div className="w-full h-full flex flex-col items-center justify-center p-6" style={{ background: '#0e1015' }}>
       <svg viewBox="0 0 740 240" className="w-full max-w-3xl h-auto" role="img" aria-label="แผนภาพ 7 สถานี Request Lifecycle แบบ 2 มิติ">
         {stations.map((st, idx) => {
           const x = 20 + idx * 102;
-          const color = st.status === 'fault' ? '#f43f5e' : st.status === 'ok' ? '#10b981' : '#525866';
+          const color = st.status === 'fault' ? '#ef6a61' : st.status === 'ok' ? '#62d26f' : '#4b505d';
           return (
             <g key={st.id}>
               {idx < stations.length - 1 && (
-                <line x1={x + 84} y1={105} x2={x + 102} y2={105} stroke={st.status === 'ok' ? '#38bdf8' : '#363c47'} strokeWidth="3" />
+                <line x1={x + 84} y1={105} x2={x + 102} y2={105} stroke={st.status === 'ok' ? '#5b9fe0' : '#343740'} strokeWidth="3" />
               )}
-              <rect x={x} y={70} width={84} height={70} rx="6" fill="#181b20" stroke={color} strokeWidth="2" />
-              <text x={x + 42} y="100" textAnchor="middle" fill="#f2f4f7" fontSize="10" fontFamily="monospace">{st.label.split(' ')[0]}</text>
-              <text x={x + 42} y={120} textAnchor="middle" fill={color} fontSize="10" fontFamily="monospace">
+              <rect x={x} y={70} width={84} height={70} rx="6" fill="#16181e" stroke={color} strokeWidth="2" />
+              <text x={x + 42} y="100" textAnchor="middle" fill="#f2f3f5" fontSize="10" fontFamily="monospace">{st.label.split(' ')[0]}</text>
+              <text x={x + 42} y="120" textAnchor="middle" fill={color} fontSize="10" fontFamily="monospace">
                 {st.status === 'skipped' ? 'SKIP' : `${st.latencyMs}ms`}
               </text>
             </g>
           );
         })}
-        <text x="370" y="196" textAnchor="middle" fill="#f3f6fc" fontSize="13" fontFamily="monospace">Browser Status: {code}</text>
+        <text x="370" y="196" textAnchor="middle" fill="#f2f3f5" fontSize="13" fontFamily="monospace">Browser Status: {code}</text>
       </svg>
     </div>
   );
@@ -199,94 +199,104 @@ export default function RequestLifecycleStudio({
   );
 
   const focusedStation = journey.stations[journey.failedAtIndex ?? focusedStationIdx] ?? journey.stations[0]!;
+  const dnsMs = journey.stations[0]?.status === 'skipped' ? '—' : `${journey.stations[0]?.latencyMs ?? 0} ms`;
+  const connectMs = journey.stations[2]?.status === 'skipped' ? '—' : `${(journey.stations[1]?.latencyMs ?? 0) + (journey.stations[2]?.latencyMs ?? 0)} ms`;
+  const appDbMs = journey.stations[5]?.status === 'skipped' ? '—' : `${(journey.stations[4]?.latencyMs ?? 0) + (journey.stations[5]?.latencyMs ?? 0)} ms`;
 
   return (
     <LabFrame
-      leftDeck={
+      meta={{
+        breadcrumb: '04. Networking & The Web / Lesson 1 of 5',
+        titleTh: 'พิมพ์ URL แล้วกด Enter เกิดอะไรขึ้นตั้งแต่ต้นจนจบ',
+        subtitleTh: 'ไล่เส้นทาง Request ข้าม 7 สถานี (DNS → TCP → TLS → Edge → App → DB → Browser) พร้อม 4 Fault Injectors',
+        durationLabel: '10 min',
+        engineLabel: '3D Pipeline',
+      }}
+      steps={steps}
+      stepShortLabels={STEP_SHORT_LABELS}
+      activeIndex={stepIdx}
+      onStepChange={setStepIdx}
+      onReset={handleReset}
+      hud={[
+        { label: 'DNS LOOKUP', value: dnsMs, tone: journey.stations[0]?.status === 'fault' ? 'fault' : 'flow' },
+        { label: 'TCP + TLS', value: connectMs, tone: journey.stations[2]?.status === 'fault' ? 'fault' : 'flow' },
+        { label: 'APP + DB', value: appDbMs, tone: journey.failedAtIndex !== null && journey.failedAtIndex >= 3 ? 'fault' : 'warn' },
+        { label: 'STATUS', value: journey.browserErrorCode, tone: journey.failedAtIndex !== null ? 'fault' : 'hit' },
+        { label: 'TOTAL', value: `${journey.totalLatencyMs} ms`, tone: journey.totalLatencyMs > 1000 ? 'fault' : 'hit' },
+      ]}
+      legend={[
+        { label: 'active relay', color: '#5b9fe0' },
+        { label: 'focused station', color: '#62d26f' },
+        { label: 'injected fault', color: '#ef6a61' },
+      ]}
+      narratorCaption={`${focusedStation.label}: ${focusedStation.detailTh}`}
+      stage={
+        <CutawayCanvas
+          buildScene={buildScene}
+          labels={labels}
+          fallback={<LifecycleFallbackSvg stations={journey.stations} code={journey.browserErrorCode} />}
+        />
+      }
+      stageControls={
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="4 Fault Injectors">
+            {FAULT_BUTTONS.map((btn) => {
+              const active = fault === btn.id;
+              return (
+                <button
+                  key={btn.id}
+                  type="button"
+                  onClick={() => setFault(btn.id)}
+                  aria-pressed={active}
+                  className="hw-radio px-2.5 py-1 text-[11px] font-mono inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  <span
+                    className="w-1.5 h-1.5 rounded-full"
+                    style={{ background: btn.isFault ? '#ef6a61' : '#62d26f' }}
+                    aria-hidden="true"
+                  />
+                  <span>{btn.label}</span>
+                  <span className="opacity-70 text-[10px]">{btn.code}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1 font-mono text-[10.5px]">
+            {journey.stations.map((st, idx) => {
+              const selected = (journey.failedAtIndex ?? focusedStationIdx) === idx;
+              return (
+                <button
+                  key={st.id}
+                  type="button"
+                  onClick={() => {
+                    if (fault !== 'healthy') setFault('healthy');
+                    setFocusedStationIdx(idx);
+                  }}
+                  aria-pressed={selected}
+                  className="tactile-switch px-2 py-1 text-[10.5px] font-mono cursor-pointer"
+                >
+                  {idx + 1}.{st.label.split(' ')[0]}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      }
+      rightExtra={
         <>
-          <StepController
-            steps={steps}
-            activeIndex={stepIdx}
-            onChange={setStepIdx}
-            onReset={handleReset}
-            predictAccent="flow"
-          />
-
-          {stepIdx <= 3 && (
-            <ControlBar>
-              <div className="space-y-2">
-                <div className="font-mono text-[11px]" style={{ color: 'var(--ink-secondary)' }}>4 Fault Injectors</div>
-                <div className="grid grid-cols-2 gap-2">
-                  {FAULT_BUTTONS.map((btn) => {
-                    const active = fault === btn.id;
-                    return (
-                      <button
-                        key={btn.id}
-                        type="button"
-                        onClick={() => setFault(btn.id)}
-                        aria-pressed={active}
-                        className="hw-radio rounded-[7px] px-2.5 py-2 flex items-center gap-2 text-left cursor-pointer"
-                        style={{
-                          borderColor: !active && btn.isFault ? 'rgba(244,63,94,0.45)' : undefined,
-                          color: active ? '#0c0e11' : 'var(--ink-primary)',
-                        }}
-                      >
-                        <span
-                          className="w-2.5 h-2.5 rounded-full shrink-0"
-                          style={{ background: active ? '#0c0e11' : btn.isFault ? '#f43f5e' : '#10b981' }}
-                          aria-hidden="true"
-                        />
-                        <div className="min-w-0">
-                          <div className="text-xs font-mono font-semibold truncate">{btn.label}</div>
-                          <div className="text-[10px] font-mono opacity-75">{btn.code}</div>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className="space-y-1.5">
-                <div className="font-mono text-[11px]" style={{ color: 'var(--ink-secondary)' }}>เจาะดูรายสถานี (1–7)</div>
-                {journey.stations.map((st, idx) => {
-                  const selected = (journey.failedAtIndex ?? focusedStationIdx) === idx;
-                  const dotColor = st.status === 'fault' ? 'var(--eng-fault)' : st.status === 'skipped' ? 'var(--ink-muted)' : 'var(--eng-hit)';
-                  return (
-                    <button
-                      key={st.id}
-                      type="button"
-                      onClick={() => {
-                        if (fault !== 'healthy') setFault('healthy');
-                        setFocusedStationIdx(idx);
-                      }}
-                      className="w-full rounded-[6px] border px-2.5 py-1.5 flex items-center justify-between text-xs font-mono cursor-pointer transition-colors"
-                      style={{
-                        background: selected ? 'var(--bg-elevated)' : 'rgba(13, 15, 18, 0.72)',
-                        borderColor: selected ? 'var(--border-strong)' : 'var(--border-subtle)',
-                      }}
-                    >
-                      <span className="flex items-center gap-2">
-                        <span className="w-2 h-2 rounded-full" style={{ background: dotColor }} aria-hidden="true" />
-                        <span>{idx + 1}. {st.label}</span>
-                      </span>
-                      <span style={{ color: dotColor }}>{st.status === 'skipped' ? 'SKIP' : `${st.latencyMs}ms`}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </ControlBar>
-          )}
-
           {stepIdx === 4 && <BranchingSimulator slug={slug} scenario={scenario} />}
 
           {stepIdx === 5 && (
             <section className="space-y-3">
               <RubricChecklist slug={slug} items={rubrics} />
               <AnswerComparison juniorTh={comparison.juniorTh} solidMidTh={comparison.solidMidTh} />
-              <div className="hw-deck p-4 space-y-2" style={{ borderColor: 'var(--eng-ai)' }}>
-                <div className="font-mono text-xs font-bold" style={{ color: 'var(--eng-ai)' }}>AI-Era Pitfall: {aiPitfall.titleTh}</div>
-                <p className="text-xs leading-relaxed" style={{ color: 'var(--ink-secondary)' }}>{aiPitfall.explanationTh}</p>
-                <ul className="list-disc pl-4 space-y-1 text-xs">
+              <div className="dts-callout-violet p-3 space-y-1.5">
+                <div className="font-mono text-[11px] font-bold" style={{ color: 'var(--tone-violet-ink)' }}>
+                  AI-Era Pitfall: {aiPitfall.titleTh}
+                </div>
+                <p className="text-xs leading-relaxed" style={{ color: 'var(--ink-2)' }}>{aiPitfall.explanationTh}</p>
+                <ul className="list-disc pl-4 space-y-1 text-xs" style={{ color: 'var(--ink)' }}>
                   {aiPitfall.reviewChecklistTh.map((c) => <li key={c}>{c}</li>)}
                 </ul>
               </div>
@@ -295,8 +305,10 @@ export default function RequestLifecycleStudio({
           )}
 
           {stepIdx === 6 && (
-            <section className="hw-deck p-4 space-y-3">
-              <div className="font-mono text-xs" style={{ color: 'var(--ink-secondary)' }}>บันทึกสถานะความคล่องของบทนี้</div>
+            <section className="space-y-3 pt-1">
+              <div className="font-mono text-[11px] font-bold uppercase tracking-wider" style={{ color: 'var(--muted)' }}>
+                บันทึกสถานะความคล่อง
+              </div>
               <div className="grid grid-cols-2 gap-2">
                 {STATUS_OPTIONS.map((opt) => (
                   <button
@@ -304,14 +316,14 @@ export default function RequestLifecycleStudio({
                     type="button"
                     onClick={() => setLessonStatus(slug, opt.id)}
                     aria-pressed={masteryStatus === opt.id}
-                    className={`tactile-switch py-2 px-3 rounded-[6px] text-xs font-mono cursor-pointer ${masteryStatus === opt.id ? 'tactile-switch-active' : ''}`}
+                    className={`tactile-switch py-2 px-3 text-xs font-mono cursor-pointer ${masteryStatus === opt.id ? 'tactile-switch-active' : ''}`}
                   >
                     {opt.label}
                   </button>
                 ))}
               </div>
               {nextLesson && (
-                <a href={`/learn/${nextLesson.slug}`} className="tactile-switch w-full py-2.5 px-3 rounded-[6px] text-xs font-mono flex items-center justify-between" style={{ color: 'var(--ink-primary)' }}>
+                <a href={`/learn/${nextLesson.slug}`} className="dts-btn-pop w-full py-2 px-3 text-xs font-mono flex items-center justify-between">
                   <span>บทถัดไป: {nextLesson.labelTh}</span>
                   <span>→</span>
                 </a>
@@ -320,24 +332,6 @@ export default function RequestLifecycleStudio({
           )}
         </>
       }
-      leftFooter={<StepFooterNav activeIndex={stepIdx} totalSteps={steps.length} onChange={setStepIdx} />}
-      rightStage={
-        <div className="flex-1 min-h-[420px]">
-          <CutawayCanvas
-            buildScene={buildScene}
-            labels={labels}
-            fallback={<LifecycleFallbackSvg stations={journey.stations} code={journey.browserErrorCode} />}
-          />
-        </div>
-      }
-      hud={[
-        { label: 'Status', value: journey.browserErrorCode, tone: journey.failedAtIndex !== null ? 'fault' : 'hit' },
-        { label: 'Latency', value: `${journey.totalLatencyMs} ms`, tone: journey.totalLatencyMs > 1000 ? 'fault' : 'flow' },
-        { label: 'Stations', value: `${journey.stations.filter((s) => s.status !== 'skipped').length} / 7`, tone: 'warn' },
-      ]}
-      narratorCaption={`${focusedStation.label}: ${focusedStation.detailTh}`}
-      statusLabel={journey.browserErrorCode}
-      statusTone={journey.failedAtIndex !== null ? 'fault' : 'hit'}
     />
   );
 }

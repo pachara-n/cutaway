@@ -17,9 +17,11 @@
   "dependencies": {
     "@astrojs/mdx": "^4.0.0",
     "@astrojs/react": "^4.0.0",
+    "@fontsource/anuphan": "^6.0.0",
     "@fontsource/ibm-plex-sans-thai": "^5.1.0",
     "@fontsource/ibm-plex-sans-thai-looped": "^5.1.0",
     "@fontsource/jetbrains-mono": "^5.1.0",
+    "@fontsource/plus-jakarta-sans": "^6.0.0",
     "@tailwindcss/vite": "^4.0.0",
     "astro": "^5.5.0",
     "motion": "^12.0.0",

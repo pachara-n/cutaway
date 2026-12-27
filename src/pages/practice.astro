@@ -1,0 +1,187 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getPillarFolderStyle } from '../data/pillarVisuals';
+
+const lessons = await getCollection('lessons');
+const pillars = await getCollection('pillars');
+const pillarMap = new Map(pillars.map((p) => [p.id, p]));
+
+const published = lessons
+  .filter((l) => l.data.publishStatus === 'published')
+  .sort((a, b) => {
+    const pa = pillarMap.get(a.data.pillarId)?.data.order ?? 99;
+    const pb = pillarMap.get(b.data.pillarId)?.data.order ?? 99;
+    return pa - pb;
+  });
+
+const INCIDENT_DRILLS = [
+  {
+    slug: 'p06-indexing-deep-dive',
+    titleTh: 'หน้า Orders ช้า 4 วินาทีหลังข้อมูลทะลุแสนแถว',
+    blurbTh: 'วิเคราะห์คิวรี Equality + Range + Sort + LIMIT และเลือก Compound Index ที่ไม่ทำให้ Write พัง',
+    topic: 'Databases & Indexing',
+    level: 'Mid-Level',
+    duration: '8 min',
+  },
+  {
+    slug: 'p04-request-lifecycle-e2e',
+    titleTh: 'Production ขึ้น 502 Bad Gateway สลับ 504 Timeout',
+    blurbTh: 'แยกจุดเกิดเหตุข้าม 7 สถานีตั้งแต่ DNS, TLS, Reverse Proxy จนถึง App & Database ภายใน 3 นาที',
+    topic: 'Networking & Web',
+    level: 'Junior → Mid',
+    duration: '7 min',
+  },
+  {
+    slug: 'p01-concurrency-race-conditions',
+    titleTh: 'ลูกค้ากดถอนเงินพร้อมกัน 2 จอ ยอดติดลบ Double-Spend',
+    blurbTh: 'จำลองจังหวะ Read-Check-Write แทรกคิว และตัดสินใจเลือกระหว่าง Row Lock กับ Atomic Conditional Update',
+    topic: 'OS & Concurrency',
+    level: 'Mid-Level',
+    duration: '7 min',
+  },
+];
+
+const UPCOMING_DRILLS = [
+  { titleTh: 'Cache Stampede ตอน Flash Sale เที่ยงคืน', blurbTh: 'เลือก Singleflight, Probabilistic Early Expiry หรือ Lock เพื่อกัน DB ล่ม', topic: 'Caching', phase: 'Phase 2' },
+  { titleTh: 'N+1 Query ซ่อนใน ORM Endpoint ยอดฮิต', blurbTh: 'อ่าน Query Plan และแก้จาก 201 queries เหลือ 2 queries โดยไม่กิน RAM ล้น', topic: 'SQL & Pooling', phase: 'Phase 2' },
+  { titleTh: 'Event Loop ค้างเพราะ JSON.parse ไฟล์ 40MB', blurbTh: 'แยก CPU-bound ออกจาก I/O-bound และย้ายงานหนักไป Worker Pool', topic: 'Runtime Internals', phase: 'Phase 2' },
+];
+---
+<BaseLayout title="Practice · ซ้อมแก้เหตุพังจริง">
+  <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 space-y-10">
+    <!-- Page Header -->
+    <header class="flex flex-wrap items-start justify-between gap-4 border-b pb-5" style="border-color: var(--line);">
+      <div class="space-y-1.5">
+        <h1 class="text-3xl sm:text-[34px] font-extrabold tracking-tight" style="color: var(--ink);">
+          Practice &amp; Incident Drills
+        </h1>
+        <p class="text-[15px] max-w-2xl" style="color: var(--muted);">
+          ซ้อมตัดสินใจแก้เหตุพังจริงบน Production (Branching Scenarios) และเช็ก Rubric คำตอบระดับ Mid-Level
+        </p>
+      </div>
+      <span class="dts-pill dts-pill--brand">{published.length} live scenarios ready</span>
+    </header>
+
+    <!-- Section 1: Fix the Incident (Live) -->
+    <section class="space-y-4">
+      <div class="flex items-center gap-3">
+        <span
+          class="w-7 h-7 rounded-[8px] border flex items-center justify-center shrink-0"
+          style="background: var(--tone-red-bg); border-color: var(--tone-red-border); color: var(--tone-red-ink);"
+          aria-hidden="true"
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+            <line x1="12" y1="9" x2="12" y2="13" />
+            <line x1="12" y1="17" x2="12.01" y2="17" />
+          </svg>
+        </span>
+        <div>
+          <h2 class="text-[17px] font-extrabold" style="color: var(--ink);">Fix the Incident</h2>
+          <p class="text-xs font-mono" style="color: var(--muted);">เปิดบทเรียนแล้วกด Step 5 (Scenario) เพื่อเริ่มจำลองเหตุการณ์สด</p>
+        </div>
+      </div>
+
+      <div class="grid gap-4 md:grid-cols-3">
+        {INCIDENT_DRILLS.map((drill) => (
+          <a href={`/learn/${drill.slug}`} class="dts-card-interactive p-5 flex flex-col justify-between gap-5">
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="dts-pill dts-pill--green">LIVE SCENARIO</span>
+                <span class="font-mono text-[11px]" style="color: var(--muted);">{drill.duration}</span>
+              </div>
+              <h3 class="text-[16px] font-bold leading-snug" style="color: var(--ink);">
+                {drill.titleTh}
+              </h3>
+              <p class="text-[13.5px] leading-relaxed" style="color: var(--muted);">
+                {drill.blurbTh}
+              </p>
+            </div>
+            <div class="flex items-center justify-between pt-3 border-t font-mono text-[11px]" style="border-color: var(--line); color: var(--muted);">
+              <span>{drill.topic} · {drill.level}</span>
+              <span style="color: var(--green-bright);">→</span>
+            </div>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <!-- Section 2: Interactive Cutaway Labs & Rubric Checklists -->
+    <section class="space-y-4">
+      <div class="flex items-center gap-3">
+        <span
+          class="w-7 h-7 rounded-[8px] border flex items-center justify-center shrink-0"
+          style="background: var(--tone-violet-tile); border-color: var(--tone-violet-border); color: var(--tone-violet-ink);"
+          aria-hidden="true"
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 11 12 14 22 4" />
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+          </svg>
+        </span>
+        <div>
+          <h2 class="text-[17px] font-extrabold" style="color: var(--ink);">Interview Rubric &amp; Trade-off Drills</h2>
+          <p class="text-xs font-mono" style="color: var(--muted);">เทียบคำตอบ Junior vs Solid Mid พร้อม AI-Era Pitfall Review Checklist</p>
+        </div>
+      </div>
+
+      <div class="grid gap-4 md:grid-cols-3">
+        {published.map((lesson) => {
+          if (lesson.data.publishStatus !== 'published') return null;
+          const p = pillarMap.get(lesson.data.pillarId);
+          const folder = getPillarFolderStyle(p?.data.order ?? 1);
+          return (
+            <a href={`/learn/${lesson.id}`} class="dts-card-interactive p-5 flex flex-col justify-between gap-4">
+              <div class="space-y-2">
+                <div class="flex items-center gap-2 font-mono text-[11px]" style="color: var(--muted);">
+                  <span class="w-2.5 h-2.5 rounded-[3px]" style={`background: ${folder.fill};`}></span>
+                  <span>{p?.data.titleEn}</span>
+                </div>
+                <h3 class="text-sm font-bold leading-snug" style="color: var(--ink);">{lesson.data.shortTitleTh}</h3>
+                <p class="text-xs leading-relaxed line-clamp-2" style="color: var(--muted);">{lesson.data.interviewPhrasing.th}</p>
+              </div>
+              <div class="flex items-center justify-between pt-2 border-t font-mono text-[11px]" style="border-color: var(--line); color: var(--muted);">
+                <span>Step 6 · Self-Rubric</span>
+                <span style="color: var(--green-bright);">เปิดซ้อม →</span>
+              </div>
+            </a>
+          );
+        })}
+      </div>
+    </section>
+
+    <!-- Section 3: Upcoming Drills Roadmap -->
+    <section class="space-y-4">
+      <div class="flex items-center gap-3">
+        <span
+          class="w-7 h-7 rounded-[8px] border flex items-center justify-center shrink-0"
+          style="background: var(--tone-amber-bg); border-color: var(--tone-amber-border); color: var(--tone-amber-ink);"
+          aria-hidden="true"
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10" />
+            <polyline points="12 6 12 12 16 14" />
+          </svg>
+        </span>
+        <div>
+          <h2 class="text-[17px] font-extrabold" style="color: var(--ink);">Coming Next in Phase 2</h2>
+          <p class="text-xs font-mono" style="color: var(--muted);">โจทย์จำลองเหตุการณ์จริงชุดถัดไปในแผนหลักสูตร v1 Core</p>
+        </div>
+      </div>
+
+      <div class="grid gap-4 md:grid-cols-3">
+        {UPCOMING_DRILLS.map((u) => (
+          <div class="dts-card p-5 flex flex-col justify-between gap-4 opacity-80">
+            <div class="space-y-2">
+              <span class="dts-pill dts-pill--neutral">{u.phase}</span>
+              <h3 class="text-sm font-bold leading-snug" style="color: var(--ink);">{u.titleTh}</h3>
+              <p class="text-xs leading-relaxed" style="color: var(--muted);">{u.blurbTh}</p>
+            </div>
+            <div class="font-mono text-[11px]" style="color: var(--muted-2);">{u.topic} · Planned</div>
+          </div>
+        ))}
+      </div>
+    </section>
+  </main>
+</BaseLayout>

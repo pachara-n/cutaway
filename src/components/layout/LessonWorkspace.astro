@@ -1,0 +1,226 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CourseSidebar from './CourseSidebar.astro';
+
+interface Props {
+  entry: CollectionEntry<'lessons'>;
+  pillar: CollectionEntry<'pillars'>['data'];
+  pillarLessonCount: number;
+  prereqLinks: Array<{ id: string; label: string }>;
+  relatedLinks: Array<{ id: string; label: string }>;
+}
+
+const { entry, pillar, pillarLessonCount, prereqLinks, relatedLinks } = Astro.props;
+const { Content } = await render(entry);
+const pillarNum = String(pillar.order).padStart(2, '0');
+const isPublished = entry.data.publishStatus === 'published';
+---
+<BaseLayout
+  title={entry.data.titleTh}
+  showSidebarToggle={true}
+  showCramToggle={isPublished}
+  fixedShell={true}
+>
+  <div class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[304px_minmax(0,1fr)] lg:overflow-hidden">
+    <!-- Column 1: Persistent Course Tree Sidebar (12 Colored Folders + Progress) -->
+    <CourseSidebar activeSlug={entry.id} />
+
+    <!-- Columns 2 + 3: Active Studio / Planned Preview / Cram Sheet -->
+    <main class="flex-1 min-w-0 min-h-0 flex flex-col lg:overflow-hidden">
+      {entry.data.publishStatus === 'planned' ? (
+        <div class="flex-1 min-h-0 grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_396px] gap-3.5 p-3.5 overflow-y-auto lg:overflow-hidden">
+          <!-- Center Sheet (Planned Blueprint Preview) -->
+          <section class="dts-sheet p-5 sm:p-6 flex flex-col justify-between gap-6 overflow-y-auto dts-scroll">
+            <div class="space-y-5">
+              <div class="flex flex-wrap items-start justify-between gap-3">
+                <div class="space-y-1">
+                  <div class="font-mono text-[11px]" style="color: var(--muted);">
+                    {pillarNum}. {pillar.titleEn} / Lesson {entry.data.orderInPillar} of {pillarLessonCount}
+                  </div>
+                  <h1 class="text-2xl sm:text-[28px] font-extrabold tracking-tight" style="color: var(--ink);">
+                    {entry.data.titleTh}
+                  </h1>
+                  <p class="font-mono text-xs" style="color: var(--muted);">{entry.data.titleEn}</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="dts-pill dts-pill--amber">Phase {entry.data.phase}</span>
+                  <span class="dts-pill dts-pill--neutral">Planned</span>
+                  <span class="dts-pill dts-pill--violet">
+                    {entry.data.stageEngine === 'webgl-3d' ? '3D WebGL' : 'Precision 2D'}
+                  </span>
+                </div>
+              </div>
+
+              <div class="dts-stage-surface p-6 sm:p-8 flex flex-col items-center justify-center text-center gap-4 min-h-[280px]">
+                <span class="dts-pill dts-pill--blue">COMING IN PHASE {entry.data.phase}</span>
+                <p class="text-sm sm:text-base max-w-xl leading-relaxed" style="color: var(--ink-2);">
+                  {entry.data.summaryTh}
+                </p>
+                <div class="flex flex-wrap items-center justify-center gap-2 font-mono text-[11px]">
+                  <span class="dts-pill dts-pill--neutral">
+                    Engine: {entry.data.stageEngine === 'webgl-3d' ? 'Three.js 3D Cutaway' : 'Precision 2D Lab'}
+                  </span>
+                  <span class="dts-pill dts-pill--neutral">
+                    Archetype: {entry.data.labArchetypes.join(' + ')}
+                  </span>
+                </div>
+                <div class="flex flex-wrap items-center justify-center gap-2.5 pt-2">
+                  <a href="/learn/p06-indexing-deep-dive" class="dts-btn-pop px-4 py-2 text-xs font-mono">
+                    ทดลองแล็บ 3D Indexing →
+                  </a>
+                  <a href="/learn/p04-request-lifecycle-e2e" class="dts-btn-ghost px-3.5 py-2 text-xs font-mono">
+                    URL to Pixels 3D
+                  </a>
+                  <a href="/learn/p01-concurrency-race-conditions" class="dts-btn-ghost px-3.5 py-2 text-xs font-mono">
+                    Concurrency 2D
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t font-mono text-xs" style="border-color: var(--line); color: var(--muted);">
+              <span>อยู่ในหลักสูตร v1 Core (50 บท)</span>
+              <a href={`/curriculum/${pillar.slug}`} style="color: var(--green-bright);">
+                ดูบททั้งหมดในเสา {pillarNum} →
+              </a>
+            </div>
+          </section>
+
+          <!-- Right Rail (Prerequisites & Related Graph) -->
+          <aside class="flex flex-col gap-3 min-h-0">
+            <section class="dts-card p-4 space-y-3">
+              <div class="flex items-center justify-between font-mono text-[11px]">
+                <span class="font-bold uppercase tracking-wider" style="color: var(--muted);">PREREQUISITES</span>
+                <span class="dts-pill dts-pill--neutral">{prereqLinks.length}</span>
+              </div>
+              {prereqLinks.length > 0 ? (
+                <div class="space-y-1.5">
+                  {prereqLinks.map((pre) => (
+                    <a href={`/learn/${pre.id}`} class="dts-btn-ghost w-full px-3 py-2 text-xs font-mono flex items-center justify-between">
+                      <span class="truncate">{pre.label}</span>
+                      <span aria-hidden="true">→</span>
+                    </a>
+                  ))}
+                </div>
+              ) : (
+                <p class="text-xs" style="color: var(--muted);">บทฐานราก เริ่มเรียนได้ทันทีไม่ต้องมีบทก่อนหน้า</p>
+              )}
+            </section>
+
+            {relatedLinks.length > 0 && (
+              <section class="dts-card p-4 space-y-3">
+                <div class="font-mono text-[11px] font-bold uppercase tracking-wider" style="color: var(--muted);">
+                  RELATED CONCEPTS
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                  {relatedLinks.map((rel) => (
+                    <a href={`/learn/${rel.id}`} class="dts-btn-ghost px-2.5 py-1 text-[11px] font-mono">
+                      {rel.label}
+                    </a>
+                  ))}
+                </div>
+              </section>
+            )}
+          </aside>
+        </div>
+      ) : (
+        <>
+          <!-- Full Interactive 3-Column Studio View -->
+          <div data-view="studio" class="flex-1 min-h-0 flex flex-col lg:overflow-hidden">
+            <Content />
+          </div>
+
+          <!-- 1-Page CSS-Driven Interview Cram Sheet -->
+          <article data-view="cram" class="flex-1 overflow-y-auto dts-scroll p-4 sm:p-6">
+            <div class="max-w-3xl mx-auto dts-sheet p-6 space-y-5">
+              <div class="flex flex-wrap items-start justify-between gap-4 border-b pb-4" style="border-color: var(--line);">
+                <div class="space-y-1">
+                  <span class="dts-pill dts-pill--violet">CRAM MODE · 30s INTERVIEW SHEET</span>
+                  <h1 class="text-2xl font-extrabold">{entry.data.titleTh}</h1>
+                </div>
+                <button
+                  type="button"
+                  data-cram-breakout
+                  class="dts-btn-pop px-3.5 py-1.5 text-xs font-mono cursor-pointer"
+                >
+                  กลับเข้าห้องแล็บ ↗
+                </button>
+              </div>
+
+              <section class="dts-card p-4 space-y-2">
+                <h2 class="font-mono text-xs font-bold uppercase tracking-wider" style="color: var(--green-bright);">
+                  สรุป 30 วินาทีก่อนเข้าห้องสัมภาษณ์
+                </h2>
+                <ul class="list-disc pl-5 space-y-1.5 text-sm" style="color: var(--ink-2);">
+                  {entry.data.cramSummaryBullets.map((b) => <li>{b}</li>)}
+                </ul>
+              </section>
+
+              <section class="dts-callout-violet p-4 space-y-2">
+                <h2 class="font-mono text-xs font-bold uppercase tracking-wider" style="color: var(--tone-violet-ink);">
+                  AI-Era Pitfall · {entry.data.aiEraPitfall.titleTh}
+                </h2>
+                <p class="text-sm leading-relaxed" style="color: var(--ink-2);">{entry.data.aiEraPitfall.explanationTh}</p>
+              </section>
+
+              <section class="dts-callout-green p-4 space-y-2.5">
+                <h2 class="font-mono text-xs font-bold uppercase tracking-wider" style="color: var(--green-ink);">
+                  Interview Phrasing (TH / EN)
+                </h2>
+                <p class="text-sm leading-relaxed" style="color: var(--ink);">{entry.data.interviewPhrasing.th}</p>
+                <p class="text-xs font-mono leading-relaxed" style="color: var(--muted);">{entry.data.interviewPhrasing.en}</p>
+              </section>
+            </div>
+          </article>
+        </>
+      )}
+    </main>
+  </div>
+</BaseLayout>
+
+<script define:vars={{ activeLessonSlug: entry.id }}>
+  window.__CUTAWAY_ACTIVE_SLUG = activeLessonSlug;
+</script>
+
+<script>
+  import { $cramMode, setCramMode } from '../../stores/preferences';
+  import { touchLessonVisit } from '../../stores/progress';
+
+  function bindLessonShell() {
+    const slug = (window as unknown as { __CUTAWAY_ACTIVE_SLUG?: string }).__CUTAWAY_ACTIVE_SLUG;
+    if (slug) touchLessonVisit(slug);
+
+    const cramBtn = document.querySelector<HTMLButtonElement>('[data-cram-toggle]');
+    const cramLabel = document.querySelector<HTMLElement>('[data-cram-label]');
+    const breakoutBtn = document.querySelector<HTMLButtonElement>('[data-cram-breakout]');
+
+    const syncBtn = () => {
+      if (!cramBtn) return;
+      const active = $cramMode.get();
+      cramBtn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      cramBtn.style.background = active ? 'var(--brand-bg)' : 'var(--ctrl-bg)';
+      cramBtn.style.borderColor = active ? 'var(--brand-border)' : 'var(--line-strong)';
+      cramBtn.style.color = active ? 'var(--brand-ink)' : 'var(--ink-2)';
+      if (cramLabel) cramLabel.textContent = active ? 'Cram: ON' : 'Cram Mode';
+    };
+    syncBtn();
+    const unsub = $cramMode.subscribe(syncBtn);
+
+    const onToggle = () => setCramMode(!$cramMode.get(), true);
+    const onBreakout = () => setCramMode(false, false);
+    cramBtn?.addEventListener('click', onToggle);
+    breakoutBtn?.addEventListener('click', onBreakout);
+
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        unsub();
+        cramBtn?.removeEventListener('click', onToggle);
+        breakoutBtn?.removeEventListener('click', onBreakout);
+      },
+      { once: true }
+    );
+  }
+  document.addEventListener('astro:page-load', bindLessonShell);
+</script>

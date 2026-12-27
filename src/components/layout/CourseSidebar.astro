@@ -1,0 +1,309 @@
+---
+import { getCollection } from 'astro:content';
+import { getPillarFolderStyle } from '../../data/pillarVisuals';
+
+interface Props {
+  activeSlug: string;
+}
+
+const { activeSlug } = Astro.props;
+
+const pillars = (await getCollection('pillars')).sort((a, b) => a.data.order - b.data.order);
+const lessons = await getCollection('lessons');
+
+const lessonsByPillar = new Map<string, typeof lessons>();
+for (const lesson of lessons) {
+  const arr = lessonsByPillar.get(lesson.data.pillarId) ?? [];
+  arr.push(lesson);
+  lessonsByPillar.set(lesson.data.pillarId, arr);
+}
+for (const [, arr] of lessonsByPillar) {
+  arr.sort((a, b) => a.data.orderInPillar - b.data.orderInPillar);
+}
+
+const activeLesson = lessons.find((l) => l.id === activeSlug);
+const activePillarId = activeLesson?.data.pillarId ?? pillars[0]?.id ?? '';
+---
+<!-- Mobile Drawer Backdrop -->
+<div
+  id="cutaway-sidebar-backdrop"
+  class="fixed inset-0 z-40 hidden lg:hidden"
+  style="background: rgba(5, 6, 9, 0.58); backdrop-filter: blur(2px);"
+></div>
+
+<aside
+  id="cutaway-course-sidebar"
+  class="fixed lg:static inset-y-0 left-0 z-50 lg:z-auto w-[304px] lg:w-full h-full min-h-0 overflow-hidden -translate-x-full lg:translate-x-0 transition-transform duration-200 flex flex-col justify-between p-3 gap-2.5 shrink-0"
+  style="background: var(--paper);"
+  aria-label="สารบัญหลักสูตร 12 เสาหลัก"
+>
+  <!-- Top Course Tree -->
+  <div class="flex-1 min-h-0 flex flex-col overflow-hidden">
+    <div class="flex items-center justify-between px-2 pb-3 shrink-0">
+      <div class="flex items-center gap-2 text-[13.5px] font-bold" style="color: var(--ink);">
+        <span class="w-2 h-2 rounded-full" style="background: var(--brand-solid);" aria-hidden="true"></span>
+        <span>หลักสูตร (v1 Core)</span>
+      </div>
+      <span class="font-mono text-xs" style="color: var(--muted);">
+        {lessons.length} บท
+      </span>
+    </div>
+
+    <nav class="flex-1 min-h-0 overflow-y-auto dts-scroll pr-1 space-y-1">
+      {pillars.map((pillar) => {
+        const num = String(pillar.data.order).padStart(2, '0');
+        const accent = getPillarFolderStyle(pillar.data.order);
+        const pLessons = lessonsByPillar.get(pillar.id) ?? [];
+        const isOpen = pillar.id === activePillarId;
+        const slugs = pLessons.map((l) => l.id).join(',');
+
+        return (
+          <div data-pillar-group={pillar.id} data-slugs={slugs} data-open={isOpen ? 'true' : 'false'}>
+            <button
+              type="button"
+              data-pillar-toggle={pillar.id}
+              aria-expanded={isOpen ? 'true' : 'false'}
+              class="w-full flex items-center justify-between gap-2 px-2 py-2 rounded-[9px] text-left cursor-pointer transition-colors hover:bg-[var(--ctrl-bg)]"
+            >
+              <span class="flex items-center gap-2.5 min-w-0">
+                <svg
+                  data-chevron
+                  width="12"
+                  height="12"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  class={`shrink-0 transition-transform duration-150 ${isOpen ? 'rotate-90' : ''}`}
+                  style="color: var(--muted);"
+                  aria-hidden="true"
+                >
+                  <path d="M6 3.5L10.5 8L6 12.5" />
+                </svg>
+
+                <!-- Original Cutaway Numbered Hardware Pillar Chip -->
+                <span
+                  class="font-mono text-[11px] font-bold px-1.5 py-0.5 rounded-[5px] border shrink-0 inline-flex items-center gap-1"
+                  style={`background: var(--card); border-color: ${isOpen ? accent.fill : 'var(--line-strong)'}; color: var(--ink);`}
+                >
+                  <span class="w-1.5 h-1.5 rounded-full" style={`background: ${accent.fill};`} aria-hidden="true"></span>
+                  <span>{num}</span>
+                </span>
+
+                <span
+                  class="text-[13.5px] font-semibold truncate"
+                  style={`color: ${isOpen ? 'var(--ink)' : 'var(--ink-2)'};`}
+                >
+                  {pillar.data.titleEn.split('&')[0]?.trim()}
+                </span>
+              </span>
+
+              <span data-pillar-ratio class="font-mono text-xs shrink-0" style="color: var(--muted);">
+                0/{pLessons.length}
+              </span>
+            </button>
+
+            <div
+              data-pillar-panel
+              class={`${isOpen ? 'block' : 'hidden'} mt-1 mb-2 dts-tree-list space-y-1`}
+            >
+              {pLessons.map((lesson) => {
+                const isActive = lesson.id === activeSlug;
+                const isPublished = lesson.data.publishStatus === 'published';
+                return (
+                  <a
+                    href={`/learn/${lesson.id}`}
+                    data-sidebar-lesson={lesson.id}
+                    aria-current={isActive ? 'page' : undefined}
+                    class="flex items-center justify-between gap-2 px-3 py-2 rounded-[9px] text-[13px] transition-colors"
+                    style={
+                      isActive
+                        ? 'background: var(--brand-bg); border: 1px solid var(--brand-border); color: var(--brand-ink); font-weight: 700;'
+                        : 'border: 1px solid transparent; color: var(--muted);'
+                    }
+                  >
+                    <span class="flex items-center gap-2 min-w-0">
+                      <span
+                        class="w-1.5 h-1.5 rounded-full shrink-0"
+                        style={`background: ${isActive ? 'var(--brand-solid)' : isPublished ? 'var(--green-bright)' : 'var(--line-strong)'};`}
+                        aria-hidden="true"
+                      />
+                      <span class="truncate">{lesson.data.shortTitleTh}</span>
+                    </span>
+                    {!isPublished && !isActive && (
+                      <span class="font-mono text-[10px] opacity-60 shrink-0">soon</span>
+                    )}
+                  </a>
+                );
+              })}
+            </div>
+          </div>
+        );
+      })}
+    </nav>
+  </div>
+
+  <!-- Bottom Collapsible PROGRESS 0 / 50 Card -->
+  <section class="dts-card overflow-hidden shrink-0">
+    <button
+      type="button"
+      data-progress-toggle
+      aria-expanded="false"
+      class="w-full px-3.5 py-3 flex items-center justify-between gap-2 text-xs font-bold cursor-pointer hover:bg-[var(--ctrl-bg)] transition-colors"
+      style="color: var(--ink);"
+    >
+      <span class="font-mono tracking-wider uppercase">PROGRESS</span>
+      <span class="flex items-center gap-2">
+        <span data-total-progress class="font-mono text-[13px]" style="color: var(--ink);">0 / {lessons.length}</span>
+        <svg data-progress-chevron width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="transition-transform duration-150" style="color: var(--muted);" aria-hidden="true">
+          <path d="M6 3.5L10.5 8L6 12.5" />
+        </svg>
+      </span>
+    </button>
+
+    <div data-progress-drawer class="hidden border-t px-3.5 py-3 space-y-2.5" style="border-color: var(--line);">
+      <div class="w-full h-2 rounded-full overflow-hidden" style="background: var(--paper);">
+        <div data-progress-bar class="h-full rounded-full transition-all" style="width: 0%; background: var(--green-solid);"></div>
+      </div>
+      <div class="max-h-44 overflow-y-auto dts-scroll space-y-1.5 pr-1">
+        {pillars.map((pillar) => {
+          const pLessons = lessonsByPillar.get(pillar.id) ?? [];
+          const slugs = pLessons.map((l) => l.id).join(',');
+          return (
+            <div
+              data-progress-pillar={pillar.id}
+              data-slugs={slugs}
+              class="flex items-center justify-between gap-2 text-xs"
+              style="color: var(--muted);"
+            >
+              <span class="flex items-center gap-2 truncate">
+                <span data-check-box class="w-3.5 h-3.5 rounded-[4px] border inline-flex items-center justify-center shrink-0 font-mono text-[10px]" style="border-color: var(--line-strong);"></span>
+                <span class="truncate">{pillar.data.titleEn.split('&')[0]?.trim()}</span>
+              </span>
+              <span data-progress-pillar-count class="font-mono text-[11px] shrink-0">0/{pLessons.length}</span>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+</aside>
+
+<script>
+  import { $progress } from '../../stores/progress';
+
+  function bindCourseSidebar() {
+    const sidebar = document.getElementById('cutaway-course-sidebar');
+    const backdrop = document.getElementById('cutaway-sidebar-backdrop');
+    if (!sidebar) return;
+
+    const groups = Array.from(sidebar.querySelectorAll<HTMLElement>('[data-pillar-group]'));
+    const toggles = Array.from(sidebar.querySelectorAll<HTMLButtonElement>('[data-pillar-toggle]'));
+    const progressBtn = sidebar.querySelector<HTMLButtonElement>('[data-progress-toggle]');
+    const progressDrawer = sidebar.querySelector<HTMLElement>('[data-progress-drawer]');
+    const progressChevron = sidebar.querySelector<SVGElement>('[data-progress-chevron]');
+    const totalProgressEl = sidebar.querySelector<HTMLElement>('[data-total-progress]');
+    const progressBar = sidebar.querySelector<HTMLElement>('[data-progress-bar]');
+    const progressRows = Array.from(sidebar.querySelectorAll<HTMLElement>('[data-progress-pillar]'));
+    const lessonLinks = Array.from(sidebar.querySelectorAll<HTMLElement>('[data-sidebar-lesson]'));
+
+    const cleanups: Array<() => void> = [];
+
+    for (const btn of toggles) {
+      const handler = () => {
+        const targetId = btn.dataset.pillarToggle;
+        for (const group of groups) {
+          const isTarget = group.dataset.pillarGroup === targetId;
+          const currentlyOpen = group.dataset.open === 'true';
+          const nextOpen = isTarget ? !currentlyOpen : false;
+          group.dataset.open = nextOpen ? 'true' : 'false';
+          const panel = group.querySelector<HTMLElement>('[data-pillar-panel]');
+          const chev = group.querySelector<SVGElement>('[data-chevron]');
+          const gBtn = group.querySelector<HTMLButtonElement>('[data-pillar-toggle]');
+          panel?.classList.toggle('hidden', !nextOpen);
+          panel?.classList.toggle('block', nextOpen);
+          chev?.classList.toggle('rotate-90', nextOpen);
+          gBtn?.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
+        }
+      };
+      btn.addEventListener('click', handler);
+      cleanups.push(() => btn.removeEventListener('click', handler));
+    }
+
+    const onProgressToggle = () => {
+      const open = progressDrawer?.classList.contains('hidden') ?? false;
+      progressDrawer?.classList.toggle('hidden', !open);
+      progressChevron?.classList.toggle('-rotate-90', open);
+      progressBtn?.setAttribute('aria-expanded', open ? 'true' : 'false');
+    };
+    progressBtn?.addEventListener('click', onProgressToggle);
+    cleanups.push(() => progressBtn?.removeEventListener('click', onProgressToggle));
+
+    const setMobileOpen = (open: boolean) => {
+      sidebar.classList.toggle('-translate-x-full', !open);
+      sidebar.classList.toggle('translate-x-0', open);
+      backdrop?.classList.toggle('hidden', !open);
+    };
+    const onGlobalToggle = () => {
+      const isClosed = sidebar.classList.contains('-translate-x-full');
+      setMobileOpen(isClosed);
+    };
+    const onBackdrop = () => setMobileOpen(false);
+    window.addEventListener('cutaway:toggle-sidebar', onGlobalToggle);
+    backdrop?.addEventListener('click', onBackdrop);
+    cleanups.push(() => {
+      window.removeEventListener('cutaway:toggle-sidebar', onGlobalToggle);
+      backdrop?.removeEventListener('click', onBackdrop);
+    });
+
+    const syncProgress = () => {
+      const store = $progress.get().lessons;
+      const totalLessons = lessonLinks.length;
+      let totalMastered = 0;
+
+      for (const group of groups) {
+        const slugs = (group.dataset.slugs ?? '').split(',').filter(Boolean);
+        const done = slugs.filter((s) => store[s]?.status === 'mastered').length;
+        const ratio = group.querySelector<HTMLElement>('[data-pillar-ratio]');
+        if (ratio) ratio.textContent = `${done}/${slugs.length}`;
+      }
+
+      for (const row of progressRows) {
+        const slugs = (row.dataset.slugs ?? '').split(',').filter(Boolean);
+        const done = slugs.filter((s) => store[s]?.status === 'mastered').length;
+        totalMastered += done;
+        const count = row.querySelector<HTMLElement>('[data-progress-pillar-count]');
+        const box = row.querySelector<HTMLElement>('[data-check-box]');
+        if (count) count.textContent = `${done}/${slugs.length}`;
+        if (box) {
+          const allDone = slugs.length > 0 && done === slugs.length;
+          box.textContent = allDone ? '✓' : '';
+          box.style.background = allDone ? 'var(--green-bg)' : 'transparent';
+          box.style.borderColor = allDone ? 'var(--green-border)' : 'var(--line-strong)';
+          box.style.color = allDone ? 'var(--green-bright)' : 'inherit';
+        }
+      }
+
+      if (totalProgressEl) totalProgressEl.textContent = `${totalMastered} / ${totalLessons}`;
+      if (progressBar) {
+        const pct = totalLessons > 0 ? Math.round((totalMastered / totalLessons) * 100) : 0;
+        progressBar.style.width = `${pct}%`;
+      }
+    };
+
+    syncProgress();
+    const unsub = $progress.subscribe(syncProgress);
+
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        unsub();
+        cleanups.forEach((fn) => fn());
+      },
+      { once: true }
+    );
+  }
+  document.addEventListener('astro:page-load', bindCourseSidebar);
+</script>
