@@ -1,20 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { BaseStudioProps } from '@/lib/studioTypes';
-import { $progress, setLessonStatus, type MasteryStatus } from '@/stores/progress';
 import { LabFrame } from '@/components/lab-kit/LabFrame';
 import { BranchingSimulator } from '@/components/lab-kit/BranchingSimulator';
 import { MasteryReviewSection } from '@/components/lab-kit/MasteryReviewSection';
+import { StudioMasteryStep } from '@/components/lab-kit/StudioMasteryStep';
 import { CodeSnippet } from '@/components/lab-kit/CodeSnippet';
 import { DioramaCanvas } from '@/components/diorama/DioramaCanvas';
 import type { DioramaSceneSpec } from '@/components/diorama/types';
 import { simulateDoubleSpend } from './logic';
-
-const STATUS_OPTIONS: Array<{ id: MasteryStatus; label: string }> = [
-  { id: 'not_started', label: 'ยังไม่เริ่ม' },
-  { id: 'learning', label: 'กำลังเรียน' },
-  { id: 'practiced', label: 'ซ้อมแล้ว' },
-  { id: 'mastered', label: 'คล่องแล้ว' },
-];
 
 const STEP_SHORT_LABELS = ['รอดเพราะโชค', 'แทรกคิว', 'ชนพร้อมกัน', 'ล็อก Atomic', 'ซ้อมแก้จริง', 'Rubric', 'สรุป'];
 
@@ -35,13 +28,6 @@ export default function RaceConditionStudio({
   const [showCode, setShowCode] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
   const [replayNonce, setReplayNonce] = useState(0);
-  const [masteryStatus, setMasteryStatus] = useState<MasteryStatus>('not_started');
-
-  useEffect(() => {
-    const sync = () => setMasteryStatus($progress.get().lessons[slug]?.status ?? 'not_started');
-    sync();
-    return $progress.subscribe(sync);
-  }, [slug]);
 
   const sim = useMemo(
     () =>
@@ -259,6 +245,7 @@ export default function RaceConditionStudio({
         { label: 'ชนกัน / Double-Spend', color: '#fb7185' },
       ]}
       narratorCaption={narratorCaption}
+      nextLesson={nextLesson}
       stage={<DioramaCanvas scene={scene} isPaused={isPaused} replayNonce={replayNonce} />}
       stageControls={
         <div className="space-y-2">
@@ -349,30 +336,13 @@ if (bal >= 800) await db.setBalance(1, bal - 800); // 2-3. CHECK + WRITE`
             phrasing={phrasing}
           />
         ) : stepIdx === 6 ? (
-          <section className="space-y-3.5">
-            <h3 className="text-[14.5px] font-bold" style={{ color: 'var(--ink)' }}>
-              บันทึกความมั่นใจของบทนี้
-            </h3>
-            <div className="dts-segmented grid grid-cols-4 gap-1" role="group" aria-label="สถานะความคล่อง">
-              {STATUS_OPTIONS.map((opt) => (
-                <button
-                  key={opt.id}
-                  type="button"
-                  onClick={() => setLessonStatus(slug, opt.id)}
-                  aria-pressed={masteryStatus === opt.id}
-                  className="dts-segmented-btn py-2 px-1.5 text-[12px] cursor-pointer"
-                >
-                  {opt.label}
-                </button>
-              ))}
-            </div>
-            {nextLesson && (
-              <a href={`/learn/${nextLesson.slug}`} className="dts-btn-pop w-full h-11 px-4 text-[14px] flex items-center justify-between">
-                <span>บทถัดไป: {nextLesson.labelTh}</span>
-                <span aria-hidden="true">→</span>
-              </a>
-            )}
-          </section>
+          <StudioMasteryStep
+            slug={slug}
+            rubrics={rubrics}
+            onJumpToScenario={() => setStepIdx(4)}
+            onJumpToRubric={() => setStepIdx(5)}
+            nextLesson={nextLesson}
+          />
         ) : undefined
       }
     />

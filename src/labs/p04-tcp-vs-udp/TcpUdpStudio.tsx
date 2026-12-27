@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+﻿import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { BaseStudioProps } from '@/lib/studioTypes';
 import { LabFrame } from '@/components/lab-kit/LabFrame';
 import { BranchingSimulator } from '@/components/lab-kit/BranchingSimulator';
@@ -9,13 +9,13 @@ import type { DioramaSceneSpec } from '@/components/diorama/types';
 import { simulateTransport, type TransportMode } from './logic';
 
 const MODES: Array<{ id: TransportMode; label: string }> = [
-  { id: 'tcp_healthy', label: 'TCP (ชัวร์ 100%)' },
-  { id: 'tcp_packet_loss', label: 'TCP แพ็กเก็ตหาย (ติดคิว)' },
-  { id: 'udp_realtime', label: 'UDP (ไว 0-RTT)' },
-  { id: 'udp_quic', label: 'QUIC / HTTP3 (บน UDP)' },
+  { id: 'tcp_healthy', label: 'TCP (à¸Šà¸±à¸§à¸£à¹Œ 100%)' },
+  { id: 'tcp_packet_loss', label: 'TCP à¹à¸žà¹‡à¸à¹€à¸à¹‡à¸•à¸«à¸²à¸¢ (à¸•à¸´à¸”à¸„à¸´à¸§)' },
+  { id: 'udp_realtime', label: 'UDP (à¹„à¸§ 0-RTT)' },
+  { id: 'udp_quic', label: 'QUIC / HTTP3 (à¸šà¸™ UDP)' },
 ];
 
-const STEP_SHORT_LABELS = ['TCP 3-Way', 'แพ็กเก็ตหาย', 'UDP สดไว', 'QUIC HTTP/3', 'ซ้อมแก้จริง', 'Rubric', 'สรุป'];
+const STEP_SHORT_LABELS = ['TCP 3-Way', 'à¹à¸žà¹‡à¸à¹€à¸à¹‡à¸•à¸«à¸²à¸¢', 'UDP à¸ªà¸”à¹„à¸§', 'QUIC HTTP/3', 'à¸‹à¹‰à¸­à¸¡à¹à¸à¹‰à¸ˆà¸£à¸´à¸‡', 'Rubric', 'à¸ªà¸£à¸¸à¸›'];
 
 export default function TcpUdpStudio({
   slug,
@@ -54,7 +54,7 @@ export default function TcpUdpStudio({
     const isQuic = mode === 'udp_quic';
     return {
       viewBox: [38, 30, 730, 390],
-      ariaLabel: 'แผนภาพ 2.5 มิติเปรียบเทียบ TCP Handshake, Head-of-Line Blocking, UDP และ QUIC',
+      ariaLabel: 'à¹à¸œà¸™à¸ à¸²à¸ž 2.5 à¸¡à¸´à¸•à¸´à¹€à¸›à¸£à¸µà¸¢à¸šà¹€à¸—à¸µà¸¢à¸š TCP Handshake, Head-of-Line Blocking, UDP à¹à¸¥à¸° QUIC',
       nodes: [
         {
           id: 'sender',
@@ -62,8 +62,8 @@ export default function TcpUdpStudio({
           y: 230,
           kind: 'laptop',
           color: 'teal',
-          label: 'เครื่องส่ง (Client)',
-          badge: sim.handshakeRtts === 0 ? 'ยิงทันที 0-RTT' : `ทักทาย ${sim.handshakeRtts} RTT`,
+          label: 'à¹€à¸„à¸£à¸·à¹ˆà¸­à¸‡à¸ªà¹ˆà¸‡ (Client)',
+          badge: sim.handshakeRtts === 0 ? 'à¸¢à¸´à¸‡à¸—à¸±à¸™à¸—à¸µ 0-RTT' : `à¸—à¸±à¸à¸—à¸²à¸¢ ${sim.handshakeRtts} RTT`,
           badgeTone: isUdp ? 'amber' : 'teal',
           visible: true,
         },
@@ -73,11 +73,11 @@ export default function TcpUdpStudio({
           y: 230,
           kind: 'queue',
           color: isLoss ? 'rose' : isQuic ? 'emerald' : isUdp ? 'amber' : 'blue',
-          label: isLoss ? 'คิวติดค้าง (HOL Blocking!)' : isQuic ? 'QUIC แยกหลายสายอิสระ' : isUdp ? 'ส่งสด ไม่เช็กซ้ำ' : 'ท่อ TCP เรียงลำดับ',
-          sublabel: isLoss ? '#2 หาย → #3 #4 รอค้างหมด' : isQuic ? 'สายอื่นวิ่งต่อได้ทันที' : undefined,
+          label: isLoss ? 'à¸„à¸´à¸§à¸•à¸´à¸”à¸„à¹‰à¸²à¸‡ (HOL Blocking!)' : isQuic ? 'QUIC à¹à¸¢à¸à¸«à¸¥à¸²à¸¢à¸ªà¸²à¸¢à¸­à¸´à¸ªà¸£à¸°' : isUdp ? 'à¸ªà¹ˆà¸‡à¸ªà¸” à¹„à¸¡à¹ˆà¹€à¸Šà¹‡à¸à¸‹à¹‰à¸³' : 'à¸—à¹ˆà¸­ TCP à¹€à¸£à¸µà¸¢à¸‡à¸¥à¸³à¸”à¸±à¸š',
+          sublabel: isLoss ? '#2 à¸«à¸²à¸¢ â†’ #3 #4 à¸£à¸­à¸„à¹‰à¸²à¸‡à¸«à¸¡à¸”' : isQuic ? 'à¸ªà¸²à¸¢à¸­à¸·à¹ˆà¸™à¸§à¸´à¹ˆà¸‡à¸•à¹ˆà¸­à¹„à¸”à¹‰à¸—à¸±à¸™à¸—à¸µ' : undefined,
           badge: `${sim.effectiveLatencyMs} ms`,
           badgeTone: isLoss ? 'fault' : 'teal',
-          metaSlots: isLoss ? ['#1', 'หาย!', 'รอ#3', 'รอ#4'] : isUdp ? ['#1', 'ข้าม', '#3', '#4'] : ['#1', '#2', '#3', '#4'],
+          metaSlots: isLoss ? ['#1', 'à¸«à¸²à¸¢!', 'à¸£à¸­#3', 'à¸£à¸­#4'] : isUdp ? ['#1', 'à¸‚à¹‰à¸²à¸¡', '#3', '#4'] : ['#1', '#2', '#3', '#4'],
           visible: true,
           fault: isLoss,
         },
@@ -87,8 +87,8 @@ export default function TcpUdpStudio({
           y: 230,
           kind: 'server',
           color: isLoss ? 'rose' : 'blue',
-          label: 'เครื่องรับ (Server)',
-          sublabel: sim.deliveryGuaranteed ? 'รับครบ 100%' : 'เน้นสดทันเวลา',
+          label: 'à¹€à¸„à¸£à¸·à¹ˆà¸­à¸‡à¸£à¸±à¸š (Server)',
+          sublabel: sim.deliveryGuaranteed ? 'à¸£à¸±à¸šà¸„à¸£à¸š 100%' : 'à¹€à¸™à¹‰à¸™à¸ªà¸”à¸—à¸±à¸™à¹€à¸§à¸¥à¸²',
           visible: true,
           fault: isLoss,
         },
@@ -111,7 +111,7 @@ export default function TcpUdpStudio({
           visible: true,
           color: isLoss ? 'rose' : isQuic ? 'emerald' : 'blue',
           dashed: isLoss || isUdp,
-          label: isLoss ? 'ขอส่ง #2 ซ้ำ!' : isQuic ? 'หลาย Stream' : 'ACK ยืนยัน',
+          label: isLoss ? 'à¸‚à¸­à¸ªà¹ˆà¸‡ #2 à¸‹à¹‰à¸³!' : isQuic ? 'à¸«à¸¥à¸²à¸¢ Stream' : 'ACK à¸¢à¸·à¸™à¸¢à¸±à¸™',
           labelTone: isLoss ? 'fault' : 'neutral',
           fault: isLoss,
           packet: { mode: isUdp ? 'forward' : 'bounce', outboundColor: '#38bdf8', returnColor: '#2dd4bf' },
@@ -123,11 +123,11 @@ export default function TcpUdpStudio({
   return (
     <LabFrame
       meta={{
-        breadcrumb: '04. เน็ตเวิร์กและเว็บ / บทที่ 2 จาก 5',
-        titleTh: 'TCP 3-Way Handshake, Retransmission กับ UDP: ชัวร์ vs ไว',
-        subtitleTh: 'เปรียบเทียบการส่งข้อมูลแบบรับประกันครบของ TCP กับความไวของ UDP และเหตุผลที่ HTTP/3 สร้าง QUIC บน UDP',
-        durationLabel: '10 นาที',
-        engineLabel: 'Beginner → Mid',
+        breadcrumb: '04. à¹€à¸™à¹‡à¸•à¹€à¸§à¸´à¸£à¹Œà¸à¹à¸¥à¸°à¹€à¸§à¹‡à¸š / à¸šà¸—à¸—à¸µà¹ˆ 2 à¸ˆà¸²à¸ 5',
+        titleTh: 'TCP 3-Way Handshake, Retransmission à¸à¸±à¸š UDP: à¸Šà¸±à¸§à¸£à¹Œ vs à¹„à¸§',
+        subtitleTh: 'à¹€à¸›à¸£à¸µà¸¢à¸šà¹€à¸—à¸µà¸¢à¸šà¸à¸²à¸£à¸ªà¹ˆà¸‡à¸‚à¹‰à¸­à¸¡à¸¹à¸¥à¹à¸šà¸šà¸£à¸±à¸šà¸›à¸£à¸°à¸à¸±à¸™à¸„à¸£à¸šà¸‚à¸­à¸‡ TCP à¸à¸±à¸šà¸„à¸§à¸²à¸¡à¹„à¸§à¸‚à¸­à¸‡ UDP à¹à¸¥à¸°à¹€à¸«à¸•à¸¸à¸œà¸¥à¸—à¸µà¹ˆ HTTP/3 à¸ªà¸£à¹‰à¸²à¸‡ QUIC à¸šà¸™ UDP',
+        durationLabel: '10 à¸™à¸²à¸—à¸µ',
+        engineLabel: 'Beginner â†’ Mid',
       }}
       steps={steps}
       stepShortLabels={STEP_SHORT_LABELS}
@@ -137,17 +137,18 @@ export default function TcpUdpStudio({
       isPaused={isPaused}
       onTogglePause={() => setIsPaused((p) => !p)}
       hud={[
-        { label: 'ทักทายก่อนส่ง', value: `${sim.handshakeRtts} RTT`, tone: 'flow' },
-        { label: 'เวลาจริง', value: `${sim.effectiveLatencyMs} ms`, tone: sim.holBlocked ? 'fault' : 'hit' },
-        { label: 'การันตีครบ', value: sim.deliveryGuaranteed ? 'ครบ 100%' : 'ปล่อยข้ามได้', tone: 'warn' },
-        { label: 'ค้างคิว (HOL)', value: sim.holBlocked ? 'ติดค้าง!' : 'ไม่ติดคิว', tone: sim.holBlocked ? 'fault' : 'hit' },
+        { label: 'à¸—à¸±à¸à¸—à¸²à¸¢à¸à¹ˆà¸­à¸™à¸ªà¹ˆà¸‡', value: `${sim.handshakeRtts} RTT`, tone: 'flow' },
+        { label: 'à¹€à¸§à¸¥à¸²à¸ˆà¸£à¸´à¸‡', value: `${sim.effectiveLatencyMs} ms`, tone: sim.holBlocked ? 'fault' : 'hit' },
+        { label: 'à¸à¸²à¸£à¸±à¸™à¸•à¸µà¸„à¸£à¸š', value: sim.deliveryGuaranteed ? 'à¸„à¸£à¸š 100%' : 'à¸›à¸¥à¹ˆà¸­à¸¢à¸‚à¹‰à¸²à¸¡à¹„à¸”à¹‰', tone: 'warn' },
+        { label: 'à¸„à¹‰à¸²à¸‡à¸„à¸´à¸§ (HOL)', value: sim.holBlocked ? 'à¸•à¸´à¸”à¸„à¹‰à¸²à¸‡!' : 'à¹„à¸¡à¹ˆà¸•à¸´à¸”à¸„à¸´à¸§', tone: sim.holBlocked ? 'fault' : 'hit' },
       ]}
       legend={[
-        { label: 'TCP (ชัวร์)', color: '#38bdf8' },
-        { label: 'UDP (ไว)', color: '#fbbf24' },
-        { label: 'ติดคิว HOL Blocking', color: '#fb7185' },
+        { label: 'TCP (à¸Šà¸±à¸§à¸£à¹Œ)', color: '#38bdf8' },
+        { label: 'UDP (à¹„à¸§)', color: '#fbbf24' },
+        { label: 'à¸•à¸´à¸”à¸„à¸´à¸§ HOL Blocking', color: '#fb7185' },
       ]}
       narratorCaption={sim.captionTh}
+      nextLesson={nextLesson}
       stage={<DioramaCanvas scene={scene} isPaused={isPaused} replayNonce={replayNonce} />}
       stageControls={
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -190,7 +191,13 @@ export default function TcpUdpStudio({
             phrasing={phrasing}
           />
         ) : stepIdx === 6 ? (
-          <StudioMasteryStep slug={slug} nextLesson={nextLesson} />
+          <StudioMasteryStep
+            slug={slug}
+            rubrics={rubrics}
+            onJumpToScenario={() => setStepIdx(4)}
+            onJumpToRubric={() => setStepIdx(5)}
+            nextLesson={nextLesson}
+          />
         ) : undefined
       }
     />

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+﻿import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { BaseStudioProps } from '@/lib/studioTypes';
 import { LabFrame } from '@/components/lab-kit/LabFrame';
 import { BranchingSimulator } from '@/components/lab-kit/BranchingSimulator';
@@ -9,13 +9,13 @@ import type { DioramaSceneSpec } from '@/components/diorama/types';
 import { simulateBigO, type ComplexityAlgo } from './logic';
 
 const ALGOS: Array<{ id: ComplexityAlgo; label: string }> = [
-  { id: 'o1', label: 'O(1) ตรงช่อง' },
-  { id: 'ologn', label: 'O(log n) ตัดครึ่ง' },
+  { id: 'o1', label: 'O(1) à¸•à¸£à¸‡à¸Šà¹ˆà¸­à¸‡' },
+  { id: 'ologn', label: 'O(log n) à¸•à¸±à¸”à¸„à¸£à¸¶à¹ˆà¸‡' },
   { id: 'on', label: 'O(n) Hash Set' },
-  { id: 'on2', label: 'O(n²) ลูปซ้อน' },
+  { id: 'on2', label: 'O(nÂ²) à¸¥à¸¹à¸›à¸‹à¹‰à¸­à¸™' },
 ];
 
-const STEP_SHORT_LABELS = ['ลูปซ้อนพัง', 'O(1) & log n', 'แลก RAM เป็นเวลา', 'ลองเร่ง N', 'ซ้อมแก้จริง', 'Rubric', 'สรุป'];
+const STEP_SHORT_LABELS = ['à¸¥à¸¹à¸›à¸‹à¹‰à¸­à¸™à¸žà¸±à¸‡', 'O(1) & log n', 'à¹à¸¥à¸ RAM à¹€à¸›à¹‡à¸™à¹€à¸§à¸¥à¸²', 'à¸¥à¸­à¸‡à¹€à¸£à¹ˆà¸‡ N', 'à¸‹à¹‰à¸­à¸¡à¹à¸à¹‰à¸ˆà¸£à¸´à¸‡', 'Rubric', 'à¸ªà¸£à¸¸à¸›'];
 
 export default function BigOStudio({
   slug,
@@ -63,7 +63,7 @@ export default function BigOStudio({
     const isQuad = algo === 'on2';
     return {
       viewBox: [38, 30, 730, 390],
-      ariaLabel: 'แผนภาพ 2.5 มิติแสดงอัตราการเติบโตของงานตามจำนวนข้อมูล N ของแต่ละ Big-O',
+      ariaLabel: 'à¹à¸œà¸™à¸ à¸²à¸ž 2.5 à¸¡à¸´à¸•à¸´à¹à¸ªà¸”à¸‡à¸­à¸±à¸•à¸£à¸²à¸à¸²à¸£à¹€à¸•à¸´à¸šà¹‚à¸•à¸‚à¸­à¸‡à¸‡à¸²à¸™à¸•à¸²à¸¡à¸ˆà¸³à¸™à¸§à¸™à¸‚à¹‰à¸­à¸¡à¸¹à¸¥ N à¸‚à¸­à¸‡à¹à¸•à¹ˆà¸¥à¸° Big-O',
       nodes: [
         {
           id: 'input-n',
@@ -71,7 +71,7 @@ export default function BigOStudio({
           y: 230,
           kind: 'bucket',
           color: 'blue',
-          label: `ข้อมูลเข้า (N = ${n.toLocaleString()})`,
+          label: `à¸‚à¹‰à¸­à¸¡à¸¹à¸¥à¹€à¸‚à¹‰à¸² (N = ${n.toLocaleString()})`,
           metaSlots: ['1', '2', '...', `${Math.round(n / 1000)}k`],
           visible: true,
         },
@@ -81,9 +81,9 @@ export default function BigOStudio({
           y: 230,
           kind: 'cpu',
           color: sim.overBudget ? 'rose' : 'teal',
-          label: algo === 'o1' ? 'O(1) หยิบตรงช่อง' : algo === 'ologn' ? 'O(log n) ตัดครึ่ง' : algo === 'on' ? 'O(n) เดินรอบเดียว' : 'O(n²) ลูปซ้อนลูป!',
-          sublabel: `${sim.operations.toLocaleString()} รอบทำงาน`,
-          badge: sim.overBudget ? `${sim.estimatedMs.toLocaleString()} ms (ค้าง!)` : `${sim.estimatedMs} ms`,
+          label: algo === 'o1' ? 'O(1) à¸«à¸¢à¸´à¸šà¸•à¸£à¸‡à¸Šà¹ˆà¸­à¸‡' : algo === 'ologn' ? 'O(log n) à¸•à¸±à¸”à¸„à¸£à¸¶à¹ˆà¸‡' : algo === 'on' ? 'O(n) à¹€à¸”à¸´à¸™à¸£à¸­à¸šà¹€à¸”à¸µà¸¢à¸§' : 'O(nÂ²) à¸¥à¸¹à¸›à¸‹à¹‰à¸­à¸™à¸¥à¸¹à¸›!',
+          sublabel: `${sim.operations.toLocaleString()} à¸£à¸­à¸šà¸—à¸³à¸‡à¸²à¸™`,
+          badge: sim.overBudget ? `${sim.estimatedMs.toLocaleString()} ms (à¸„à¹‰à¸²à¸‡!)` : `${sim.estimatedMs} ms`,
           badgeTone: sim.overBudget ? 'fault' : 'teal',
           metaSlots: [algo.toUpperCase()],
           visible: true,
@@ -95,9 +95,9 @@ export default function BigOStudio({
           y: 165,
           kind: 'heap',
           color: 'violet',
-          label: 'Hash Set ใน RAM',
-          sublabel: 'แลกพื้นที่ O(n) เพื่อความเร็ว',
-          badge: 'ค้นเจอใน O(1)',
+          label: 'Hash Set à¹ƒà¸™ RAM',
+          sublabel: 'à¹à¸¥à¸à¸žà¸·à¹‰à¸™à¸—à¸µà¹ˆ O(n) à¹€à¸žà¸·à¹ˆà¸­à¸„à¸§à¸²à¸¡à¹€à¸£à¹‡à¸§',
+          badge: 'à¸„à¹‰à¸™à¹€à¸ˆà¸­à¹ƒà¸™ O(1)',
           badgeTone: 'violet',
           metaSlots: ['Set', 'O(n)'],
           visible: useSet,
@@ -109,8 +109,8 @@ export default function BigOStudio({
           y: useSet ? 315 : 230,
           kind: 'laptop',
           color: sim.overBudget ? 'rose' : 'emerald',
-          label: 'หน้าเว็บลูกค้า',
-          sublabel: sim.overBudget ? 'ค้างจน Timeout!' : 'ตอบทันในพริบตา',
+          label: 'à¸«à¸™à¹‰à¸²à¹€à¸§à¹‡à¸šà¸¥à¸¹à¸à¸„à¹‰à¸²',
+          sublabel: sim.overBudget ? 'à¸„à¹‰à¸²à¸‡à¸ˆà¸™ Timeout!' : 'à¸•à¸­à¸šà¸—à¸±à¸™à¹ƒà¸™à¸žà¸£à¸´à¸šà¸•à¸²',
           visible: true,
           fault: sim.overBudget,
           scale: 0.9,
@@ -134,7 +134,7 @@ export default function BigOStudio({
           to: { x: 590, y: 172 },
           visible: useSet,
           color: 'violet',
-          label: 'เช็กซ้ำใน Set',
+          label: 'à¹€à¸Šà¹‡à¸à¸‹à¹‰à¸³à¹ƒà¸™ Set',
           labelTone: 'violet',
           packet: { mode: 'bounce', outboundColor: '#fbbf24', returnColor: '#a78bfa' },
         },
@@ -156,10 +156,10 @@ export default function BigOStudio({
   return (
     <LabFrame
       meta={{
-        breadcrumb: '02. โครงสร้างข้อมูลใช้งานจริง / บทที่ 1 จาก 4',
-        titleTh: 'Big-O แบบเห็นภาพ: ทำไม O(n²) ถึงพังเวลาข้อมูลโต',
-        subtitleTh: 'ดูจำนวนรอบการทำงานที่พุ่งทะลุเพดานเมื่อ N โตขึ้น และวิธีใช้ Hash Set หั่นเวลาจาก O(n²) เหลือ O(n)',
-        durationLabel: '10 นาที',
+        breadcrumb: '02. à¹‚à¸„à¸£à¸‡à¸ªà¸£à¹‰à¸²à¸‡à¸‚à¹‰à¸­à¸¡à¸¹à¸¥à¹ƒà¸Šà¹‰à¸‡à¸²à¸™à¸ˆà¸£à¸´à¸‡ / à¸šà¸—à¸—à¸µà¹ˆ 1 à¸ˆà¸²à¸ 4',
+        titleTh: 'Big-O à¹à¸šà¸šà¹€à¸«à¹‡à¸™à¸ à¸²à¸ž: à¸—à¸³à¹„à¸¡ O(nÂ²) à¸–à¸¶à¸‡à¸žà¸±à¸‡à¹€à¸§à¸¥à¸²à¸‚à¹‰à¸­à¸¡à¸¹à¸¥à¹‚à¸•',
+        subtitleTh: 'à¸”à¸¹à¸ˆà¸³à¸™à¸§à¸™à¸£à¸­à¸šà¸à¸²à¸£à¸—à¸³à¸‡à¸²à¸™à¸—à¸µà¹ˆà¸žà¸¸à¹ˆà¸‡à¸—à¸°à¸¥à¸¸à¹€à¸žà¸”à¸²à¸™à¹€à¸¡à¸·à¹ˆà¸­ N à¹‚à¸•à¸‚à¸¶à¹‰à¸™ à¹à¸¥à¸°à¸§à¸´à¸˜à¸µà¹ƒà¸Šà¹‰ Hash Set à¸«à¸±à¹ˆà¸™à¹€à¸§à¸¥à¸²à¸ˆà¸²à¸ O(nÂ²) à¹€à¸«à¸¥à¸·à¸­ O(n)',
+        durationLabel: '10 à¸™à¸²à¸—à¸µ',
         engineLabel: 'Beginner',
       }}
       steps={steps}
@@ -170,17 +170,18 @@ export default function BigOStudio({
       isPaused={isPaused}
       onTogglePause={() => setIsPaused((p) => !p)}
       hud={[
-        { label: 'ข้อมูล N', value: n.toLocaleString(), tone: 'flow' },
-        { label: 'จำนวนรอบ', value: sim.operations.toLocaleString(), tone: sim.overBudget ? 'fault' : 'hit' },
-        { label: 'เวลาโดยประมาณ', value: `${sim.estimatedMs} ms`, tone: sim.overBudget ? 'fault' : 'hit' },
-        { label: 'พื้นที่ RAM', value: sim.spaceClass, tone: 'warn' },
+        { label: 'à¸‚à¹‰à¸­à¸¡à¸¹à¸¥ N', value: n.toLocaleString(), tone: 'flow' },
+        { label: 'à¸ˆà¸³à¸™à¸§à¸™à¸£à¸­à¸š', value: sim.operations.toLocaleString(), tone: sim.overBudget ? 'fault' : 'hit' },
+        { label: 'à¹€à¸§à¸¥à¸²à¹‚à¸”à¸¢à¸›à¸£à¸°à¸¡à¸²à¸“', value: `${sim.estimatedMs} ms`, tone: sim.overBudget ? 'fault' : 'hit' },
+        { label: 'à¸žà¸·à¹‰à¸™à¸—à¸µà¹ˆ RAM', value: sim.spaceClass, tone: 'warn' },
       ]}
       legend={[
-        { label: 'เร็วทันใจ', color: '#2dd4bf' },
-        { label: 'ใช้ RAM แลกเวลา', color: '#a78bfa' },
-        { label: 'งานระเบิด (ค้าง)', color: '#fb7185' },
+        { label: 'à¹€à¸£à¹‡à¸§à¸—à¸±à¸™à¹ƒà¸ˆ', color: '#2dd4bf' },
+        { label: 'à¹ƒà¸Šà¹‰ RAM à¹à¸¥à¸à¹€à¸§à¸¥à¸²', color: '#a78bfa' },
+        { label: 'à¸‡à¸²à¸™à¸£à¸°à¹€à¸šà¸´à¸” (à¸„à¹‰à¸²à¸‡)', color: '#fb7185' },
       ]}
       narratorCaption={sim.captionTh}
+      nextLesson={nextLesson}
       stage={<DioramaCanvas scene={scene} isPaused={isPaused} replayNonce={replayNonce} />}
       stageControls={
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -223,7 +224,13 @@ export default function BigOStudio({
             phrasing={phrasing}
           />
         ) : stepIdx === 6 ? (
-          <StudioMasteryStep slug={slug} nextLesson={nextLesson} />
+          <StudioMasteryStep
+            slug={slug}
+            rubrics={rubrics}
+            onJumpToScenario={() => setStepIdx(4)}
+            onJumpToRubric={() => setStepIdx(5)}
+            nextLesson={nextLesson}
+          />
         ) : undefined
       }
     />

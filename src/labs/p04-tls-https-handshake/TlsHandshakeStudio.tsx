@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+﻿import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { BaseStudioProps } from '@/lib/studioTypes';
 import { LabFrame } from '@/components/lab-kit/LabFrame';
 import { BranchingSimulator } from '@/components/lab-kit/BranchingSimulator';
@@ -9,14 +9,14 @@ import type { DioramaSceneSpec } from '@/components/diorama/types';
 import { simulateTlsStage, type TlsStageMode } from './logic';
 
 const MODES: Array<{ id: TlsStageMode; label: string }> = [
-  { id: 'http_plain', label: 'HTTP เปล่า (เสี่ยง)' },
-  { id: 'ca_verify', label: '1. ตรวจใบรับรอง CA' },
-  { id: 'ecdhe_pfs', label: '2. แลกกุญแจ ECDHE' },
-  { id: 'aes_stream', label: '3. เข้ารหัส AES-GCM' },
-  { id: 'mitm_fake_cert', label: 'จำลองใบรับรองปลอม' },
+  { id: 'http_plain', label: 'HTTP à¹€à¸›à¸¥à¹ˆà¸² (à¹€à¸ªà¸µà¹ˆà¸¢à¸‡)' },
+  { id: 'ca_verify', label: '1. à¸•à¸£à¸§à¸ˆà¹ƒà¸šà¸£à¸±à¸šà¸£à¸­à¸‡ CA' },
+  { id: 'ecdhe_pfs', label: '2. à¹à¸¥à¸à¸à¸¸à¸à¹à¸ˆ ECDHE' },
+  { id: 'aes_stream', label: '3. à¹€à¸‚à¹‰à¸²à¸£à¸«à¸±à¸ª AES-GCM' },
+  { id: 'mitm_fake_cert', label: 'à¸ˆà¸³à¸¥à¸­à¸‡à¹ƒà¸šà¸£à¸±à¸šà¸£à¸­à¸‡à¸›à¸¥à¸­à¸¡' },
 ];
 
-const STEP_SHORT_LABELS = ['HTTP เปล่า', 'ตรวจ CA', 'แลกกุญแจลับ', 'ส่งด้วย AES', 'ซ้อมแก้จริง', 'Rubric', 'สรุป'];
+const STEP_SHORT_LABELS = ['HTTP à¹€à¸›à¸¥à¹ˆà¸²', 'à¸•à¸£à¸§à¸ˆ CA', 'à¹à¸¥à¸à¸à¸¸à¸à¹à¸ˆà¸¥à¸±à¸š', 'à¸ªà¹ˆà¸‡à¸”à¹‰à¸§à¸¢ AES', 'à¸‹à¹‰à¸­à¸¡à¹à¸à¹‰à¸ˆà¸£à¸´à¸‡', 'Rubric', 'à¸ªà¸£à¸¸à¸›'];
 
 export default function TlsHandshakeStudio({
   slug,
@@ -55,7 +55,7 @@ export default function TlsHandshakeStudio({
 
     return {
       viewBox: [38, 28, 730, 395],
-      ariaLabel: 'แผนภาพ 2.5 มิติแสดงขั้นตอน TLS 1.3 Handshake การตรวจใบรับรอง CA และการแลกกุญแจ ECDHE',
+      ariaLabel: 'à¹à¸œà¸™à¸ à¸²à¸ž 2.5 à¸¡à¸´à¸•à¸´à¹à¸ªà¸”à¸‡à¸‚à¸±à¹‰à¸™à¸•à¸­à¸™ TLS 1.3 Handshake à¸à¸²à¸£à¸•à¸£à¸§à¸ˆà¹ƒà¸šà¸£à¸±à¸šà¸£à¸­à¸‡ CA à¹à¸¥à¸°à¸à¸²à¸£à¹à¸¥à¸à¸à¸¸à¸à¹à¸ˆ ECDHE',
       nodes: [
         {
           id: 'browser',
@@ -63,8 +63,8 @@ export default function TlsHandshakeStudio({
           y: 250,
           kind: 'laptop',
           color: isDanger ? 'rose' : 'teal',
-          label: 'เบราว์เซอร์ของคุณ',
-          badge: sim.encrypted ? '🔒 ล็อกกุญแจแล้ว' : isDanger ? 'ไม่ปลอดภัย!' : 'กำลังตรวจใบรับรอง',
+          label: 'à¹€à¸šà¸£à¸²à¸§à¹Œà¹€à¸‹à¸­à¸£à¹Œà¸‚à¸­à¸‡à¸„à¸¸à¸“',
+          badge: sim.encrypted ? 'ðŸ”’ à¸¥à¹‡à¸­à¸à¸à¸¸à¸à¹à¸ˆà¹à¸¥à¹‰à¸§' : isDanger ? 'à¹„à¸¡à¹ˆà¸›à¸¥à¸­à¸”à¸ à¸±à¸¢!' : 'à¸à¸³à¸¥à¸±à¸‡à¸•à¸£à¸§à¸ˆà¹ƒà¸šà¸£à¸±à¸šà¸£à¸­à¸‡',
           badgeTone: isDanger ? 'fault' : sim.encrypted ? 'teal' : 'amber',
           visible: true,
           fault: mode === 'mitm_fake_cert',
@@ -75,8 +75,8 @@ export default function TlsHandshakeStudio({
           y: 112,
           kind: 'shield',
           color: mode === 'mitm_fake_cert' ? 'rose' : 'amber',
-          label: 'CA · ผู้ออกใบรับรอง',
-          sublabel: mode === 'mitm_fake_cert' ? 'ลายเซ็นปลอม! ปฏิเสธทันที' : 'ยืนยันตัวตนร้านตัวจริง',
+          label: 'CA Â· à¸œà¸¹à¹‰à¸­à¸­à¸à¹ƒà¸šà¸£à¸±à¸šà¸£à¸­à¸‡',
+          sublabel: mode === 'mitm_fake_cert' ? 'à¸¥à¸²à¸¢à¹€à¸‹à¹‡à¸™à¸›à¸¥à¸­à¸¡! à¸›à¸à¸´à¹€à¸ªà¸˜à¸—à¸±à¸™à¸—à¸µ' : 'à¸¢à¸·à¸™à¸¢à¸±à¸™à¸•à¸±à¸§à¸•à¸™à¸£à¹‰à¸²à¸™à¸•à¸±à¸§à¸ˆà¸£à¸´à¸‡',
           visible: showCa,
           fault: mode === 'mitm_fake_cert',
           scale: 0.9,
@@ -87,8 +87,8 @@ export default function TlsHandshakeStudio({
           y: 168,
           kind: 'key',
           color: mode === 'aes_stream' ? 'emerald' : 'violet',
-          label: mode === 'aes_stream' ? 'Symmetric AES-GCM' : 'กุญแจชั่วคราว (ECDHE)',
-          sublabel: mode === 'aes_stream' ? 'เร็วกว่า Asymmetric 1,000 เท่า' : 'ใช้แล้วทิ้ง (Forward Secrecy)',
+          label: mode === 'aes_stream' ? 'Symmetric AES-GCM' : 'à¸à¸¸à¸à¹à¸ˆà¸Šà¸±à¹ˆà¸§à¸„à¸£à¸²à¸§ (ECDHE)',
+          sublabel: mode === 'aes_stream' ? 'à¹€à¸£à¹‡à¸§à¸à¸§à¹ˆà¸² Asymmetric 1,000 à¹€à¸—à¹ˆà¸²' : 'à¹ƒà¸Šà¹‰à¹à¸¥à¹‰à¸§à¸—à¸´à¹‰à¸‡ (Forward Secrecy)',
           badge: '1-RTT TLS 1.3',
           badgeTone: 'teal',
           visible: showKey,
@@ -100,7 +100,7 @@ export default function TlsHandshakeStudio({
           y: 250,
           kind: 'server',
           color: mode === 'mitm_fake_cert' ? 'rose' : 'blue',
-          label: mode === 'mitm_fake_cert' ? 'เว็บปลอม (MITM!)' : 'Web Server ตัวจริง',
+          label: mode === 'mitm_fake_cert' ? 'à¹€à¸§à¹‡à¸šà¸›à¸¥à¸­à¸¡ (MITM!)' : 'Web Server à¸•à¸±à¸§à¸ˆà¸£à¸´à¸‡',
           visible: true,
           fault: mode === 'mitm_fake_cert',
         },
@@ -113,7 +113,7 @@ export default function TlsHandshakeStudio({
           visible: showCa,
           color: mode === 'mitm_fake_cert' ? 'rose' : 'amber',
           dashed: true,
-          label: 'ตรวจลายเซ็น CA',
+          label: 'à¸•à¸£à¸§à¸ˆà¸¥à¸²à¸¢à¹€à¸‹à¹‡à¸™ CA',
           labelTone: mode === 'mitm_fake_cert' ? 'fault' : 'amber',
           fault: mode === 'mitm_fake_cert',
         },
@@ -126,12 +126,12 @@ export default function TlsHandshakeStudio({
           color: isDanger ? 'rose' : 'teal',
           label:
             mode === 'http_plain'
-              ? 'password=1234 (อ่านออกหมด!)'
+              ? 'password=1234 (à¸­à¹ˆà¸²à¸™à¸­à¸­à¸à¸«à¸¡à¸”!)'
               : mode === 'mitm_fake_cert'
-                ? 'ตัดสายทันที (SSL Error)'
+                ? 'à¸•à¸±à¸”à¸ªà¸²à¸¢à¸—à¸±à¸™à¸—à¸µ (SSL Error)'
                 : mode === 'aes_stream'
-                  ? 'ข้อมูลเข้ารหัส AES 100%'
-                  : 'แลก Public Share (ECDHE)',
+                  ? 'à¸‚à¹‰à¸­à¸¡à¸¹à¸¥à¹€à¸‚à¹‰à¸²à¸£à¸«à¸±à¸ª AES 100%'
+                  : 'à¹à¸¥à¸ Public Share (ECDHE)',
           labelTone: isDanger ? 'fault' : 'teal',
           fault: isDanger,
           packet: { mode: 'bounce', outboundColor: '#fbbf24', returnColor: '#2dd4bf' },
@@ -143,10 +143,10 @@ export default function TlsHandshakeStudio({
   return (
     <LabFrame
       meta={{
-        breadcrumb: '04. เน็ตเวิร์กและเว็บ / บทที่ 3 จาก 5',
-        titleTh: 'HTTPS & TLS 1.3: คุยแบบเข้ารหัสได้ยังไงทั้งที่ไม่เคยเจอกัน',
-        subtitleTh: 'แยก 3 หน้าที่ของ TLS 1.3: ยืนยันตัวตนด้วย CA, สร้างกุญแจลับแบบ Forward Secrecy และส่งข้อมูลไวด้วย AES',
-        durationLabel: '10 นาที',
+        breadcrumb: '04. à¹€à¸™à¹‡à¸•à¹€à¸§à¸´à¸£à¹Œà¸à¹à¸¥à¸°à¹€à¸§à¹‡à¸š / à¸šà¸—à¸—à¸µà¹ˆ 3 à¸ˆà¸²à¸ 5',
+        titleTh: 'HTTPS & TLS 1.3: à¸„à¸¸à¸¢à¹à¸šà¸šà¹€à¸‚à¹‰à¸²à¸£à¸«à¸±à¸ªà¹„à¸”à¹‰à¸¢à¸±à¸‡à¹„à¸‡à¸—à¸±à¹‰à¸‡à¸—à¸µà¹ˆà¹„à¸¡à¹ˆà¹€à¸„à¸¢à¹€à¸ˆà¸­à¸à¸±à¸™',
+        subtitleTh: 'à¹à¸¢à¸ 3 à¸«à¸™à¹‰à¸²à¸—à¸µà¹ˆà¸‚à¸­à¸‡ TLS 1.3: à¸¢à¸·à¸™à¸¢à¸±à¸™à¸•à¸±à¸§à¸•à¸™à¸”à¹‰à¸§à¸¢ CA, à¸ªà¸£à¹‰à¸²à¸‡à¸à¸¸à¸à¹à¸ˆà¸¥à¸±à¸šà¹à¸šà¸š Forward Secrecy à¹à¸¥à¸°à¸ªà¹ˆà¸‡à¸‚à¹‰à¸­à¸¡à¸¹à¸¥à¹„à¸§à¸”à¹‰à¸§à¸¢ AES',
+        durationLabel: '10 à¸™à¸²à¸—à¸µ',
         engineLabel: 'Intermediate',
       }}
       steps={steps}
@@ -157,20 +157,21 @@ export default function TlsHandshakeStudio({
       isPaused={isPaused}
       onTogglePause={() => setIsPaused((p) => !p)}
       hud={[
-        { label: 'รอบทักทาย', value: `${sim.handshakeRtts} RTT`, tone: 'flow' },
-        { label: 'ยืนยันตัวตน', value: sim.trusted ? 'เชื่อถือได้' : 'ไม่ปลอดภัย', tone: sim.trusted ? 'hit' : 'fault' },
-        { label: 'เข้ารหัส', value: sim.encrypted ? 'AES-GCM' : 'ข้อความเปล่า', tone: sim.encrypted ? 'hit' : 'fault' },
-        { label: 'Forward Secrecy', value: sim.forwardSecrecy ? 'มี (ECDHE)' : 'ไม่มี', tone: sim.forwardSecrecy ? 'hit' : 'warn' },
+        { label: 'à¸£à¸­à¸šà¸—à¸±à¸à¸—à¸²à¸¢', value: `${sim.handshakeRtts} RTT`, tone: 'flow' },
+        { label: 'à¸¢à¸·à¸™à¸¢à¸±à¸™à¸•à¸±à¸§à¸•à¸™', value: sim.trusted ? 'à¹€à¸Šà¸·à¹ˆà¸­à¸–à¸·à¸­à¹„à¸”à¹‰' : 'à¹„à¸¡à¹ˆà¸›à¸¥à¸­à¸”à¸ à¸±à¸¢', tone: sim.trusted ? 'hit' : 'fault' },
+        { label: 'à¹€à¸‚à¹‰à¸²à¸£à¸«à¸±à¸ª', value: sim.encrypted ? 'AES-GCM' : 'à¸‚à¹‰à¸­à¸„à¸§à¸²à¸¡à¹€à¸›à¸¥à¹ˆà¸²', tone: sim.encrypted ? 'hit' : 'fault' },
+        { label: 'Forward Secrecy', value: sim.forwardSecrecy ? 'à¸¡à¸µ (ECDHE)' : 'à¹„à¸¡à¹ˆà¸¡à¸µ', tone: sim.forwardSecrecy ? 'hit' : 'warn' },
       ]}
       legend={[
-        { label: 'เข้ารหัสปลอดภัย', color: '#2dd4bf' },
-        { label: 'ตรวจใบรับรอง CA', color: '#f59e0b' },
-        { label: 'เสี่ยงดักฟัง / ปลอม', color: '#fb7185' },
+        { label: 'à¹€à¸‚à¹‰à¸²à¸£à¸«à¸±à¸ªà¸›à¸¥à¸­à¸”à¸ à¸±à¸¢', color: '#2dd4bf' },
+        { label: 'à¸•à¸£à¸§à¸ˆà¹ƒà¸šà¸£à¸±à¸šà¸£à¸­à¸‡ CA', color: '#f59e0b' },
+        { label: 'à¹€à¸ªà¸µà¹ˆà¸¢à¸‡à¸”à¸±à¸à¸Ÿà¸±à¸‡ / à¸›à¸¥à¸­à¸¡', color: '#fb7185' },
       ]}
       narratorCaption={sim.captionTh}
+      nextLesson={nextLesson}
       stage={<DioramaCanvas scene={scene} isPaused={isPaused} replayNonce={replayNonce} />}
       stageControls={
-        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="เลือกขั้นตอน TLS 1.3">
+        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="à¹€à¸¥à¸·à¸­à¸à¸‚à¸±à¹‰à¸™à¸•à¸­à¸™ TLS 1.3">
           {MODES.map((m) => (
             <button
               key={m.id}
@@ -196,7 +197,13 @@ export default function TlsHandshakeStudio({
             phrasing={phrasing}
           />
         ) : stepIdx === 6 ? (
-          <StudioMasteryStep slug={slug} nextLesson={nextLesson} />
+          <StudioMasteryStep
+            slug={slug}
+            rubrics={rubrics}
+            onJumpToScenario={() => setStepIdx(4)}
+            onJumpToRubric={() => setStepIdx(5)}
+            nextLesson={nextLesson}
+          />
         ) : undefined
       }
     />

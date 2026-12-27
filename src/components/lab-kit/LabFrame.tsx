@@ -37,6 +37,7 @@ export interface LabFrameProps {
   stageControls?: ReactNode;
   rightExtra?: ReactNode;
   narratorCaption?: string;
+  nextLesson?: { slug: string; labelTh: string };
 }
 
 const CHAPTER_BADGE: Array<{ label: string; pillClass: string }> = [
@@ -173,6 +174,7 @@ export function LabFrame({
   stageControls,
   rightExtra,
   narratorCaption,
+  nextLesson,
 }: LabFrameProps) {
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
@@ -320,47 +322,99 @@ export function LabFrame({
           )}
         </div>
 
-        {/* Bottom Recessed Apple Segmented Step Rail (Neutral Active Surface — Teal Reserved for Primary CTA) */}
+        {/* Bottom Connected Milestone Stepper (Airy Track + Numbered Nodes) */}
         <div
-          className="dts-segmented shrink-0 grid gap-1"
-          style={{
-            gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))`,
-          }}
+          className="shrink-0 pt-2 pb-1 px-1"
           role="tablist"
           aria-label="ลำดับขั้นตอนบทเรียน"
         >
-          {steps.map((s, idx) => {
-            const isActive = idx === activeIndex;
-            const isDone = idx < activeIndex;
-            const shortLabel = stepShortLabels[idx] ?? `Step ${idx + 1}`;
-            const roleSuffix = idx === 4 ? 'Scenario' : idx === 5 ? 'Rubric' : idx === 6 ? 'Mastery' : shortLabel;
-            return (
-              <button
-                key={s.id}
-                type="button"
-                onClick={() => onStepChange(idx)}
-                aria-label={`Step ${idx + 1}: ${roleSuffix}`}
-                aria-pressed={isActive}
-                className="dts-segmented-btn h-9 px-2 text-[12.5px] flex items-center justify-center gap-1.5 truncate cursor-pointer"
-                style={
-                  !isActive && isDone
-                    ? { color: 'var(--ink-2)' }
-                    : undefined
-                }
+          <div className="relative">
+            {/* Background Connecting Track spanning from center of first node to center of last node */}
+            {steps.length > 1 && (
+              <div
+                className="pointer-events-none absolute top-[13px] h-[2px] rounded-full overflow-hidden"
+                style={{
+                  left: `calc(100% / ${steps.length * 2})`,
+                  right: `calc(100% / ${steps.length * 2})`,
+                  background: 'var(--line-strong)',
+                }}
+                aria-hidden="true"
               >
-                {(isActive || isDone) && (
-                  <span
-                    className="w-1.5 h-1.5 rounded-full shrink-0"
-                    style={{
-                      background: isActive ? 'var(--brand-solid)' : 'var(--brand-border)',
-                    }}
-                    aria-hidden="true"
-                  />
-                )}
-                <span className="truncate">{shortLabel}</span>
-              </button>
-            );
-          })}
+                <div
+                  className="h-full rounded-full transition-all duration-300 ease-out"
+                  style={{
+                    width: `${(activeIndex / (steps.length - 1)) * 100}%`,
+                    background: 'var(--brand-solid)',
+                  }}
+                />
+              </div>
+            )}
+
+            <div
+              className="relative grid"
+              style={{
+                gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))`,
+              }}
+            >
+              {steps.map((s, idx) => {
+                const isActive = idx === activeIndex;
+                const isDone = idx < activeIndex;
+                const shortLabel = stepShortLabels[idx] ?? `Step ${idx + 1}`;
+                const roleSuffix = idx === 4 ? 'Scenario' : idx === 5 ? 'Rubric' : idx === 6 ? 'Mastery' : shortLabel;
+                return (
+                  <button
+                    key={s.id}
+                    type="button"
+                    onClick={() => onStepChange(idx)}
+                    aria-label={`Step ${idx + 1}: ${roleSuffix}`}
+                    aria-pressed={isActive}
+                    className="group flex flex-col items-center gap-1.5 px-1 cursor-pointer focus-visible:outline-none"
+                  >
+                    <span
+                      className="w-[26px] h-[26px] rounded-full flex items-center justify-center font-mono text-[11px] font-bold transition-all duration-200"
+                      style={
+                        isActive
+                          ? {
+                              background: 'var(--brand-solid)',
+                              color: 'var(--brand-on-solid)',
+                              boxShadow: '0 0 0 4px var(--tint-brand), 0 0 14px rgba(20, 184, 166, 0.35)',
+                              transform: 'scale(1.06)',
+                            }
+                          : isDone
+                            ? {
+                                background: 'color-mix(in srgb, var(--brand-solid) 18%, var(--paper))',
+                                border: '1.5px solid var(--brand-solid)',
+                                color: 'var(--brand-ink)',
+                              }
+                            : {
+                                background: 'var(--sheet)',
+                                border: '1.5px solid var(--line-strong)',
+                                color: 'var(--muted)',
+                              }
+                      }
+                    >
+                      {isDone ? (
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <polyline points="20 6 9 17 4 12" />
+                        </svg>
+                      ) : (
+                        idx + 1
+                      )}
+                    </span>
+                    <span
+                      className="text-[11.5px] leading-tight text-center truncate max-w-full transition-colors"
+                      style={{
+                        color: isActive ? 'var(--ink)' : isDone ? 'var(--ink-2)' : 'var(--muted)',
+                        fontWeight: isActive ? 600 : 500,
+                      }}
+                    >
+                      {shortLabel}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         </div>
       </section>
 
@@ -483,9 +537,9 @@ export function LabFrame({
           </div>
         </div>
 
-        {/* Clean Pinned Footer Navigation + Quiet Keyboard Shortcut Hints */}
+        {/* Clean Pinned Footer Navigation */}
         <div
-          className="px-6 pt-3.5 pb-4 border-t space-y-2.5 shrink-0"
+          className="px-6 py-4 border-t shrink-0"
           style={{ borderColor: 'var(--line)' }}
         >
           <div className="flex items-center gap-2.5">
@@ -497,39 +551,33 @@ export function LabFrame({
             >
               ย้อนกลับ
             </button>
-            <button
-              type="button"
-              disabled={activeIndex === steps.length - 1}
-              onClick={() => onStepChange(Math.min(steps.length - 1, activeIndex + 1))}
-              className="dts-btn-pop flex-1 h-11 px-4 text-[14px] flex items-center justify-between gap-2 cursor-pointer disabled:opacity-35 min-w-0"
-            >
-              <span className="truncate">
-                {nextLabel ? `ถัดไป: ${nextLabel}` : 'จบบทเรียนแล้ว'}
-              </span>
-              <span aria-hidden="true">→</span>
-            </button>
-          </div>
-
-          <div
-            className="hidden sm:flex items-center justify-center gap-3 text-[11.5px]"
-            style={{ color: 'var(--muted-2)' }}
-          >
-            <span className="inline-flex items-center gap-1">
-              <kbd className="px-1.5 py-0.5 rounded-[4px] font-mono text-[10px]" style={{ background: 'var(--ctrl-bg)', color: 'var(--muted)' }}>←</kbd>
-              <kbd className="px-1.5 py-0.5 rounded-[4px] font-mono text-[10px]" style={{ background: 'var(--ctrl-bg)', color: 'var(--muted)' }}>→</kbd>
-              <span>เปลี่ยนขั้น</span>
-            </span>
-            {(onReplay || onReset) && (
-              <span className="inline-flex items-center gap-1">
-                <kbd className="px-1.5 py-0.5 rounded-[4px] font-mono text-[10px]" style={{ background: 'var(--ctrl-bg)', color: 'var(--muted)' }}>R</kbd>
-                <span>{onReplay ? 'เล่นซ้ำ' : 'รีเซ็ต'}</span>
-              </span>
-            )}
-            {onTogglePause && (
-              <span className="inline-flex items-center gap-1">
-                <kbd className="px-1.5 py-0.5 rounded-[4px] font-mono text-[10px]" style={{ background: 'var(--ctrl-bg)', color: 'var(--muted)' }}>Space</kbd>
-                <span>หยุดชั่วคราว</span>
-              </span>
+            {activeIndex < steps.length - 1 ? (
+              <button
+                type="button"
+                onClick={() => onStepChange(Math.min(steps.length - 1, activeIndex + 1))}
+                className="dts-btn-pop flex-1 h-11 px-4 text-[14px] flex items-center justify-between gap-2 cursor-pointer min-w-0"
+              >
+                <span className="truncate">
+                  {nextLabel ? `ถัดไป: ${nextLabel}` : 'ถัดไป'}
+                </span>
+                <span aria-hidden="true">→</span>
+              </button>
+            ) : nextLesson ? (
+              <a
+                href={`/learn/${nextLesson.slug}`}
+                className="dts-btn-pop flex-1 h-11 px-4 text-[14px] flex items-center justify-between gap-2 min-w-0"
+              >
+                <span className="truncate">บทถัดไป: {nextLesson.labelTh}</span>
+                <span aria-hidden="true">→</span>
+              </a>
+            ) : (
+              <a
+                href="/curriculum"
+                className="dts-btn-pop flex-1 h-11 px-4 text-[14px] flex items-center justify-between gap-2 min-w-0"
+              >
+                <span className="truncate">ดูภาพรวมหลักสูตรทั้งหมด</span>
+                <span aria-hidden="true">→</span>
+              </a>
             )}
           </div>
         </div>

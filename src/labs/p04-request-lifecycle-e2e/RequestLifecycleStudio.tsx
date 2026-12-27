@@ -128,6 +128,7 @@ export default function RequestLifecycleStudio({
         { label: 'ทักทาย/เข้ารหัส', color: '#f4fbef' },
       ]}
       narratorCaption={narratorCaption}
+      nextLesson={nextLesson}
       stage={
         <IsometricRequestStage
           stepIdx={stepIdx}
@@ -176,7 +177,6 @@ export default function RequestLifecycleStudio({
             aiPitfall={aiPitfall}
             phrasing={phrasing}
             showStatusPicker
-            nextLesson={nextLesson}
           />
         ) : undefined
       }

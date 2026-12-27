@@ -23,23 +23,6 @@ for (const [, arr] of lessonsByPillar) {
 
 const activeLesson = lessons.find((l) => l.id === activeSlug);
 const activePillarId = activeLesson?.data.pillarId ?? pillars[0]?.id ?? '';
-
-function getChapterIconPath(order: number): string {
-  switch (order) {
-    case 1: return 'M9 3v2m6-2v2M9 19v2m6-2v2M3 9h2m-2 6h2m14-6h2m-2 6h2M7 7h10v10H7z';
-    case 2: return 'M12 4v6m0 0-5 6m5-6 5 6M7 18a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm10 0a2 2 0 1 0 0-4 2 2 0 0 0 0 4z';
-    case 3: return 'M4 17l6-6 4 4 6-8';
-    case 4: return 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 0c2.8 3 4 6.5 4 10s-1.2 7-4 10m0-20C9.2 5 8 8.5 8 12s1.2 7 4 10M2 12h20';
-    case 5: return 'M3 5h18v14H3V5zm0 4h18';
-    case 6: return 'M5 7c0 1.7 3.1 3 7 3s7-1.3 7-3-3.1-3-7-3-7 1.3-7 3zm0 5c0 1.7 3.1 3 7 3s7-1.3 7-3m-14 5c0 1.7 3.1 3 7 3s7-1.3 7-3M5 7v10m14-10v10';
-    case 7: return 'M4 6h16v4H4V6zm0 8h16v4H4v-4z';
-    case 8: return 'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zm10 2-4.3-4.3';
-    case 9: return 'M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z';
-    case 10: return 'M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z';
-    case 11: return 'M4 17l6-5-6-5m8 10h8';
-    default: return 'M12 3l2.2 6.2L20 12l-5.8 2.8L12 21l-2.2-6.2L4 12l5.8-2.8L12 3z';
-  }
-}
 ---
 <div
   id="cutaway-sidebar-backdrop"
@@ -47,27 +30,29 @@ function getChapterIconPath(order: number): string {
   style="background: rgba(5, 6, 9, 0.58); backdrop-filter: blur(2px);"
 ></div>
 
-<!-- Flush Apple Split-View Sidebar (Zero Outer Card Cage) -->
+<!-- Spacious Folder-Tree Course Sidebar (Designed-to-Scale Colored Folders × Apple Craft) -->
 <aside
   id="cutaway-course-sidebar"
-  class="fixed lg:static inset-y-0 left-0 z-50 lg:z-auto w-[272px] lg:w-full h-full min-h-0 overflow-hidden -translate-x-full lg:translate-x-0 transition-transform duration-200 border-r flex flex-col shrink-0"
+  class="fixed lg:static inset-y-0 left-0 z-50 lg:z-auto w-[304px] lg:w-full h-full min-h-0 overflow-hidden -translate-x-full lg:translate-x-0 transition-transform duration-200 border-r flex flex-col shrink-0"
   style="background: var(--paper); border-color: var(--line);"
   aria-label="สารบัญบทเรียนทั้งหมด"
 >
-  <div class="px-4 pt-4 pb-2.5 flex items-baseline justify-between shrink-0">
-    <span class="text-[13px] font-semibold" style="color: var(--muted);">
+  <div class="px-4 pt-4 pb-3 flex items-center justify-between shrink-0 border-b" style="border-color: var(--line-soft);">
+    <span class="text-[13.5px] font-bold tracking-tight" style="color: var(--ink-2);">
       สารบัญบทเรียน
     </span>
-    <span class="font-mono text-[12px]" style="color: var(--muted-2);">
+    <span
+      class="font-mono text-[11.5px] font-semibold px-2 py-0.5 rounded-md"
+      style="background: var(--ctrl-bg); color: var(--muted);"
+    >
       {lessons.length} บท
     </span>
   </div>
 
-  <!-- Quiet Outline Chapters (Accent color appears only on active/open chapter) -->
-  <nav class="flex-1 min-h-0 overflow-y-auto dts-scroll px-2 pb-3 space-y-0.5">
+  <!-- Vibrant Colored Folder Chapters -->
+  <nav class="flex-1 min-h-0 overflow-y-auto dts-scroll px-2.5 py-2.5 space-y-1">
     {pillars.map((pillar) => {
       const num = pillar.data.order;
-      const numStr = String(num).padStart(2, '0');
       const style = getPillarFolderStyle(num);
       const pLessons = lessonsByPillar.get(pillar.id) ?? [];
       const isOpen = pillar.id === activePillarId;
@@ -84,61 +69,89 @@ function getChapterIconPath(order: number): string {
             type="button"
             data-pillar-toggle={pillar.id}
             aria-expanded={isOpen ? 'true' : 'false'}
-            class="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-[8px] text-left cursor-pointer transition-colors hover:bg-[var(--ctrl-bg)]"
+            class="w-full flex items-center justify-between gap-2 px-2.5 py-2.5 rounded-[10px] text-left cursor-pointer transition-colors hover:bg-[var(--ctrl-bg)]"
+            style={isOpen ? 'background: var(--ctrl-bg);' : undefined}
           >
             <span class="flex items-center gap-2.5 min-w-0">
               <svg
-                data-chapter-icon
-                width="15"
-                height="15"
-                viewBox="0 0 24 24"
+                data-chevron
+                width="13"
+                height="13"
+                viewBox="0 0 16 16"
                 fill="none"
                 stroke="currentColor"
-                stroke-width="1.9"
+                stroke-width="2.1"
                 stroke-linecap="round"
                 stroke-linejoin="round"
-                class="shrink-0 transition-colors"
-                style={`color: ${isOpen ? style.fill : 'var(--muted-2)'};`}
+                class={`shrink-0 transition-transform duration-150 ${isOpen ? 'rotate-90' : ''}`}
+                style="color: var(--muted-2);"
                 aria-hidden="true"
               >
-                <path d={getChapterIconPath(num)} />
+                <path d="M6 3.5L10.5 8L6 12.5" />
               </svg>
 
-              <span class="flex items-baseline gap-1.5 min-w-0">
-                <span class="font-mono text-[11px] shrink-0" style="color: var(--muted-2);">
-                  {numStr}
-                </span>
-                <span
-                  data-chapter-label
-                  class="text-[13.5px] font-semibold truncate leading-snug transition-colors"
-                  style={`color: ${isOpen ? 'var(--ink)' : 'var(--ink-2)'};`}
-                >
-                  {pillar.data.titleEn.split('&')[0]?.trim()}
-                </span>
+              <!-- Two-Tone Vibrant Colored Folder Icon (Always Colored) -->
+              <svg
+                data-folder-icon
+                width="22"
+                height="19"
+                viewBox="0 0 24 20"
+                fill="none"
+                class="shrink-0 drop-shadow-[0_1px_2px_rgba(0,0,0,0.3)]"
+                aria-hidden="true"
+              >
+                <!-- Back tab & top edge -->
+                <path
+                  d="M2.2 4.2C2.2 3 3.1 2 4.3 2H9.1C9.8 2 10.4 2.3 10.8 2.9L12 4.5H19.7C20.9 4.5 21.8 5.4 21.8 6.6V15.8C21.8 17 20.9 18 19.7 18H4.3C3.1 18 2.2 17 2.2 15.8V4.2Z"
+                  fill={style.tab}
+                />
+                <!-- Crisp white paper sheet peeking slightly when open -->
+                <rect
+                  data-folder-sheet
+                  x="4.5"
+                  y="5.6"
+                  width="15"
+                  height="3.2"
+                  rx="1"
+                  fill="rgba(255,255,255,0.72)"
+                  class={isOpen ? 'opacity-100' : 'opacity-0'}
+                />
+                <!-- Front folder body -->
+                <path
+                  d="M1.8 7.8C1.8 6.7 2.7 5.8 3.8 5.8H20.2C21.3 5.8 22.2 6.7 22.2 7.8L21.5 16.1C21.4 17.2 20.5 18 19.4 18H4.6C3.5 18 2.6 17.2 2.5 16.1L1.8 7.8Z"
+                  fill={style.fill}
+                />
+                <!-- Subtle top specular highlight -->
+                <path
+                  d="M3.6 6.8H20.4"
+                  stroke="rgba(255,255,255,0.35)"
+                  stroke-width="1"
+                  stroke-linecap="round"
+                />
+              </svg>
+
+              <span
+                data-chapter-label
+                class="text-[14.5px] font-semibold truncate leading-snug transition-colors"
+                style={`color: ${isOpen ? 'var(--ink)' : 'var(--ink-2)'};`}
+              >
+                {style.shortLabel}
               </span>
             </span>
 
-            <svg
-              data-chevron
-              width="12"
-              height="12"
-              viewBox="0 0 16 16"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              class={`shrink-0 transition-transform duration-150 ${isOpen ? 'rotate-90' : ''}`}
+            <span
+              data-pillar-count
+              class="font-mono text-[11.5px] font-medium shrink-0 tabular-nums"
               style="color: var(--muted-2);"
-              aria-hidden="true"
             >
-              <path d="M6 3.5L10.5 8L6 12.5" />
-            </svg>
+              0/{pLessons.length}
+            </span>
           </button>
 
           <div
             data-pillar-panel
-            class={`${isOpen ? 'block' : 'hidden'} mt-0.5 mb-2 pl-5 pr-1 space-y-0.5`}
+            class={`${isOpen ? 'block' : 'hidden'} mt-1 mb-2.5 ml-[21px] pl-3.5 pr-1 border-l space-y-0.5`}
+            style="border-color: var(--line);"
           >
             {pLessons.map((lesson) => {
               const isActive = lesson.id === activeSlug;
@@ -147,21 +160,22 @@ function getChapterIconPath(order: number): string {
                 <a
                   href={`/learn/${lesson.id}`}
                   data-sidebar-lesson={lesson.id}
+                  data-active-lesson={isActive ? 'true' : 'false'}
                   aria-current={isActive ? 'page' : undefined}
-                  class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-[8px] text-[13px] transition-colors hover:bg-[var(--ctrl-bg)]"
+                  class="flex items-center justify-between gap-2 px-3 py-2 rounded-[9px] text-[13.5px] border transition-colors hover:bg-[var(--ctrl-bg)]"
                   style={
                     isActive
-                      ? 'background: var(--tint-brand); color: var(--brand-ink); font-weight: 600;'
+                      ? 'background: var(--tint-brand); border-color: var(--brand-border); color: var(--brand-ink); font-weight: 600;'
                       : isPublished
-                        ? 'color: var(--ink-2); font-weight: 500;'
-                        : 'color: var(--muted); font-weight: 400;'
+                        ? 'border-color: transparent; color: var(--ink-2); font-weight: 500;'
+                        : 'border-color: transparent; color: var(--muted); font-weight: 400;'
                   }
                 >
-                  <span class="flex items-center gap-2 min-w-0">
+                  <span class="flex items-center gap-2.5 min-w-0">
                     <span
-                      data-lesson-dot
-                      class="w-1.5 h-1.5 rounded-full shrink-0"
-                      style={`background: ${isActive || isPublished ? 'var(--brand-solid)' : 'var(--line-strong)'};`}
+                      data-lesson-indicator
+                      class="w-2 h-2 rounded-full shrink-0 transition-colors"
+                      style={`background: ${isActive ? 'var(--brand-solid)' : 'var(--line-strong)'};`}
                       aria-hidden="true"
                     />
                     <span class="truncate">{lesson.data.shortTitleTh}</span>
@@ -178,15 +192,15 @@ function getChapterIconPath(order: number): string {
     })}
   </nav>
 
-  <!-- Honest Bottom Mastery Bar (Solid Teal, 0% when 0 mastered) -->
-  <div class="px-4 py-3.5 border-t space-y-2 shrink-0" style="border-color: var(--line);">
+  <!-- Overall Mastery Footer -->
+  <div class="px-4 py-3.5 border-t space-y-2 shrink-0" style="border-color: var(--line); background: var(--paper);">
     <div class="flex items-center justify-between text-[12.5px]">
-      <span class="font-semibold" style="color: var(--ink-2);">ความคืบหน้า</span>
-      <span data-total-progress class="font-mono text-[12px]" style="color: var(--muted);">
+      <span class="font-semibold" style="color: var(--ink-2);">ความคืบหน้าทั้งหมด</span>
+      <span data-total-progress class="font-mono text-[12px] font-semibold" style="color: var(--muted);">
         0 / {lessons.length} บท
       </span>
     </div>
-    <div class="w-full h-1.5 rounded-full overflow-hidden" style="background: var(--ctrl-bg);">
+    <div class="w-full h-2 rounded-full overflow-hidden" style="background: var(--ctrl-bg);">
       <div
         data-progress-bar
         class="h-full rounded-full transition-all duration-300"
@@ -222,15 +236,17 @@ function getChapterIconPath(order: number): string {
           group.dataset.open = nextOpen ? 'true' : 'false';
           const panel = group.querySelector<HTMLElement>('[data-pillar-panel]');
           const chev = group.querySelector<SVGElement>('[data-chevron]');
-          const icon = group.querySelector<SVGElement>('[data-chapter-icon]');
+          const sheet = group.querySelector<SVGElement>('[data-folder-sheet]');
           const label = group.querySelector<HTMLElement>('[data-chapter-label]');
           const gBtn = group.querySelector<HTMLButtonElement>('[data-pillar-toggle]');
           panel?.classList.toggle('hidden', !nextOpen);
           panel?.classList.toggle('block', nextOpen);
           chev?.classList.toggle('rotate-90', nextOpen);
+          sheet?.classList.toggle('opacity-100', nextOpen);
+          sheet?.classList.toggle('opacity-0', !nextOpen);
           gBtn?.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
-          if (icon) {
-            icon.style.color = nextOpen ? (group.dataset.accent ?? 'var(--brand-solid)') : 'var(--muted-2)';
+          if (gBtn) {
+            gBtn.style.background = nextOpen ? 'var(--ctrl-bg)' : '';
           }
           if (label) {
             label.style.color = nextOpen ? 'var(--ink)' : 'var(--ink-2)';
@@ -266,6 +282,38 @@ function getChapterIconPath(order: number): string {
       if (progressBar) {
         const pct = totalLessons > 0 ? Math.round((totalMastered / totalLessons) * 100) : 0;
         progressBar.style.width = `${pct}%`;
+      }
+
+      for (const group of groups) {
+        const slugs = (group.dataset.slugs ?? '').split(',').filter(Boolean);
+        const countEl = group.querySelector<HTMLElement>('[data-pillar-count]');
+        const done = slugs.filter((s) => store[s]?.status === 'mastered').length;
+        if (countEl) {
+          countEl.textContent = `${done}/${slugs.length}`;
+          countEl.style.color = done > 0 && done === slugs.length ? 'var(--brand-ink)' : 'var(--muted-2)';
+        }
+      }
+
+      for (const link of lessonLinks) {
+        const slug = link.dataset.sidebarLesson ?? '';
+        const isActive = link.dataset.activeLesson === 'true';
+        const status = store[slug]?.status ?? 'not_started';
+        const dot = link.querySelector<HTMLElement>('[data-lesson-indicator]');
+        if (dot) {
+          if (status === 'mastered') {
+            dot.style.background = 'var(--brand-solid)';
+            dot.style.boxShadow = '0 0 0 3px var(--tint-brand)';
+          } else if (isActive) {
+            dot.style.background = 'var(--brand-solid)';
+            dot.style.boxShadow = 'none';
+          } else if (status === 'practiced' || status === 'learning') {
+            dot.style.background = '#f59e0b';
+            dot.style.boxShadow = 'none';
+          } else {
+            dot.style.background = 'var(--line-strong)';
+            dot.style.boxShadow = 'none';
+          }
+        }
       }
     };
 

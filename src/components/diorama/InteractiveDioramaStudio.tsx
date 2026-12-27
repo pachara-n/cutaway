@@ -111,6 +111,7 @@ export function InteractiveDioramaStudio<M extends string>({
       hud={sim.hud}
       legend={config.legend}
       narratorCaption={sim.captionTh}
+      nextLesson={nextLesson}
       stage={<DioramaCanvas scene={sim.scene} isPaused={isPaused} replayNonce={replayNonce} />}
       stageControls={
         <div className="space-y-2">
@@ -193,7 +194,13 @@ export function InteractiveDioramaStudio<M extends string>({
             phrasing={phrasing}
           />
         ) : stepIdx === 6 ? (
-          <StudioMasteryStep slug={slug} nextLesson={nextLesson} />
+          <StudioMasteryStep
+            slug={slug}
+            rubrics={rubrics}
+            onJumpToScenario={() => setStepIdx(4)}
+            onJumpToRubric={() => setStepIdx(5)}
+            nextLesson={nextLesson}
+          />
         ) : undefined
       }
     />
