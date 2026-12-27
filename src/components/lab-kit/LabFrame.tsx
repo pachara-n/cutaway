@@ -127,7 +127,7 @@ export function LabFrame({
 
           <div className="flex items-center justify-between gap-2 overflow-x-auto dts-scroll pb-0.5">
             {/* Compact Colored-Dot Telemetry Pills (Concept D Style!) */}
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex items-center gap-1.5 shrink-0">
               {hud.slice(0, 4).map((chip) => (
                 <div
                   key={`${chip.label}-${chip.value}`}

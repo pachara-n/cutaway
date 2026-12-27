@@ -370,13 +370,13 @@ html[data-theme="light"] {
 .dts-telemetry-pill {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 5px 12px;
+  gap: 5px;
+  padding: 4px 10px;
   border-radius: 999px;
   background: var(--card-2);
   border: 1px solid var(--line);
   font-family: "JetBrains Mono", "Anuphan", ui-monospace, monospace;
-  font-size: 12px;
+  font-size: 11.5px;
   white-space: nowrap;
 }
 

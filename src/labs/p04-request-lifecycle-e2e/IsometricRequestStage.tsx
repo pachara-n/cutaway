@@ -313,12 +313,12 @@ export function IsometricRequestStage({
             {showDns && stepIdx === 1 && !dnsBroken && (
               <circle cx={dnsBead.x} cy={dnsBead.y} r="5.5" fill="#fde68a" stroke="#451a03" strokeWidth="1.5" />
             )}
-            <DioramaPill
-              x={318}
-              y={236}
-              text={dnsBroken ? 'ไม่พบชื่อเว็บ!' : stepIdx === 1 ? 'ถามหาเลข IP' : 'จำไว้ 5 นาที'}
-              tone={dnsBroken ? 'fault' : stepIdx === 1 ? 'amber' : 'neutral'}
-            />
+          <DioramaPill
+            x={314}
+            y={204}
+            text={dnsBroken ? 'ไม่พบชื่อเว็บ!' : stepIdx === 1 ? 'ถามหาเลข IP' : 'จำไว้ 5 นาที'}
+            tone={dnsBroken ? 'fault' : stepIdx === 1 ? 'amber' : 'neutral'}
+          />
           </g>
 
           {/* 2. Subtle DNS -> Server Arc (Step 3+) */}
@@ -439,7 +439,7 @@ export function IsometricRequestStage({
               </>
             )}
           </g>
-          <DioramaPill x={244} y={248} text="shop.example" />
+          <DioramaPill x={184} y={162} text="shop.example" />
 
           {/* TILE 2: Marigold DNS Radio Tower Diorama (Step 2+) */}
           <g style={revealStyle(showDns)}>
