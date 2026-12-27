@@ -20,34 +20,34 @@ for (const [, list] of lessonsByPillar) {
 const publishedCount = lessons.filter((l) => l.data.publishStatus === 'published').length;
 ---
 <BaseLayout title="หลักสูตรทั้งหมด (v1 Core)">
-  <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 space-y-8">
-    <!-- Header -->
-    <header class="flex flex-wrap items-start justify-between gap-4 border-b pb-5" style="border-color: var(--line);">
-      <div class="space-y-1.5">
-        <h1 class="text-3xl sm:text-[34px] font-extrabold tracking-tight" style="color: var(--ink);">
-          Curriculum · 12 Pillars, 50 Lessons
+  <main class="max-w-5xl w-full mx-auto px-5 sm:px-8 py-10 space-y-10">
+    <!-- Clean Editorial Header -->
+    <header class="space-y-3">
+      <div class="flex flex-wrap items-baseline justify-between gap-4">
+        <h1 class="text-[28px] sm:text-[34px] font-bold leading-tight" style="color: var(--ink);">
+          หลักสูตรทั้งหมด
         </h1>
-        <p class="text-[15px] max-w-2xl" style="color: var(--muted);">
-          กรองตามเส้นทางการเรียน (Guided Tracks) หรือสถานะความคล่อง เพื่อวางแผนไล่เก็บพื้นฐานตามลำดับ Prerequisite
-        </p>
+        <div class="flex items-center gap-3 text-[13px]" style="color: var(--muted);">
+          <span class="dts-pill dts-pill--brand">{publishedCount} บทพร้อมเรียน</span>
+          <span data-visible-count class="font-mono text-[12.5px]">
+            แสดง {lessons.length} / {lessons.length} บท
+          </span>
+        </div>
       </div>
-      <div class="flex flex-wrap items-center gap-2">
-        <span class="dts-pill dts-pill--brand">{publishedCount} ready</span>
-        <span data-visible-count class="dts-pill dts-pill--neutral">
-          แสดง {lessons.length} / {lessons.length} บท
-        </span>
-      </div>
+      <p class="text-[15.5px] max-w-2xl leading-[1.75]" style="color: var(--ink-2);">
+        ครอบคลุม 12 เสาหลัก 50 บทเรียน เรียงตามลำดับพื้นฐานที่ต่อยอดกัน กรองตามเส้นทางหรือสถานะความคล่องของคุณได้ทันที
+      </p>
     </header>
 
-    <!-- Tactile Filter Controls (Vanilla JS) -->
-    <section class="dts-card p-4 space-y-3" aria-label="ตัวกรองหลักสูตร">
+    <!-- Borderless Hairline Filter Toolbar -->
+    <section class="border-y py-4 space-y-3" style="border-color: var(--line);" aria-label="ตัวกรองหลักสูตร">
       <div class="flex flex-wrap items-center gap-2">
-        <span class="font-mono text-[11px] font-bold uppercase tracking-wider mr-1" style="color: var(--muted);">TRACK:</span>
+        <span class="text-[12.5px] font-semibold mr-2 w-14 shrink-0" style="color: var(--muted);">เส้นทาง</span>
         <button
           type="button"
           data-track-filter="all"
           aria-pressed="true"
-          class="hw-radio px-3 py-1 text-xs font-mono cursor-pointer"
+          class="hw-radio px-3 py-1.5 text-[12.5px] cursor-pointer"
         >
           ทั้งหมด
         </button>
@@ -56,7 +56,7 @@ const publishedCount = lessons.filter((l) => l.data.publishStatus === 'published
             type="button"
             data-track-filter={track.id}
             aria-pressed="false"
-            class="hw-radio px-3 py-1 text-xs font-mono cursor-pointer"
+            class="hw-radio px-3 py-1.5 text-[12.5px] cursor-pointer"
             title={track.taglineTh}
           >
             {track.titleTh}
@@ -64,8 +64,8 @@ const publishedCount = lessons.filter((l) => l.data.publishStatus === 'published
         ))}
       </div>
 
-      <div class="flex flex-wrap items-center gap-2 pt-3 border-t" style="border-color: var(--line);">
-        <span class="font-mono text-[11px] font-bold uppercase tracking-wider mr-1" style="color: var(--muted);">STATUS:</span>
+      <div class="flex flex-wrap items-center gap-2 pt-3 border-t" style="border-color: var(--line-soft);">
+        <span class="text-[12.5px] font-semibold mr-2 w-14 shrink-0" style="color: var(--muted);">สถานะ</span>
         {[
           { id: 'all', label: 'ทุกสถานะ' },
           { id: 'not_started', label: 'ยังไม่เริ่ม' },
@@ -77,7 +77,7 @@ const publishedCount = lessons.filter((l) => l.data.publishStatus === 'published
             type="button"
             data-status-filter={st.id}
             aria-pressed={st.id === 'all' ? 'true' : 'false'}
-            class="hw-radio px-2.5 py-1 text-xs font-mono cursor-pointer"
+            class="hw-radio px-3 py-1.5 text-[12.5px] cursor-pointer"
           >
             {st.label}
           </button>
@@ -85,35 +85,30 @@ const publishedCount = lessons.filter((l) => l.data.publishStatus === 'published
       </div>
     </section>
 
-    <!-- 12 Colored-Folder Pillar Sections -->
-    <div class="space-y-9">
+    <!-- 12 Pillar Hairline Lesson Directories (Zero 50-Card Grid!) -->
+    <div class="space-y-12">
       {pillars.map((pillar) => {
         const pNum = String(pillar.data.order).padStart(2, '0');
         const folder = getPillarFolderStyle(pillar.data.order);
         const pillarLessons = lessonsByPillar.get(pillar.id) ?? [];
         return (
-          <section data-pillar-section={pillar.id} class="space-y-3.5">
-            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b" style="border-color: var(--line);">
+          <section data-pillar-section={pillar.id} class="space-y-2">
+            <div class="flex flex-wrap items-baseline justify-between gap-2 pb-3 border-b" style="border-color: var(--line);">
               <div class="flex items-center gap-3">
-                <span
-                  class="font-mono text-xs font-bold px-2 py-0.5 rounded-[6px] border inline-flex items-center gap-1.5"
-                  style={`background: var(--card); border-color: ${folder.fill}; color: var(--ink);`}
-                >
-                  <span class="w-2 h-2 rounded-full" style={`background: ${folder.fill};`} aria-hidden="true"></span>
-                  <span>{pNum}</span>
-                </span>
+                <span class="w-2.5 h-2.5 rounded-full shrink-0" style={`background: ${folder.fill};`} aria-hidden="true"></span>
+                <span class="font-mono text-[12.5px] font-semibold" style="color: var(--muted);">{pNum}</span>
                 <h2 class="text-[19px] font-bold">
                   <a href={`/curriculum/${pillar.data.slug}`} class="hover:underline" style="color: var(--ink);">
                     {pillar.data.titleTh}
                   </a>
                 </h2>
               </div>
-              <a href={`/curriculum/${pillar.data.slug}`} class="font-mono text-xs" style="color: var(--muted);">
-                {pillarLessons.length} lessons →
+              <a href={`/curriculum/${pillar.data.slug}`} class="text-[13px] font-medium hover:underline" style="color: var(--muted);">
+                {pillarLessons.length} บทเรียน →
               </a>
             </div>
 
-            <div class="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+            <div class="divide-y" style="border-color: var(--line-soft);">
               {pillarLessons.map((lesson) => {
                 const isPublished = lesson.data.publishStatus === 'published';
                 return (
@@ -123,28 +118,38 @@ const publishedCount = lessons.filter((l) => l.data.publishStatus === 'published
                     data-slug={lesson.id}
                     data-tracks={lesson.data.tracks.join(',')}
                     data-mastery="not_started"
-                    class="dts-card-interactive p-4 flex flex-col justify-between gap-3"
+                    class="group flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-4 px-3 -mx-3 rounded-[10px] transition-colors hover:bg-[var(--ctrl-bg)]"
+                    style="border-color: var(--line-soft);"
                   >
-                    <div class="space-y-2">
-                      <div class="flex items-center justify-between gap-2 font-mono text-[10.5px]">
-                        <span style="color: var(--muted);">
-                          {pNum}.{String(lesson.data.orderInPillar).padStart(2, '0')} · {lesson.data.shortTitleTh}
-                        </span>
-                        <span class={`dts-pill ${isPublished ? 'dts-pill--green' : 'dts-pill--neutral'}`}>
-                          {isPublished ? 'READY' : 'Planned'}
-                        </span>
+                    <div class="flex items-start gap-4 min-w-0 flex-1">
+                      <span class="font-mono text-[12px] pt-1 shrink-0 w-11" style="color: var(--muted-2);">
+                        {pNum}.{String(lesson.data.orderInPillar).padStart(2, '0')}
+                      </span>
+                      <div class="min-w-0 space-y-0.5">
+                        <h3 class="text-[15.5px] font-bold leading-snug transition-colors group-hover:text-[var(--brand-ink)]" style="color: var(--ink);">
+                          {lesson.data.titleTh}
+                        </h3>
+                        <p class="text-[13.5px] leading-relaxed line-clamp-1" style="color: var(--muted);">
+                          {lesson.data.summaryTh}
+                        </p>
                       </div>
-                      <h3 class="text-[15.5px] font-bold leading-snug" style="color: var(--ink);">
-                        {lesson.data.titleTh}
-                      </h3>
-                      <p class="text-[13px] leading-relaxed line-clamp-2" style="color: var(--muted);">
-                        {lesson.data.summaryTh}
-                      </p>
                     </div>
-                    <div class="flex items-center justify-between pt-2 border-t font-mono text-[11px]" style="border-color: var(--line);">
-                      <span data-status-pill style="color: var(--muted);">ยังไม่เริ่ม</span>
-                      <span style="color: var(--muted);">
-                        {lesson.data.stageEngine === 'webgl-3d' ? '3D' : '2D'} →
+
+                    <div class="flex items-center gap-3 pl-15 sm:pl-0 shrink-0">
+                      {isPublished ? (
+                        <span class="dts-pill dts-pill--brand">พร้อมเรียน</span>
+                      ) : (
+                        <span class="text-[12px]" style="color: var(--muted-2);">กำลังพัฒนา</span>
+                      )}
+                      <span data-status-pill class="text-[12px] font-medium w-16 text-right" style="color: var(--muted);">
+                        ยังไม่เริ่ม
+                      </span>
+                      <span
+                        class="text-[14px] transition-transform group-hover:translate-x-0.5"
+                        style="color: var(--muted);"
+                        aria-hidden="true"
+                      >
+                        →
                       </span>
                     </div>
                   </a>

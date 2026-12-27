@@ -6,16 +6,25 @@ export interface CodeSnippetProps {
 
 export function CodeSnippet({ code, language, caption }: CodeSnippetProps) {
   return (
-    <div className="space-y-1">
+    <div className="rounded-[10px] overflow-hidden" style={{ background: 'var(--recessed)' }}>
       {(caption || language) && (
-        <div className="flex items-center justify-between text-[10px] font-mono" style={{ color: 'var(--ink-muted)' }}>
-          <span>{caption ?? ''}</span>
-          {language && <span className="uppercase">{language}</span>}
+        <div
+          className="px-3.5 py-2 flex items-center justify-between border-b"
+          style={{ borderColor: 'var(--line-soft)' }}
+        >
+          <span className="text-[12px] font-medium" style={{ color: 'var(--muted)' }}>
+            {caption ?? ''}
+          </span>
+          {language && (
+            <span className="font-mono text-[11px] uppercase" style={{ color: 'var(--muted-2)' }}>
+              {language}
+            </span>
+          )}
         </div>
       )}
       <pre
-        className="rounded-[6px] border p-2.5 text-[11px] font-mono overflow-x-auto leading-relaxed"
-        style={{ background: 'var(--bg-surface)', borderColor: 'var(--border-subtle)', color: 'var(--ink-secondary)' }}
+        className="p-3.5 text-[12.5px] font-mono overflow-x-auto leading-[1.65]"
+        style={{ color: 'var(--ink-2)' }}
       >
         <code>{code}</code>
       </pre>

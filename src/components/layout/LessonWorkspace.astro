@@ -20,100 +20,95 @@ const pillarNum = String(pillar.order).padStart(2, '0');
   showSidebarToggle={true}
   fixedShell={true}
 >
-  <div class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[304px_minmax(0,1fr)] lg:overflow-hidden">
-    <!-- Column 1: Persistent Course Tree Sidebar (12 Colored Folders + Progress) -->
+  <div class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[272px_minmax(0,1fr)] lg:overflow-hidden">
+    <!-- Column 1: Flush Apple Split-View Sidebar -->
     <CourseSidebar activeSlug={entry.id} />
 
-    <!-- Columns 2 + 3: Active Studio / Planned Preview / Cram Sheet -->
+    <!-- Columns 2 + 3: Seamless Active Studio or Planned Blueprint Preview -->
     <main class="flex-1 min-w-0 min-h-0 flex flex-col lg:overflow-hidden">
       {entry.data.publishStatus === 'planned' ? (
-        <div class="flex-1 min-h-0 grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_384px] gap-3 p-3 overflow-y-auto lg:overflow-hidden">
-          <!-- Center Sheet (Planned Blueprint Preview) -->
-          <section class="dts-sheet p-5 sm:p-6 flex flex-col justify-between gap-6 overflow-y-auto dts-scroll">
-            <div class="space-y-5">
-              <div class="flex flex-wrap items-start justify-between gap-3">
-                <div class="space-y-1">
-                  <div class="font-mono text-[11px]" style="color: var(--muted);">
-                    {pillarNum}. {pillar.titleEn} / Lesson {entry.data.orderInPillar} of {pillarLessonCount}
-                  </div>
-                  <h1 class="text-2xl sm:text-[28px] font-extrabold tracking-tight" style="color: var(--ink);">
-                    {entry.data.titleTh}
-                  </h1>
-                  <p class="font-mono text-xs" style="color: var(--muted);">{entry.data.titleEn}</p>
+        <div class="flex-1 min-h-0 grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_400px] overflow-y-auto lg:overflow-hidden">
+          <!-- Center Canvas Pane -->
+          <section class="p-6 sm:p-8 flex flex-col justify-between gap-6 overflow-y-auto dts-scroll" style="background: var(--paper);">
+            <div class="space-y-6 max-w-3xl">
+              <div class="space-y-2">
+                <div class="text-[13px] font-medium" style="color: var(--muted);">
+                  {pillarNum}. {pillar.titleEn} · บทที่ {entry.data.orderInPillar} จาก {pillarLessonCount}
                 </div>
-                <div class="flex flex-wrap items-center gap-1.5">
-                  <span class="dts-pill dts-pill--amber">Phase {entry.data.phase}</span>
-                  <span class="dts-pill dts-pill--neutral">Planned</span>
-                  <span class="dts-pill dts-pill--violet">
-                    {entry.data.stageEngine === 'webgl-3d' ? '3D WebGL' : 'Precision 2D'}
-                  </span>
-                </div>
+                <h1 class="text-2xl sm:text-[26px] font-bold leading-tight" style="color: var(--ink);">
+                  {entry.data.titleTh}
+                </h1>
+                <p class="font-mono text-[12.5px]" style="color: var(--muted);">{entry.data.titleEn}</p>
               </div>
 
-              <div class="dts-stage-surface p-6 sm:p-8 flex flex-col items-center justify-center text-center gap-4 min-h-[280px]">
-                <span class="dts-pill dts-pill--blue">COMING IN PHASE {entry.data.phase}</span>
-                <p class="text-sm sm:text-base max-w-xl leading-relaxed" style="color: var(--ink-2);">
+              <div class="dts-stage-surface p-8 sm:p-10 flex flex-col items-center justify-center text-center gap-5 min-h-[300px]">
+                <span class="dts-pill dts-pill--blue">กำลังพัฒนา · Phase {entry.data.phase}</span>
+                <p class="text-[15px] max-w-xl leading-[1.75]" style="color: var(--ink-2);">
                   {entry.data.summaryTh}
                 </p>
-                <div class="flex flex-wrap items-center justify-center gap-2 font-mono text-[11px]">
+                <div class="flex flex-wrap items-center justify-center gap-2 font-mono text-[11.5px]">
                   <span class="dts-pill dts-pill--neutral">
-                    Engine: {entry.data.stageEngine === 'webgl-3d' ? 'Three.js 3D Cutaway' : 'Precision 2D Lab'}
+                    {entry.data.stageEngine === 'webgl-3d' ? 'Interactive 3D Stage' : 'Precision 2D Lab'}
                   </span>
                   <span class="dts-pill dts-pill--neutral">
-                    Archetype: {entry.data.labArchetypes.join(' + ')}
+                    {entry.data.labArchetypes.join(' + ')}
                   </span>
                 </div>
                 <div class="flex flex-wrap items-center justify-center gap-2.5 pt-2">
-                  <a href="/learn/p06-indexing-deep-dive" class="dts-btn-pop px-4 py-2 text-xs font-mono">
-                    ทดลองแล็บ 3D Indexing →
+                  <a href="/learn/p04-request-lifecycle-e2e" class="dts-btn-pop h-10 px-4 text-[13.5px] inline-flex items-center">
+                    ลองบทเรียน URL to Pixels →
                   </a>
-                  <a href="/learn/p04-request-lifecycle-e2e" class="dts-btn-ghost px-3.5 py-2 text-xs font-mono">
-                    URL to Pixels 3D
+                  <a href="/learn/p06-indexing-deep-dive" class="dts-btn-ghost h-10 px-4 text-[13.5px] inline-flex items-center">
+                    Indexing 3D
                   </a>
-                  <a href="/learn/p01-concurrency-race-conditions" class="dts-btn-ghost px-3.5 py-2 text-xs font-mono">
+                  <a href="/learn/p01-concurrency-race-conditions" class="dts-btn-ghost h-10 px-4 text-[13.5px] inline-flex items-center">
                     Concurrency 2D
                   </a>
                 </div>
               </div>
             </div>
 
-            <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t font-mono text-xs" style="border-color: var(--line); color: var(--muted);">
-              <span>อยู่ในหลักสูตร v1 Core (50 บท)</span>
-              <a href={`/curriculum/${pillar.slug}`} style="color: var(--green-bright);">
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-4 border-t text-[13px]" style="border-color: var(--line); color: var(--muted);">
+              <span>หลักสูตร v1 Core · 50 บทเรียน</span>
+              <a href={`/curriculum/${pillar.slug}`} class="font-semibold hover:underline" style="color: var(--brand-ink);">
                 ดูบททั้งหมดในเสา {pillarNum} →
               </a>
             </div>
           </section>
 
-          <!-- Right Rail (Prerequisites & Related Graph) -->
-          <aside class="flex flex-col gap-3 min-h-0">
-            <section class="dts-card p-4 space-y-3">
-              <div class="flex items-center justify-between font-mono text-[11px]">
-                <span class="font-bold uppercase tracking-wider" style="color: var(--muted);">PREREQUISITES</span>
-                <span class="dts-pill dts-pill--neutral">{prereqLinks.length}</span>
+          <!-- Right Inspector Pane (Hairline Lists, Zero Nested Cards) -->
+          <aside class="border-t xl:border-t-0 xl:border-l p-6 space-y-6 overflow-y-auto dts-scroll" style="background: var(--sheet); border-color: var(--line);">
+            <section class="space-y-3">
+              <div class="flex items-baseline justify-between">
+                <h2 class="text-[14px] font-bold" style="color: var(--ink);">บทที่ควรเรียนก่อน</h2>
+                <span class="font-mono text-[12px]" style="color: var(--muted);">{prereqLinks.length}</span>
               </div>
               {prereqLinks.length > 0 ? (
-                <div class="space-y-1.5">
+                <div class="divide-y border-y" style="border-color: var(--line-soft);">
                   {prereqLinks.map((pre) => (
-                    <a href={`/learn/${pre.id}`} class="dts-btn-ghost w-full px-3 py-2 text-xs font-mono flex items-center justify-between">
+                    <a
+                      href={`/learn/${pre.id}`}
+                      class="py-2.5 flex items-center justify-between gap-2 text-[13.5px] transition-colors hover:text-[var(--brand-ink)]"
+                      style="color: var(--ink-2); border-color: var(--line-soft);"
+                    >
                       <span class="truncate">{pre.label}</span>
-                      <span aria-hidden="true">→</span>
+                      <span style="color: var(--muted);" aria-hidden="true">→</span>
                     </a>
                   ))}
                 </div>
               ) : (
-                <p class="text-xs" style="color: var(--muted);">บทฐานราก เริ่มเรียนได้ทันทีไม่ต้องมีบทก่อนหน้า</p>
+                <p class="text-[13.5px] leading-relaxed" style="color: var(--muted);">
+                  บทฐานราก เริ่มเรียนได้ทันทีโดยไม่ต้องมีบทก่อนหน้า
+                </p>
               )}
             </section>
 
             {relatedLinks.length > 0 && (
-              <section class="dts-card p-4 space-y-3">
-                <div class="font-mono text-[11px] font-bold uppercase tracking-wider" style="color: var(--muted);">
-                  RELATED CONCEPTS
-                </div>
-                <div class="flex flex-wrap gap-1.5">
+              <section class="pt-6 border-t space-y-3" style="border-color: var(--line-soft);">
+                <h2 class="text-[14px] font-bold" style="color: var(--ink);">บทที่เกี่ยวข้อง</h2>
+                <div class="flex flex-wrap gap-2">
                   {relatedLinks.map((rel) => (
-                    <a href={`/learn/${rel.id}`} class="dts-btn-ghost px-2.5 py-1 text-[11px] font-mono">
+                    <a href={`/learn/${rel.id}`} class="dts-btn-ghost px-3 py-1.5 text-[12.5px]">
                       {rel.label}
                     </a>
                   ))}

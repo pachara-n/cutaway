@@ -8,7 +8,7 @@ estimatedMinutes: 18
 titleTh: "Database Indexing: B+Tree, Compound ESR vs ERS และ Trade-off"
 shortTitleTh: "Indexing & B+Tree"
 titleEn: "Database Indexing Deep Dive: B+Tree, Compound ESR vs ERS, Covering & Write Cost"
-summaryTh: "ผ่าโหนดแก้ว B+Tree 3 ชั้น คู่จานดิสก์ผ่าเสี้ยว พิสูจน์จังหวะที่ ESR ชนะ ERS และ ERS ชนะ ESR พร้อม Covering Index และ Write Penalty"
+summaryTh: "ดูโครงสร้าง B+Tree 3 ชั้นคู่จานดิสก์แบบ 3 มิติ เพื่อเห็นจังหวะที่ ESR ชนะ ERS และ ERS ชนะ ESR พร้อม Covering Index และ Write Penalty"
 keywords: [index, btree, b+tree, esr, ers, covering-index, write-penalty, database]
 labArchetypes: [A]
 stageEngine: webgl-3d
@@ -57,13 +57,13 @@ interviewPhrasing:
 studioSteps:
   - id: step-1-full-scan
     eyebrowTh: "CONCEPT · THE INDEX TRAVERSAL"
-    headingTh: "ผ่าโหนดแก้ว B+Tree ที่ย่อแสนแถวเหลือ 3 ก้าว"
+    headingTh: "โครงสร้าง B+Tree ที่ย่อแสนแถวเหลือแค่ 3 ก้าว"
     bodyTh: "แทนที่จะไล่เปิดทุกบล็อกบนจานดิสก์ ฐานข้อมูลโดดลงต้นไม้ B+Tree แค่ 3 ชั้นไปยังโหนดใบที่เรียงรอไว้แล้ว ลองสลับระหว่าง ESR Index กับ No Index เพื่อเทียบจำนวนแถวที่อ่านจริง"
     predictPromptTh: "ลองสลับไป No Index แล้วเทียบกับ ESR Index ดูตัวเลข Rows และ Latency มุมซ้ายล่าง"
     stagePreset: overview
   - id: step-2-btree
     eyebrowTh: "02 · B+TREE MECHANICS"
-    headingTh: "ผ่าโหนดแก้ว B+Tree 3 ชั้นที่ย่อแสนแถวเหลือ 3 ก้าว"
+    headingTh: "B+Tree 3 ชั้นทำงานยังไงถึงย่อแสนแถวเหลือ 3 ก้าว"
     bodyTh: "B+Tree แยก Internal Node ไว้เก็บเฉพาะ Key + Pointer ทำให้ยัดได้หลายร้อยกิ่งต่อ 1 Disk Page ต้นไม้แสนแถวจึงสูงแค่ 3 ชั้น แถมโหนดใบด้านล่างยังเชื่อมกันเป็น Linked List เพื่อกวาดข้อมูลต่อเนื่องได้เลย"
     predictPromptTh: "กดสลับไป ESR Index แล้วกด Run Query เพื่อดูพัลส์แสงวิ่งจาก Root ลงใบใน 3 Hops"
     stagePreset: btree_hops

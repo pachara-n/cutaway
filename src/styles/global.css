@@ -2,7 +2,6 @@
 @import "@fontsource/plus-jakarta-sans/500.css";
 @import "@fontsource/plus-jakarta-sans/600.css";
 @import "@fontsource/plus-jakarta-sans/700.css";
-@import "@fontsource/plus-jakarta-sans/800.css";
 @import "@fontsource/anuphan/400.css";
 @import "@fontsource/anuphan/500.css";
 @import "@fontsource/anuphan/600.css";
@@ -11,74 +10,84 @@
 @import "@fontsource/jetbrains-mono/600.css";
 
 /* ==========================================================================
-   Cutaway — Playful Diorama Studio (Concept D)
-   Typography: Plus Jakarta Sans + Anuphan (clean Thai) + JetBrains Mono
-   Identity: Warm Charcoal Floating Panels + Vibrant Teal (#14B8A6) + Warm Amber
-   Dual Theme: Charcoal Diorama Dark (default) + Clean Studio Light
+   Cutaway — Apple-Grade Editorial Restraint × Playful Diorama Studio
+   Typography: Plus Jakarta Sans + Anuphan (max weight 700, Thai-safe tracking)
+   + JetBrains Mono (strictly for numbers, code, and Latin tokens)
    ========================================================================== */
 
 :root,
 html[data-theme="dark"] {
-  --paper: #13151a;
-  --paper-2: #16181f;
-  --sheet: #1b1e26;
-  --card: #1b1e26;
-  --card-2: #14171e;
-  --stage-bg: #101218;
-  --ctrl-bg: #222631;
-  --ctrl-hover: #2a2f3d;
+  /* 3-Tier Apple Dark Surface Hierarchy */
+  --paper: #0e1015;
+  --paper-2: #12151d;
+  --sheet: #161922;
+  --sheet-elevated: #232837;
+  --card: #161922;
+  --card-2: #11141c;
+  --recessed: #11141c;
+  --stage-bg: #0b0d12;
+  --ctrl-bg: rgba(255, 255, 255, 0.055);
+  --ctrl-hover: rgba(255, 255, 255, 0.095);
 
-  --line: #282d3a;
-  --line-soft: #20242f;
-  --line-strong: #353b4b;
-  --stroke-hi: #4b5469;
+  /* Translucent Apple Hairlines */
+  --line: rgba(255, 255, 255, 0.085);
+  --line-soft: rgba(255, 255, 255, 0.055);
+  --line-strong: rgba(255, 255, 255, 0.16);
+  --stroke-hi: rgba(255, 255, 255, 0.28);
 
-  --ink: #f4f6fa;
-  --ink-2: #cfd5e2;
-  --muted: #8f97a8;
-  --muted-2: #687082;
+  /* Crisp 3-Tier Ink Ramp (all >= 4.7:1 WCAG AA on --sheet #161922) */
+  --ink: #f8fafc;
+  --ink-2: #cbd3e1;
+  --muted: #94a0b5;
+  --muted-2: #7b879e;
 
-  /* Cutaway Concept D Signature Teal */
-  --brand-bg: rgba(20, 184, 166, 0.16);
-  --brand-border: rgba(45, 212, 191, 0.45);
+  /* Cutaway Signature Teal Brand */
+  --brand-bg: rgba(20, 184, 166, 0.14);
+  --brand-border: rgba(45, 212, 191, 0.42);
   --brand-solid: #14b8a6;
   --brand-solid-2: #0d9488;
   --brand-ink: #5eead4;
   --brand-on-solid: #04211e;
 
-  --green-bg: rgba(20, 184, 166, 0.16);
-  --green-soft: rgba(20, 184, 166, 0.12);
-  --green-border: rgba(45, 212, 191, 0.48);
+  /* Borderless Semantic Tints (Apple HIG inset blocks — no neon borders) */
+  --tint-brand: rgba(20, 184, 166, 0.11);
+  --tint-amber: rgba(245, 158, 11, 0.105);
+  --tint-fault: rgba(244, 63, 94, 0.105);
+  --tint-violet: rgba(167, 139, 250, 0.105);
+  --tint-blue: rgba(56, 189, 248, 0.105);
+
+  --green-bg: var(--tint-brand);
+  --green-soft: var(--tint-brand);
+  --green-border: var(--brand-border);
   --green-solid: #14b8a6;
   --green-ink: #5eead4;
   --green-bright: #2dd4bf;
 
-  /* Warm Amber Key Idea & Streak Flame */
-  --tone-amber-bg: rgba(245, 158, 11, 0.12);
-  --tone-amber-border: rgba(245, 158, 11, 0.36);
+  --tone-amber-bg: var(--tint-amber);
+  --tone-amber-border: rgba(245, 158, 11, 0.34);
   --tone-amber-ink: #fcd34d;
 
-  --tone-red-bg: rgba(244, 63, 94, 0.13);
-  --tone-red-border: rgba(251, 113, 133, 0.48);
+  --tone-red-bg: var(--tint-fault);
+  --tone-red-border: rgba(251, 113, 133, 0.38);
   --tone-red-ink: #fda4af;
 
-  --tone-blue-bg: rgba(56, 189, 248, 0.12);
-  --tone-blue-border: rgba(56, 189, 248, 0.45);
-  --tone-blue-ink: #bae6fd;
+  --tone-blue-bg: var(--tint-blue);
+  --tone-blue-border: rgba(56, 189, 248, 0.36);
+  --tone-blue-ink: #7dd3fc;
 
-  --tone-violet-bg: rgba(167, 139, 250, 0.12);
+  --tone-violet-bg: var(--tint-violet);
   --tone-violet-tile: rgba(167, 139, 250, 0.18);
-  --tone-violet-border: rgba(167, 139, 250, 0.45);
-  --tone-violet-ink: #ddd6fe;
+  --tone-violet-border: rgba(167, 139, 250, 0.38);
+  --tone-violet-ink: #d8b4fe;
 
   --iso-stroke: rgba(148, 163, 184, 0.08);
-  --card-sheen: inset 0 1px 0 rgba(255, 255, 255, 0.045);
+  --card-sheen: inset 0 1px 0 rgba(255, 255, 255, 0.04);
 
   /* Legacy alias tokens */
   --bg-canvas: var(--paper);
   --bg-surface: var(--sheet);
   --bg-elevated: var(--ctrl-bg);
-  --bg-recessed: var(--stage-bg);
+  --bg-recessed: var(--recessed);
   --border-subtle: var(--line);
   --border-strong: var(--line-strong);
   --ink-primary: var(--ink);
@@ -90,60 +99,69 @@ html[data-theme="dark"] {
   --eng-hit: #2dd4bf;
   --eng-warn: #f59e0b;
   --eng-fault: #fb7185;
-  --eng-ai: #a78bfa;
+  --eng-ai: #c084fc;
 
   color-scheme: dark;
 }
 
 html[data-theme="light"] {
-  --paper: #f3f5f8;
+  --paper: #f5f6f8;
   --paper-2: #ffffff;
   --sheet: #ffffff;
+  --sheet-elevated: #ffffff;
   --card: #ffffff;
-  --card-2: #f6f8fb;
-  --stage-bg: #11141c;
-  --ctrl-bg: #f1f4f9;
-  --ctrl-hover: #e6ebf3;
+  --card-2: #f1f4f8;
+  --recessed: #eff2f6;
+  --stage-bg: #10131b;
+  --ctrl-bg: rgba(15, 23, 42, 0.045);
+  --ctrl-hover: rgba(15, 23, 42, 0.085);
 
-  --line: #e2e7f0;
-  --line-soft: #edf1f7;
-  --line-strong: #cbd3e1;
-  --stroke-hi: #64748b;
+  --line: rgba(15, 23, 42, 0.09);
+  --line-soft: rgba(15, 23, 42, 0.06);
+  --line-strong: rgba(15, 23, 42, 0.16);
+  --stroke-hi: rgba(15, 23, 42, 0.28);
 
-  --ink: #121722;
+  /* Crisp Light Ink Ramp (all >= 4.7:1 AA on #ffffff) */
+  --ink: #0f172a;
   --ink-2: #334155;
-  --muted: #5b677d;
-  --muted-2: #7e8aa0;
+  --muted: #526075;
+  --muted-2: #64748b;
 
-  --brand-bg: #e6faf7;
-  --brand-border: #0d9488;
+  --brand-bg: rgba(13, 148, 136, 0.09);
+  --brand-border: rgba(13, 148, 136, 0.35);
   --brand-solid: #0d9488;
   --brand-solid-2: #0f766e;
   --brand-ink: #0f766e;
   --brand-on-solid: #ffffff;
 
-  --green-bg: #e6faf7;
-  --green-soft: #f0fdfa;
-  --green-border: #0d9488;
+  --tint-brand: rgba(13, 148, 136, 0.08);
+  --tint-amber: rgba(217, 119, 6, 0.085);
+  --tint-fault: rgba(225, 29, 72, 0.075);
+  --tint-violet: rgba(124, 58, 237, 0.08);
+  --tint-blue: rgba(2, 132, 199, 0.08);
+
+  --green-bg: var(--tint-brand);
+  --green-soft: var(--tint-brand);
+  --green-border: var(--brand-border);
   --green-solid: #0d9488;
   --green-ink: #0f766e;
   --green-bright: #0d9488;
 
-  --tone-amber-bg: #fffbeb;
-  --tone-amber-border: #d97706;
+  --tone-amber-bg: var(--tint-amber);
+  --tone-amber-border: rgba(217, 119, 6, 0.3);
   --tone-amber-ink: #92400e;
 
-  --tone-red-bg: #fff1f2;
-  --tone-red-border: #e11d48;
+  --tone-red-bg: var(--tint-fault);
+  --tone-red-border: rgba(225, 29, 72, 0.3);
   --tone-red-ink: #9f1239;
 
-  --tone-blue-bg: #f0f9ff;
-  --tone-blue-border: #0284c7;
+  --tone-blue-bg: var(--tint-blue);
+  --tone-blue-border: rgba(2, 132, 199, 0.3);
   --tone-blue-ink: #075985;
 
-  --tone-violet-bg: #f5f3ff;
-  --tone-violet-tile: #ede9fe;
-  --tone-violet-border: #7c3aed;
+  --tone-violet-bg: var(--tint-violet);
+  --tone-violet-tile: rgba(124, 58, 237, 0.12);
+  --tone-violet-border: rgba(124, 58, 237, 0.3);
   --tone-violet-ink: #5b21b6;
 
   --iso-stroke: rgba(148, 163, 184, 0.12);
@@ -152,7 +170,7 @@ html[data-theme="light"] {
   --bg-canvas: var(--paper);
   --bg-surface: var(--sheet);
   --bg-elevated: var(--ctrl-bg);
-  --bg-recessed: var(--stage-bg);
+  --bg-recessed: var(--recessed);
   --border-subtle: var(--line);
   --border-strong: var(--line-strong);
   --ink-primary: var(--ink);
@@ -176,17 +194,24 @@ html[data-theme="light"] {
     color: var(--ink);
     font-family: "Plus Jakarta Sans", "Anuphan", system-ui, -apple-system, sans-serif;
     font-size: 15px;
-    line-height: 1.7;
+    line-height: 1.72;
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
+  /* Thai-safe headings: Anuphan caps at 700, zero negative letter-spacing so Thai tone marks stay razor-sharp */
   h1,
   h2,
   h3,
   h4 {
     font-family: "Plus Jakarta Sans", "Anuphan", system-ui, sans-serif;
-    letter-spacing: -0.015em;
+    font-weight: 700;
+    letter-spacing: 0;
     text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
   }
 
   code,
@@ -202,185 +227,155 @@ html[data-theme="light"] {
   }
 }
 
+.tracking-display {
+  letter-spacing: -0.02em;
+}
+
 /* ==========================================================================
-   Concept D Floating Panels & Tactile Pill Controls
+   Apple HIG Precision Controls & Surfaces
    ========================================================================== */
 
 .dts-sheet {
   background: var(--sheet);
   border: 1px solid var(--line);
-  border-radius: 16px;
-  box-shadow: var(--card-sheen);
+  border-radius: 14px;
 }
 
 .dts-card {
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 16px;
-  box-shadow: var(--card-sheen);
+  border-radius: 14px;
 }
 
 .dts-card-interactive {
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: 14px;
-  box-shadow: var(--card-sheen);
   transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.16s ease, background-color 0.16s ease;
 }
 .dts-card-interactive:hover {
   background: var(--ctrl-bg);
-  border-color: var(--stroke-hi);
-  transform: translateY(-2px);
+  border-color: var(--line-strong);
+  transform: translateY(-1px);
 }
 
-/* Vibrant Teal Primary CTA Button */
+/* Primary Action CTA (Reserved strictly for Next / Primary Confirm) */
 .dts-btn-pop {
   background: linear-gradient(180deg, var(--brand-solid) 0%, var(--brand-solid-2) 100%);
   border: 1px solid color-mix(in srgb, var(--brand-solid) 75%, white 25%);
   color: var(--brand-on-solid);
-  border-radius: 10px;
+  border-radius: 11px;
   font-weight: 700;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26);
   transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), filter 0.15s ease;
 }
 .dts-btn-pop:hover:not(:disabled) {
-  filter: brightness(1.08);
+  filter: brightness(1.07);
 }
 .dts-btn-pop:active:not(:disabled) {
   transform: translateY(1px);
 }
 
-/* Rounded Secondary Ghost Button */
+/* Quiet Borderless Ghost Control */
 .dts-btn-ghost {
   background: var(--ctrl-bg);
-  border: 1px solid var(--line-strong);
+  border: 1px solid transparent;
   color: var(--ink-2);
   border-radius: 10px;
-  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.12s ease;
+  transition: background-color 0.14s ease, color 0.14s ease, transform 0.12s ease;
 }
 .dts-btn-ghost:hover:not(:disabled) {
   background: var(--ctrl-hover);
-  border-color: var(--stroke-hi);
   color: var(--ink);
 }
 .dts-btn-ghost:active:not(:disabled) {
   transform: translateY(1px);
 }
 
-/* Semantic Pills */
-.dts-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 11px;
-  border-radius: 999px;
-  font-family: "JetBrains Mono", "Anuphan", ui-monospace, monospace;
-  font-size: 11.5px;
-  font-weight: 600;
-  line-height: 1.3;
-  border: 1px solid transparent;
-  white-space: nowrap;
+/* Apple Segmented Control */
+.dts-segmented {
+  background: var(--recessed);
+  padding: 3px;
+  border-radius: 10px;
 }
-.dts-pill--brand {
-  background: var(--brand-bg);
-  border-color: var(--brand-border);
-  color: var(--brand-ink);
+.dts-segmented-btn {
+  border-radius: 7px;
+  color: var(--muted);
+  font-weight: 500;
+  transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
 }
-.dts-pill--amber {
-  background: var(--tone-amber-bg);
-  border-color: var(--tone-amber-border);
-  color: var(--tone-amber-ink);
-}
-.dts-pill--green {
-  background: var(--green-soft);
-  border-color: var(--green-border);
-  color: var(--green-ink);
-}
-.dts-pill--violet {
-  background: var(--tone-violet-tile);
-  border-color: var(--tone-violet-border);
-  color: var(--tone-violet-ink);
-}
-.dts-pill--red {
-  background: var(--tone-red-bg);
-  border-color: var(--tone-red-border);
-  color: var(--tone-red-ink);
-}
-.dts-pill--blue {
-  background: var(--tone-blue-bg);
-  border-color: var(--tone-blue-border);
-  color: var(--tone-blue-ink);
-}
-.dts-pill--neutral {
-  background: var(--card-2);
-  border-color: var(--line);
+.dts-segmented-btn:hover {
   color: var(--ink-2);
 }
-
-/* Warm Amber Key Idea Callout (Concept D Signature!) */
-.dts-callout-amber {
-  background: var(--tone-amber-bg);
-  border: 1px solid var(--tone-amber-border);
-  border-radius: 12px;
-}
-.dts-callout-violet {
-  background: var(--tone-violet-bg);
-  border: 1px solid var(--tone-violet-border);
-  border-radius: 12px;
-}
-.dts-callout-green {
-  background: var(--green-soft);
-  border: 1px solid var(--green-border);
-  border-radius: 12px;
-}
-.dts-callout-red {
-  background: var(--tone-red-bg);
-  border: 1px solid var(--tone-red-border);
-  border-radius: 12px;
+.dts-segmented-btn[aria-selected="true"],
+.dts-segmented-btn[aria-pressed="true"] {
+  background: var(--sheet-elevated);
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
 }
 
-/* Topbar Segmented Pill Nav (Concept D Signature!) */
-.dts-nav-group {
-  background: var(--sheet);
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  padding: 4px;
-}
+/* Quiet Header Nav Links */
 .dts-nav-link {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 6px 16px;
-  border-radius: 999px;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 8px;
   font-size: 13.5px;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--muted);
   transition: color 0.14s ease, background-color 0.14s ease;
 }
 .dts-nav-link:hover {
   color: var(--ink);
+  background: var(--ctrl-bg);
 }
 .dts-nav-link[data-active="true"] {
-  background: linear-gradient(180deg, var(--brand-solid) 0%, var(--brand-solid-2) 100%);
-  color: var(--brand-on-solid);
-  font-weight: 700;
+  background: var(--tint-brand);
+  color: var(--brand-ink);
+  font-weight: 600;
 }
 
-/* Compact Telemetry Dot Pill (Concept D Style!) */
-.dts-telemetry-pill {
+/* Quiet Borderless Tinted Status Pills */
+.dts-pill {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 4px 10px;
+  padding: 2px 9px;
   border-radius: 999px;
-  background: var(--card-2);
-  border: 1px solid var(--line);
-  font-family: "JetBrains Mono", "Anuphan", ui-monospace, monospace;
-  font-size: 11.5px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
   white-space: nowrap;
 }
+.dts-pill--brand,
+.dts-pill--green {
+  background: var(--tint-brand);
+  color: var(--brand-ink);
+}
+.dts-pill--amber {
+  background: var(--tint-amber);
+  color: var(--tone-amber-ink);
+}
+.dts-pill--red {
+  background: var(--tint-fault);
+  color: var(--tone-red-ink);
+}
+.dts-pill--blue {
+  background: var(--tint-blue);
+  color: var(--tone-blue-ink);
+}
+.dts-pill--violet {
+  background: var(--tint-violet);
+  color: var(--tone-violet-ink);
+}
+.dts-pill--neutral {
+  background: var(--ctrl-bg);
+  color: var(--muted);
+}
 
-/* Matte Diorama Stage Surface (No harsh grid!) */
+/* Stage Viewport */
 .dts-stage-surface {
   background-color: var(--stage-bg);
   border: 1px solid var(--line);
@@ -392,42 +387,39 @@ html[data-theme="light"] {
 }
 
 .hw-deck {
-  background: var(--card);
-  border: 1px solid var(--line);
+  background: var(--recessed);
   border-radius: 12px;
 }
 
 .hw-radio {
-  background: var(--card-2);
-  border: 1px solid var(--line);
-  border-radius: 999px;
+  background: var(--ctrl-bg);
+  border: 1px solid transparent;
+  border-radius: 9px;
   color: var(--ink-2);
   font-weight: 500;
   transition: all 0.14s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .hw-radio:hover {
   background: var(--ctrl-hover);
-  border-color: var(--stroke-hi);
   color: var(--ink);
 }
 .hw-radio[aria-pressed="true"] {
-  background: var(--brand-bg);
+  background: var(--tint-brand);
   border-color: var(--brand-border);
   color: var(--brand-ink) !important;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .tactile-switch {
   background: var(--ctrl-bg);
-  border: 1px solid var(--line-strong);
+  border: 1px solid transparent;
   border-radius: 9px;
   color: var(--ink-2);
   font-weight: 500;
-  transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.15s ease, background-color 0.15s ease;
+  transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.15s ease, color 0.15s ease;
 }
 .tactile-switch:hover:not(:disabled) {
   background: var(--ctrl-hover);
-  border-color: var(--stroke-hi);
   color: var(--ink);
 }
 .tactile-switch:active:not(:disabled) {
@@ -435,10 +427,10 @@ html[data-theme="light"] {
 }
 .tactile-switch[aria-pressed="true"],
 .tactile-switch-active {
-  background: var(--brand-bg);
+  background: var(--tint-brand);
   border-color: var(--brand-border);
   color: var(--brand-ink) !important;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .hw-slider {
@@ -447,8 +439,8 @@ html[data-theme="light"] {
   width: 100%;
   height: 5px;
   border-radius: 999px;
-  background: var(--paper);
-  border: 1px solid var(--line-strong);
+  background: var(--recessed);
+  border: 1px solid var(--line);
   outline: none;
   cursor: pointer;
 }
@@ -483,80 +475,129 @@ html[data-theme="light"] {
   border-radius: 999px;
 }
 
-/* Smooth Directional Step & Telemetry Transitions */
-@keyframes dts-pulse-flow {
-  0% { stroke-dashoffset: 28; }
-  100% { stroke-dashoffset: 0; }
-}
-.anim-signal-flow {
-  stroke-dasharray: 5 9;
-  animation: dts-pulse-flow 1.4s linear infinite;
+/* ==========================================================================
+   Designed-to-Scale Choreography Keyframes (Exact Curves & Timings)
+   ========================================================================== */
+
+@keyframes guide-in {
+  0% {
+    opacity: 0;
+    transform: translateX(var(--slide, 36px));
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
 }
 
-@keyframes cutaway-step-next {
+@keyframes chip-in {
   0% {
     opacity: 0;
-    transform: translateX(16px);
+    transform: translateX(var(--slide, 14px));
   }
   100% {
     opacity: 1;
     transform: translateX(0);
   }
 }
-@keyframes cutaway-step-prev {
+
+@keyframes value-in {
   0% {
     opacity: 0;
-    transform: translateX(-16px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-@keyframes cutaway-value-in {
-  0% {
-    opacity: 0;
-    transform: translateY(5px);
+    transform: translateY(4px);
   }
   100% {
     opacity: 1;
     transform: translateY(0);
   }
 }
-@keyframes cutaway-chip-flash {
+
+@keyframes chip-flash {
   0% {
-    box-shadow: 0 0 0 1.5px var(--brand-border);
+    box-shadow: 0 0 0 0 rgba(45, 212, 191, 0);
+    transform: translateY(0);
+  }
+  15% {
+    box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.35);
+    transform: translateY(-2px);
   }
   100% {
-    box-shadow: 0 0 0 0 transparent;
-  }
-}
-@keyframes cutaway-check-pop {
-  0% {
-    transform: scale(0.72);
-  }
-  65% {
-    transform: scale(1.14);
-  }
-  100% {
-    transform: scale(1);
+    box-shadow: 0 0 0 9px rgba(45, 212, 191, 0);
+    transform: translateY(0);
   }
 }
 
-.anim-step-next {
-  animation: cutaway-step-next 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+@keyframes floor-spot {
+  0% {
+    opacity: 0;
+    transform: scale(0.75);
+  }
+  20% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.42);
+  }
 }
-.anim-step-prev {
-  animation: cutaway-step-prev 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+
+@keyframes fx-pop {
+  0% {
+    opacity: 0.92;
+    transform: scale(0.75);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.1);
+  }
+}
+
+@keyframes check-pop {
+  0% {
+    transform: scale(0.35);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* Staggered Guide Cascade (130ms, 160ms, 190ms, 220ms) */
+.dts-guide-cascade > * {
+  animation: guide-in 360ms cubic-bezier(0.2, 0.7, 0.2, 1) 80ms both;
+}
+.dts-guide-cascade > *:nth-child(2) {
+  animation-delay: 115ms;
+}
+.dts-guide-cascade > *:nth-child(3) {
+  animation-delay: 150ms;
+}
+.dts-guide-cascade > *:nth-child(4) {
+  animation-delay: 185ms;
+}
+
+.anim-chip-in {
+  animation: chip-in 360ms cubic-bezier(0.2, 0.7, 0.2, 1) 50ms both;
 }
 .anim-value-in {
-  animation: cutaway-value-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: value-in 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 .anim-chip-flash {
-  animation: cutaway-chip-flash 650ms ease-out both;
+  animation: chip-flash 1.4s ease-out both;
+}
+.anim-floor-spot {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: floor-spot 1.45s ease-out forwards;
+}
+.anim-fx-pop {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: fx-pop 450ms ease-out forwards;
 }
 .anim-check-pop {
-  animation: cutaway-check-pop 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: check-pop 320ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -564,14 +605,16 @@ html[data-theme="light"] {
   .dts-btn-pop,
   .dts-btn-ghost,
   .tactile-switch,
-  .hw-radio {
+  .hw-radio,
+  .dts-segmented-btn {
     transition: none;
   }
-  .anim-signal-flow,
-  .anim-step-next,
-  .anim-step-prev,
+  .dts-guide-cascade > *,
+  .anim-chip-in,
   .anim-value-in,
   .anim-chip-flash,
+  .anim-floor-spot,
+  .anim-fx-pop,
   .anim-check-pop {
     animation: none;
   }

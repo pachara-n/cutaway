@@ -10,9 +10,7 @@ import type { BaseStudioProps } from '@/lib/studioTypes';
 import { $progress, setLessonStatus, type MasteryStatus } from '@/stores/progress';
 import { LabFrame } from '@/components/lab-kit/LabFrame';
 import { BranchingSimulator } from '@/components/lab-kit/BranchingSimulator';
-import { RubricChecklist } from '@/components/lab-kit/RubricChecklist';
-import { AnswerComparison } from '@/components/lab-kit/AnswerComparison';
-import { InterviewPhrasingCard } from '@/components/lab-kit/InterviewPhrasingCard';
+import { MasteryReviewSection } from '@/components/lab-kit/MasteryReviewSection';
 import { CodeSnippet } from '@/components/lab-kit/CodeSnippet';
 import { simulateIndexQuery, type IndexQueryMetrics, type IndexStrategy } from './logic';
 
@@ -303,7 +301,7 @@ export default function IndexingStudio({
       meta={{
         breadcrumb: '06. Databases & Storage / Lesson 3 of 6',
         titleTh: 'Database Indexing: B+Tree, ESR vs ERS',
-        subtitleTh: 'ผ่าโหนดแก้ว B+Tree คู่จานดิสก์ผ่าซีก เพื่อเห็นจังหวะที่ ESR ชนะ ERS, Covering Index และ Write Penalty',
+        subtitleTh: 'ดูโครงสร้าง B+Tree คู่จานดิสก์แบบ 3 มิติ เพื่อเห็นจังหวะที่ ESR ชนะ ERS, Covering Index และ Write Penalty',
         durationLabel: '12 min',
         engineLabel: '3D WebGL',
       }}
@@ -411,53 +409,42 @@ ORDER BY total DESC LIMIT 20;`}
         </div>
       }
       rightExtra={
-        <>
-          {stepIdx === 4 && <BranchingSimulator slug={slug} scenario={scenario} />}
-
-          {stepIdx === 5 && (
-            <section className="space-y-3">
-              <RubricChecklist slug={slug} items={rubrics} />
-              <AnswerComparison juniorTh={comparison.juniorTh} solidMidTh={comparison.solidMidTh} />
-              <div className="dts-callout-violet p-3 space-y-1.5">
-                <div className="font-mono text-[11px] font-bold" style={{ color: 'var(--tone-violet-ink)' }}>
-                  AI-Era Pitfall: {aiPitfall.titleTh}
-                </div>
-                <p className="text-xs leading-relaxed" style={{ color: 'var(--ink-2)' }}>{aiPitfall.explanationTh}</p>
-                <ul className="list-disc pl-4 space-y-1 text-xs" style={{ color: 'var(--ink)' }}>
-                  {aiPitfall.reviewChecklistTh.map((c) => <li key={c}>{c}</li>)}
-                </ul>
-              </div>
-              <InterviewPhrasingCard th={phrasing.th} en={phrasing.en} />
-            </section>
-          )}
-
-          {stepIdx === 6 && (
-            <section className="space-y-3 pt-1">
-              <div className="font-mono text-[11px] font-bold uppercase tracking-wider" style={{ color: 'var(--muted)' }}>
-                บันทึกสถานะความคล่อง
-              </div>
-              <div className="grid grid-cols-2 gap-2">
-                {STATUS_OPTIONS.map((opt) => (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    onClick={() => setLessonStatus(slug, opt.id)}
-                    aria-pressed={masteryStatus === opt.id}
-                    className={`tactile-switch py-2 px-3 text-xs font-mono cursor-pointer ${masteryStatus === opt.id ? 'tactile-switch-active' : ''}`}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
-              </div>
-              {nextLesson && (
-                <a href={`/learn/${nextLesson.slug}`} className="dts-btn-pop w-full py-2 px-3 text-xs font-mono flex items-center justify-between">
-                  <span>บทถัดไป: {nextLesson.labelTh}</span>
-                  <span>→</span>
-                </a>
-              )}
-            </section>
-          )}
-        </>
+        stepIdx === 4 ? (
+          <BranchingSimulator slug={slug} scenario={scenario} />
+        ) : stepIdx === 5 ? (
+          <MasteryReviewSection
+            slug={slug}
+            rubrics={rubrics}
+            comparison={comparison}
+            aiPitfall={aiPitfall}
+            phrasing={phrasing}
+          />
+        ) : stepIdx === 6 ? (
+          <section className="space-y-3.5">
+            <h3 className="text-[14.5px] font-bold" style={{ color: 'var(--ink)' }}>
+              บันทึกความมั่นใจของบทนี้
+            </h3>
+            <div className="dts-segmented grid grid-cols-4 gap-1" role="group" aria-label="สถานะความคล่อง">
+              {STATUS_OPTIONS.map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => setLessonStatus(slug, opt.id)}
+                  aria-pressed={masteryStatus === opt.id}
+                  className="dts-segmented-btn py-2 px-1.5 text-[12px] cursor-pointer"
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+            {nextLesson && (
+              <a href={`/learn/${nextLesson.slug}`} className="dts-btn-pop w-full h-11 px-4 text-[14px] flex items-center justify-between">
+                <span>บทถัดไป: {nextLesson.labelTh}</span>
+                <span aria-hidden="true">→</span>
+              </a>
+            )}
+          </section>
+        ) : undefined
       }
     />
   );

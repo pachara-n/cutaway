@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { StudioStep } from '@/lib/studioTypes';
 import { isInteractiveTarget } from './StepController';
 
@@ -40,13 +40,13 @@ export interface LabFrameProps {
 }
 
 const CHAPTER_BADGE: Array<{ label: string; pillClass: string }> = [
-  { label: 'PROBLEM', pillClass: 'dts-pill--red' },
-  { label: 'CONCEPT', pillClass: 'dts-pill--blue' },
-  { label: 'CONNECT', pillClass: 'dts-pill--amber' },
-  { label: 'DEEP DIVE', pillClass: 'dts-pill--brand' },
-  { label: 'EXPERIMENT', pillClass: 'dts-pill--amber' },
-  { label: 'SCENARIO', pillClass: 'dts-pill--violet' },
-  { label: 'SUMMARY', pillClass: 'dts-pill--brand' },
+  { label: 'ปัญหาที่เจอ', pillClass: 'dts-pill--red' },
+  { label: 'หลักการทำงาน', pillClass: 'dts-pill--blue' },
+  { label: 'เชื่อมต่อระบบ', pillClass: 'dts-pill--amber' },
+  { label: 'เจาะลึกกลไก', pillClass: 'dts-pill--brand' },
+  { label: 'ทดลองจริง', pillClass: 'dts-pill--amber' },
+  { label: 'ซ้อมแก้ปัญหา', pillClass: 'dts-pill--violet' },
+  { label: 'สรุปและเช็กความเข้าใจ', pillClass: 'dts-pill--brand' },
 ];
 
 const TONE_DOT: Record<TelemetryChip['tone'], string> = {
@@ -55,6 +55,107 @@ const TONE_DOT: Record<TelemetryChip['tone'], string> = {
   warn: '#f59e0b',
   fault: '#fb7185',
 };
+
+function parseNumericToken(raw: string): { prefix: string; num: number; decimals: number; hasCommas: boolean; suffix: string } | null {
+  const m = raw.match(/^([^0-9-]*)(-?[0-9][0-9,]*(?:\.[0-9]+)?)(.*)$/);
+  if (!m) return null;
+  const numStr = m[2]!;
+  const num = Number(numStr.replace(/,/g, ''));
+  if (!Number.isFinite(num)) return null;
+  const dotIdx = numStr.indexOf('.');
+  return {
+    prefix: m[1] ?? '',
+    num,
+    decimals: dotIdx >= 0 ? numStr.length - dotIdx - 1 : 0,
+    hasCommas: numStr.includes(','),
+    suffix: m[3] ?? '',
+  };
+}
+
+/** Designed-to-Scale rAF smooth numeric counter (780ms cubic ease-out) + value-in fade */
+function AnimatedMetricCell({ chip }: { chip: TelemetryChip }) {
+  const [display, setDisplay] = useState(chip.value);
+  const [flashNonce, setFlashNonce] = useState(0);
+  const prevRawRef = useRef(chip.value);
+  const prevNumRef = useRef<number | null>(parseNumericToken(chip.value)?.num ?? null);
+
+  useEffect(() => {
+    const prevRaw = prevRawRef.current;
+    if (prevRaw === chip.value) return;
+    prevRawRef.current = chip.value;
+
+    const reduced =
+      typeof document !== 'undefined' &&
+      document.documentElement.getAttribute('data-reduced-motion') === 'true';
+
+    if (chip.value !== '—') {
+      setFlashNonce((n) => n + 1);
+    }
+
+    const parsed = parseNumericToken(chip.value);
+    if (!parsed || reduced) {
+      prevNumRef.current = parsed?.num ?? null;
+      setDisplay(chip.value);
+      return;
+    }
+
+    const startVal = prevNumRef.current ?? 0;
+    const endVal = parsed.num;
+    prevNumRef.current = endVal;
+
+    const startTime = performance.now();
+    const duration = 760;
+    let rafId = 0;
+
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - startTime) / duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      const cur = startVal + (endVal - startVal) * eased;
+      const formatted = parsed.decimals > 0
+        ? cur.toFixed(parsed.decimals)
+        : parsed.hasCommas || Math.abs(endVal) >= 1000
+          ? Math.round(cur).toLocaleString()
+          : String(Math.round(cur));
+      setDisplay(`${parsed.prefix}${formatted}${parsed.suffix}`);
+      if (t < 1) {
+        rafId = requestAnimationFrame(tick);
+      } else {
+        setDisplay(chip.value);
+      }
+    };
+
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+  }, [chip.value]);
+
+  const isPlaceholder = chip.value === '—';
+
+  return (
+    <div
+      key={flashNonce > 0 ? `flash-${flashNonce}` : 'init'}
+      className={`px-3 py-1.5 flex items-center gap-2 whitespace-nowrap ${flashNonce > 0 && !isPlaceholder ? 'anim-chip-flash' : ''}`}
+      style={{ borderColor: 'var(--line-soft)' }}
+    >
+      <span
+        className="w-1.5 h-1.5 rounded-full shrink-0"
+        style={{
+          background: isPlaceholder ? 'var(--line-strong)' : TONE_DOT[chip.tone],
+        }}
+        aria-hidden="true"
+      />
+      <span className="text-[12px] font-medium" style={{ color: 'var(--muted)' }}>
+        {chip.label}
+      </span>
+      <span
+        key={isPlaceholder ? 'dash' : `val-${flashNonce}`}
+        className={`font-mono text-[12.5px] font-semibold ${!isPlaceholder && flashNonce > 0 ? 'anim-value-in' : ''}`}
+        style={{ color: isPlaceholder ? 'var(--muted-2)' : 'var(--ink)' }}
+      >
+        {display}
+      </span>
+    </div>
+  );
+}
 
 export function LabFrame({
   meta,
@@ -101,61 +202,61 @@ export function LabFrame({
   }, [steps.length, activeIndex, onStepChange, onReplay, onReset, onTogglePause]);
 
   const activeStep = steps[activeIndex] ?? steps[0]!;
-  const badge = CHAPTER_BADGE[activeIndex] ?? { label: 'STEP', pillClass: 'dts-pill--brand' };
+  const badge = CHAPTER_BADGE[activeIndex] ?? { label: 'ขั้นตอน', pillClass: 'dts-pill--brand' };
   const nextLabel = stepShortLabels[activeIndex + 1];
+  const progressPct = Math.round(((activeIndex + 1) / Math.max(1, steps.length)) * 100);
+  const slideCss = { '--slide': direction === 'next' ? '34px' : '-34px' } as CSSProperties;
+  const chipSlideCss = { '--slide': direction === 'next' ? '14px' : '-14px' } as CSSProperties;
 
   return (
     <div
       data-studio-ready={ready ? 'true' : 'false'}
-      className="flex-1 min-h-0 grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_384px] gap-3 p-3 lg:overflow-hidden"
+      className="flex-1 min-h-0 grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_420px] lg:overflow-hidden"
     >
-      {/* CENTER FLOATING STUDIO PANEL */}
-      <section className="dts-sheet p-4 sm:p-5 flex flex-col gap-3.5 min-h-0 overflow-hidden">
-        {/* Top Title + Compact Telemetry Dot Pills + Replay/Pause Row */}
+      {/* CENTER WORKSPACE PANE (Seamless Apple Canvas, zero nested card border) */}
+      <section
+        className="px-5 sm:px-6 py-4 sm:py-5 flex flex-col gap-3.5 min-h-0 overflow-hidden"
+        style={{ background: 'var(--paper)' }}
+      >
+        {/* Lesson Title + Unified Telemetry Bar + Quiet Ghost Controls */}
         <header className="space-y-3 shrink-0">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h1
-              className="text-xl sm:text-[25px] font-extrabold tracking-[-0.02em] leading-tight truncate"
+              className="text-[20px] sm:text-[23px] font-bold leading-snug truncate"
               style={{ color: 'var(--ink)' }}
             >
               {meta.titleTh}
             </h1>
-            <span className="font-mono text-xs shrink-0" style={{ color: 'var(--muted)' }}>
+            <span className="text-[12.5px] font-medium shrink-0" style={{ color: 'var(--muted)' }}>
               {meta.durationLabel} · {meta.engineLabel}
             </span>
           </div>
 
-          <div className="flex items-center justify-between gap-2 overflow-x-auto dts-scroll pb-0.5">
-            {/* Compact Colored-Dot Telemetry Pills (Concept D Style!) */}
-            <div className="flex items-center gap-1.5 shrink-0">
-              {hud.slice(0, 4).map((chip) => (
-                <div
-                  key={`${chip.label}-${chip.value}`}
-                  className={`dts-telemetry-pill ${chip.value !== '—' ? 'anim-chip-flash' : ''}`}
-                >
-                  <span
-                    className="w-2 h-2 rounded-full shrink-0"
-                    style={{ background: TONE_DOT[chip.tone] }}
-                    aria-hidden="true"
-                  />
-                  <span style={{ color: 'var(--muted)' }}>{chip.label}</span>
-                  <span style={{ color: 'var(--muted-2)' }}>·</span>
-                  <span className="font-bold anim-value-in" style={{ color: 'var(--ink)' }}>
-                    {chip.value}
-                  </span>
-                </div>
-              ))}
-            </div>
+          <div className="flex items-center justify-between gap-3 overflow-x-auto dts-scroll pb-0.5">
+            {/* Single Unified Recessed Telemetry Bar */}
+            {hud.length > 0 && (
+              <div
+                className="inline-flex items-center divide-x rounded-[10px] border shrink-0 overflow-hidden"
+                style={{
+                  background: 'var(--sheet)',
+                  borderColor: 'var(--line-soft)',
+                }}
+              >
+                {hud.slice(0, 4).map((chip) => (
+                  <AnimatedMetricCell key={chip.label} chip={chip} />
+                ))}
+              </div>
+            )}
 
-            {/* Rounded Pill Replay / Pause Controls */}
+            {/* Borderless Quiet Playback Controls */}
             <div className="flex items-center gap-1.5 shrink-0">
               {onReplay && (
                 <button
                   type="button"
                   onClick={onReplay}
-                  className="dts-btn-ghost h-8 px-3 rounded-full inline-flex items-center gap-1.5 text-xs font-semibold cursor-pointer whitespace-nowrap"
+                  className="dts-btn-ghost h-8 px-3 inline-flex items-center gap-1.5 text-[12.5px] font-medium cursor-pointer whitespace-nowrap"
                 >
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
                     <path d="M3 3v5h5" />
                   </svg>
@@ -166,25 +267,25 @@ export function LabFrame({
                 <button
                   type="button"
                   onClick={onTogglePause}
-                  className="dts-btn-ghost h-8 px-3 rounded-full inline-flex items-center gap-1.5 text-xs font-semibold cursor-pointer whitespace-nowrap"
+                  className="dts-btn-ghost h-8 px-3 inline-flex items-center gap-1.5 text-[12.5px] font-medium cursor-pointer whitespace-nowrap"
                 >
-                  <span>{isPaused ? '▶ Play' : '⏸ Pause'}</span>
+                  <span>{isPaused ? '▶ เล่นต่อ' : '⏸ หยุดชั่วคราว'}</span>
                 </button>
               )}
               {onReset && !onTogglePause && (
                 <button
                   type="button"
                   onClick={onReset}
-                  className="dts-btn-ghost h-8 px-3 rounded-full inline-flex items-center gap-1.5 text-xs font-semibold cursor-pointer whitespace-nowrap"
+                  className="dts-btn-ghost h-8 px-3 inline-flex items-center gap-1.5 text-[12.5px] font-medium cursor-pointer whitespace-nowrap"
                 >
-                  <span>Reset</span>
+                  <span>รีเซ็ต</span>
                 </button>
               )}
             </div>
           </div>
         </header>
 
-        {/* Clean Matte Diorama Stage Viewport */}
+        {/* Matte Diorama / Interactive Stage Viewport */}
         <div className="dts-stage-surface relative flex-1 min-h-[260px] flex flex-col overflow-hidden">
           <div className="relative flex-1 min-h-[220px] overflow-hidden">
             <div className="absolute inset-0 flex flex-col">
@@ -192,17 +293,16 @@ export function LabFrame({
             </div>
           </div>
 
-          {/* Interactive Controls / Subtle Caption Footer inside Stage */}
           {(stageControls || narratorCaption) && (
             <div
               className="relative z-10 border-t px-4 py-2.5 space-y-2 shrink-0"
-              style={{ background: 'var(--card-2)', borderColor: 'var(--line)' }}
+              style={{ background: 'var(--sheet)', borderColor: 'var(--line)' }}
             >
               {stageControls}
               {narratorCaption && (
-                <div className="flex items-center justify-between gap-3 text-xs overflow-hidden">
+                <div className="flex items-center justify-between gap-3 text-[12.5px] overflow-hidden">
                   {legend.length > 0 && (
-                    <div className="hidden sm:flex items-center gap-3.5 font-mono text-[11px] shrink-0" style={{ color: 'var(--muted)' }}>
+                    <div className="hidden sm:flex items-center gap-3.5 text-[12px] shrink-0" style={{ color: 'var(--muted)' }}>
                       {legend.map((item) => (
                         <span key={item.label} className="inline-flex items-center gap-1.5 whitespace-nowrap">
                           <span className="w-2 h-2 rounded-full" style={{ background: item.color }} aria-hidden="true" />
@@ -211,7 +311,7 @@ export function LabFrame({
                       ))}
                     </div>
                   )}
-                  <span className="truncate text-[12px]" style={{ color: 'var(--muted)' }}>
+                  <span className="truncate" style={{ color: 'var(--ink-2)' }}>
                     {narratorCaption}
                   </span>
                 </div>
@@ -220,12 +320,10 @@ export function LabFrame({
           )}
         </div>
 
-        {/* Bottom Segmented Horizontal Pill Step Bar (Concept D Signature!) */}
+        {/* Bottom Recessed Apple Segmented Step Rail (Neutral Active Surface — Teal Reserved for Primary CTA) */}
         <div
-          className="rounded-full border p-1 shrink-0 grid gap-1"
+          className="dts-segmented shrink-0 grid gap-1"
           style={{
-            background: 'var(--card-2)',
-            borderColor: 'var(--line)',
             gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))`,
           }}
           role="tablist"
@@ -243,27 +341,22 @@ export function LabFrame({
                 onClick={() => onStepChange(idx)}
                 aria-label={`Step ${idx + 1}: ${roleSuffix}`}
                 aria-pressed={isActive}
-                className="h-9 px-2 rounded-full text-[12.5px] flex items-center justify-center gap-1.5 truncate cursor-pointer transition-all"
+                className="dts-segmented-btn h-9 px-2 text-[12.5px] flex items-center justify-center gap-1.5 truncate cursor-pointer"
                 style={
-                  isActive
-                    ? {
-                        background: 'linear-gradient(180deg, var(--brand-solid) 0%, var(--brand-solid-2) 100%)',
-                        color: 'var(--brand-on-solid)',
-                        fontWeight: 700,
-                      }
-                    : isDone
-                      ? {
-                          background: 'rgba(20, 184, 166, 0.09)',
-                          color: 'var(--ink-2)',
-                          fontWeight: 600,
-                        }
-                      : {
-                          background: 'transparent',
-                          color: 'var(--muted)',
-                          fontWeight: 500,
-                        }
+                  !isActive && isDone
+                    ? { color: 'var(--ink-2)' }
+                    : undefined
                 }
               >
+                {(isActive || isDone) && (
+                  <span
+                    className="w-1.5 h-1.5 rounded-full shrink-0"
+                    style={{
+                      background: isActive ? 'var(--brand-solid)' : 'var(--brand-border)',
+                    }}
+                    aria-hidden="true"
+                  />
+                )}
                 <span className="truncate">{shortLabel}</span>
               </button>
             );
@@ -271,109 +364,107 @@ export function LabFrame({
         </div>
       </section>
 
-      {/* RIGHT FLOATING READING CARD (Single Unified Panel matching Concept D) */}
-      <aside className="dts-card flex flex-col min-h-0 overflow-hidden">
-        {/* Top Meta Header */}
-        <div className="px-5 pt-5 pb-3 flex items-center justify-between gap-2 shrink-0">
-          <span className="font-mono text-xs font-semibold tracking-[0.04em]" style={{ color: 'var(--muted)' }}>
-            STEP {activeIndex + 1} OF {steps.length}
-          </span>
-          <span className={`dts-pill ${badge.pillClass}`}>{badge.label}</span>
+      {/* RIGHT READING INSPECTOR PANE (Flush Apple Split View, High-Impact Thai Editorial) */}
+      <aside
+        className="border-t xl:border-t-0 xl:border-l flex flex-col min-h-0 overflow-hidden"
+        style={{ background: 'var(--sheet)', borderColor: 'var(--line)' }}
+      >
+        {/* Top 2px Hairline Step Progress Bar */}
+        <div className="h-[2px] w-full shrink-0" style={{ background: 'var(--line-soft)' }}>
+          <div
+            className="h-full transition-all duration-300 ease-out"
+            style={{ width: `${progressPct}%`, background: 'var(--brand-solid)' }}
+          />
         </div>
 
-        {/* Animated Scrollable Reading Body */}
-        <div className="flex-1 min-h-0 overflow-y-auto dts-scroll px-5 pb-4">
+        {/* Quiet Step Counter & Directional Tag */}
+        <div className="px-6 pt-5 pb-3 flex items-center justify-between gap-2 shrink-0">
+          <span className="text-[13px] font-medium" style={{ color: 'var(--muted)' }}>
+            ขั้นตอนที่ <span className="font-mono font-semibold" style={{ color: 'var(--ink-2)' }}>{activeIndex + 1}</span> จาก {steps.length}
+          </span>
+          <span
+            key={`badge-${activeIndex}`}
+            className={`dts-pill ${badge.pillClass} anim-chip-in`}
+            style={chipSlideCss}
+          >
+            {badge.label}
+          </span>
+        </div>
+
+        {/* Directional Staggered Cascade Scrollable Body */}
+        <div className="flex-1 min-h-0 overflow-y-auto dts-scroll px-6 pb-6">
           <div
             key={activeStep.id}
-            className={`space-y-4 ${direction === 'next' ? 'anim-step-next' : 'anim-step-prev'}`}
+            className="dts-guide-cascade space-y-5"
+            style={slideCss}
           >
-            <h2 className="text-[21px] font-extrabold leading-[1.32]" style={{ color: 'var(--ink)' }}>
+            <h2
+              className="text-[22px] font-bold leading-[1.35]"
+              style={{ color: 'var(--ink)' }}
+            >
               {activeStep.headingTh}
             </h2>
 
-            <p className="text-[14.5px] leading-[1.8]" style={{ color: 'var(--ink-2)' }}>
+            <p
+              className="text-[15.5px] leading-[1.8]"
+              style={{ color: 'var(--ink-2)' }}
+            >
               {activeStep.bodyTh}
             </p>
 
-            {/* Warm Amber KEY IDEA Callout with Lightbulb Icon (Concept D!) */}
+            {/* Borderless Warm Amber Key Idea Inset */}
             {activeStep.predictPromptTh && (
-              <div className="dts-callout-amber p-4 space-y-1.5">
-                <div className="flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.06em]" style={{ color: 'var(--tone-amber-ink)' }}>
+              <div
+                className="rounded-[12px] p-4 space-y-1.5"
+                style={{ background: 'var(--tint-amber)' }}
+              >
+                <div
+                  className="flex items-center gap-2 text-[13px] font-bold"
+                  style={{ color: 'var(--tone-amber-ink)' }}
+                >
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                     <path d="M9 21h6v-1.5H9V21zm3-19C7.9 2 4.5 5.4 4.5 9.5c0 2.6 1.3 4.8 3.3 6.2.4.3.7.8.7 1.3v.5h7V17c0-.5.3-1 .7-1.3 2-1.4 3.3-3.6 3.3-6.2C19.5 5.4 16.1 2 12 2z" />
                   </svg>
-                  <span>KEY IDEA</span>
+                  <span>แก่นสำคัญ</span>
                 </div>
-                <p className="text-[13.5px] leading-[1.7]" style={{ color: 'var(--ink)' }}>
+                <p className="text-[14px] leading-[1.72]" style={{ color: 'var(--ink)' }}>
                   {activeStep.predictPromptTh}
                 </p>
               </div>
             )}
 
-            {rightExtra}
+            {rightExtra && (
+              <div className="pt-6 border-t" style={{ borderColor: 'var(--line-soft)' }}>
+                {rightExtra}
+              </div>
+            )}
           </div>
         </div>
 
-        {/* Pinned Navigation + Integrated Compact Objective Checklist */}
-        <div className="px-5 py-4 border-t space-y-4 shrink-0" style={{ borderColor: 'var(--line)' }}>
-          <div className="flex items-center gap-2.5">
-            <button
-              type="button"
-              disabled={activeIndex === 0}
-              onClick={() => onStepChange(Math.max(0, activeIndex - 1))}
-              className="dts-btn-ghost h-[42px] px-4 text-[13.5px] font-semibold cursor-pointer disabled:opacity-35 shrink-0"
-            >
-              Back
-            </button>
-            <button
-              type="button"
-              disabled={activeIndex === steps.length - 1}
-              onClick={() => onStepChange(Math.min(steps.length - 1, activeIndex + 1))}
-              className="dts-btn-pop flex-1 h-[42px] px-4 text-[13.5px] flex items-center justify-between gap-2 cursor-pointer disabled:opacity-35 min-w-0"
-            >
-              <span className="truncate">
-                {nextLabel ? `Next: ${nextLabel}` : 'จบบทเรียนแล้ว'}
-              </span>
-              <span aria-hidden="true">→</span>
-            </button>
-          </div>
-
-          {/* Clean Borderless Integrated Checklist (Concept D!) */}
-          <ul className="space-y-1.5 pt-1">
-            {steps.slice(0, 4).map((s, idx) => {
-              const hit = idx <= activeIndex;
-              return (
-                <li key={s.id} className="flex items-center gap-2.5 text-[12.5px]">
-                  {hit ? (
-                    <svg
-                      key={`${s.id}-hit`}
-                      width="14"
-                      height="14"
-                      viewBox="0 0 20 20"
-                      fill="none"
-                      stroke="var(--brand-solid)"
-                      strokeWidth="2.4"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      className="shrink-0 anim-check-pop"
-                      aria-hidden="true"
-                    >
-                      <polyline points="4 10.5 8 14.5 16 6" />
-                    </svg>
-                  ) : (
-                    <span
-                      className="w-3.5 h-3.5 rounded-full border shrink-0"
-                      style={{ borderColor: 'var(--line-strong)' }}
-                      aria-hidden="true"
-                    />
-                  )}
-                  <span className="truncate" style={{ color: hit ? 'var(--ink-2)' : 'var(--muted)' }}>
-                    {s.headingTh}
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
+        {/* Clean Pinned Footer Navigation (+110px Breathing Room, Zero Cluttered Checklist) */}
+        <div
+          className="px-6 py-4 border-t flex items-center gap-2.5 shrink-0"
+          style={{ borderColor: 'var(--line)' }}
+        >
+          <button
+            type="button"
+            disabled={activeIndex === 0}
+            onClick={() => onStepChange(Math.max(0, activeIndex - 1))}
+            className="dts-btn-ghost h-11 px-4 text-[14px] font-medium cursor-pointer disabled:opacity-35 shrink-0"
+          >
+            ย้อนกลับ
+          </button>
+          <button
+            type="button"
+            disabled={activeIndex === steps.length - 1}
+            onClick={() => onStepChange(Math.min(steps.length - 1, activeIndex + 1))}
+            className="dts-btn-pop flex-1 h-11 px-4 text-[14px] flex items-center justify-between gap-2 cursor-pointer disabled:opacity-35 min-w-0"
+          >
+            <span className="truncate">
+              {nextLabel ? `ถัดไป: ${nextLabel}` : 'จบบทเรียนแล้ว'}
+            </span>
+            <span aria-hidden="true">→</span>
+          </button>
         </div>
       </aside>
     </div>

@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type CSSProperties } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import type { FaultMode } from './logic';
 
 export interface IsometricRequestStageProps {
@@ -13,17 +13,72 @@ interface Pt {
   y: number;
 }
 
-function lerpPt(a: Pt, b: Pt, t: number): Pt {
-  return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
+type ViewBoxTuple = [number, number, number, number];
+type NodeKey = 'laptop' | 'dns' | 'server' | 'db';
+type LinkKey = 'dns' | 'dnsSrv' | 'main' | 'db';
+
+interface ArrivalBurst {
+  id: number;
+  x: number;
+  y: number;
+  color: string;
 }
 
-function samplePolyline(pts: Pt[], t: number): Pt {
-  const clamped = Math.max(0, Math.min(1, t));
-  if (pts.length < 2) return pts[0] ?? { x: 0, y: 0 };
-  const segs = pts.length - 1;
-  const scaled = clamped * segs;
-  const idx = Math.min(segs - 1, Math.floor(scaled));
-  return lerpPt(pts[idx]!, pts[idx + 1]!, scaled - idx);
+interface FrameState {
+  viewBox: ViewBoxTuple;
+  nodeProg: Record<NodeKey, number>;
+  linkProg: Record<LinkKey, number>;
+  packetPhase: number;
+  bursts: ArrivalBurst[];
+  spotKeys: Record<NodeKey, number>;
+}
+
+/** Exact Designed-to-Scale easing curves */
+function easeInOutCubic(t: number): number {
+  const c = Math.max(0, Math.min(1, t));
+  return c < 0.5 ? 4 * c * c * c : 1 - Math.pow(-2 * c + 2, 3) / 2;
+}
+
+function easeOutCubic(t: number): number {
+  const c = Math.max(0, Math.min(1, t));
+  return 1 - Math.pow(1 - c, 3);
+}
+
+/** Overshoot spring drop-in: Df.back(t) = 1 + 2.35*(t-1)^3 + 1.35*(t-1)^2 */
+function easeBackOut(t: number): number {
+  const c = Math.max(0, Math.min(1, t));
+  const u = c - 1;
+  return 1 + 2.35 * u * u * u + 1.35 * u * u;
+}
+
+/** Quadratic Bezier sampling for smooth constant-feel packet flight */
+function sampleQuad(p0: Pt, p1: Pt, p2: Pt, t: number): Pt {
+  const u = Math.max(0, Math.min(1, t));
+  const inv = 1 - u;
+  return {
+    x: inv * inv * p0.x + 2 * inv * u * p1.x + u * u * p2.x,
+    y: inv * inv * p0.y + 2 * inv * u * p1.y + u * u * p2.y,
+  };
+}
+
+/** Smooth 2-segment curve sampling for main Laptop <-> Server route */
+function sampleMainRoute(t: number): Pt {
+  const u = Math.max(0, Math.min(1, t));
+  if (u < 0.65) {
+    return sampleQuad({ x: 242, y: 306 }, { x: 342, y: 362 }, { x: 438, y: 326 }, u / 0.65);
+  }
+  const s = (u - 0.65) / 0.35;
+  return {
+    x: 438 + (536 - 438) * s,
+    y: 326 + (274 - 326) * s,
+  };
+}
+
+function targetViewBoxForStep(stepIdx: number): ViewBoxTuple {
+  if (stepIdx <= 0) return [42, 118, 300, 255];
+  if (stepIdx === 1) return [52, 46, 470, 355];
+  if (stepIdx === 2) return [50, 36, 615, 390];
+  return [46, 36, 765, 395];
 }
 
 /** Floating dark frosted pill badge for diorama labels */
@@ -32,12 +87,15 @@ function DioramaPill({
   y,
   text,
   tone = 'neutral',
+  opacity = 1,
 }: {
   x: number;
   y: number;
   text: string;
   tone?: 'neutral' | 'fault' | 'teal' | 'amber';
+  opacity?: number;
 }) {
+  if (opacity <= 0.01) return null;
   const width = Math.max(88, text.length * 7.6 + 26);
   const bg =
     tone === 'fault'
@@ -46,7 +104,7 @@ function DioramaPill({
         ? '#0f2928'
         : tone === 'amber'
           ? '#2a200e'
-          : 'rgba(24, 28, 38, 0.94)';
+          : 'rgba(22, 26, 36, 0.94)';
   const border =
     tone === 'fault'
       ? '#fb7185'
@@ -54,7 +112,7 @@ function DioramaPill({
         ? '#2dd4bf'
         : tone === 'amber'
           ? '#f59e0b'
-          : '#384052';
+          : 'rgba(148, 163, 184, 0.28)';
   const fg =
     tone === 'fault'
       ? '#fecdd3'
@@ -65,8 +123,8 @@ function DioramaPill({
           : '#f1f5f9';
 
   return (
-    <g transform={`translate(${x}, ${y})`}>
-      <rect x={-width / 2} y={-14} width={width} height={28} rx={9} fill={bg} stroke={border} strokeWidth="1.25" />
+    <g transform={`translate(${x}, ${y})`} opacity={opacity}>
+      <rect x={-width / 2} y={-14} width={width} height={28} rx={9} fill={bg} stroke={border} strokeWidth="1.2" />
       <text
         x="0"
         y="4.5"
@@ -82,6 +140,10 @@ function DioramaPill({
   );
 }
 
+const NODE_ENTER_MS = 680;
+const LINK_DRAW_MS = 560;
+const CAMERA_TWEEN_MS = 820;
+
 export function IsometricRequestStage({
   stepIdx,
   fault,
@@ -89,33 +151,6 @@ export function IsometricRequestStage({
   replayNonce,
 }: IsometricRequestStageProps) {
   const uid = useId().replace(/:/g, '');
-  const [phase, setPhase] = useState(0);
-
-  useEffect(() => {
-    setPhase(0);
-  }, [stepIdx, fault, replayNonce]);
-
-  useEffect(() => {
-    const reduced =
-      typeof document !== 'undefined' &&
-      document.documentElement.getAttribute('data-reduced-motion') === 'true';
-    if (reduced) {
-      setPhase(0.5);
-      return;
-    }
-    if (isPaused) return;
-
-    let rafId = 0;
-    let last = performance.now();
-    const tick = (now: number) => {
-      const dt = Math.min(0.05, (now - last) / 1000);
-      last = now;
-      setPhase((p) => (p + dt * 0.34) % 1);
-      rafId = requestAnimationFrame(tick);
-    };
-    rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
-  }, [isPaused]);
 
   const showDns = stepIdx >= 1;
   const showServer = stepIdx >= 2;
@@ -127,85 +162,329 @@ export function IsometricRequestStage({
   const serverBroken = fault === 'bad_gateway_502';
   const dbBroken = fault === 'db_timeout_504';
 
-  // Smooth cinematic camera glide as diorama grows from Step 1 -> Step 4
-  const cameraTransform =
-    stepIdx === 0
-      ? 'translate(185px, 6px) scale(1.12)'
-      : stepIdx === 1
-        ? 'translate(86px, 16px) scale(1.06)'
-        : stepIdx === 2
-          ? 'translate(36px, 4px) scale(1.02)'
-          : 'translate(0px, 0px) scale(1)';
+  const [frame, setFrame] = useState<FrameState>(() => ({
+    viewBox: targetViewBoxForStep(stepIdx),
+    nodeProg: {
+      laptop: 1,
+      dns: showDns ? 1 : 0,
+      server: showServer ? 1 : 0,
+      db: showDb ? 1 : 0,
+    },
+    linkProg: {
+      dns: showDns ? 1 : 0,
+      dnsSrv: showServer ? 1 : 0,
+      main: showServer ? 1 : 0,
+      db: showDb ? 1 : 0,
+    },
+    packetPhase: 0,
+    bursts: [],
+    spotKeys: { laptop: 0, dns: 0, server: 0, db: 0 },
+  }));
 
-  const revealStyle = (visible: boolean, targetOpacity = 1): CSSProperties => ({
-    opacity: visible ? targetOpacity : 0,
-    transform: visible ? 'translateY(0px) scale(1)' : 'translateY(-18px) scale(0.93)',
-    transformBox: 'fill-box',
-    transformOrigin: 'center',
-    pointerEvents: visible ? 'auto' : 'none',
-    transition: 'opacity 480ms cubic-bezier(0.22, 1, 0.36, 1), transform 560ms cubic-bezier(0.22, 1, 0.36, 1)',
+  // Mutable animation choreography state (driven at 60fps in a single rAF loop)
+  const animRef = useRef({
+    camFrom: targetViewBoxForStep(stepIdx) as ViewBoxTuple,
+    camTo: targetViewBoxForStep(stepIdx) as ViewBoxTuple,
+    camCur: targetViewBoxForStep(stepIdx) as ViewBoxTuple,
+    camStart: 0,
+    prevVisible: { laptop: true, dns: showDns, server: showServer, db: showDb } as Record<NodeKey, boolean>,
+    nodeStart: { laptop: -9999, dns: showDns ? -9999 : 0, server: showServer ? -9999 : 0, db: showDb ? -9999 : 0 } as Record<NodeKey, number>,
+    linkStart: { dns: showDns ? -9999 : 0, dnsSrv: showServer ? -9999 : 0, main: showServer ? -9999 : 0, db: showDb ? -9999 : 0 } as Record<LinkKey, number>,
+    spotKeys: { laptop: 0, dns: 0, server: 0, db: 0 } as Record<NodeKey, number>,
+    packetPhase: 0,
+    lastPhaseHalf: 0,
+    burstId: 1,
+    bursts: [] as Array<ArrivalBurst & { bornAt: number }>,
+    prevReplayNonce: replayNonce,
+    prevFault: fault,
   });
 
-  // Flowing diorama paths
-  const laptopToDns: Pt[] = [
-    { x: 245, y: 242 },
-    { x: 315, y: 205 },
-    { x: 382, y: 176 },
-  ];
-  const dnsToServer: Pt[] = [
-    { x: 446, y: 168 },
-    { x: 505, y: 192 },
-    { x: 540, y: 222 },
-  ];
-  const laptopToServer: Pt[] = [
-    { x: 242, y: 306 },
-    { x: 342, y: 356 },
-    { x: 442, y: 326 },
-    { x: 536, y: 274 },
-  ];
-  const serverToDb: Pt[] = [
-    { x: 608, y: 278 },
-    { x: 660, y: 304 },
-    { x: 704, y: 280 },
-  ];
+  // Trigger camera tween + staggered node spring drop-in + sequential arrow draw-in on step/fault/replay changes
+  useEffect(() => {
+    const reduced =
+      typeof document !== 'undefined' &&
+      document.documentElement.getAttribute('data-reduced-motion') === 'true';
 
-  const dnsBead = samplePolyline(laptopToDns, phase < 0.5 ? phase * 2 : (1 - phase) * 2);
-  const reqBead = samplePolyline(laptopToServer, phase);
-  const resBead = samplePolyline([...laptopToServer].reverse(), (phase + 0.5) % 1);
-  const dbReqBead = samplePolyline(serverToDb, (phase * 1.25) % 1);
-  const dbResBead = samplePolyline([...serverToDb].reverse(), (phase * 1.25 + 0.5) % 1);
+    const now = performance.now();
+    const s = animRef.current;
+    const desiredVisible: Record<NodeKey, boolean> = {
+      laptop: true,
+      dns: showDns,
+      server: showServer,
+      db: showDb,
+    };
+
+    const nextCam = targetViewBoxForStep(stepIdx);
+    const camChanged = nextCam.some((v, i) => Math.abs(v - s.camTo[i]!) > 0.5);
+    const isReplay = replayNonce !== s.prevReplayNonce;
+    const isFaultChange = fault !== s.prevFault;
+    s.prevReplayNonce = replayNonce;
+    s.prevFault = fault;
+
+    if (reduced) {
+      s.camFrom = nextCam;
+      s.camTo = nextCam;
+      s.camCur = nextCam;
+      s.camStart = now - CAMERA_TWEEN_MS;
+      s.prevVisible = desiredVisible;
+      setFrame({
+        viewBox: nextCam,
+        nodeProg: {
+          laptop: 1,
+          dns: showDns ? 1 : 0,
+          server: showServer ? 1 : 0,
+          db: showDb ? 1 : 0,
+        },
+        linkProg: {
+          dns: showDns ? 1 : 0,
+          dnsSrv: showServer ? 1 : 0,
+          main: showServer ? 1 : 0,
+          db: showDb ? 1 : 0,
+        },
+        packetPhase: 0.35,
+        bursts: [],
+        spotKeys: { ...s.spotKeys },
+      });
+      return;
+    }
+
+    if (camChanged) {
+      s.camFrom = [...s.camCur] as ViewBoxTuple;
+      s.camTo = nextCam;
+      s.camStart = now;
+    }
+
+    // Staggered spring drop-in for newly entering nodes (130ms apart)
+    let enterIdx = 0;
+    const keys: NodeKey[] = ['laptop', 'dns', 'server', 'db'];
+    for (const k of keys) {
+      const wasVis = s.prevVisible[k];
+      const nowVis = desiredVisible[k];
+      if (!wasVis && nowVis) {
+        const start = now + enterIdx * 130;
+        s.nodeStart[k] = start;
+        s.spotKeys[k] += 1;
+        // Start drawing the incoming link right as the tile lands (~440ms into 680ms drop)
+        if (k === 'dns') s.linkStart.dns = start + 420;
+        if (k === 'server') {
+          s.linkStart.dnsSrv = start + 380;
+          s.linkStart.main = start + 470;
+        }
+        if (k === 'db') s.linkStart.db = start + 420;
+        enterIdx++;
+      } else if (!nowVis) {
+        s.nodeStart[k] = 0;
+        if (k === 'dns') s.linkStart.dns = 0;
+        if (k === 'server') {
+          s.linkStart.dnsSrv = 0;
+          s.linkStart.main = 0;
+        }
+        if (k === 'db') s.linkStart.db = 0;
+      }
+    }
+
+    // Replay re-triggers the hero element for the current step cleanly
+    if (isReplay) {
+      s.packetPhase = 0;
+      s.bursts = [];
+      if (stepIdx === 0) {
+        s.nodeStart.laptop = now;
+        s.spotKeys.laptop += 1;
+      } else if (stepIdx === 1) {
+        s.nodeStart.dns = now;
+        s.spotKeys.dns += 1;
+        s.linkStart.dns = now + 420;
+      } else if (stepIdx === 2) {
+        s.nodeStart.server = now;
+        s.spotKeys.server += 1;
+        s.linkStart.dnsSrv = now + 380;
+        s.linkStart.main = now + 470;
+      } else {
+        s.nodeStart.db = now;
+        s.spotKeys.db += 1;
+        s.linkStart.main = now + 220;
+        s.linkStart.db = now + 420;
+      }
+    }
+
+    if (isFaultChange) {
+      s.packetPhase = 0;
+      s.bursts = [];
+      if (fault === 'dns_fail') s.spotKeys.dns += 1;
+      if (fault === 'bad_gateway_502') s.spotKeys.server += 1;
+      if (fault === 'db_timeout_504') s.spotKeys.db += 1;
+    }
+
+    s.prevVisible = desiredVisible;
+    // Clear packets momentarily on step change so they respawn cleanly after arrows finish drawing
+    s.packetPhase = 0;
+    s.lastPhaseHalf = 0;
+  }, [stepIdx, fault, replayNonce, showDns, showServer, showDb]);
+
+  // Single 60fps requestAnimationFrame loop driving camera, spring drop-ins, arrow draw-ins, packets & arrival bursts
+  useEffect(() => {
+    const reduced =
+      typeof document !== 'undefined' &&
+      document.documentElement.getAttribute('data-reduced-motion') === 'true';
+    if (reduced) return;
+
+    let rafId = 0;
+    let lastNow = performance.now();
+
+    const tick = (now: number) => {
+      const dt = Math.min(0.05, Math.max(0, (now - lastNow) / 1000));
+      lastNow = now;
+      const s = animRef.current;
+
+      // 1. Camera viewBox tween (820ms cubic in-out)
+      const camT = Math.min(1, (now - s.camStart) / CAMERA_TWEEN_MS);
+      const camE = easeInOutCubic(camT);
+      s.camCur = [
+        s.camFrom[0] + (s.camTo[0] - s.camFrom[0]) * camE,
+        s.camFrom[1] + (s.camTo[1] - s.camFrom[1]) * camE,
+        s.camFrom[2] + (s.camTo[2] - s.camFrom[2]) * camE,
+        s.camFrom[3] + (s.camTo[3] - s.camFrom[3]) * camE,
+      ];
+
+      // 2. Node spring drop-in progress (680ms)
+      const calcNode = (k: NodeKey, vis: boolean) => {
+        if (!vis) return 0;
+        if (s.nodeStart[k] < 0) return 1;
+        return Math.max(0, Math.min(1, (now - s.nodeStart[k]) / NODE_ENTER_MS));
+      };
+      const nodeProg: Record<NodeKey, number> = {
+        laptop: calcNode('laptop', true),
+        dns: calcNode('dns', showDns),
+        server: calcNode('server', showServer),
+        db: calcNode('db', showDb),
+      };
+
+      // 3. Link sequential stroke-dashoffset draw-in progress (560ms cubic in-out)
+      const calcLink = (k: LinkKey, vis: boolean) => {
+        if (!vis) return 0;
+        if (s.linkStart[k] < 0) return 1;
+        return easeInOutCubic(Math.max(0, Math.min(1, (now - s.linkStart[k]) / LINK_DRAW_MS)));
+      };
+      const linkProg: Record<LinkKey, number> = {
+        dns: calcLink('dns', showDns),
+        dnsSrv: calcLink('dnsSrv', showServer && !dnsBroken),
+        main: calcLink('main', showServer && !dnsBroken),
+        db: calcLink('db', showDb && !dnsBroken && !tlsBroken && !serverBroken),
+      };
+
+      // 4. Advance bouncing packets ONLY after active arrows have settled
+      const activeArrowSettled =
+        (stepIdx === 1 && linkProg.dns >= 0.99) ||
+        (stepIdx === 2 && linkProg.main >= 0.99) ||
+        (stepIdx >= 3 && linkProg.main >= 0.99 && linkProg.db >= 0.99);
+
+      if (!isPaused && activeArrowSettled) {
+        const nextPhase = (s.packetPhase + dt * 0.34) % 1;
+        const half = nextPhase < 0.5 ? 0 : 1;
+
+        // Spawn crisp Arrival Burst Ring when a packet reaches its destination & reverses!
+        if (half !== s.lastPhaseHalf) {
+          s.lastPhaseHalf = half;
+          if (stepIdx === 1 && !dnsBroken) {
+            s.bursts.push({
+              id: s.burstId++,
+              x: half === 1 ? 375 : 245,
+              y: half === 1 ? 178 : 242,
+              color: half === 1 ? '#fbbf24' : '#2dd4bf',
+              bornAt: now,
+            });
+          } else if (stepIdx >= 2 && !dnsBroken && !tlsBroken && !serverBroken) {
+            s.bursts.push({
+              id: s.burstId++,
+              x: half === 1 ? 536 : 242,
+              y: half === 1 ? 274 : 306,
+              color: half === 1 ? '#fbbf24' : '#2dd4bf',
+              bornAt: now,
+            });
+            if (stepIdx >= 3 && !dbBroken) {
+              s.bursts.push({
+                id: s.burstId++,
+                x: half === 1 ? 704 : 608,
+                y: half === 1 ? 280 : 278,
+                color: half === 1 ? '#a78bfa' : '#2dd4bf',
+                bornAt: now,
+              });
+            }
+          }
+        }
+        s.packetPhase = nextPhase;
+      }
+
+      // Prune finished arrival bursts (> 480ms)
+      s.bursts = s.bursts.filter((b) => now - b.bornAt < 480);
+
+      setFrame({
+        viewBox: s.camCur,
+        nodeProg,
+        linkProg,
+        packetPhase: s.packetPhase,
+        bursts: s.bursts.map(({ id, x, y, color }) => ({ id, x, y, color })),
+        spotKeys: { ...s.spotKeys },
+      });
+
+      rafId = requestAnimationFrame(tick);
+    };
+
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+  }, [isPaused, stepIdx, showDns, showServer, showDb, dnsBroken, tlsBroken, serverBroken, dbBroken]);
+
+  // Compute spring drop-in lifts & opacities (shadows stay pinned to floor!)
+  const tileLift = (p: number) => (1 - easeBackOut(p)) * 105;
+  const tileOpacity = (p: number) => easeOutCubic(p);
+
+  const p = frame.packetPhase;
+  const isOutbound = p < 0.5;
+  const legT = isOutbound ? p * 2 : (1 - p) * 2; // 0 -> 1 outbound, 1 -> 0 return
+
+  const dnsPacket = sampleQuad({ x: 245, y: 242 }, { x: 305, y: 202 }, { x: 375, y: 178 }, legT);
+  const mainPacket = sampleMainRoute(legT);
+  const dbPacket = sampleQuad({ x: 608, y: 278 }, { x: 658, y: 310 }, { x: 704, y: 280 }, legT);
+
+  const dnsLinkAlpha = frame.linkProg.dns;
+  const mainLinkAlpha = frame.linkProg.main;
+  const dbLinkAlpha = frame.linkProg.db;
+
+  const pillReveal = (draw: number) => Math.max(0, Math.min(1, (draw - 0.58) / 0.42));
+
+  const vbString = frame.viewBox.map((n) => n.toFixed(1)).join(' ');
 
   return (
     <div
       className="relative w-full h-full flex items-center justify-center overflow-hidden select-none"
-      style={{ background: '#101218' }}
+      style={{ background: '#0b0d12' }}
     >
       <svg
-        viewBox="46 36 760 390"
-        className="w-full h-full max-w-[920px] max-h-[480px]"
+        viewBox={vbString}
+        className="w-full h-full max-w-[960px] max-h-[500px]"
         role="img"
         aria-label="แผนภาพ Diorama 2.5 มิติแสดงการเดินทางของคำขอจากเครื่องผู้ใช้ผ่านเสาสัญญาณ DNS, ตึก Web Server และคลังข้อมูล Database"
       >
         <defs>
           {/* Ambient Spotlight Glow Halos (Concept D plain matte stage — zero grid lines!) */}
           <radialGradient id={`glow-teal-${uid}`} cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#14b8a6" stopOpacity="0.24" />
+            <stop offset="0%" stopColor="#14b8a6" stopOpacity="0.22" />
             <stop offset="100%" stopColor="#14b8a6" stopOpacity="0" />
           </radialGradient>
           <radialGradient id={`glow-amber-${uid}`} cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#f59e0b" stopOpacity="0.32" />
+            <stop offset="0%" stopColor="#f59e0b" stopOpacity="0.3" />
             <stop offset="100%" stopColor="#f59e0b" stopOpacity="0" />
           </radialGradient>
           <radialGradient id={`glow-blue-${uid}`} cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.28" />
+            <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.26" />
             <stop offset="100%" stopColor="#38bdf8" stopOpacity="0" />
           </radialGradient>
           <radialGradient id={`glow-violet-${uid}`} cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#a78bfa" stopOpacity="0.3" />
+            <stop offset="0%" stopColor="#a78bfa" stopOpacity="0.28" />
             <stop offset="100%" stopColor="#a78bfa" stopOpacity="0" />
           </radialGradient>
           <radialGradient id={`glow-red-${uid}`} cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#fb7185" stopOpacity="0.36" />
+            <stop offset="0%" stopColor="#fb7185" stopOpacity="0.34" />
             <stop offset="100%" stopColor="#fb7185" stopOpacity="0" />
           </radialGradient>
 
@@ -253,7 +532,7 @@ export function IsometricRequestStage({
             <stop offset="100%" stopColor="#881337" />
           </linearGradient>
 
-          {/* Path Neon-Pastel Gradients */}
+          {/* Path Gradients */}
           <linearGradient id={`path-teal-${uid}`} x1="0%" y1="0%" x2="100%" y2="0%">
             <stop offset="0%" stopColor="#2dd4bf" />
             <stop offset="100%" stopColor="#38bdf8" />
@@ -262,98 +541,141 @@ export function IsometricRequestStage({
             <stop offset="0%" stopColor="#fbbf24" />
             <stop offset="100%" stopColor="#38bdf8" />
           </linearGradient>
+
+          {/* Smooth stroke-dashoffset reveal mask for dashed DNS path */}
+          <mask id={`mask-dns-${uid}`}>
+            <path
+              d="M 245 242 Q 305 202 375 178"
+              fill="none"
+              stroke="white"
+              strokeWidth="12"
+              pathLength={100}
+              strokeDasharray="100 100"
+              strokeDashoffset={100 * (1 - dnsLinkAlpha)}
+            />
+          </mask>
         </defs>
 
-        {/* Smoothly Panning & Zooming World Stage Layer */}
-        <g
-          style={{
-            transform: cameraTransform,
-            transformOrigin: '425px 230px',
-            transition: 'transform 640ms cubic-bezier(0.22, 1, 0.36, 1)',
-          }}
-        >
-          {/* Subtle Ambient Spotlight Pools on Matte Floor */}
-          <ellipse cx="195" cy="295" rx="115" ry="62" fill={`url(#glow-teal-${uid})`} />
+        {/* Subtle Ambient Spotlight Pools on Matte Floor */}
+        <ellipse cx="195" cy="295" rx="115" ry="62" fill={`url(#glow-teal-${uid})`} />
+        {showDns && (
           <ellipse
             cx="408"
             cy="168"
             rx="105"
             ry="62"
             fill={dnsBroken ? `url(#glow-red-${uid})` : `url(#glow-amber-${uid})`}
-            style={{ opacity: showDns ? 1 : 0, transition: 'opacity 500ms ease' }}
+            opacity={tileOpacity(frame.nodeProg.dns)}
           />
+        )}
+        {showServer && (
           <ellipse
             cx="572"
             cy="248"
             rx="115"
             ry="68"
             fill={serverBroken ? `url(#glow-red-${uid})` : `url(#glow-blue-${uid})`}
-            style={{ opacity: showServer ? 1 : 0, transition: 'opacity 500ms ease' }}
+            opacity={tileOpacity(frame.nodeProg.server) * (dnsBroken || tlsBroken ? 0.35 : 1)}
           />
+        )}
+        {showDb && (
           <ellipse
             cx="718"
             cy="275"
             rx="100"
             ry="60"
             fill={dbBroken ? `url(#glow-red-${uid})` : `url(#glow-violet-${uid})`}
-            style={{ opacity: showDb ? 1 : 0, transition: 'opacity 500ms ease' }}
+            opacity={tileOpacity(frame.nodeProg.db) * (dnsBroken || tlsBroken || serverBroken ? 0.35 : 1)}
           />
+        )}
 
-          {/* ==================== FLOWING CONNECTOR PATHS ==================== */}
+        {/* ==================== SEQUENTIAL DRAW-IN CONNECTOR PATHS ==================== */}
 
-          {/* 1. Laptop <-> DNS Path */}
-          <g style={revealStyle(showDns)}>
+        {/* 1. Laptop <-> DNS Dashed Path (Mask Draw-In) */}
+        {showDns && dnsLinkAlpha > 0.01 && (
+          <g>
             <path
               d="M 245 242 Q 305 202 375 178"
               fill="none"
-              stroke={dnsBroken ? '#fb7185' : stepIdx === 1 ? '#fbbf24' : 'rgba(148, 163, 184, 0.35)'}
+              stroke={dnsBroken ? '#fb7185' : stepIdx === 1 ? '#fbbf24' : 'rgba(148, 163, 184, 0.36)'}
               strokeWidth={stepIdx === 1 || dnsBroken ? 2.6 : 1.7}
               strokeDasharray="6 6"
+              mask={`url(#mask-dns-${uid})`}
             />
-            {showDns && stepIdx === 1 && !dnsBroken && (
-              <circle cx={dnsBead.x} cy={dnsBead.y} r="5.5" fill="#fde68a" stroke="#451a03" strokeWidth="1.5" />
+            {stepIdx === 1 && !dnsBroken && dnsLinkAlpha >= 0.99 && (
+              <circle
+                cx={dnsPacket.x}
+                cy={dnsPacket.y}
+                r="5.8"
+                fill={isOutbound ? '#fbbf24' : '#2dd4bf'}
+                stroke={isOutbound ? '#451a03' : '#042f2e'}
+                strokeWidth="1.6"
+              />
             )}
-          <DioramaPill
-            x={314}
-            y={204}
-            text={dnsBroken ? 'ไม่พบชื่อเว็บ!' : stepIdx === 1 ? 'ถามหาเลข IP' : 'จำไว้ 5 นาที'}
-            tone={dnsBroken ? 'fault' : stepIdx === 1 ? 'amber' : 'neutral'}
-          />
+            <DioramaPill
+              x={314}
+              y={204}
+              text={dnsBroken ? 'ไม่พบชื่อเว็บ!' : stepIdx === 1 ? 'ถามหาเลข IP' : 'จำไว้ 5 นาที'}
+              tone={dnsBroken ? 'fault' : stepIdx === 1 ? 'amber' : 'neutral'}
+              opacity={pillReveal(dnsLinkAlpha)}
+            />
           </g>
+        )}
 
-          {/* 2. Subtle DNS -> Server Arc (Step 3+) */}
-          <g style={revealStyle(showServer && !dnsBroken, 0.72)}>
+        {/* 2. Subtle DNS -> Server Arc (Step 3+) */}
+        {showServer && !dnsBroken && frame.linkProg.dnsSrv > 0.01 && (
+          <g opacity={0.7}>
             <path
               d="M 448 168 Q 498 184 534 218"
               fill="none"
               stroke={`url(#path-amber-${uid})`}
               strokeWidth="2.2"
+              pathLength={100}
+              strokeDasharray="100 100"
+              strokeDashoffset={100 * (1 - frame.linkProg.dnsSrv)}
             />
-            <circle cx={dnsToServer[1]!.x} cy={dnsToServer[1]!.y - 2} r="3.8" fill="#fbbf24" />
           </g>
+        )}
 
-          {/* 3. Main Laptop <-> Web Server Glowing Path (Step 3+) */}
-          <g style={revealStyle(showServer && !dnsBroken)}>
+        {/* 3. Main Laptop <-> Web Server Glowing Path (stroke-dashoffset draw-in + bouncing packet) */}
+        {showServer && !dnsBroken && mainLinkAlpha > 0.01 && (
+          <g>
             <path
               d="M 242 306 Q 342 362 438 326 L 536 274"
               fill="none"
               stroke={tlsBroken || serverBroken ? '#fb7185' : `url(#path-teal-${uid})`}
               strokeWidth="2.8"
               strokeLinecap="round"
+              pathLength={100}
+              strokeDasharray="100 100"
+              strokeDashoffset={100 * (1 - mainLinkAlpha)}
             />
-            {/* Arrowheads */}
-            <polygon points="539,272 526,272 531,282" fill={tlsBroken || serverBroken ? '#fb7185' : '#38bdf8'} />
-
-            {showServer && !dnsBroken && !tlsBroken && !serverBroken && stepIdx === 2 && (
-              <circle cx={reqBead.x} cy={reqBead.y} r="6" fill="#f0fdfa" stroke="#0d9488" strokeWidth="2.2" />
+            {/* Arrowhead snaps on at draw > 0.95 */}
+            {mainLinkAlpha > 0.95 && (
+              <polygon
+                points="539,272 526,272 531,282"
+                fill={tlsBroken || serverBroken ? '#fb7185' : '#38bdf8'}
+              />
             )}
-            {showServer && !dnsBroken && !tlsBroken && !serverBroken && stepIdx >= 3 && (
-              <>
-                <circle cx={reqBead.x} cy={reqBead.y} r="6" fill="#fbbf24" stroke="#451a03" strokeWidth="1.5" />
-                {!dbBroken && (
-                  <circle cx={resBead.x} cy={resBead.y} r="6" fill="#2dd4bf" stroke="#042f2e" strokeWidth="1.5" />
-                )}
-              </>
+
+            {/* Bouncing Request (Amber) -> Response (Teal) packet after arrow finishes drawing */}
+            {!tlsBroken && !serverBroken && mainLinkAlpha >= 0.99 && (
+              <circle
+                cx={mainPacket.x}
+                cy={mainPacket.y}
+                r="6.2"
+                fill={
+                  stepIdx === 2
+                    ? '#f0fdfa'
+                    : isOutbound
+                      ? '#fbbf24'
+                      : dbBroken
+                        ? '#fb7185'
+                        : '#2dd4bf'
+                }
+                stroke={stepIdx === 2 ? '#0d9488' : isOutbound ? '#451a03' : '#042f2e'}
+                strokeWidth="1.8"
+              />
             )}
 
             <DioramaPill
@@ -369,32 +691,70 @@ export function IsometricRequestStage({
                       : 'GET /products'
               }
               tone={tlsBroken || serverBroken ? 'fault' : 'neutral'}
+              opacity={pillReveal(mainLinkAlpha)}
             />
           </g>
+        )}
 
-          {/* 4. Web Server <-> Database Vault Path (Step 4+) */}
-          <g style={revealStyle(showDb && !dnsBroken && !tlsBroken && !serverBroken)}>
+        {/* 4. Web Server <-> Database Vault Path (Step 4+) */}
+        {showDb && !dnsBroken && !tlsBroken && !serverBroken && dbLinkAlpha > 0.01 && (
+          <g>
             <path
               d="M 608 278 Q 658 310 704 280"
               fill="none"
               stroke={dbBroken ? '#fb7185' : '#a78bfa'}
               strokeWidth="2.6"
-              strokeDasharray={dbBroken ? '5 5' : undefined}
+              strokeLinecap="round"
+              pathLength={100}
+              strokeDasharray={dbBroken ? '5 5' : '100 100'}
+              strokeDashoffset={dbBroken ? 0 : 100 * (1 - dbLinkAlpha)}
             />
-            {showDb && !dnsBroken && !tlsBroken && !serverBroken && !dbBroken && (
-              <>
-                <circle cx={dbReqBead.x} cy={dbReqBead.y} r="5" fill="#fbbf24" stroke="#451a03" strokeWidth="1.3" />
-                <circle cx={dbResBead.x} cy={dbResBead.y} r="5" fill="#2dd4bf" stroke="#042f2e" strokeWidth="1.3" />
-              </>
+            {!dbBroken && dbLinkAlpha >= 0.99 && (
+              <circle
+                cx={dbPacket.x}
+                cy={dbPacket.y}
+                r="5.4"
+                fill={isOutbound ? '#fbbf24' : '#2dd4bf'}
+                stroke={isOutbound ? '#451a03' : '#042f2e'}
+                strokeWidth="1.5"
+              />
             )}
           </g>
+        )}
 
-          {/* ==================== 2.5D PLAYFUL DIORAMA TILES ==================== */}
+        {/* Arrival Burst Rings (Designed-to-Scale fx-pop on target port hit) */}
+        {frame.bursts.map((burst) => (
+          <circle
+            key={burst.id}
+            cx={burst.x}
+            cy={burst.y}
+            r="9"
+            fill="none"
+            stroke={burst.color}
+            strokeWidth="2.2"
+            className="anim-fx-pop"
+          />
+        ))}
 
-          {/* TILE 1: Sleek Illustrated Laptop (Always Visible from Step 1) */}
-          <g transform="translate(186, 286)">
-            <ellipse cx="0" cy="40" rx="80" ry="30" fill="rgba(0,0,0,0.48)" />
-            {/* Sleek dark-teal glow plinth */}
+        {/* ==================== 2.5D PLAYFUL DIORAMA TILES ==================== */}
+
+        {/* TILE 1: Sleek Illustrated Laptop (Always Visible, Pinned Shadow + Spring Drop) */}
+        <g transform="translate(186, 286)" opacity={tileOpacity(frame.nodeProg.laptop)}>
+          {frame.spotKeys.laptop > 0 && (
+            <ellipse
+              key={`spot-laptop-${frame.spotKeys.laptop}`}
+              cx="0"
+              cy="40"
+              rx="86"
+              ry="34"
+              fill="none"
+              stroke="#2dd4bf"
+              strokeWidth="2"
+              className="anim-floor-spot"
+            />
+          )}
+          <ellipse cx="0" cy="40" rx="80" ry="30" fill="rgba(0,0,0,0.48)" />
+          <g transform={`translate(0, ${-tileLift(frame.nodeProg.laptop)})`}>
             <path d="M -64 4 L -64 14 C -64 20 -58 26 -50 30 L -8 50 C -2 53 2 53 8 50 L 50 30 C 58 26 64 20 64 14 L 64 4 Z" fill="#1e2430" stroke="#2dd4bf" strokeOpacity="0.4" strokeWidth="1.2" />
             <path d="M -56 -2 L -8 -26 C -2 -29 2 -29 8 -26 L 56 -2 C 64 2 64 8 56 12 L 8 36 C 2 39 -2 39 -8 36 L -56 12 C -64 8 -64 2 -56 -2 Z" fill="#283040" stroke="#3b4559" strokeWidth="1.1" />
 
@@ -402,7 +762,6 @@ export function IsometricRequestStage({
             <path d="M -46 -4 L 4 -29 L 52 -5 L 2 20 Z" fill="#e2e8f0" stroke="#334155" strokeWidth="1.3" strokeLinejoin="round" />
             <path d="M -46 -4 L 2 20 L 2 25 L -46 1 Z" fill="#94a3b8" stroke="#334155" strokeWidth="1.1" />
             <path d="M 52 -5 L 2 20 L 2 25 L 52 0 Z" fill="#64748b" stroke="#334155" strokeWidth="1.1" />
-            {/* Keyboard keys */}
             <path d="M -32 -5 L 2 -22 L 32 -7 L -2 10 Z" fill="#cbd5e1" />
             {[0, 1, 2, 3, 4].map((i) => {
               const x = -25 + i * 6.4;
@@ -422,7 +781,6 @@ export function IsometricRequestStage({
             <path d="M -46 -4 L -46 -59 C -46 -64 -43 -67 -38 -69 L 3 -90 C 6 -91 8 -89 8 -85 L 8 -30 Z" fill="#181c24" />
             <path d="M -41 -10 L -41 -58 L 3 -80 L 3 -32 Z" fill={fault !== 'healthy' ? '#2c1519' : '#ffffff'} />
             <path d="M -41 -58 L 3 -80 L 3 -72 L -41 -50 Z" fill={fault !== 'healthy' ? '#f43f5e' : '#14b8a6'} />
-            {/* Mini Webshop Cards on Screen */}
             {fault !== 'healthy' ? (
               <path d="M -32 -39 L -10 -50 M -32 -30 L -18 -37" stroke="#fb7185" strokeWidth="2.8" strokeLinecap="round" />
             ) : showLoadedScreen ? (
@@ -439,13 +797,27 @@ export function IsometricRequestStage({
               </>
             )}
           </g>
-          <DioramaPill x={184} y={162} text="shop.example" />
+        </g>
+        <DioramaPill x={184} y={162} text="shop.example" opacity={tileOpacity(frame.nodeProg.laptop)} />
 
-          {/* TILE 2: Marigold DNS Radio Tower Diorama (Step 2+) */}
-          <g style={revealStyle(showDns)}>
-            <g transform="translate(408, 162)">
-              <ellipse cx="0" cy="40" rx="64" ry="26" fill="rgba(0,0,0,0.42)" />
-              {/* Marigold Isometric Base Tile */}
+        {/* TILE 2: Marigold DNS Radio Tower Diorama (Step 2+) */}
+        {showDns && frame.nodeProg.dns > 0.01 && (
+          <g transform="translate(408, 162)" opacity={tileOpacity(frame.nodeProg.dns)}>
+            {frame.spotKeys.dns > 0 && (
+              <ellipse
+                key={`spot-dns-${frame.spotKeys.dns}`}
+                cx="0"
+                cy="40"
+                rx="70"
+                ry="30"
+                fill="none"
+                stroke={dnsBroken ? '#fb7185' : '#fbbf24'}
+                strokeWidth="2.2"
+                className="anim-floor-spot"
+              />
+            )}
+            <ellipse cx="0" cy="40" rx="64" ry="26" fill="rgba(0,0,0,0.42)" />
+            <g transform={`translate(0, ${-tileLift(frame.nodeProg.dns)})`}>
               <path
                 d="M -54 0 L -54 14 C -54 20 -49 25 -42 29 L -8 45 C -2 48 2 48 8 45 L 42 29 C 49 25 54 20 54 14 L 54 0 Z"
                 fill={dnsBroken ? `url(#err-side-${uid})` : `url(#dns-side-${uid})`}
@@ -458,11 +830,9 @@ export function IsometricRequestStage({
                 stroke={dnsBroken ? '#9f1239' : '#92400e'}
                 strokeWidth="1.2"
               />
-              {/* Miniature Base Building Block */}
               <path d="M -22 -4 L -22 10 L 0 21 L 22 10 L 22 -4 L 0 7 Z" fill={dnsBroken ? '#e11d48' : '#d97706'} stroke="#451a03" strokeWidth="1" />
               <path d="M -22 -4 L 0 -15 L 22 -4 L 0 7 Z" fill={dnsBroken ? '#fda4af' : '#fef3c7'} stroke="#78350f" strokeWidth="1" />
 
-              {/* Iconic Radio Lattice Tower Spire + Glowing Beacon Waves */}
               <path
                 d="M -12 -6 L 0 -64 L 12 -6 M -8 -24 L 8 -24 M -5 -42 L 5 -42 M -10 -12 L 6 -32 M 10 -12 L -6 -32"
                 fill="none"
@@ -471,7 +841,6 @@ export function IsometricRequestStage({
                 strokeLinecap="round"
                 strokeLinejoin="round"
               />
-              {/* Glowing Signal Beacon + Concentric Wave Arcs */}
               <circle cx="0" cy="-66" r="4.5" fill={dnsBroken ? '#f43f5e' : '#fef08a'} />
               {!dnsBroken && (
                 <>
@@ -479,18 +848,31 @@ export function IsometricRequestStage({
                   <path d="M -20 -80 A 22 22 0 0 0 -20 -52 M 20 -80 A 22 22 0 0 1 20 -52" fill="none" stroke="#fbbf24" strokeWidth="1.5" strokeLinecap="round" opacity="0.55" />
                 </>
               )}
-              {/* Label cleanly below tile */}
-              <text x="0" y="64" textAnchor="middle" fill={dnsBroken ? '#fda4af' : '#fde68a'} fontSize="13" fontWeight="800" fontFamily="Plus Jakarta Sans, Anuphan, sans-serif">
+              <text x="0" y="64" textAnchor="middle" fill={dnsBroken ? '#fda4af' : '#fde68a'} fontSize="13" fontWeight="700" fontFamily="Plus Jakarta Sans, Anuphan, sans-serif">
                 DNS · สมุดโทรศัพท์
               </text>
             </g>
           </g>
+        )}
 
-          {/* TILE 3: Cerulean Web Server Tower Diorama (Step 3+) */}
-          <g style={revealStyle(showServer, dnsBroken || tlsBroken ? 0.28 : 1)}>
-            <g transform="translate(570, 248)">
-              <ellipse cx="0" cy="48" rx="68" ry="28" fill="rgba(0,0,0,0.46)" />
-              {/* Cerulean Isometric Plinth */}
+        {/* TILE 3: Cerulean Web Server Tower Diorama (Step 3+) */}
+        {showServer && frame.nodeProg.server > 0.01 && (
+          <g transform="translate(570, 248)" opacity={tileOpacity(frame.nodeProg.server) * (dnsBroken || tlsBroken ? 0.28 : 1)}>
+            {frame.spotKeys.server > 0 && (
+              <ellipse
+                key={`spot-server-${frame.spotKeys.server}`}
+                cx="0"
+                cy="48"
+                rx="74"
+                ry="32"
+                fill="none"
+                stroke={serverBroken ? '#fb7185' : '#38bdf8'}
+                strokeWidth="2.2"
+                className="anim-floor-spot"
+              />
+            )}
+            <ellipse cx="0" cy="48" rx="68" ry="28" fill="rgba(0,0,0,0.46)" />
+            <g transform={`translate(0, ${-tileLift(frame.nodeProg.server)})`}>
               <path
                 d="M -58 6 L -58 18 C -58 24 -53 29 -45 33 L -8 51 C -2 54 2 54 8 51 L 45 33 C 53 29 58 24 58 18 L 58 6 Z"
                 fill={serverBroken ? '#9f1239' : '#1e40af'}
@@ -504,12 +886,10 @@ export function IsometricRequestStage({
                 strokeWidth="1.2"
               />
 
-              {/* Tall Sculpted Server Rack Building */}
               <path d="M -30 -54 L 0 -39 L 0 22 L -30 7 Z" fill={serverBroken ? `url(#err-side-${uid})` : `url(#srv-left-${uid})`} stroke="#0f172a" strokeWidth="1.3" strokeLinejoin="round" />
               <path d="M 30 -54 L 0 -39 L 0 22 L 30 7 Z" fill={serverBroken ? '#881337' : `url(#srv-right-${uid})`} stroke="#0f172a" strokeWidth="1.3" strokeLinejoin="round" />
               <path d="M -30 -54 L 0 -69 L 30 -54 L 0 -39 Z" fill={serverBroken ? `url(#err-top-${uid})` : `url(#srv-top-${uid})`} stroke="#0f172a" strokeWidth="1.3" strokeLinejoin="round" />
 
-              {/* Glowing Server Blade Slots on Left Face */}
               {[-40, -27, -14, -1].map((y, idx) => (
                 <g key={y}>
                   <path d={`M -24 ${y} L -6 ${y + 9}`} stroke="#0f172a" strokeWidth="4.5" strokeLinecap="round" />
@@ -517,12 +897,10 @@ export function IsometricRequestStage({
                   <circle cx="-9" cy={y + 7.5} r="1.4" fill={serverBroken ? '#fb7185' : '#2dd4bf'} />
                 </g>
               ))}
-              {/* Vertical Vent Lines on Right Face */}
               {[8, 15, 22].map((x) => (
                 <line key={x} x1={x} y1={-36 - (24 - x) * 0.45} x2={x} y2={8 - (24 - x) * 0.45} stroke="rgba(186,230,253,0.35)" strokeWidth="1.5" strokeLinecap="round" />
               ))}
 
-              {/* Floating Green/Teal 30% Gauge Pill above Server Tower */}
               {!dnsBroken && !tlsBroken && (
                 <g transform="translate(0, -92)">
                   <rect
@@ -549,17 +927,31 @@ export function IsometricRequestStage({
                 </g>
               )}
 
-              <text x="0" y="72" textAnchor="middle" fill={serverBroken ? '#fda4af' : '#bae6fd'} fontSize="13" fontWeight="800" fontFamily="Plus Jakarta Sans, Anuphan, sans-serif">
+              <text x="0" y="72" textAnchor="middle" fill={serverBroken ? '#fda4af' : '#bae6fd'} fontSize="13" fontWeight="700" fontFamily="Plus Jakarta Sans, Anuphan, sans-serif">
                 Web Server
               </text>
             </g>
           </g>
+        )}
 
-          {/* TILE 4: Plum-Violet Database Cylinder Vault Diorama (Step 4+) */}
-          <g style={revealStyle(showDb, dnsBroken || tlsBroken || serverBroken ? 0.28 : 1)}>
-            <g transform="translate(718, 274)">
-              <ellipse cx="0" cy="40" rx="60" ry="24" fill="rgba(0,0,0,0.45)" />
-              {/* Vault Isometric Base Plinth */}
+        {/* TILE 4: Plum-Violet Database Cylinder Vault Diorama (Step 4+) */}
+        {showDb && frame.nodeProg.db > 0.01 && (
+          <g transform="translate(718, 274)" opacity={tileOpacity(frame.nodeProg.db) * (dnsBroken || tlsBroken || serverBroken ? 0.28 : 1)}>
+            {frame.spotKeys.db > 0 && (
+              <ellipse
+                key={`spot-db-${frame.spotKeys.db}`}
+                cx="0"
+                cy="40"
+                rx="66"
+                ry="28"
+                fill="none"
+                stroke={dbBroken ? '#fb7185' : '#a78bfa'}
+                strokeWidth="2.2"
+                className="anim-floor-spot"
+              />
+            )}
+            <ellipse cx="0" cy="40" rx="60" ry="24" fill="rgba(0,0,0,0.45)" />
+            <g transform={`translate(0, ${-tileLift(frame.nodeProg.db)})`}>
               <path
                 d="M -52 2 L -52 14 C -52 20 -47 25 -40 28 L -8 44 C -2 47 2 47 8 44 L 40 28 C 47 25 52 20 52 14 L 52 2 Z"
                 fill={dbBroken ? '#881337' : '#4c1d95'}
@@ -573,19 +965,16 @@ export function IsometricRequestStage({
                 strokeWidth="1.2"
               />
 
-              {/* Stacked Glossy Database Cylinder Vault */}
               <path
                 d="M -30 -44 L -30 4 C -30 14 30 14 30 4 L 30 -44 Z"
                 fill={dbBroken ? `url(#err-side-${uid})` : `url(#db-side-${uid})`}
                 stroke="#2e1065"
                 strokeWidth="1.3"
               />
-              {/* Cylinder Ring Grooves + Glowing Status Dots */}
               <path d="M -30 -28 C -30 -18 30 -18 30 -28" fill="none" stroke="rgba(233,213,255,0.55)" strokeWidth="1.6" />
               <path d="M -30 -12 C -30 -2 30 -2 30 -12" fill="none" stroke="rgba(233,213,255,0.55)" strokeWidth="1.6" />
               <circle cx="-18" cy="-19" r="2" fill={dbBroken ? '#fecdd3' : '#5eead4'} />
               <circle cx="-18" cy="-3" r="2" fill={dbBroken ? '#fecdd3' : '#5eead4'} />
-              {/* Glossy Top Ellipse */}
               <ellipse
                 cx="0"
                 cy="-44"
@@ -600,12 +989,12 @@ export function IsometricRequestStage({
                 <DioramaPill x={0} y={-76} text="504 · ค้าง 30 วิ" tone="fault" />
               )}
 
-              <text x="0" y="64" textAnchor="middle" fill={dbBroken ? '#fda4af' : '#ddd6fe'} fontSize="13" fontWeight="800" fontFamily="Plus Jakarta Sans, Anuphan, sans-serif">
+              <text x="0" y="64" textAnchor="middle" fill={dbBroken ? '#fda4af' : '#ddd6fe'} fontSize="13" fontWeight="700" fontFamily="Plus Jakarta Sans, Anuphan, sans-serif">
                 Database · คลังสินค้า
               </text>
             </g>
           </g>
-        </g>
+        )}
       </svg>
     </div>
   );

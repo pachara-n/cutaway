@@ -1,11 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { BaseStudioProps } from '@/lib/studioTypes';
-import { $progress, setLessonStatus, type MasteryStatus } from '@/stores/progress';
 import { LabFrame } from '@/components/lab-kit/LabFrame';
 import { BranchingSimulator } from '@/components/lab-kit/BranchingSimulator';
-import { RubricChecklist } from '@/components/lab-kit/RubricChecklist';
-import { AnswerComparison } from '@/components/lab-kit/AnswerComparison';
-import { InterviewPhrasingCard } from '@/components/lab-kit/InterviewPhrasingCard';
+import { MasteryReviewSection } from '@/components/lab-kit/MasteryReviewSection';
 import { IsometricRequestStage } from './IsometricRequestStage';
 import { simulateRequestJourney, type FaultMode } from './logic';
 
@@ -15,13 +12,6 @@ const FAULT_BUTTONS: Array<{ id: FaultMode; label: string; code: string; isFault
   { id: 'tls_expired', label: 'HTTPS หมดอายุ', code: 'SSL Error', isFault: true },
   { id: 'bad_gateway_502', label: 'Server ตาย', code: '502', isFault: true },
   { id: 'db_timeout_504', label: 'Database ค้าง', code: '504', isFault: true },
-];
-
-const STATUS_OPTIONS: Array<{ id: MasteryStatus; label: string }> = [
-  { id: 'not_started', label: 'ยังไม่เริ่ม' },
-  { id: 'learning', label: 'กำลังเรียน' },
-  { id: 'practiced', label: 'ซ้อมแล้ว' },
-  { id: 'mastered', label: 'คล่องแล้ว' },
 ];
 
 const STEP_SHORT_LABELS = [
@@ -48,13 +38,6 @@ export default function RequestLifecycleStudio({
   const [fault, setFault] = useState<FaultMode>('healthy');
   const [isPaused, setIsPaused] = useState(false);
   const [replayNonce, setReplayNonce] = useState(0);
-  const [masteryStatus, setMasteryStatus] = useState<MasteryStatus>('not_started');
-
-  useEffect(() => {
-    const sync = () => setMasteryStatus($progress.get().lessons[slug]?.status ?? 'not_started');
-    sync();
-    return $progress.subscribe(sync);
-  }, [slug]);
 
   const journey = useMemo(() => simulateRequestJourney(fault), [fault]);
   const activeStep = steps[stepIdx] ?? steps[0]!;
@@ -183,50 +166,19 @@ export default function RequestLifecycleStudio({
         ) : undefined
       }
       rightExtra={
-        <>
-          {stepIdx === 5 && <BranchingSimulator slug={slug} scenario={scenario} />}
-
-          {stepIdx === 6 && (
-            <section className="space-y-3">
-              <RubricChecklist slug={slug} items={rubrics} />
-              <AnswerComparison juniorTh={comparison.juniorTh} solidMidTh={comparison.solidMidTh} />
-              <div className="dts-callout-violet p-3.5 space-y-1.5">
-                <div className="font-mono text-[11px] font-bold" style={{ color: 'var(--tone-violet-ink)' }}>
-                  ข้อควรระวังเวลาให้ AI ช่วยแก้บั๊ก
-                </div>
-                <p className="text-xs leading-relaxed" style={{ color: 'var(--ink-2)' }}>{aiPitfall.explanationTh}</p>
-                <ul className="list-disc pl-4 space-y-1 text-xs" style={{ color: 'var(--ink)' }}>
-                  {aiPitfall.reviewChecklistTh.map((c) => <li key={c}>{c}</li>)}
-                </ul>
-              </div>
-              <InterviewPhrasingCard th={phrasing.th} en={phrasing.en} />
-              <div className="pt-2 space-y-2 border-t" style={{ borderColor: 'var(--line)' }}>
-                <div className="font-mono text-[11px] font-bold uppercase tracking-wider" style={{ color: 'var(--muted)' }}>
-                  บันทึกความมั่นใจของคุณ
-                </div>
-                <div className="grid grid-cols-2 gap-2">
-                  {STATUS_OPTIONS.map((opt) => (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      onClick={() => setLessonStatus(slug, opt.id)}
-                      aria-pressed={masteryStatus === opt.id}
-                      className={`tactile-switch py-2 px-3 text-xs cursor-pointer ${masteryStatus === opt.id ? 'tactile-switch-active' : ''}`}
-                    >
-                      {opt.label}
-                    </button>
-                  ))}
-                </div>
-                {nextLesson && (
-                  <a href={`/learn/${nextLesson.slug}`} className="dts-btn-pop w-full py-2 px-3 text-xs flex items-center justify-between">
-                    <span>บทถัดไป: {nextLesson.labelTh}</span>
-                    <span>→</span>
-                  </a>
-                )}
-              </div>
-            </section>
-          )}
-        </>
+        stepIdx === 5 ? (
+          <BranchingSimulator slug={slug} scenario={scenario} />
+        ) : stepIdx === 6 ? (
+          <MasteryReviewSection
+            slug={slug}
+            rubrics={rubrics}
+            comparison={comparison}
+            aiPitfall={aiPitfall}
+            phrasing={phrasing}
+            showStatusPicker
+            nextLesson={nextLesson}
+          />
+        ) : undefined
       }
     />
   );

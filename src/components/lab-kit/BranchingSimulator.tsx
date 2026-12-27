@@ -8,6 +8,8 @@ export interface BranchingSimulatorProps {
   scenario: BranchingScenario;
 }
 
+const OPTION_KEYS = ['A', 'B', 'C', 'D'];
+
 export function BranchingSimulator({ slug, scenario }: BranchingSimulatorProps) {
   const nodesById = useMemo(
     () => new Map<string, ScenarioNode>(scenario.nodes.map((n) => [n.id, n])),
@@ -31,98 +33,126 @@ export function BranchingSimulator({ slug, scenario }: BranchingSimulatorProps) 
   };
 
   return (
-    <section
-      className="rounded-[8px] border p-4 space-y-3"
-      style={{ background: 'var(--bg-canvas)', borderColor: 'var(--border-subtle)' }}
-    >
-      <div className="flex items-center justify-between text-xs font-mono">
-        <span style={{ color: 'var(--eng-warn)' }}>Turn {state.turnNumber}</span>
-        <div className="flex items-center gap-2">
+    <section className="space-y-4">
+      {/* Quiet Status Header (no outer card box!) */}
+      <div className="flex items-center justify-between text-[12.5px]">
+        <span className="inline-flex items-center gap-2 font-semibold" style={{ color: 'var(--tone-amber-ink)' }}>
+          <span className="w-2 h-2 rounded-full" style={{ background: 'var(--eng-warn)' }} aria-hidden="true" />
+          <span>สถานการณ์ช่วงที่ {state.turnNumber}</span>
+        </span>
+        <div className="flex items-center gap-3">
           {(state.trail.length > 0 || state.phase === 'outcome_revealed') && (
             <button
               type="button"
               onClick={() => dispatch({ type: 'UNDO' })}
-              className="underline cursor-pointer"
-              style={{ color: 'var(--ink-secondary)' }}
+              className="font-medium cursor-pointer transition-colors hover:text-[var(--ink)]"
+              style={{ color: 'var(--muted)' }}
             >
-              ย้อน 1 ขั้น
+              ย้อนกลับ
             </button>
           )}
           <button
             type="button"
             onClick={() => dispatch({ type: 'RESET', startNodeId: scenario.startNodeId })}
-            className="underline cursor-pointer"
-            style={{ color: 'var(--ink-muted)' }}
+            className="font-medium cursor-pointer transition-colors hover:text-[var(--ink)]"
+            style={{ color: 'var(--muted)' }}
           >
             เริ่มใหม่
           </button>
         </div>
       </div>
 
-      <p className="text-xs leading-relaxed" style={{ color: 'var(--ink-secondary)' }}>
-        {scenario.briefingTh}
-      </p>
+      {state.turnNumber === 1 && (
+        <p className="text-[13.5px] leading-[1.72]" style={{ color: 'var(--muted)' }}>
+          {scenario.briefingTh}
+        </p>
+      )}
 
-      <div
-        className="p-3 rounded-[6px] border space-y-2"
-        style={{ background: 'var(--bg-surface)', borderColor: 'var(--border-strong)' }}
-      >
-        <p className="text-sm font-medium">{node.contextTh}</p>
+      {/* Open Editorial Prompt + Recessed Borderless Evidence Strip */}
+      <div className="space-y-3">
+        <p className="text-[15.5px] font-semibold leading-[1.6]" style={{ color: 'var(--ink)' }}>
+          {node.contextTh}
+        </p>
         {node.evidenceSnippet && (
           <pre
-            className="text-[11px] font-mono overflow-x-auto p-2 rounded"
-            style={{ background: 'var(--bg-canvas)', color: 'var(--eng-flow)' }}
+            className="text-[12.5px] font-mono whitespace-pre-wrap break-words px-3.5 py-3 rounded-[10px] leading-[1.65]"
+            style={{ background: 'var(--recessed)', color: 'var(--eng-flow)' }}
           >
             {node.evidenceSnippet}
           </pre>
         )}
       </div>
 
+      {/* Choice Rows or Calm Borderless Outcome */}
       {state.phase === 'choosing' ? (
-        <div className="space-y-2">
-          {node.options.map((opt) => (
+        <div className="space-y-2 pt-1">
+          {node.options.map((opt, idx) => (
             <button
               key={opt.id}
               type="button"
               onClick={() => dispatch({ type: 'PICK_OPTION', optionId: opt.id })}
-              className="tactile-switch w-full text-left p-3 rounded-[6px] text-xs leading-relaxed cursor-pointer"
-              style={{ color: 'var(--ink-primary)' }}
+              className="w-full text-left px-3.5 py-3 rounded-[12px] flex items-start gap-3 cursor-pointer transition-colors hover:bg-[var(--ctrl-hover)]"
+              style={{ background: 'var(--ctrl-bg)' }}
             >
-              {opt.labelTh}
+              <span
+                className="w-6 h-6 mt-0.5 rounded-[7px] font-mono text-[12px] font-bold flex items-center justify-center shrink-0"
+                style={{ background: 'var(--sheet)', color: 'var(--muted)' }}
+                aria-hidden="true"
+              >
+                {OPTION_KEYS[idx] ?? idx + 1}
+              </span>
+              <span className="text-[14px] leading-[1.62] font-medium" style={{ color: 'var(--ink)' }}>
+                {opt.labelTh}
+              </span>
             </button>
           ))}
         </div>
       ) : selectedOpt ? (
-        <div className="space-y-3">
+        <div className="space-y-3.5 anim-value-in">
           <div
-            className="p-3 rounded-[6px] border space-y-2"
+            className="p-4 rounded-[12px] space-y-2.5"
             style={{
-              background: 'var(--bg-surface)',
-              borderColor:
+              background:
                 selectedOpt.outcomeQuality === 'optimal'
-                  ? 'var(--eng-hit)'
+                  ? 'var(--tint-brand)'
                   : selectedOpt.outcomeQuality === 'pitfall'
-                    ? 'var(--eng-fault)'
-                    : 'var(--eng-warn)',
+                    ? 'var(--tint-fault)'
+                    : 'var(--tint-amber)',
             }}
           >
-            <div className="font-mono text-xs font-bold">
-              {selectedOpt.outcomeQuality === 'optimal'
-                ? 'ตัดสินใจถูกจุด'
-                : selectedOpt.outcomeQuality === 'pitfall'
-                  ? 'ติดกับดัก (Dead End)'
-                  : 'พอใช้ได้ แต่ยังไม่สุด'}
+            <div className="flex items-center gap-2 text-[14px] font-bold">
+              <span
+                className="w-2 h-2 rounded-full shrink-0"
+                style={{
+                  background:
+                    selectedOpt.outcomeQuality === 'optimal'
+                      ? 'var(--brand-solid)'
+                      : selectedOpt.outcomeQuality === 'pitfall'
+                        ? 'var(--eng-fault)'
+                        : 'var(--eng-warn)',
+                }}
+                aria-hidden="true"
+              />
+              <span style={{ color: 'var(--ink)' }}>
+                {selectedOpt.outcomeQuality === 'optimal'
+                  ? 'ตัดสินใจตรงจุด'
+                  : selectedOpt.outcomeQuality === 'pitfall'
+                    ? 'แก้ผิดจุด ลองดูเหตุผล'
+                    : 'พอใช้ได้ แต่มีจุดที่ตรงกว่า'}
+              </span>
             </div>
-            <p className="text-xs leading-relaxed" style={{ color: 'var(--ink-secondary)' }}>
+
+            <p className="text-[14px] leading-[1.72]" style={{ color: 'var(--ink-2)' }}>
               {selectedOpt.consequenceTh}
             </p>
+
             {selectedOpt.telemetryDelta && (
-              <div className="flex flex-wrap gap-1.5">
+              <div className="flex flex-wrap gap-2 pt-0.5">
                 {selectedOpt.telemetryDelta.map((d) => (
                   <span
                     key={d.metric}
-                    className="font-mono text-[11px] px-2 py-0.5 rounded border"
-                    style={{ borderColor: `var(--eng-${d.tone})`, color: `var(--eng-${d.tone})` }}
+                    className="font-mono text-[12px] font-semibold px-2.5 py-1 rounded-[7px]"
+                    style={{ background: 'var(--sheet)', color: `var(--eng-${d.tone})` }}
                   >
                     {d.metric}: {d.value}
                   </span>
@@ -135,29 +165,27 @@ export function BranchingSimulator({ slug, scenario }: BranchingSimulatorProps) 
             <button
               type="button"
               onClick={() => dispatch({ type: 'CONTINUE' })}
-              className="tactile-switch tactile-switch-active w-full py-2 rounded-[6px] text-xs font-mono cursor-pointer"
+              className="dts-btn-pop w-full h-10 text-[13.5px] cursor-pointer"
             >
               ไปสถานการณ์ถัดไป →
             </button>
           ) : state.resolved ? (
-            <div
-              className="p-3 rounded-[6px] border space-y-1.5"
-              style={{ background: 'var(--bg-surface)', borderColor: 'var(--eng-hit)' }}
-            >
-              <div className="font-mono text-xs font-bold" style={{ color: 'var(--eng-hit)' }}>
-                ปิดเคสสำเร็จ (อัปเดตสถานะเป็น ซ้อมแล้ว)
+            <div className="pt-4 border-t space-y-2" style={{ borderColor: 'var(--line-soft)' }}>
+              <div className="text-[14px] font-bold" style={{ color: 'var(--brand-ink)' }}>
+                ✓ ปิดเคสสำเร็จ (อัปเดตสถานะเป็น ซ้อมแล้ว)
               </div>
-              <p className="text-xs" style={{ color: 'var(--ink-secondary)' }}>
+              <p className="text-[14px] leading-[1.72]" style={{ color: 'var(--ink-2)' }}>
                 {scenario.debrief.optimalPathSummaryTh}
               </p>
-              <p className="text-xs font-medium">{scenario.debrief.keyLessonTh}</p>
+              <p className="text-[14px] font-semibold leading-[1.65]" style={{ color: 'var(--ink)' }}>
+                {scenario.debrief.keyLessonTh}
+              </p>
             </div>
           ) : (
             <button
               type="button"
               onClick={() => dispatch({ type: 'UNDO' })}
-              className="tactile-switch w-full py-2 rounded-[6px] text-xs font-mono cursor-pointer"
-              style={{ color: 'var(--eng-warn)' }}
+              className="dts-btn-ghost w-full h-10 text-[13.5px] font-semibold cursor-pointer"
             >
               ย้อนกลับไปเลือกทางใหม่ ↺
             </button>
