@@ -151,6 +151,10 @@ export function toggleRubricCheck(slug: string, rubricId: string): void {
   });
 }
 
+export function replaceProgressStore(next: CutawayProgressStore): void {
+  persist(next);
+}
+
 export function markScenarioCompleted(slug: string): void {
   const cur = $progress.get();
   const rec = getOrInit(cur, slug);

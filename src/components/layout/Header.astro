@@ -117,6 +117,18 @@ const isCheatsheets = pathname.startsWith('/cheatsheets');
   </div>
 </header>
 
+<!-- Compact Mobile Navigation Strip (visible only below md) -->
+<nav
+  aria-label="เมนูมือถือ"
+  class="md:hidden flex items-center justify-around gap-1 px-2 py-1.5 border-b shrink-0"
+  style="background: var(--paper); border-color: var(--line);"
+>
+  <a href="/" class="dts-nav-link text-[12.5px] py-1 px-2.5" data-active={isLearn ? 'true' : 'false'}>Learn</a>
+  <a href="/practice" class="dts-nav-link text-[12.5px] py-1 px-2.5" data-active={isPractice ? 'true' : 'false'}>Practice</a>
+  <a href="/curriculum" class="dts-nav-link text-[12.5px] py-1 px-2.5" data-active={isCurriculum ? 'true' : 'false'}>Curriculum</a>
+  <a href="/cheatsheets" class="dts-nav-link text-[12.5px] py-1 px-2.5" data-active={isCheatsheets ? 'true' : 'false'}>Cheatsheets</a>
+</nav>
+
 <script>
   import { $streak, deriveStreakStats } from '../../stores/streak';
   import { $prefs, setTheme } from '../../stores/preferences';

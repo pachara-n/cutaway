@@ -27,13 +27,29 @@ const publishedCount = lessons.filter((l) => l.data.publishStatus === 'published
         <h1 class="text-[28px] sm:text-[34px] font-bold leading-tight" style="color: var(--ink);">
           หลักสูตรทั้งหมด
         </h1>
-        <div class="flex items-center gap-3 text-[13px]" style="color: var(--muted);">
+        <div class="flex flex-wrap items-center gap-2.5 text-[13px]" style="color: var(--muted);">
           <span class="dts-pill dts-pill--brand">{publishedCount} บทพร้อมเรียน</span>
           <span data-visible-count class="font-mono text-[12.5px]">
             แสดง {lessons.length} / {lessons.length} บท
           </span>
+          <button
+            type="button"
+            data-backup-export
+            class="dts-btn-ghost h-8 px-3 text-[12px] font-medium cursor-pointer"
+            title="ดาวน์โหลดไฟล์สำรองความคืบหน้า (JSON)"
+          >
+            สำรอง JSON
+          </button>
+          <label
+            class="dts-btn-ghost h-8 px-3 text-[12px] font-medium cursor-pointer inline-flex items-center"
+            title="กู้คืนความคืบหน้าจากไฟล์สำรอง"
+          >
+            <span>กู้คืน JSON</span>
+            <input type="file" accept="application/json,.json" data-backup-import class="sr-only" />
+          </label>
         </div>
       </div>
+      <p data-backup-toast class="hidden text-[12.5px] font-medium" style="color: var(--brand-ink);"></p>
       <p class="text-[15.5px] max-w-2xl leading-[1.75]" style="color: var(--ink-2);">
         ครอบคลุม 12 เสาหลัก 50 บทเรียน เรียงตามลำดับพื้นฐานที่ต่อยอดกัน กรองตามเส้นทางหรือสถานะความคล่องของคุณได้ทันที
       </p>
@@ -165,6 +181,7 @@ const publishedCount = lessons.filter((l) => l.data.publishStatus === 'published
 
 <script>
   import { $progress, type MasteryStatus } from '../../stores/progress';
+  import { exportCutawayBackup, importCutawayBackup } from '../../stores/backup';
 
   const STATUS_META: Record<MasteryStatus, { label: string; color: string }> = {
     not_started: { label: 'ยังไม่เริ่ม', color: 'var(--muted)' },
@@ -243,6 +260,51 @@ const publishedCount = lessons.filter((l) => l.data.publishStatus === 'published
 
     syncProgressAndFilter();
     const unsub = $progress.subscribe(syncProgressAndFilter);
+
+    // Export / Import JSON Progress Backup
+    const exportBtn = document.querySelector<HTMLButtonElement>('[data-backup-export]');
+    const importInput = document.querySelector<HTMLInputElement>('[data-backup-import]');
+    const toastEl = document.querySelector<HTMLElement>('[data-backup-toast]');
+
+    const showToast = (msg: string, isError = false) => {
+      if (!toastEl) return;
+      toastEl.textContent = msg;
+      toastEl.style.color = isError ? 'var(--tone-red-ink)' : 'var(--brand-ink)';
+      toastEl.classList.remove('hidden');
+    };
+
+    const onExport = () => {
+      const json = exportCutawayBackup();
+      const blob = new Blob([json], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `cutaway-progress-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('ดาวน์โหลดไฟล์สำรองความคืบหน้าเรียบร้อยแล้ว');
+    };
+
+    const onImport = async () => {
+      const file = importInput?.files?.[0];
+      if (!file) return;
+      const text = await file.text();
+      const res = importCutawayBackup(text);
+      if (res.ok) {
+        showToast(`กู้คืนข้อมูลสำเร็จ (${res.lessonCount} บทเรียน)`);
+        syncProgressAndFilter();
+      } else {
+        showToast(res.errorTh, true);
+      }
+      if (importInput) importInput.value = '';
+    };
+
+    exportBtn?.addEventListener('click', onExport);
+    importInput?.addEventListener('change', onImport);
+    cleanups.push(() => {
+      exportBtn?.removeEventListener('click', onExport);
+      importInput?.removeEventListener('change', onImport);
+    });
 
     document.addEventListener(
       'astro:before-swap',

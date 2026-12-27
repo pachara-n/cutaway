@@ -77,6 +77,11 @@ export const $streak = atom<CutawayStreakStore>(
   defaultStorage.read(STREAK_KEY, streakStoreSchema, DEFAULT_STREAK)
 );
 
+export function replaceStreakStore(next: CutawayStreakStore): void {
+  $streak.set(next);
+  defaultStorage.write(STREAK_KEY, next);
+}
+
 export function recordDailyActivity(now: Date = new Date()): void {
   const key = toLocalDateKey(now);
   const cur = $streak.get();

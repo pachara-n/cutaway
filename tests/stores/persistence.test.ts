@@ -4,6 +4,7 @@ import { createSafeStorage } from '@/stores/storageAdapter';
 import { deriveStreakStats, streakStoreSchema, toLocalDateKey } from '@/stores/streak';
 import { $progress, markScenarioCompleted, progressStoreSchema, setLessonStatus, toggleRubricCheck } from '@/stores/progress';
 import { prefsSchema } from '@/stores/preferences';
+import { exportCutawayBackup, importCutawayBackup } from '@/stores/backup';
 
 describe('storageAdapter', () => {
   it('falls back safely when JSON is corrupted', () => {
@@ -72,5 +73,16 @@ describe('progress store transitions', () => {
     expect(streakStoreSchema.safeParse({ schemaVersion: 1, activeDates: ['not-a-date'] }).success).toBe(false);
     expect(prefsSchema.safeParse({ theme: 'neon', reducedMotion: false, stickyCramMode: false }).success).toBe(false);
     expect(progressStoreSchema.safeParse({ schemaVersion: 1, lastActiveSlug: null, lessons: { x: { status: 'invalid' } } }).success).toBe(false);
+  });
+
+  it('exports and imports progress JSON backups cleanly and rejects corrupted files', () => {
+    setLessonStatus('p04-request-lifecycle-e2e', 'mastered');
+    const json = exportCutawayBackup();
+    const res = importCutawayBackup(json);
+    expect(res.ok).toBe(true);
+    expect($progress.get().lessons['p04-request-lifecycle-e2e']?.status).toBe('mastered');
+
+    expect(importCutawayBackup('{not-json').ok).toBe(false);
+    expect(importCutawayBackup(JSON.stringify({ app: 'other', schemaVersion: 1 })).ok).toBe(false);
   });
 });
