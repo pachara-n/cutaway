@@ -92,6 +92,22 @@ export const COLOR_PALETTE: Record<DioramaColor, TilePalette> = {
   },
 };
 
+function measurePillWidth(text: string): number {
+  let units = 0;
+  for (const ch of text) {
+    // Thai combining vowels/tone marks take 0 advance width
+    const code = ch.charCodeAt(0);
+    if (
+      (code >= 0x0e31 && code <= 0x0e3a && code !== 0x0e32 && code !== 0x0e33) ||
+      (code >= 0x0e47 && code <= 0x0e4e)
+    ) {
+      continue;
+    }
+    units += code > 0x0e00 ? 7.1 : 6.9;
+  }
+  return Math.max(76, Math.ceil(units + 24));
+}
+
 export function DioramaPill({
   x,
   y,
@@ -106,7 +122,7 @@ export function DioramaPill({
   opacity?: number;
 }) {
   if (opacity <= 0.01) return null;
-  const width = Math.max(82, text.length * 7.2 + 24);
+  const width = measurePillWidth(text);
   const bg =
     tone === 'fault'
       ? '#2d1419'
@@ -116,7 +132,7 @@ export function DioramaPill({
           ? '#2a200e'
           : tone === 'violet'
             ? '#221736'
-            : 'rgba(22, 26, 36, 0.95)';
+            : 'rgba(18, 22, 31, 0.96)';
   const border =
     tone === 'fault'
       ? '#fb7185'
@@ -126,7 +142,7 @@ export function DioramaPill({
           ? '#f59e0b'
           : tone === 'violet'
             ? '#a78bfa'
-            : 'rgba(148, 163, 184, 0.3)';
+            : 'rgba(148, 163, 184, 0.34)';
   const fg =
     tone === 'fault'
       ? '#fecdd3'
@@ -175,6 +191,36 @@ function IsoPlinth({ pal, width = 52 }: { pal: TilePalette; width?: number }) {
       />
     </g>
   );
+}
+
+/** Returns top anchor Y of the tile graphic so badges always sit cleanly above with zero overlap */
+export function getTileBadgeY(node: DioramaNodeSpec): number {
+  const slots = node.metaSlots ?? [];
+  switch (node.kind) {
+    case 'laptop':
+      return -102;
+    case 'server':
+    case 'shield':
+    case 'tower':
+      return -88;
+    case 'stack': {
+      const count = Math.max(1, Math.min(4, slots.length));
+      return -(22 + count * 20 + 18);
+    }
+    case 'doc':
+      return -76;
+    case 'database':
+    case 'key':
+      return -72;
+    case 'bucket':
+      return -64;
+    case 'cpu':
+    case 'heap':
+    case 'queue':
+    case 'tree':
+    case 'disk':
+      return -60;
+  }
 }
 
 export function DioramaTileGraphic({ node }: { node: DioramaNodeSpec }) {
@@ -246,46 +292,86 @@ export function DioramaTileGraphic({ node }: { node: DioramaNodeSpec }) {
         </g>
       );
 
-    case 'cpu':
+    case 'cpu': {
+      const chipText = slots[0] ?? '';
       return (
         <g>
           <IsoPlinth pal={pal} width={54} />
           {/* Silicon IC Chip Package */}
-          <path d="M -32 -12 L 0 -28 L 32 -12 L 0 4 Z" fill="#1e293b" stroke={pal.topA} strokeWidth="1.4" />
-          <path d="M -32 -12 L 0 4 L 0 14 L -32 -2 Z" fill="#0f172a" stroke={pal.stroke} strokeWidth="1.1" />
-          <path d="M 32 -12 L 0 4 L 0 14 L 32 -2 Z" fill="#1e293b" stroke={pal.stroke} strokeWidth="1.1" />
+          <path d="M -34 -12 L 0 -29 L 34 -12 L 0 5 Z" fill="#1e293b" stroke={pal.topA} strokeWidth="1.4" />
+          <path d="M -34 -12 L 0 5 L 0 15 L -34 -2 Z" fill="#0f172a" stroke={pal.stroke} strokeWidth="1.1" />
+          <path d="M 34 -12 L 0 5 L 0 15 L 34 -2 Z" fill="#1e293b" stroke={pal.stroke} strokeWidth="1.1" />
           {/* Glowing Die Center */}
-          <path d="M -18 -12 L 0 -21 L 18 -12 L 0 -3 Z" fill={pal.topB} stroke={pal.topA} strokeWidth="1.2" />
+          <path d="M -22 -12 L 0 -23 L 22 -12 L 0 -1 Z" fill={pal.topB} stroke={pal.topA} strokeWidth="1.2" />
           {/* Metallic Pins */}
           {[-20, -10, 0, 10].map((d) => (
             <g key={d}>
-              <line x1={-28 + d * 0.6} y1={-4 + d * 0.35} x2={-34 + d * 0.6} y2={-1 + d * 0.35} stroke={pal.topA} strokeWidth="1.6" strokeLinecap="round" />
-              <line x1={28 - d * 0.6} y1={-4 + d * 0.35} x2={34 - d * 0.6} y2={-1 + d * 0.35} stroke={pal.topA} strokeWidth="1.6" strokeLinecap="round" />
+              <line x1={-30 + d * 0.6} y1={-4 + d * 0.35} x2={-36 + d * 0.6} y2={-1 + d * 0.35} stroke={pal.topA} strokeWidth="1.6" strokeLinecap="round" />
+              <line x1={30 - d * 0.6} y1={-4 + d * 0.35} x2={36 - d * 0.6} y2={-1 + d * 0.35} stroke={pal.topA} strokeWidth="1.6" strokeLinecap="round" />
             </g>
           ))}
-          {slots.length > 0 && (
-            <text x="0" y="-9" textAnchor="middle" fill="#04211e" fontSize="9.5" fontWeight="700" fontFamily="JetBrains Mono, sans-serif">
-              {slots[0]}
+          {chipText && (
+            <text
+              x="0"
+              y="-9.5"
+              textAnchor="middle"
+              fill="#04211e"
+              fontSize={chipText.length > 5 ? '7.2' : '8.8'}
+              fontWeight="700"
+              fontFamily="JetBrains Mono, sans-serif"
+            >
+              {chipText}
             </text>
           )}
         </g>
       );
+    }
 
     case 'stack': {
+      // Crisp non-overlapping front-facing LIFO call-stack plates perched cleanly on isometric plinth
       const frames = slots.length > 0 ? slots.slice(0, 4) : ['frame()'];
+      const maxChars = Math.max(...frames.map((f) => f.length), 6);
+      const plateW = Math.min(114, Math.max(78, Math.ceil(maxChars * 6.2 + 18)));
       return (
         <g>
           <IsoPlinth pal={pal} width={54} />
           {frames.map((frame, i) => {
-            const yOff = -8 - i * 16;
+            const yOff = -16 - i * 20;
             const isTop = i === frames.length - 1;
             return (
               <g key={`${frame}-${i}`} transform={`translate(0, ${yOff})`}>
-                <path d="M -34 -6 L 0 -22 L 34 -6 L 0 10 Z" fill={isTop ? pal.topA : pal.topB} stroke={pal.stroke} strokeWidth="1.2" />
-                <path d="M -34 -6 L 0 10 L 0 18 L -34 2 Z" fill={pal.leftA} stroke={pal.stroke} strokeWidth="1.1" />
-                <path d="M 34 -6 L 0 10 L 0 18 L 34 2 Z" fill={pal.rightA} stroke={pal.stroke} strokeWidth="1.1" />
-                <text x="0" y="-3" textAnchor="middle" fill="#0b0d12" fontSize="8.5" fontWeight="700" fontFamily="JetBrains Mono, Anuphan, sans-serif">
-                  {frame.length > 10 ? `${frame.slice(0, 9)}…` : frame}
+                {/* 3D bottom lip for tactile depth */}
+                <rect
+                  x={-plateW / 2}
+                  y={-5}
+                  width={plateW}
+                  height={16}
+                  rx={5}
+                  fill={pal.leftB}
+                  stroke={pal.stroke}
+                  strokeWidth="1"
+                />
+                {/* Crisp top card face */}
+                <rect
+                  x={-plateW / 2}
+                  y={-8}
+                  width={plateW}
+                  height={16}
+                  rx={5}
+                  fill={isTop ? pal.topA : '#192231'}
+                  stroke={isTop ? pal.stroke : pal.glow}
+                  strokeWidth={isTop ? '1.2' : '1.1'}
+                />
+                <text
+                  x="0"
+                  y="3"
+                  textAnchor="middle"
+                  fill={isTop ? '#04211e' : '#e2e8f0'}
+                  fontSize="9.2"
+                  fontWeight="700"
+                  fontFamily="JetBrains Mono, Anuphan, sans-serif"
+                >
+                  {frame.length > 16 ? `${frame.slice(0, 15)}…` : frame}
                 </text>
               </g>
             );
@@ -295,23 +381,20 @@ export function DioramaTileGraphic({ node }: { node: DioramaNodeSpec }) {
     }
 
     case 'heap': {
-      const items = slots.length > 0 ? slots.slice(0, 3) : ['Obj #1', 'Obj #2'];
+      const items = slots.length > 0 ? slots.slice(0, 2) : ['Obj #1', 'Obj #2'];
       return (
         <g>
-          <IsoPlinth pal={pal} width={58} />
+          <IsoPlinth pal={pal} width={56} />
           {items.map((item, i) => {
-            const pos = [
-              { x: -18, y: -14 },
-              { x: 18, y: -8 },
-              { x: -2, y: -32 },
-            ][i] ?? { x: 0, y: -16 };
+            const xOff = items.length === 1 ? 0 : i === 0 ? -24 : 24;
+            const yOff = i === 0 ? -20 : -14;
+            const w = Math.max(42, Math.min(54, item.length * 6.2 + 12));
             return (
-              <g key={`${item}-${i}`} transform={`translate(${pos.x}, ${pos.y})`}>
-                <path d="M -18 -5 L 0 -14 L 18 -5 L 0 4 Z" fill={pal.topA} stroke={pal.stroke} strokeWidth="1.1" />
-                <path d="M -18 -5 L 0 4 L 0 13 L -18 4 Z" fill={pal.leftA} stroke={pal.stroke} strokeWidth="1" />
-                <path d="M 18 -5 L 0 4 L 0 13 L 18 4 Z" fill={pal.rightA} stroke={pal.stroke} strokeWidth="1" />
-                <text x="0" y="-2" textAnchor="middle" fill="#0b0d12" fontSize="8.5" fontWeight="700" fontFamily="JetBrains Mono, sans-serif">
-                  {item}
+              <g key={`${item}-${i}`} transform={`translate(${xOff}, ${yOff})`}>
+                <rect x={-w / 2} y={-8} width={w} height={20} rx={5} fill={pal.leftB} stroke={pal.stroke} strokeWidth="1" />
+                <rect x={-w / 2} y={-11} width={w} height={20} rx={5} fill={pal.topA} stroke={pal.stroke} strokeWidth="1.15" />
+                <text x="0" y="2" textAnchor="middle" fill="#0b0d12" fontSize="8.8" fontWeight="700" fontFamily="JetBrains Mono, Anuphan, sans-serif">
+                  {item.length > 8 ? `${item.slice(0, 7)}…` : item}
                 </text>
               </g>
             );
@@ -321,17 +404,49 @@ export function DioramaTileGraphic({ node }: { node: DioramaNodeSpec }) {
     }
 
     case 'queue': {
-      const items = slots.length > 0 ? slots.slice(0, 4) : ['Req 1', 'Req 2', 'Req 3'];
+      const items = slots.length > 0 ? slots.slice(0, 4) : ['R1', 'R2', 'R3'];
+      const count = items.length;
+      const maxLen = Math.max(...items.map((it) => it.length), 2);
+      const cellW = Math.min(34, Math.max(20, Math.ceil(maxLen * 5.8 + 8)));
+      const gap = 4;
+      const totalW = count * cellW + (count - 1) * gap;
+      const startX = -totalW / 2 + cellW / 2;
       return (
         <g>
-          <IsoPlinth pal={pal} width={60} />
-          <path d="M -46 -4 L 46 -4 L 46 8 L -46 8 Z" fill="#181d28" stroke={pal.glow} strokeWidth="1.2" rx="4" />
+          <IsoPlinth pal={pal} width={Math.max(58, Math.ceil(totalW / 2 + 12))} />
+          <rect
+            x={-totalW / 2 - 7}
+            y={-24}
+            width={totalW + 14}
+            height={28}
+            rx={7}
+            fill="#141925"
+            stroke={pal.glow}
+            strokeWidth="1.2"
+          />
           {items.map((item, i) => {
-            const bx = -32 + i * 22;
+            const bx = startX + i * (cellW + gap);
             return (
-              <g key={`${item}-${i}`} transform={`translate(${bx}, -12)`}>
-                <rect x="-9" y="-9" width="18" height="18" rx="4" fill={i === 0 ? pal.topA : pal.leftA} stroke={pal.stroke} strokeWidth="1.1" />
-                <text x="0" y="3" textAnchor="middle" fill={i === 0 ? '#0b0d12' : '#f8fafc'} fontSize="8" fontWeight="700" fontFamily="JetBrains Mono, sans-serif">
+              <g key={`${item}-${i}`} transform={`translate(${bx}, -10)`}>
+                <rect
+                  x={-cellW / 2}
+                  y={-10}
+                  width={cellW}
+                  height={20}
+                  rx={4}
+                  fill={i === 0 ? pal.topA : pal.leftA}
+                  stroke={pal.stroke}
+                  strokeWidth="1"
+                />
+                <text
+                  x="0"
+                  y="3"
+                  textAnchor="middle"
+                  fill={i === 0 ? '#0b0d12' : '#f8fafc'}
+                  fontSize={maxLen > 3 ? '7.5' : '8.5'}
+                  fontWeight="700"
+                  fontFamily="JetBrains Mono, Anuphan, sans-serif"
+                >
                   {item}
                 </text>
               </g>
@@ -342,36 +457,46 @@ export function DioramaTileGraphic({ node }: { node: DioramaNodeSpec }) {
     }
 
     case 'bucket': {
+      // Auto-sized non-overlapping cells so even multi-char Thai/binary tokens fit cleanly inside!
       const cells = slots.length > 0 ? slots.slice(0, 4) : ['0', '1', '2', '3'];
+      const cleanCells = cells.map((c) => ({
+        active: c.startsWith('*'),
+        text: c.startsWith('*') ? c.slice(1) : c,
+      }));
+      const maxLen = Math.max(...cleanCells.map((c) => c.text.length), 2);
+      const cellW = Math.min(62, Math.max(22, Math.ceil(maxLen * 6.3 + 10)));
+      const gap = 5;
+      const totalW = cleanCells.length * cellW + (cleanCells.length - 1) * gap;
+      const startX = -totalW / 2 + cellW / 2;
+      const plinthW = Math.max(56, Math.min(72, Math.ceil(totalW / 2 + 12)));
+
       return (
         <g>
-          <IsoPlinth pal={pal} width={58} />
-          {cells.map((cell, i) => {
-            const x = -34 + i * 22;
-            const active = cell.startsWith('*');
-            const clean = active ? cell.slice(1) : cell;
+          <IsoPlinth pal={pal} width={plinthW} />
+          {cleanCells.map((cell, i) => {
+            const x = startX + i * (cellW + gap);
             return (
-              <g key={`${cell}-${i}`} transform={`translate(${x}, -22)`}>
+              <g key={`${cell.text}-${i}`} transform={`translate(${x}, -22)`}>
                 <rect
-                  x="-10"
-                  y="-14"
-                  width="20"
-                  height="28"
-                  rx="4"
-                  fill={active ? pal.topA : '#1a202e'}
-                  stroke={active ? pal.glow : pal.leftA}
-                  strokeWidth={active ? '1.8' : '1.2'}
+                  x={-cellW / 2}
+                  y={-13}
+                  width={cellW}
+                  height={26}
+                  rx={5}
+                  fill={cell.active ? pal.topA : '#171d2a'}
+                  stroke={cell.active ? pal.glow : pal.leftA}
+                  strokeWidth={cell.active ? '1.7' : '1.25'}
                 />
                 <text
                   x="0"
-                  y="3"
+                  y="3.5"
                   textAnchor="middle"
-                  fill={active ? '#0b0d12' : '#e2e8f0'}
-                  fontSize="9"
+                  fill={cell.active ? '#0b0d12' : '#f1f5f9'}
+                  fontSize={maxLen > 5 ? '8.5' : '9.2'}
                   fontWeight="700"
-                  fontFamily="JetBrains Mono, sans-serif"
+                  fontFamily="JetBrains Mono, Anuphan, sans-serif"
                 >
-                  {clean}
+                  {cell.text}
                 </text>
               </g>
             );
@@ -382,21 +507,22 @@ export function DioramaTileGraphic({ node }: { node: DioramaNodeSpec }) {
 
     case 'tree': {
       const keys = slots.length > 0 ? slots.slice(0, 3) : ['10', '42', '80'];
+      const joined = keys.join(' · ');
       return (
         <g>
-          <path d="M -54 -4 L 0 -28 L 54 -4 L 0 20 Z" fill={node.highlight ? pal.topA : pal.topB} stroke={pal.stroke} strokeWidth="1.3" />
-          <path d="M -54 -4 L 0 20 L 0 30 L -54 6 Z" fill={pal.leftA} stroke={pal.stroke} strokeWidth="1.2" />
-          <path d="M 54 -4 L 0 20 L 0 30 L 54 6 Z" fill={pal.rightA} stroke={pal.stroke} strokeWidth="1.2" />
+          <path d="M -56 -4 L 0 -28 L 56 -4 L 0 20 Z" fill={node.highlight ? pal.topA : pal.topB} stroke={pal.stroke} strokeWidth="1.3" />
+          <path d="M -56 -4 L 0 20 L 0 30 L -56 6 Z" fill={pal.leftA} stroke={pal.stroke} strokeWidth="1.2" />
+          <path d="M 56 -4 L 0 20 L 0 30 L 56 6 Z" fill={pal.rightA} stroke={pal.stroke} strokeWidth="1.2" />
           <text
             x="0"
             y="-1"
             textAnchor="middle"
             fill="#0b0d12"
-            fontSize="9"
+            fontSize={joined.length > 10 ? '8.2' : '9.2'}
             fontWeight="700"
             fontFamily="JetBrains Mono, Anuphan, sans-serif"
           >
-            {keys.join(' · ')}
+            {joined}
           </text>
         </g>
       );
@@ -441,22 +567,25 @@ export function DioramaTileGraphic({ node }: { node: DioramaNodeSpec }) {
 
     case 'doc': {
       const lines = slots.length > 0 ? slots.slice(0, 3) : ['{ id: 42 }', 'name: ...'];
+      const maxLen = Math.max(...lines.map((l) => l.length), 8);
+      const docW = Math.min(118, Math.max(76, Math.ceil(maxLen * 6.2 + 20)));
       return (
         <g>
-          <IsoPlinth pal={pal} width={54} />
-          <rect x="-34" y="-54" width="68" height="54" rx="8" fill="#171d2a" stroke={pal.topB} strokeWidth="1.6" />
-          <rect x="-34" y="-54" width="68" height="12" rx="6" fill={pal.leftA} />
+          <IsoPlinth pal={pal} width={Math.max(54, Math.ceil(docW / 2 + 6))} />
+          <rect x={-docW / 2} y="-54" width={docW} height="54" rx="8" fill="#171d2a" stroke={pal.topB} strokeWidth="1.6" />
+          <rect x={-docW / 2} y="-54" width={docW} height="12" rx="6" fill={pal.leftA} />
           {lines.map((line, i) => (
             <text
               key={`${line}-${i}`}
-              x="-26"
-              y={-28 + i * 12}
+              x="0"
+              y={-28 + i * 13}
+              textAnchor="middle"
               fill={i === 0 ? pal.topA : '#cbd5e1'}
-              fontSize="8.5"
+              fontSize="8.8"
               fontWeight="600"
               fontFamily="JetBrains Mono, Anuphan, sans-serif"
             >
-              {line}
+              {line.length > 17 ? `${line.slice(0, 16)}…` : line}
             </text>
           ))}
         </g>
@@ -472,7 +601,6 @@ export function DioramaTileGraphic({ node }: { node: DioramaNodeSpec }) {
           <ellipse cx="0" cy="6" rx="52" ry="18" fill="none" stroke="rgba(148,163,184,0.28)" strokeWidth="1.2" />
           <ellipse cx="0" cy="6" rx="30" ry="10.5" fill="none" stroke="rgba(148,163,184,0.22)" strokeWidth="1" />
           <ellipse cx="0" cy="6" rx="12" ry="4.5" fill={pal.topA} />
-          {/* Glowing lit disk blocks */}
           {Array.from({ length: litCount }, (_, i) => {
             const ang = (i / Math.max(6, litCount)) * Math.PI * 1.4 - 0.5;
             const bx = Math.cos(ang) * 44;

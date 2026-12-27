@@ -116,8 +116,9 @@ export default function ProcessThreadStudio({
       links: [
         {
           id: 'cpu-to-w1',
-          from: { x: 355, y: 150 },
+          from: { x: 350, y: 158 },
           to: { x: 245, y: 245 },
+          control: { x: 278, y: 205 },
           visible: true,
           color: 'teal',
           label: 'ตารางรัน (Schedule)',
@@ -125,8 +126,9 @@ export default function ProcessThreadStudio({
         },
         {
           id: 'cpu-to-w2',
-          from: { x: 455, y: 150 },
+          from: { x: 460, y: 158 },
           to: { x: 565, y: 245 },
+          control: { x: 532, y: 205 },
           visible: true,
           color: isThrash ? 'rose' : 'blue',
           label: isThrash ? 'Context Switch ถี่ยิบ!' : 'สลับบริบท',
