@@ -51,17 +51,17 @@ interviewPhrasing:
   en: "The stack holds function call frames and local bindings in LIFO order—super fast and automatically freed when a function returns—while the heap stores dynamically sized objects that outlive a call. Most modern languages pass objects via call-by-sharing (copying the reference): mutating a property changes the shared heap object, whereas reassigning the parameter only rebinds the local reference."
 studioSteps:
   - id: step-1-push
-    eyebrowTh: "CONCEPT"
-    headingTh: "Stack เหมือนกองจานซ้อน ส่วน Heap เหมือนโกดังเก็บของ"
-    bodyTh: "เวลาโปรแกรมเรียกฟังก์ชันทีละชั้น คอมพิวเตอร์จะวางกล่องข้อมูล (Frame) ซ้อนขึ้นไปบน Stack พอฟังก์ชันทำงานเสร็จก็หยิบออกทันที ส่วนข้อมูลก้อนใหญ่อย่างตะกร้าสินค้า (Object) จะถูกวางไว้ในโกดังที่เรียกว่า Heap แล้วจดแค่ 'ป้ายชี้ที่อยู่ (0x4A)' เก็บไว้บน Stack"
-    predictPromptTh: "ดูบนเวที 2.5 มิติ: Stack ซ้อนเรียงเป็นชั้นๆ ส่วน Object อยู่ที่ Heap และเชื่อมกันด้วยป้ายชี้ 0x4A"
+    eyebrowTh: "PROBLEM"
+    headingTh: "ทำไมแก้ตัวแปรในฟังก์ชันแล้ว บางทีค่าข้างนอกเปลี่ยนตาม บางทีไม่เปลี่ยน?"
+    bodyTh: "คนที่เขียน JavaScript, Python หรือ Java มักเจอบั๊กชวนงง: ส่งตัวเลขราคาเข้าไปในฟังก์ชันแล้วค่าข้างนอกไม่เปลี่ยน แต่พอส่ง Object ตะกร้าสินค้าเข้าไปแก้ข้างใน ค่าข้างนอกดันเปลี่ยนตามเฉยเลย! คำตอบอยู่ที่วิธีที่คอมพิวเตอร์แบ่งหน่วยความจำเป็น 2 โซน คือ Stack (กองจานชั่วคราว) และ Heap (โกดังเก็บของก้อนใหญ่)"
+    predictPromptTh: "ดูบนเวที 2.5 มิติ: Stack ซ้อนเรียงเป็นชั้นๆ เก็บแค่ตัวแปรสั้นๆ กับ 'ป้ายชี้ที่อยู่ (0x4A)' ส่วนของก้อนใหญ่อย่าง Object ถูกวางไว้ในโกดัง Heap (กดที่คำมีเส้นประเพื่อดูคำแปลภาษาคนได้ทันที)"
     subSteps:
-      - labelTh: "Stack จองและคืนพื้นที่ทันที (LIFO)"
-        detailTh: "เข้าทีหลังออกก่อน ไม่ต้องรอรอบเก็บขยะ (GC)"
+      - labelTh: "Stack เหมือนกองจานซ้อน (LIFO)"
+        detailTh: "เรียกฟังก์ชันก็วางจานเพิ่ม จบฟังก์ชันก็หยิบออกทันที ไม่ต้องรอรอบเก็บขยะ (GC)"
         metric: "ไวมาก"
-      - labelTh: "Heap เก็บก้อน Object ขนาดยืดหยุ่น"
-        detailTh: "อยู่ต่อได้แม้ฟังก์ชันที่สร้างมันจะจบไปแล้ว"
-        metric: "0x4A"
+      - labelTh: "Heap เหมือนโกดังเก็บ Object"
+        detailTh: "เก็บข้อมูลก้อนใหญ่ที่ต้องอยู่ต่อ แม้ฟังก์ชันที่สร้างมันจะจบไปแล้ว"
+        metric: "ป้ายชี้ 0x4A"
     stagePreset: call_push
   - id: step-2-mutate
     eyebrowTh: "DEEP DIVE"

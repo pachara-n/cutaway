@@ -1,0 +1,151 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { GLOSSARY_ENTRIES, type GlossaryEntry } from '@/data/glossary';
+
+interface Segment {
+  text: string;
+  entry?: GlossaryEntry;
+}
+
+const MATCH_TABLE: Array<{ token: string; entry: GlossaryEntry }> = GLOSSARY_ENTRIES.flatMap(
+  (entry) => entry.match.map((token) => ({ token, entry }))
+).sort((a, b) => b.token.length - a.token.length);
+
+function escapeRegex(s: string): string {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+const COMBINED_REGEX = new RegExp(
+  `(${MATCH_TABLE.map((m) => escapeRegex(m.token)).join('|')})`,
+  'g'
+);
+
+const TOKEN_TO_ENTRY = new Map<string, GlossaryEntry>(
+  MATCH_TABLE.map((m) => [m.token, m.entry])
+);
+
+function tokenizeWithGlossary(text: string, maxHighlights = 4): Segment[] {
+  const segments: Segment[] = [];
+  const seenKeys = new Set<string>();
+  let lastIndex = 0;
+
+  for (const match of text.matchAll(COMBINED_REGEX)) {
+    const token = match[0];
+    const start = match.index ?? 0;
+    const end = start + token.length;
+
+    // Avoid matching inside larger Latin words (e.g. "GC" inside "AGCY")
+    const prevChar = start > 0 ? text[start - 1]! : '';
+    const nextChar = end < text.length ? text[end]! : '';
+    const isAsciiWord = /^[A-Za-z0-9]/.test(token);
+    if (isAsciiWord && (/[A-Za-z0-9]/.test(prevChar) || /[A-Za-z0-9]/.test(nextChar))) {
+      continue;
+    }
+
+    const entry = TOKEN_TO_ENTRY.get(token);
+    if (!entry || seenKeys.has(entry.key) || seenKeys.size >= maxHighlights) {
+      continue;
+    }
+
+    if (start > lastIndex) {
+      segments.push({ text: text.slice(lastIndex, start) });
+    }
+    segments.push({ text: token, entry });
+    seenKeys.add(entry.key);
+    lastIndex = end;
+  }
+
+  if (lastIndex < text.length) {
+    segments.push({ text: text.slice(lastIndex) });
+  }
+  return segments;
+}
+
+function GlossaryPopoverTerm({ text, entry }: { text: string; entry: GlossaryEntry }) {
+  const [open, setOpen] = useState(false);
+  const wrapRef = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onOutside = (e: MouseEvent | KeyboardEvent) => {
+      if (e instanceof KeyboardEvent) {
+        if (e.key === 'Escape') setOpen(false);
+        return;
+      }
+      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onOutside);
+    document.addEventListener('keydown', onOutside);
+    return () => {
+      document.removeEventListener('mousedown', onOutside);
+      document.removeEventListener('keydown', onOutside);
+    };
+  }, [open]);
+
+  return (
+    <span ref={wrapRef} className="relative inline">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        title={`กดดูความหมายของ ${entry.label}`}
+        className="inline font-semibold border-b-[1.5px] border-dotted cursor-help transition-colors hover:text-[var(--brand-ink)]"
+        style={{
+          color: open ? 'var(--brand-ink)' : 'var(--ink)',
+          borderColor: 'var(--brand-solid)',
+        }}
+      >
+        {text}
+      </button>
+
+      {open && (
+        <span
+          role="tooltip"
+          className="block my-2.5 p-3.5 rounded-[12px] border text-left space-y-1.5 shadow-xl"
+          style={{
+            background: 'var(--paper)',
+            borderColor: 'var(--brand-border)',
+            boxShadow: '0 10px 28px rgba(0, 0, 0, 0.34)',
+          }}
+        >
+          <span className="flex items-center justify-between gap-2">
+            <span className="text-[12.5px] font-bold" style={{ color: 'var(--brand-ink)' }}>
+              {entry.label}
+            </span>
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              aria-label="ปิดคำอธิบายศัพท์"
+              className="text-[11px] font-medium px-1.5 py-0.5 rounded cursor-pointer hover:bg-[var(--ctrl-bg)]"
+              style={{ color: 'var(--muted)' }}
+            >
+              ปิด
+            </button>
+          </span>
+          <span className="block text-[13px] leading-[1.65]" style={{ color: 'var(--ink)' }}>
+            {entry.plainTh}
+          </span>
+          <span className="block text-[12px] leading-[1.55]" style={{ color: 'var(--muted)' }}>
+            ทำไมต้องรู้: {entry.whyTh}
+          </span>
+        </span>
+      )}
+    </span>
+  );
+}
+
+export function GlossaryText({ text }: { text: string }) {
+  const segments = useMemo(() => tokenizeWithGlossary(text), [text]);
+  return (
+    <>
+      {segments.map((seg, i) =>
+        seg.entry ? (
+          <GlossaryPopoverTerm key={`${seg.entry.key}-${i}`} text={seg.text} entry={seg.entry} />
+        ) : (
+          <span key={i}>{seg.text}</span>
+        )
+      )}
+    </>
+  );
+}

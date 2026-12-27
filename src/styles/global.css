@@ -582,6 +582,33 @@ html[data-theme="light"] {
   }
 }
 
+@keyframes cutaway-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.cutaway-enter {
+  animation: cutaway-rise 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.cutaway-enter-1 {
+  animation: cutaway-rise 480ms cubic-bezier(0.22, 1, 0.36, 1) 70ms both;
+}
+.cutaway-enter-2 {
+  animation: cutaway-rise 500ms cubic-bezier(0.22, 1, 0.36, 1) 140ms both;
+}
+.cutaway-enter-3 {
+  animation: cutaway-rise 520ms cubic-bezier(0.22, 1, 0.36, 1) 210ms both;
+}
+.cutaway-enter-4 {
+  animation: cutaway-rise 540ms cubic-bezier(0.22, 1, 0.36, 1) 280ms both;
+}
+
 /* Staggered Guide Cascade (130ms, 160ms, 190ms, 220ms) */
 .dts-guide-cascade > * {
   animation: guide-in 360ms cubic-bezier(0.2, 0.7, 0.2, 1) 80ms both;
@@ -634,7 +661,12 @@ html[data-theme="light"] {
   .anim-chip-flash,
   .anim-floor-spot,
   .anim-fx-pop,
-  .anim-check-pop {
+  .anim-check-pop,
+  .cutaway-enter,
+  .cutaway-enter-1,
+  .cutaway-enter-2,
+  .cutaway-enter-3,
+  .cutaway-enter-4 {
     animation: none;
   }
 }

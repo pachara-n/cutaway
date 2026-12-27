@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { StudioStep } from '@/lib/studioTypes';
 import { isInteractiveTarget } from './StepController';
+import { GlossaryText } from './GlossaryText';
 
 export interface TelemetryChip {
   label: string;
@@ -463,7 +464,7 @@ export function LabFrame({
               className="text-[15.5px] leading-[1.8]"
               style={{ color: 'var(--ink-2)' }}
             >
-              {activeStep.bodyTh}
+              <GlossaryText text={activeStep.bodyTh} />
             </p>
 
             {/* Borderless Warm Amber Key Idea Inset */}
@@ -482,7 +483,7 @@ export function LabFrame({
                   <span>แก่นสำคัญ</span>
                 </div>
                 <p className="text-[14px] leading-[1.72]" style={{ color: 'var(--ink)' }}>
-                  {activeStep.predictPromptTh}
+                  <GlossaryText text={activeStep.predictPromptTh} />
                 </p>
               </div>
             )}

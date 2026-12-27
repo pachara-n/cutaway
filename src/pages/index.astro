@@ -1,29 +1,329 @@
 ---
 import { getCollection } from 'astro:content';
-import LessonWorkspace from '../components/layout/LessonWorkspace.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HeroDioramaPreview from '../components/home/HeroDioramaPreview';
+import { getPillarFolderStyle } from '../data/pillarVisuals';
 
+const pillars = (await getCollection('pillars')).sort((a, b) => a.data.order - b.data.order);
 const lessons = await getCollection('lessons');
-const pillars = await getCollection('pillars');
-const pillarMap = new Map(pillars.map((p) => [p.id, p.data]));
-const lessonTitleMap = new Map(lessons.map((l) => [l.id, l.data.shortTitleTh]));
 
-// Open directly into our clean 2.5D Isometric Beginner Prototype lesson
-const entry = lessons.find((l) => l.id === 'p04-request-lifecycle-e2e') ?? lessons[0]!;
-const pillar = pillarMap.get(entry.data.pillarId)!;
-const pillarLessonCount = lessons.filter((l) => l.data.pillarId === entry.data.pillarId).length;
-const prereqLinks = entry.data.prerequisites.map((id) => ({
-  id,
-  label: lessonTitleMap.get(id) ?? id,
-}));
-const relatedLinks = entry.data.relatedLessons.map((id) => ({
-  id,
-  label: lessonTitleMap.get(id) ?? id,
-}));
+const firstLessonByPillar = new Map<string, string>();
+const countByPillar = new Map<string, number>();
+const lessonMetaMap: Record<string, { title: string; short: string }> = {};
+
+for (const lesson of lessons) {
+  lessonMetaMap[lesson.id] = { title: lesson.data.titleTh, short: lesson.data.shortTitleTh };
+  countByPillar.set(lesson.data.pillarId, (countByPillar.get(lesson.data.pillarId) ?? 0) + 1);
+  if (lesson.data.orderInPillar === 1) {
+    firstLessonByPillar.set(lesson.data.pillarId, lesson.id);
+  }
+}
+
+const START_PATHS = [
+  {
+    num: '01',
+    tag: 'ไม่ต้องมีพื้นฐาน CS',
+    tagClass: 'dts-pill--brand',
+    titleTh: 'มือใหม่ / เพิ่งเริ่มเขียนเว็บ',
+    whyTh: 'ยังไม่รู้ว่าเบราว์เซอร์คุยกับเซิร์ฟเวอร์ยังไง หรือเวลาเว็บขึ้น 502 / 504 มันพังตรงไหน — เริ่มจากภาพใหญ่ที่จับต้องได้ก่อนเลย',
+    firstLessonSlug: 'p04-request-lifecycle-e2e',
+    firstLessonLabel: 'เริ่มที่: พิมพ์ชื่อเว็บแล้วกด Enter เกิดอะไรขึ้นบ้าง?',
+    duration: '10 นาที',
+  },
+  {
+    num: '02',
+    tag: 'เข้าใจรากฐานให้แน่น',
+    tagClass: 'dts-pill--blue',
+    titleTh: 'เขียนโค้ดเป็นแล้ว แต่อยากเข้าใจเบื้องหลัง',
+    whyTh: 'เคยงงว่าทำไมแก้ตัวแปรในฟังก์ชันแล้วค่าตัวนอกเปลี่ยนตาม ทำไม 0.1 + 0.2 !== 0.3 หรือทำไมฐานข้อมูลถึงเร็วขึ้น 300 เท่าด้วย Index',
+    firstLessonSlug: 'p01-memory-stack-heap',
+    firstLessonLabel: 'เริ่มที่: Stack vs Heap และหน่วยความจำ',
+    duration: '10 นาที',
+  },
+  {
+    num: '03',
+    tag: 'งานจริง & สัมภาษณ์',
+    tagClass: 'dts-pill--violet',
+    titleTh: 'เตรียมสัมภาษณ์ / แก้ระบบ Production',
+    whyTh: 'เจาะเคสที่ AI มักเขียนพลาดจริง — เงินตัดซ้ำ (Race Condition), คิวรีล่ม (Query Plan), Security และคุม AI Agent / MCP ให้ปลอดภัย',
+    firstLessonSlug: 'p01-concurrency-race-conditions',
+    firstLessonLabel: 'เริ่มที่: Concurrency & Race Condition',
+    duration: '10 นาที',
+  },
+];
+
+const HOW_IT_WORKS = [
+  {
+    step: '01',
+    title: 'เห็นกลไก 2.5D ขยับจริงตรงหน้า',
+    body: 'ไม่ต้องนั่งจินตนาการจากตัวหนังสือล้วน คำศัพท์เทคนิคทุกคำมีเส้นประให้กดดูความหมายภาษาคนได้ทันทีโดยไม่ต้องสลับแท็บไปค้นเพิ่ม',
+  },
+  {
+    step: '02',
+    title: 'กดแกล้งทำพังด้วยตัวเอง',
+    body: 'ลองถอด Index ออก ลองปล่อย 2 คำขอตัดเงินชนกัน หรือตัดสาย DNS เพื่อดูอาการพังจริงและจำรหัส Error ได้จากประสบการณ์ตรง',
+  },
+  {
+    step: '03',
+    title: 'ซ้อมตัดสินใจแก้เหตุจริงทุกบท',
+    body: 'จบทุกบทด้วยสถานการณ์จำลองจาก Production จริง พร้อมเช็กลิสต์วัดความเข้าใจและเทียบคำตอบระดับ Junior กับ Solid Mid',
+  },
+];
 ---
-<LessonWorkspace
-  entry={entry}
-  pillar={pillar}
-  pillarLessonCount={pillarLessonCount}
-  prereqLinks={prereqLinks}
-  relatedLinks={relatedLinks}
-/>
+<BaseLayout
+  title="Cutaway Studio · Software Engineering, Cut Open"
+  description="เรียนรู้พื้นฐานวิศวกรรมซอฟต์แวร์แบบผ่าให้เห็นกลไกจริง ครบ 50 บทเรียน 12 เสา พร้อมเวทีจำลอง 2.5D Diorama ที่กดลองทำพังได้จริง และคำอธิบายภาษาไทยเข้าใจง่าย"
+>
+  <main class="flex-1 w-full">
+    <!-- ==================== HERO SECTION ==================== -->
+    <section
+      class="relative overflow-hidden border-b"
+      style="border-color: var(--line); background: radial-gradient(62% 70% at 78% 28%, rgba(20, 184, 166, 0.09), transparent 72%), radial-gradient(46% 52% at 15% 85%, rgba(139, 92, 246, 0.07), transparent 70%), var(--paper);"
+    >
+      <div class="max-w-7xl mx-auto px-5 sm:px-8 py-12 lg:py-16 grid grid-cols-1 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] gap-10 lg:gap-12 items-center">
+        <!-- Left: Clear Why + Starting CTA -->
+        <div class="space-y-6">
+          <div class="cutaway-enter inline-flex items-center gap-2.5 px-3 py-1.5 rounded-full border text-[12.5px] font-semibold" style="background: var(--tint-brand); border-color: var(--brand-border); color: var(--brand-ink);">
+            <span class="w-2 h-2 rounded-full" style="background: var(--brand-solid);" aria-hidden="true"></span>
+            <span>Interactive 2.5D Engineering · 50 บทเรียนภาษาไทย</span>
+          </div>
+
+          <h1 class="cutaway-enter-1 text-[32px] sm:text-[38px] lg:text-[41px] font-bold leading-[1.22]" style="color: var(--ink);">
+            เข้าใจระบบจริงข้างใต้โค้ด<br />
+            <span style="color: var(--brand-ink);">ผ่าให้เห็นกลไกและลองทำพัง</span>
+          </h1>
+
+          <p class="cutaway-enter-2 text-[16px] sm:text-[17px] leading-[1.8] max-w-xl" style="color: var(--ink-2);">
+            ในยุคที่ AI เขียนโค้ดให้รันผ่านได้ในไม่กี่วินาที สิ่งที่แยกคนที่แก้ระบบจริงออกจากคนที่เดาสุ่มคือ
+            <strong style="color: var(--ink);">“ภาพจำลองในหัว”</strong> — ว่าเวลาลูกค้ากดปุ่มหนึ่งครั้ง ข้อมูลวิ่งผ่านด่านไหน ทำไมอยู่ดีๆ เว็บถึงช้า และจุดที่พังอยู่ตรงไหนกันแน่
+          </p>
+
+          <!-- Primary + Secondary Actions -->
+          <div class="cutaway-enter-3 flex flex-wrap items-center gap-3 pt-1">
+            <a
+              href="/learn/p04-request-lifecycle-e2e"
+              class="dts-btn-pop h-12 px-6 text-[15px] inline-flex items-center gap-2.5"
+            >
+              <span>เริ่มบทแรกเลย (ไม่ต้องมีพื้นฐาน)</span>
+              <span aria-hidden="true">→</span>
+            </a>
+            <a
+              href="/curriculum"
+              class="dts-btn-ghost h-12 px-5 text-[14.5px] font-semibold inline-flex items-center gap-2 border"
+              style="border-color: var(--line-strong);"
+            >
+              <span>ดูแผนที่หลักสูตร 50 บท</span>
+            </a>
+          </div>
+
+          <!-- Dynamic Resume Banner (Shown only for returning learners who already opened a lesson) -->
+          <div
+            data-home-resume
+            class="hidden cutaway-enter-4 pt-1"
+          >
+            <a
+              data-home-resume-link
+              href="/learn/p04-request-lifecycle-e2e"
+              class="inline-flex items-center gap-3 px-4 py-2.5 rounded-[12px] border text-[13.5px] transition-colors hover:border-[var(--brand-solid)]"
+              style="background: var(--sheet); border-color: var(--line-strong); color: var(--ink-2);"
+            >
+              <span class="dts-pill dts-pill--brand">เรียนต่อจากเดิม</span>
+              <span data-home-resume-title class="font-semibold truncate max-w-[260px] sm:max-w-[360px]" style="color: var(--ink);"></span>
+              <span style="color: var(--brand-ink);" aria-hidden="true">→</span>
+            </a>
+          </div>
+
+          <!-- Quiet Trust Strip -->
+          <div class="cutaway-enter-4 flex flex-wrap items-center gap-x-6 gap-y-2 pt-2 text-[13px]" style="color: var(--muted);">
+            <span class="inline-flex items-center gap-2">
+              <span class="w-1.5 h-1.5 rounded-full" style="background: var(--brand-solid);"></span>
+              เรียนฟรี ไม่ต้องสมัครสมาชิก
+            </span>
+            <span class="inline-flex items-center gap-2">
+              <span class="w-1.5 h-1.5 rounded-full" style="background: #38bdf8;"></span>
+              กดดูความหมายศัพท์เทคนิคได้ทุกบท
+            </span>
+            <span class="inline-flex items-center gap-2">
+              <span class="w-1.5 h-1.5 rounded-full" style="background: #f59e0b;"></span>
+              บันทึกความคืบหน้าไว้ในเครื่องอัตโนมัติ
+            </span>
+          </div>
+        </div>
+
+        <!-- Right: Live Interactive 2.5D Cutaway Preview -->
+        <div class="cutaway-enter-2">
+          <HeroDioramaPreview client:visible />
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 2: CHOOSE YOUR STARTING POINT ==================== -->
+    <section class="max-w-7xl mx-auto px-5 sm:px-8 py-14 space-y-8">
+      <div class="flex flex-wrap items-end justify-between gap-4 border-b pb-5" style="border-color: var(--line);">
+        <div class="space-y-1.5">
+          <span class="font-mono text-[12px] font-semibold uppercase tracking-wider" style="color: var(--brand-ink);">
+            Start Here · ไม่รู้จะเริ่มบทไหนดี?
+          </span>
+          <h2 class="text-[24px] sm:text-[28px] font-bold leading-snug" style="color: var(--ink);">
+            เลือกจุดเริ่มต้นตามพื้นฐานของคุณตอนนี้
+          </h2>
+        </div>
+        <p class="text-[14px] max-w-md" style="color: var(--muted);">
+          แต่ละบทจบใน 10 นาที ไม่จำเป็นต้องไล่อ่านเรียงตั้งแต่บทที่ 1 ถึง 50 — เลือกเรื่องที่ใกล้ตัวที่สุดก่อนได้เลย
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        {START_PATHS.map((p) => (
+          <a
+            href={`/learn/${p.firstLessonSlug}`}
+            class="group rounded-[16px] p-6 border flex flex-col justify-between gap-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--brand-border)]"
+            style="background: var(--sheet); border-color: var(--line);"
+          >
+            <div class="space-y-3.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-mono text-[13px] font-bold" style="color: var(--muted-2);">{p.num}</span>
+                <span class={`dts-pill ${p.tagClass}`}>{p.tag}</span>
+              </div>
+              <h3 class="text-[18px] font-bold leading-snug group-hover:text-[var(--brand-ink)] transition-colors" style="color: var(--ink);">
+                {p.titleTh}
+              </h3>
+              <p class="text-[14px] leading-[1.75]" style="color: var(--ink-2);">
+                {p.whyTh}
+              </p>
+            </div>
+
+            <div class="pt-4 border-t flex items-center justify-between gap-2 text-[13.5px] font-semibold" style="border-color: var(--line-soft); color: var(--brand-ink);">
+              <span class="truncate">{p.firstLessonLabel}</span>
+              <span class="shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden="true">→</span>
+            </div>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 3: HOW IT WORKS (3-STEP HAIRLINE STRIP) ==================== -->
+    <section class="border-y" style="border-color: var(--line); background: var(--sheet);">
+      <div class="max-w-7xl mx-auto px-5 sm:px-8 py-14 space-y-8">
+        <div class="space-y-1.5">
+          <span class="font-mono text-[12px] font-semibold uppercase tracking-wider" style="color: var(--muted);">
+            How Cutaway Works
+          </span>
+          <h2 class="text-[22px] sm:text-[26px] font-bold" style="color: var(--ink);">
+            เรียนยังไงให้จำได้จริงโดยไม่ต้องท่อง
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+          {HOW_IT_WORKS.map((item) => (
+            <div class="space-y-2.5">
+              <span class="font-mono text-[12.5px] font-bold" style="color: var(--brand-ink);">
+                STEP {item.step}
+              </span>
+              <h3 class="text-[17px] font-bold" style="color: var(--ink);">
+                {item.title}
+              </h3>
+              <p class="text-[14px] leading-[1.75]" style="color: var(--ink-2);">
+                {item.body}
+              </p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 4: 12 PILLARS FOLDER OVERVIEW ==================== -->
+    <section class="max-w-7xl mx-auto px-5 sm:px-8 py-14 space-y-8">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div class="space-y-1.5">
+          <span class="font-mono text-[12px] font-semibold uppercase tracking-wider" style="color: var(--muted);">
+            12 Engineering Pillars · {lessons.length} Lessons
+          </span>
+          <h2 class="text-[22px] sm:text-[26px] font-bold" style="color: var(--ink);">
+            ครบทุกเสาหลักที่วิศวกรซอฟต์แวร์ต้องเข้าใจ
+          </h2>
+        </div>
+        <a href="/curriculum" class="text-[14px] font-semibold hover:underline" style="color: var(--brand-ink);">
+          เปิดดูแผนที่หลักสูตรเต็ม + ตัวกรอง →
+        </a>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+        {pillars.map((pillar) => {
+          const style = getPillarFolderStyle(pillar.data.order);
+          const count = countByPillar.get(pillar.id) ?? 0;
+          const firstSlug = firstLessonByPillar.get(pillar.id) ?? 'p04-request-lifecycle-e2e';
+          return (
+            <a
+              href={`/learn/${firstSlug}`}
+              class="group rounded-[14px] p-4 border flex items-start gap-3.5 transition-all duration-150 hover:border-[var(--line-strong)] hover:bg-[var(--sheet)]"
+              style="background: color-mix(in srgb, var(--sheet) 60%, transparent); border-color: var(--line);"
+            >
+              <svg
+                width="26"
+                height="22"
+                viewBox="0 0 24 20"
+                fill="none"
+                class="shrink-0 mt-0.5 drop-shadow-[0_1px_2px_rgba(0,0,0,0.28)]"
+                aria-hidden="true"
+              >
+                <path d="M2.2 4.2C2.2 3 3.1 2 4.3 2H9.1C9.8 2 10.4 2.3 10.8 2.9L12 4.5H19.7C20.9 4.5 21.8 5.4 21.8 6.6V15.8C21.8 17 20.9 18 19.7 18H4.3C3.1 18 2.2 17 2.2 15.8V4.2Z" fill={style.tab} />
+                <path d="M1.8 7.8C1.8 6.7 2.7 5.8 3.8 5.8H20.2C21.3 5.8 22.2 6.7 22.2 7.8L21.5 16.1C21.4 17.2 20.5 18 19.4 18H4.6C3.5 18 2.6 17.2 2.5 16.1L1.8 7.8Z" fill={style.fill} />
+                <path d="M3.6 6.8H20.4" stroke="rgba(255,255,255,0.35)" stroke-width="1" stroke-linecap="round" />
+              </svg>
+
+              <div class="min-w-0 flex-1 space-y-1">
+                <div class="flex items-baseline justify-between gap-2">
+                  <span class="text-[15px] font-bold truncate group-hover:text-[var(--brand-ink)] transition-colors" style="color: var(--ink);">
+                    {style.shortLabel}
+                  </span>
+                  <span class="font-mono text-[11.5px] shrink-0" style="color: var(--muted-2);">
+                    {count} บท
+                  </span>
+                </div>
+                <p class="text-[13px] leading-[1.55] line-clamp-2" style="color: var(--muted);">
+                  {pillar.data.taglineTh}
+                </p>
+              </div>
+            </a>
+          );
+        })}
+      </div>
+    </section>
+  </main>
+</BaseLayout>
+
+<script define:vars={{ lessonMetaMap }}>
+  window.__CUTAWAY_LESSON_TITLES = lessonMetaMap;
+</script>
+
+<script>
+  import { $progress } from '../stores/progress';
+
+  function bindHomeResume() {
+    const wrap = document.querySelector<HTMLElement>('[data-home-resume]');
+    const link = document.querySelector<HTMLAnchorElement>('[data-home-resume-link]');
+    const titleEl = document.querySelector<HTMLElement>('[data-home-resume-title]');
+    if (!wrap || !link || !titleEl) return;
+
+    const map = (window as unknown as {
+      __CUTAWAY_LESSON_TITLES?: Record<string, { title: string; short: string }>;
+    }).__CUTAWAY_LESSON_TITLES ?? {};
+
+    const sync = () => {
+      const slug = $progress.get().lastActiveSlug;
+      if (!slug || !map[slug]) {
+        wrap.classList.add('hidden');
+        return;
+      }
+      link.setAttribute('href', `/learn/${slug}`);
+      titleEl.textContent = map[slug].title;
+      wrap.classList.remove('hidden');
+    };
+
+    sync();
+    const unsub = $progress.subscribe(sync);
+    document.addEventListener('astro:before-swap', () => unsub(), { once: true });
+  }
+  document.addEventListener('astro:page-load', bindHomeResume);
+</script>
