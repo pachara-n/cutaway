@@ -3,7 +3,8 @@ pillarId: p06
 orderInPillar: 5
 tier: v1
 phase: 3
-publishStatus: planned
+publishStatus: published
+estimatedMinutes: 10
 titleTh: "ACID, MVCC และ Isolation Levels: ป้องกันข้อมูลเพี้ยน"
 shortTitleTh: "ACID & Isolation"
 titleEn: "ACID Transactions, MVCC Snapshot Isolation & Real DB Behavior"
@@ -14,4 +15,123 @@ stageEngine: precision-2d
 prerequisites: [p01-concurrency-race-conditions, p06-db-paradigms-storage]
 relatedLessons: [p07-api-design-idempotency]
 tracks: [db-backend, interview-core]
+interviewTrap:
+  questionTh: "ถ้าห่อโค้ดไว้ใน BEGIN ... COMMIT แล้ว หรือตั้งเป็น Repeatable Read แล้ว ข้อมูลจะไม่มีวันเพี้ยนจาก Concurrency จริงไหม?"
+  shallowAnswerTh: "จริง เพราะ Transaction มีคุณสมบัติ ACID โดยเฉพาะตัว I (Isolation) ที่แยกแต่ละ Transaction ออกจากกันสมบูรณ์"
+  whyItFailsTh: "ค่าเริ่มต้นของ DB ส่วนใหญ่ไม่ได้แยกสมบูรณ์ (Postgres = Read Committed, MySQL = Repeatable Read) และแม้แต่ Repeatable Read แบบ MVCC Snapshot ก็ยังเกิด Write Skew เมื่อสอง Transaction อ่านข้อมูลชุดเดียวกันแล้วไปแก้คนละแถว"
+cramSummaryBullets:
+  - "ACID แปลว่า Atomicity (ทำครบหรือยกเลิกหมด), Consistency (ตรงกฎ Constraint), Isolation (ไม่กวนกันตามระดับที่เลือก) และ Durability (ลง WAL แล้วไฟดับไม่หาย)"
+  - "MVCC (Multi-Version Concurrency Control) เก็บข้อมูลหลายเวอร์ชันเพื่อให้คนอ่านไม่ต้องรอคนเขียน (Readers don't block writers) โดยแต่ละ Transaction เห็น Snapshot ตามเวลาของตัวเอง"
+  - "ค่าเริ่มต้นไม่เหมือนกัน: PostgreSQL เริ่มที่ Read Committed ส่วน MySQL InnoDB เริ่มที่ Repeatable Read (และใช้ Next-Key Gap Locks กัน Phantom Read)"
+  - "Write Skew คือกับดักที่ Repeatable Read กันไม่อยู่ (เช่น หมอ 2 คนเห็นว่ามีคนเข้าเวร 2 คนแล้วต่างคนต่างกดออกเวรคนละแถว จนเหลือ 0 คน) ต้องกันด้วย SELECT ... FOR UPDATE หรือ SERIALIZABLE + Retry Loop"
+aiEraPitfall:
+  titleTh: "AI มักเขียน SELECT มาเช็กในแอปแล้วค่อย UPDATE ใน Transaction ธรรมดาโดยไม่ล็อกแถว"
+  explanationTh: "เวลาให้ AI เขียนระบบหักเงินหรือจองสต็อก มันมักเขียน BEGIN → SELECT balance → if (balance >= amt) → UPDATE balance ซึ่งดูเหมือนปลอดภัยเพราะมี Transaction แต่บน Read Committed ของ PostgreSQL จะเกิด Lost Update ทันทีเมื่อมีคำขอกดพร้อมกัน"
+  reviewChecklistTh:
+    - "แทนที่ Read-Modify-Write ด้วย Atomic SQL (UPDATE ... SET stock = stock - 1 WHERE stock >= 1) หรือ SELECT ... FOR UPDATE"
+    - "ถ้ากฎธุรกิจพาดผ่านหลายแถว (เสี่ยง Write Skew) ให้ล็อกแถวที่เกี่ยวข้องทั้งหมดหรือใช้ SERIALIZABLE"
+    - "ทุกจุดที่ใช้ SERIALIZABLE ต้องมี Retry Loop จับ Serialization Failure (SQLSTATE 40001) และทำงานแบบ Idempotent"
+rubricCheckpoints:
+  - id: acid-real-meaning
+    labelTh: "อธิบายความหมายจริงของ A-C-I-D และรู้ว่า WAL ช่วยเรื่อง Atomicity/Durability ยังไง"
+    detailTh: "แยกบทบาททั้ง 4 ตัวได้ชัด และไม่เข้าใจผิดว่าคำว่า Transaction แปลว่า Serializable เสมอ"
+  - id: mvcc-postgres-mysql
+    labelTh: "เข้าใจกลไก MVCC และความต่างจริงระหว่าง PostgreSQL กับ MySQL InnoDB"
+    detailTh: "อธิบายได้ว่า MVCC ทำให้การอ่านไม่บล็อกการเขียน และรู้ว่าค่าเริ่มต้นของ Postgres คือ Read Committed ส่วน InnoDB คือ Repeatable Read พร้อม Gap Locks"
+  - id: write-skew
+    labelTh: "อธิบายกับดัก Write Skew ที่ Repeatable Read ยังกันไม่อยู่ได้"
+    detailTh: "ยกตัวอย่างเคส 2 Transaction อ่าน Snapshot เดียวกันแล้วไปแก้คนละแถว (เช่น หมอเข้าเวร หรือเบิกเงินข้าม 2 บัญชี) จนละเมิดกฎรวม"
+  - id: fix-lock-vs-ssi
+    labelTh: "เลือกแก้ด้วย Atomic Update / FOR UPDATE vs SERIALIZABLE + Retry ได้ตรงงาน"
+    detailTh: "ชั่งน้ำหนักระหว่างการรอ Lock กับอัตรา Retry (SQLSTATE 40001) และรู้ว่าต้องเขียน Retry Loop รองรับเมื่อใช้ Serializable"
+answerComparison:
+  juniorTh: "ACID ช่วยให้ Transaction ปลอดภัย ถ้ากลัวข้อมูลชนกันก็ใช้ Transaction และปรับเป็น Repeatable Read หรือ Serializable ไปเลย"
+  solidMidTh: "แค่เปิด BEGIN...COMMIT ไม่ได้กัน Race Condition ทั้งหมด เพราะ Isolation มีหลายระดับและค่าเริ่มต้นต่างกัน (Postgres เป็น Read Committed, MySQL InnoDB เป็น Repeatable Read) ฐานข้อมูลสมัยใหม่ใช้ MVCC เก็บหลายเวอร์ชันเพื่อไม่ให้คนอ่านบล็อกคนเขียน แต่แม้ใน Repeatable Read ก็ยังเกิด Write Skew ได้เมื่อสอง Transaction อ่าน Snapshot เดียวกันแล้วแก้คนละแถวจนผิดกฎรวม จึงต้องแก้ด้วย Atomic Update/SELECT ... FOR UPDATE สำหรับการล็อกตรงจุด หรือใช้ SERIALIZABLE (SSI) คู่กับ Retry Loop จับ Error 40001"
+interviewPhrasing:
+  th: "การห่อ Transaction อย่างเดียวไม่ได้กัน Race Condition ได้ครบทุกแบบ เพราะขึ้นกับ Isolation Level ด้วย อย่าง PostgreSQL ค่าเริ่มต้นคือ Read Committed ซึ่งยังเกิด Lost Update ถ้าอ่านมาคิดในแอปแล้วค่อยเขียนทับ และแม้จะขยับเป็น Repeatable Read ที่ใช้ MVCC Snapshot ก็ยังกัน Write Skew เวลาสอง Transaction แก้คนละแถวไม่ได้ จึงต้องเลือกใช้ Atomic Update, SELECT ... FOR UPDATE หรือขยับเป็น SERIALIZABLE คู่กับ Retry Loop สำหรับจับ Error 40001"
+  en: "Wrapping queries in a transaction doesn't automatically prevent all concurrency bugs because isolation levels vary—PostgreSQL defaults to Read Committed and MySQL InnoDB to Repeatable Read. MVCC lets readers avoid blocking writers via snapshots, yet Repeatable Read still permits write skew when two transactions read the same precondition and update disjoint rows. Depending on contention, I fix these with atomic conditional updates, explicit SELECT ... FOR UPDATE row locks, or SERIALIZABLE (SSI) paired with an application retry loop for SQLSTATE 40001."
+studioSteps:
+  - id: step-1-read-committed
+    eyebrowTh: "PROBLEM"
+    headingTh: "ห่อ BEGIN...COMMIT แล้วทำไมยอดเงินยังติดลบหรือข้อมูลยังเพี้ยน?"
+    bodyTh: "หลายคนเข้าใจว่าแค่ใส่ Transaction ก็ปลอดภัยจากคนกดพร้อมกันแล้ว แต่ค่าเริ่มต้นของ PostgreSQL คือ Read Committed ซึ่งยอมให้สอง Transaction อ่านข้อมูลเวอร์ชันล่าสุดพร้อมกันแล้วเขียนทับกัน (Lost Update) ได้อย่างอิสระ"
+    predictPromptTh: "ดูโหมด Read Committed บนเวที: ทั้ง Tx A และ Tx B อ่านเงื่อนไขผ่านพร้อมกันและ Commit ผ่านทั้งคู่จนกฎธุรกิจพัง!"
+    subSteps:
+      - labelTh: "ACID ไม่ได้แปลว่าทุกอย่างรันเรียงคิว"
+        detailTh: "ระดับ Isolation สูงสุดมีราคาเรื่องความเร็ว DB จึงตั้งค่าเริ่มต้นไว้กลางๆ"
+        metric: "Default ≠ Serial"
+      - labelTh: "Read Committed ยอมให้เกิด Non-Repeatable Read"
+        detailTh: "อ่านแถวเดิม 2 รอบใน Transaction เดียวอาจได้ค่าไม่เท่ากันถ้ามีคนอื่นเพิ่ง Commit"
+        metric: "Lost Update Risk"
+    stagePreset: overview
+  - id: step-2-mvcc
+    eyebrowTh: "CONCEPT"
+    headingTh: "MVCC: อ่านไม่ต้องรอเขียน และความต่างของ Postgres vs MySQL InnoDB"
+    bodyTh: "ฐานข้อมูลสมัยใหม่ใช้ MVCC (Multi-Version Concurrency Control) เก็บข้อมูลหลายเวอร์ชันไว้พร้อมกัน เวลาเริ่ม Transaction ระบบจะถ่ายภาพจำลอง (Snapshot) ให้คุณอ่านค่าเดิมซ้ำได้คงที่โดยไม่ไปขวางคนอื่นที่กำลังเขียนข้อมูล"
+    predictPromptTh: "ลองสลับปุ่ม 'PostgreSQL' กับ 'MySQL InnoDB' ด้านล่าง แล้วอ่านคำอธิบายความต่างเรื่อง Snapshot และ Gap Lock"
+    subSteps:
+      - labelTh: "Readers ไม่บล็อก Writers"
+        detailTh: "แต่ละ Transaction อ่านเวอร์ชันข้อมูลตาม Snapshot ID ของตัวเอง"
+        metric: "MVCC"
+      - labelTh: "PostgreSQL vs MySQL InnoDB"
+        detailTh: "Postgres เริ่มที่ Read Committed ส่วน InnoDB เริ่มที่ Repeatable Read + Next-Key Gap Lock"
+        metric: "Engine Diff"
+    stagePreset: mvcc_snapshot
+  - id: step-3-write-skew
+    eyebrowTh: "DEEP DIVE"
+    headingTh: "กับดัก Write Skew: ทำไม Repeatable Read ถึงยังปล่อยให้เหลือหมอ 0 คน?"
+    bodyTh: "สมมติโรงพยาบาลตั้งกฎว่าต้องมีหมอเข้าเวรอย่างน้อย 1 คน ตอนนี้มีหมอ A กับหมอ B เข้าเวรอยู่ 2 คน ทั้งคู่กดออกเวรพร้อมกันในโหมด Repeatable Read ต่างคนต่างเห็น Snapshot ว่ามีหมอ 2 คนแล้วไปอัปเดต 'คนละแถว' ฐานข้อมูลเลยปล่อยผ่านทั้งคู่จนเหลือหมอ 0 คน!"
+    predictPromptTh: "ดูตัวเลข 'หมอเหลือเวร: 0 คน' ในโหมด Repeatable Read แล้วกดปุ่ม 'Code' เพื่อดูคำสั่งที่ทำให้เกิด Write Skew"
+    subSteps:
+      - labelTh: "แก้คนละแถว = ไม่ชน Row Conflict"
+        detailTh: "Snapshot Isolation จับเฉพาะการแก้แถวเดียวกัน แต่ไม่เห็นว่าเงื่อนไขรวมพังแล้ว"
+        metric: "Write Skew!"
+      - labelTh: "ผลลัพธ์: ละเมิดกฎธุรกิจข้ามแถว"
+        detailTh: "พบบ่อยในระบบจองกะงาน, โควตาคูปอง และวงเงินรวมข้ามหลายบัญชี"
+        metric: "on_call = 0"
+    stagePreset: write_skew_lab
+  - id: step-4-lock-vs-ssi
+    eyebrowTh: "EXPERIMENT"
+    headingTh: "วิธีปิดเกม: SELECT ... FOR UPDATE vs SERIALIZABLE (SSI) + Retry"
+    bodyTh: "เราปิด Write Skew ได้ 2 ท่าหลัก: 1) ล็อกแถวที่เกี่ยวข้องล่วงหน้าด้วย SELECT ... FOR UPDATE เพื่อให้ Tx B รอ Tx A จบก่อน หรือ 2) ยกระดับเป็น SERIALIZABLE ให้ฐานข้อมูลตรวจจับความขัดแย้ง (SSI) แล้วโยน Error 40001 ให้แอป Retry ใหม่"
+    predictPromptTh: "ลองลากแถบ 'Tx ชนกัน' ขึ้นเป็น 16 แล้วกดสลับระหว่าง 'SELECT FOR UPDATE' กับ 'Serializable (SSI)' เทียบเวลารอ Lock กับ Retry Rate!"
+    subSteps:
+      - labelTh: "SELECT ... FOR UPDATE = ล็อกตรงจุด (Pessimistic)"
+        detailTh: "ไม่ต้องเขียน Retry ซับซ้อน แต่ถ้าคนชนกันเยอะจะเกิดคิวรอ Lock นานขึ้น"
+        metric: "Lock Wait"
+      - labelTh: "SERIALIZABLE (SSI) = ตรวจจับตอนชน (Optimistic)"
+        detailTh: "กัน Write Skew ได้ 100% แต่แอปต้องมี Retry Loop จับ SQLSTATE 40001 เสมอ"
+        metric: "40001 Retry"
+    stagePreset: lock_vs_ssi
+  - id: step-5-scenario
+    eyebrowTh: "SCENARIO"
+    headingTh: "ซ้อมแก้เหตุจริง: กระเป๋าเงินติดลบและ Write Skew ในระบบกะงาน"
+    bodyTh: "ลองแก้ปัญหา Concurrency บน PostgreSQL ตั้งแต่ Lost Update, Write Skew ไปจนถึงการรับมือ SQLSTATE 40001 บน Production"
+    stagePreset: scenario
+  - id: step-6-rubric
+    eyebrowTh: "SUMMARY"
+    headingTh: "เช็กความเข้าใจและเทียบคำตอบสัมภาษณ์"
+    bodyTh: "ทบทวน 4 เกณฑ์สำคัญของ ACID, MVCC และ Isolation Levels เทียบคำตอบ Junior กับ Solid Mid และจุดที่ AI มักเขียนพลาด"
+    stagePreset: rubric
+  - id: step-7-mastery
+    eyebrowTh: "MASTERY"
+    headingTh: "บันทึกความมั่นใจและไปบทถัดไป"
+    bodyTh: "บันทึกความคล่องของคุณแล้วไปต่อเรื่อง N+1 Query และ Connection Pooling ในบทถัดไปได้เลย"
+    stagePreset: mastery
+scenarioId: p06-acid-isolation-levels
 ---
+
+import Studio from '../../../labs/p06-acid-isolation-levels/Studio.tsx';
+import { loadScenario } from '../../../lib/loadScenario';
+
+<Studio
+  client:visible
+  slug="p06-acid-isolation-levels"
+  steps={frontmatter.studioSteps}
+  scenario={loadScenario('p06-acid-isolation-levels')}
+  rubrics={frontmatter.rubricCheckpoints}
+  comparison={frontmatter.answerComparison}
+  phrasing={frontmatter.interviewPhrasing}
+  aiPitfall={frontmatter.aiEraPitfall}
+  nextLesson={{ slug: 'p06-n-plus-one-and-pooling', labelTh: 'N+1 & Conn Pooling' }}
+/>

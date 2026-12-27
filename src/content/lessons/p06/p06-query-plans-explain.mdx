@@ -3,7 +3,8 @@ pillarId: p06
 orderInPillar: 4
 tier: v1
 phase: 3
-publishStatus: planned
+publishStatus: published
+estimatedMinutes: 10
 titleTh: "อ่าน Query Plan (EXPLAIN) ให้เป็น: จับ Full Scan และ Sort"
 shortTitleTh: "Reading EXPLAIN"
 titleEn: "Reading Query Execution Plans (EXPLAIN / EXPLAIN ANALYZE)"
@@ -14,4 +15,123 @@ stageEngine: precision-2d
 prerequisites: [p06-indexing-deep-dive]
 relatedLessons: []
 tracks: [db-backend]
+interviewTrap:
+  questionTh: "เวลาคิวรีช้า แค่รัน EXPLAIN เฉยๆ พอไหม? แล้วเวลาเปิดอ่าน Query Plan ควรมองหาสัญญาณแดงอะไรบ้าง?"
+  shallowAnswerTh: "รัน EXPLAIN ดูว่ามีคำว่า Index Scan หรือเปล่า ถ้ามีก็แปลว่าเร็วแล้ว"
+  whyItFailsTh: "EXPLAIN เฉยๆ แค่เดาจากสถิติไม่ได้รันจริง และแม้จะมี Index Scan ก็ยังช้าได้ถ้าอ่านหลายหมื่นแถวมาทำ External Disk Sort หรือสถิติตารางเก่าจน Est กับ Actual ต่างกันลิบลับ"
+cramSummaryBullets:
+  - "EXPLAIN เฉยๆ แสดงแค่แผนที่ Optimizer เดาจากสถิติ ส่วน EXPLAIN (ANALYZE, BUFFERS) จะรันจริงและบอกเวลาจริง แถวที่อ่านจริง และจำนวนหน้าดิสก์ (ห้ามรัน ANALYZE กับคำสั่งเขียนข้อมูลบน Production โดยไม่ครอบ ROLLBACK)"
+  - "สัญญาณแดง 1 — Seq Scan / COLLSCAN + Rows Removed by Filter สูงลิ่ว: กวาดทั้งตารางเพื่อคัดเอาไม่กี่แถว สัดส่วน Examined vs Returned พุ่งหลักพันต่อหนึ่ง"
+  - "สัญญาณแดง 2 — External Merge Disk Sort (หรือ Using filesort): ข้อมูลไม่ได้เรียงตาม ORDER BY จนต้องเทลงดิสก์เพื่อเรียงลำดับใหม่"
+  - "สัญญาณแดง 3 — Estimated Rows ต่างจาก Actual Rows หลายสิบถึงพันเท่า: แปลว่าสถิติตารางเก่า (มักเกิดหลัง Bulk Import) จน Optimizer เลือกแผนผิด ให้รัน ANALYZE เพื่ออัปเดตสถิติ"
+aiEraPitfall:
+  titleTh: "AI ชอบเดาวิธีจูนคิวรีจากโค้ด SQL ล้วนๆ โดยไม่ขอดู EXPLAIN ANALYZE หรือสถิติข้อมูลจริง"
+  explanationTh: "เวลาเอาคิวรีช้าไปถาม AI มันมักแนะนำให้เพิ่ม Index ใหม่หรือปรับ work_mem ขึ้นสูงๆ ทันที ทั้งที่หลายครั้งต้นเหตุคือสถิติตารางเก่า หรือฟังก์ชันใน WHERE ทำให้ Index เดิมที่มีอยู่แล้วไม่ถูกเรียกใช้"
+  reviewChecklistTh:
+    - "รัน EXPLAIN (ANALYZE, BUFFERS) หรือ explain('executionStats') ดูตัวเลขจริงก่อนแก้ Index เสมอ"
+    - "เทียบ Estimated Rows กับ Actual Rows และตรวจ Ratio ของ Rows Examined ต่อ Rows Returned"
+    - "ระวังคำแนะนำให้เพิ่ม work_mem สูงเกินไปบน Production เพราะมันคูณตามจำนวน Sort ที่เกิดพร้อมกันจนอาจ OOM"
+rubricCheckpoints:
+  - id: explain-vs-analyze
+    labelTh: "แยกความต่างของ EXPLAIN กับ EXPLAIN (ANALYZE, BUFFERS) และข้อควรระวังได้"
+    detailTh: "รู้ว่า EXPLAIN เฉยๆ แค่ประเมินจากสถิติ ส่วน ANALYZE รันคิวรีจริง (ถ้าเป็น UPDATE/DELETE ต้องห่อใน BEGIN; ... ROLLBACK;) และ BUFFERS เผยภาระ I/O จริง"
+  - id: examined-ratio
+    labelTh: "จับสัญญาณ Seq Scan และ Ratio ของ Examined vs Returned ได้"
+    detailTh: "มองออกทันทีเมื่อ Rows Removed by Filter สูงกว่าแถวที่คืนกลับหลายร้อยเท่า แสดงว่ายังขาด Index ที่คัดกรองได้ตรงจุด"
+  - id: filesort-signal
+    labelTh: "อ่านสัญญาณ External Merge Sort / Filesort และรู้วิธีตัดงาน Sort ทิ้ง"
+    detailTh: "เข้าใจว่าทำไม Index Scan ธรรมดายังช้าได้เมื่อต้องเรียงแถวจำนวนมากลงดิสก์ และแก้ด้วย Composite Index ที่ตรง ORDER BY"
+  - id: stale-stats
+    labelTh: "สังเกต Est vs Actual Rows เพื่อจับปัญหาสถิติตารางเก่าได้"
+    detailTh: "อธิบายได้ว่าทำไม Optimizer ถึงเลือก Nested Loop พังๆ เมื่อสถิติเก่า และแก้ด้วยการรัน ANALYZE เพื่ออัปเดต Histogram"
+answerComparison:
+  juniorTh: "ใช้ EXPLAIN ดูว่าคิวรีใช้ Index Scan ไหม ถ้าขึ้น Seq Scan ก็ไปเพิ่ม Index ให้ช่องใน WHERE คิวรีก็จะเร็วขึ้น"
+  solidMidTh: "จะใช้ EXPLAIN (ANALYZE, BUFFERS) เพื่อดูตัวเลขจริงแทนค่าเดา โดยไล่เช็ก 4 จุด: 1) มี Seq Scan หรือ Rows Examined/Returned สูงผิดปกติไหม 2) มี External Merge Disk Sort (Filesort) จาก ORDER BY ที่ไม่ตรงลำดับ Index ไหม 3) Estimated Rows กับ Actual Rows ต่างกันเป็นร้อยเท่าเพราะสถิติเก่าหรือไม่ (แก้ด้วย ANALYZE) และ 4) ดู Buffer Hits vs Reads เพื่อยืนยันว่าหลังปรับ Index แล้วลด I/O ได้จริง"
+interviewPhrasing:
+  th: "เวลาไล่คิวรีช้าจะไม่เดาจาก SQL อย่างเดียว แต่เปิด EXPLAIN (ANALYZE, BUFFERS) ดูแผนรันจริง โดยโฟกัส 4 สัญญาณคือ สัดส่วนแถวที่อ่านจริงต่อแถวที่คืนกลับ (Examined vs Returned), การเกิด Seq Scan, การเกิด External Disk Sort หรือ Filesort และความต่างระหว่าง Estimated กับ Actual Rows เพราะหลายครั้งปัญหาไม่ได้อยู่ที่ขาด Index แต่อยู่ที่สถิติตารางเก่าจน Optimizer เลือกแผนผิด"
+  en: "When diagnosing slow queries, I run EXPLAIN (ANALYZE, BUFFERS)—or executionStats in MongoDB—rather than guessing from SQL alone. I look for four red flags: high examined-to-returned row ratios, full sequential scans, external disk sorts/filesorts, and large gaps between estimated and actual rows that point to stale table statistics needing ANALYZE."
+studioSteps:
+  - id: step-1-explain-analyze
+    eyebrowTh: "PROBLEM"
+    headingTh: "EXPLAIN เฉยๆ แค่เดา — ทำไมต้องเปิด EXPLAIN (ANALYZE, BUFFERS)?"
+    bodyTh: "หลายคนรันแค่ EXPLAIN แล้วเห็นตัวเลขคาดการณ์ต่ำก็วางใจ แต่ความจริง EXPLAIN ไม่ได้รันคิวรีจริง มันแค่หยิบสถิติในสมุดจดของฐานข้อมูลมาเดา ถ้าอยากเห็นเวลาจริง แถวที่อ่านจริง และงานดิสก์จริง ต้องใส่ (ANALYZE, BUFFERS)"
+    predictPromptTh: "ลองสลับปุ่ม 'EXPLAIN (เดา)' กับ 'ANALYZE (รันจริง)' ด้านล่าง ดูตัวเลขด้านบนที่เผยเวลาจริงและสัดส่วนการอ่านทันที"
+    subSteps:
+      - labelTh: "EXPLAIN = แผนคาดการณ์ (ไม่รันจริง)"
+        detailTh: "ปลอดภัยแต่เชื่อตัวเลข rows ไม่ได้ 100% ถ้าสถิติตารางไม่อัปเดต"
+        metric: "Estimate Only"
+      - labelTh: "EXPLAIN ANALYZE = รันจริงเห็นของจริง"
+        detailTh: "แสดง actual time, actual rows และ buffers (ถ้าเป็นคำสั่งเขียนต้องครอบ ROLLBACK)"
+        metric: "Real Runtime"
+    stagePreset: overview
+  - id: step-2-seq-vs-index
+    eyebrowTh: "CONCEPT"
+    headingTh: "สัญญาณแดงที่ 1: สัดส่วน Examined vs Returned และ Seq Scan"
+    bodyTh: "หัวใจของการอ่าน Query Plan คือดูว่าฐานข้อมูลต้อง 'เปิดอ่านกี่แถว' เพื่อจะส่งคำตอบกลับมาแค่ 20 แถว ถ้า Seq Scan กวาด 500,000 แถวเพื่อคืน 20 แถว สัดส่วนคือ 25,000:1 ต่างจาก Index-Only Scan ที่อ่าน 24 แถวเพื่อคืน 20 แถว (เกือบ 1:1)"
+    predictPromptTh: "กดสลับระหว่าง 'Seq Scan' กับ 'Index-Only' แล้วดูตัวเลข 'สัดส่วนอ่าน' ที่ลดจาก 25,000:1 เหลือ 1:1"
+    subSteps:
+      - labelTh: "Seq Scan + Rows Removed by Filter สูงลิ่ว"
+        detailTh: "อ่านข้อมูลทิ้งไป 99.9% เพราะไม่มีสารบัญช่วยคัดกรอง"
+        metric: "25,000 : 1"
+      - labelTh: "Index-Only Scan อ่านเท่าที่ใช้จริง"
+        detailTh: "ไม่ต้องลงดิสก์เปิดแถวเต็ม (0 Heap Fetch) จบในระดับมิลลิวินาที"
+        metric: "~1 : 1"
+    stagePreset: seq_vs_index
+  - id: step-3-filesort
+    eyebrowTh: "DEEP DIVE"
+    headingTh: "สัญญาณแดงที่ 2: มี Index แล้วทำไมยังช้า? จับ External Disk Sort!"
+    bodyTh: "บางคิวรีขึ้นคำว่า Index Scan สวยหรูแต่ยังช้าเป็นร้อยมิลลิวินาที เพราะ Index ช่วยหาแถวได้แต่ไม่ได้เรียงตาม ORDER BY ฐานข้อมูลจึงต้องดึงหลายหมื่นแถวมาเรียงใหม่ พอเกิน RAM (work_mem) ก็ต้องเทลงดิสก์ (External Merge / Filesort)"
+    predictPromptTh: "ดูโหนด External Disk Sort สีแดงบนเวที และกดปุ่ม 'Code' เพื่อดูข้อความ 'Sort Method: external merge Disk' ที่ต้องรีบจับให้เจอ"
+    subSteps:
+      - labelTh: "External Merge Disk / Using filesort"
+        detailTh: "เกิดเมื่อคอลัมน์ใน ORDER BY ไม่ตรงลำดับของ Index ที่ใช้งาน"
+        metric: "Disk Spill"
+      - labelTh: "แก้ตรงจุดด้วย Composite Index"
+        detailTh: "ใส่คอลัมน์ ORDER BY ต่อท้ายใน Index เพื่อให้ดึงครบ LIMIT แล้วหยุดเลย"
+        metric: "0 Sort"
+    stagePreset: filesort_lab
+  - id: step-4-stale-stats
+    eyebrowTh: "EXPERIMENT"
+    headingTh: "สัญญาณแดงที่ 3: Est 12 แถว vs Actual 70,000 แถว (สถิติตารางเก่า)"
+    bodyTh: "หลังนำเข้าข้อมูลล็อตใหญ่ สถิติ (Histogram) ของตารางอาจยังไม่อัปเดต Query Optimizer จึงนึกว่ามีแค่ 12 แถวแล้วเลือกแผน Nested Loop ที่เร็วเฉพาะตอนข้อมูลน้อย พอเจอของจริง 70,000 แถวเลยช้าพังยับ แก้ได้ทันทีด้วยการรัน ANALYZE"
+    predictPromptTh: "ในโหมด 'Stale Stats' ลองสลับปุ่ม 'EXPLAIN (เดา)' กับ 'ANALYZE (รันจริง)' ดูความต่างระหว่าง Est=12 กับ Actual 70,000!"
+    subSteps:
+      - labelTh: "Est vs Actual ต่างกันเป็นพันเท่า"
+        detailTh: "ตัวชี้วัดอันดับหนึ่งว่า Planner ตัดสินใจจากข้อมูลเก่า (Stale Stats)"
+        metric: "12 vs 70k"
+      - labelTh: "รัน ANALYZE อัปเดตสถิติทันที"
+        detailTh: "Planner จะคำนวณต้นทุนใหม่และเปลี่ยนไปใช้ Hash Join หรือ Index ที่เหมาะกว่า"
+        metric: "Fix Plan"
+    stagePreset: stale_stats_lab
+  - id: step-5-scenario
+    eyebrowTh: "SCENARIO"
+    headingTh: "ซ้อมแก้เหตุจริง: คิวรีช้าลง 80 เท่าหลัง Bulk Import"
+    bodyTh: "ลองสวมบทบาทแกะ EXPLAIN ANALYZE เพื่อแก้ทั้งสถิติตารางเก่าและ External Merge Sort โดยไม่ทำให้เซิร์ฟเวอร์ OOM"
+    stagePreset: scenario
+  - id: step-6-rubric
+    eyebrowTh: "SUMMARY"
+    headingTh: "เช็กความเข้าใจและเทียบคำตอบสัมภาษณ์"
+    bodyTh: "ทบทวน 4 สัญญาณแดงใน Query Plan เทียบคำตอบ Junior กับ Solid Mid และเช็กข้อควรระวังเมื่อใช้ AI จูนคิวรี"
+    stagePreset: rubric
+  - id: step-7-mastery
+    eyebrowTh: "MASTERY"
+    headingTh: "บันทึกความมั่นใจและไปบทถัดไป"
+    bodyTh: "บันทึกความคล่องของคุณแล้วไปลุยบทสุดท้ายของชุดนี้เรื่อง ACID, MVCC และ Isolation Levels กันต่อเลย"
+    stagePreset: mastery
+scenarioId: p06-query-plans-explain
 ---
+
+import Studio from '../../../labs/p06-query-plans-explain/Studio.tsx';
+import { loadScenario } from '../../../lib/loadScenario';
+
+<Studio
+  client:visible
+  slug="p06-query-plans-explain"
+  steps={frontmatter.studioSteps}
+  scenario={loadScenario('p06-query-plans-explain')}
+  rubrics={frontmatter.rubricCheckpoints}
+  comparison={frontmatter.answerComparison}
+  phrasing={frontmatter.interviewPhrasing}
+  aiPitfall={frontmatter.aiEraPitfall}
+  nextLesson={{ slug: 'p06-acid-isolation-levels', labelTh: 'ACID & Isolation' }}
+/>

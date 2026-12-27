@@ -1,0 +1,77 @@
+lessonSlug: "p06-sql-semantics-joins-windows"
+mode: "production-incident"
+titleTh: "รายงานส่งคูปองลูกค้าใหม่คืนค่า 0 คน ทั้งที่มีลูกค้าเพิ่งสมัคร 12,000 คน"
+briefingTh: "แคมเปญส่งคูปองให้ลูกค้าที่ 'ยังไม่ถูกแบน' และดูยอดซื้อย้อนหลังพังเงียบๆ คิวรีไม่ขึ้น Error เลย แต่ระบบกลับส่งคูปองออก 0 ใบและรายงานลูกค้าใหม่หายไปเกือบครึ่ง"
+startNodeId: "n1"
+nodes:
+  - id: "n1"
+    contextTh: "คุณตรวจคิวรีแรกที่ใช้คัดลูกค้าที่ยังไม่ถูกแบน: SELECT id FROM users WHERE id NOT IN (SELECT user_id FROM blacklist) แล้วพบว่าคืนค่า 0 แถวทันที ต้นเหตุคืออะไรและจะแก้ยังไง"
+    evidenceSnippet: "SELECT COUNT(*) FROM blacklist WHERE user_id IS NULL; --> 1 row (guest ban record)"
+    options:
+      - id: "n1_not_exists"
+        labelTh: "รู้ทันทีว่าติดกับดัก 3-Valued Logic เพราะมี NULL 1 แถวใน blacklist ทำให้ NOT IN เป็น UNKNOWN ทุกแถว จึงเปลี่ยนเป็น NOT EXISTS"
+        outcomeQuality: "optimal"
+        consequenceTh: "คิวรีคืนรายชื่อลูกค้าที่ไม่ได้ถูกแบนกลับมาครบ 11,840 คนทันที และปลอดภัยแม้ในอนาคตจะมีแถว NULL เพิ่มอีก"
+        telemetryDelta:
+          - metric: "Matched Users"
+            value: "11,840 rows"
+            tone: "hit"
+        nextNodeId: "n2"
+      - id: "n1_distinct_not_in"
+        labelTh: "เติม DISTINCT ใน Subquery ของ NOT IN เพื่อให้รายการไม่ซ้ำกัน"
+        outcomeQuality: "pitfall"
+        consequenceTh: "DISTINCT ยังเก็บค่า NULL ไว้ 1 ตัวอยู่ดี ผลลัพธ์จึงยังคงเป็น 0 แถวเหมือนเดิม"
+        telemetryDelta:
+          - metric: "Matched Users"
+            value: "0 rows"
+            tone: "fault"
+        nextNodeId: null
+        endingType: "dead_end"
+  - id: "n2"
+    contextTh: "แก้รายชื่อลูกค้าได้แล้ว แต่รายงานอีกตัวที่ดึง 'ลูกค้าทุกคนพร้อมออเดอร์ที่จ่ายเงินแล้วเดือนนี้' กลับขาดลูกค้าที่ยังไม่เคยสั่งซื้อเลย คุณเห็นคิวรีใช้ LEFT JOIN orders แล้วใส่ WHERE o.status = 'paid' จะแก้ยังไง"
+    evidenceSnippet: "FROM users u LEFT JOIN orders o ON o.user_id = u.id WHERE o.status = 'paid'"
+    options:
+      - id: "n2_move_to_on"
+        labelTh: "ย้ายเงื่อนไข o.status = 'paid' เข้าไปไว้ในเงื่อนไข ON ของ LEFT JOIN เพื่อคงแถวลูกค้าที่ไม่มีออเดอร์ (NULL) ไว้ครบ"
+        outcomeQuality: "optimal"
+        consequenceTh: "ลูกค้าที่ยังไม่เคยสั่งซื้อกลับมาครบ 100% โดยคอลัมน์ฝั่งออเดอร์เป็น NULL ตามที่ต้องการ"
+        telemetryDelta:
+          - metric: "Report Completeness"
+            value: "100%"
+            tone: "hit"
+        nextNodeId: "n3"
+      - id: "n2_right_join"
+        labelTh: "เปลี่ยนจาก LEFT JOIN เป็น RIGHT JOIN เพื่อดึงอีกฝั่งแทน"
+        outcomeQuality: "suboptimal"
+        consequenceTh: "ยิ่งทำให้ได้เฉพาะฝั่งออเดอร์ที่จ่ายเงินแล้ว ลูกค้าที่ยังไม่มีออเดอร์ก็ยังหายไปเหมือนเดิม"
+        telemetryDelta:
+          - metric: "Missing Users"
+            value: "4,200 users"
+            tone: "warn"
+        nextNodeId: "n3"
+  - id: "n3"
+    contextTh: "โจทย์สุดท้าย: ทีมการตลาดอยากดึง 'ออเดอร์ล่าสุด 1 รายการต่อลูกค้าแต่ละคน' พร้อมรายละเอียดสินค้าในออเดอร์นั้น โดยไม่อยากคิวรีซ้ำหลายรอบ จะเขียน SQL ท่าไหนดีที่สุด"
+    options:
+      - id: "n3_window_row_number"
+        labelTh: "ใช้ Window Function: ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY created_at DESC) ใน CTE แล้วคัดเฉพาะ rn = 1"
+        outcomeQuality: "optimal"
+        consequenceTh: "ได้ออเดอร์ล่าสุด 1 รายการต่อคนพร้อมคอลัมน์รายละเอียดครบทุกช่องในรอบเดียว อ่านง่ายและไม่ยุบข้อมูลทิ้ง"
+        telemetryDelta:
+          - metric: "Query Accuracy"
+            value: "Exact 1/user"
+            tone: "hit"
+        nextNodeId: null
+        endingType: "resolved"
+      - id: "n3_group_by_max"
+        labelTh: "ใช้ GROUP BY user_id แล้วดึง MAX(created_at) คู่กับคอลัมน์ order_id ตรงๆ"
+        outcomeQuality: "pitfall"
+        consequenceTh: "ฐานข้อมูลมาตรฐานจะ Error (หรือได้ order_id คนละใบกับเวลาล่าสุดในโหมดหลวม) ทำให้ส่งข้อมูลผิดใบให้ลูกค้า"
+        telemetryDelta:
+          - metric: "Data Integrity"
+            value: "Mismatch"
+            tone: "fault"
+        nextNodeId: null
+        endingType: "dead_end"
+debrief:
+  optimalPathSummaryTh: "แก้กับดัก NULL ใน NOT IN ด้วย NOT EXISTS → ย้ายเงื่อนไขตารางขวาจาก WHERE เข้าไปใน ON ของ LEFT JOIN → ใช้ ROW_NUMBER() OVER (PARTITION BY ...) ดึงแถวล่าสุดต่อกลุ่มโดยไม่เสียคอลัมน์รายละเอียด"
+  keyLessonTh: "บั๊ก SQL ที่น่ากลัวที่สุดไม่ใช่ Syntax Error แต่คือ Silent Logic Bug จาก NULL, LEFT JOIN และลำดับรันที่คืนผลลัพธ์ผิดเงียบๆ"

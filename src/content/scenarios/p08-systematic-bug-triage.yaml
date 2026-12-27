@@ -1,0 +1,77 @@
+lessonSlug: "p08-systematic-bug-triage"
+mode: "production-incident"
+titleTh: "ลูกค้าแจ้งจ่ายเงินไม่ได้ในวันศุกร์เย็นโดยไม่มีรายละเอียดอื่น"
+briefingTh: "ทีมซัพพอร์ตทักแชตเข้ามาว่า 'หน้าจ่ายเงินพัง ลูกค้าบ่นหลายคนแล้ว!' แต่ไม่ได้ส่ง Screenshot หรือ Error Code มาให้ และระบบมีทั้ง Frontend, CDN, API Gateway, Checkout Service และ DB"
+startNodeId: "n1"
+nodes:
+  - id: "n1"
+    contextTh: "วินาทีแรกที่ได้รับแจ้งเหตุ คุณจะลงมือทำอะไรเป็นก้าวแรกเพื่อไม่ให้ไล่ผิดทาง?"
+    evidenceSnippet: "Support Slack: 'Checkout is broken for multiple users!' | Time: 17:18 | No error code attached"
+    options:
+      - id: "n1_scope_and_changes"
+        labelTh: "เช็ก Blast Radius (พังกี่ % / หน้าไหนบ้าง) คู่กับประวัติ Deploy และ Config Change ในช่วง 1 ชั่วโมงล่าสุด"
+        outcomeQuality: "optimal"
+        consequenceTh: "เห็นชัดทันทีว่ามีแค่ POST /checkout ที่คืน 500 ราว 35% ของผู้ใช้ (เฉพาะคนใส่โค้ดส่วนลด) และเริ่มพุ่งหลังปล่อย v4.2.0 เมื่อ 12 นาทีก่อน"
+        telemetryDelta:
+          - metric: "Triage Scope"
+            value: "ชี้เป้าใน 2 น."
+            tone: "hit"
+        nextNodeId: "n2"
+      - id: "n1_restart_all"
+        labelTh: "รีบกด Restart เซิร์ฟเวอร์ API ทุกเครื่องทันทีเผื่อหายเอง"
+        outcomeQuality: "pitfall"
+        consequenceTh: "บั๊กจากโค้ดที่เพิ่ง Deploy ยังอยู่ครบ แถมการรีสตาร์ททำ Log และ Memory state ที่กำลังพังหายไปหมด และทำให้ลูกค้าที่กำลังใช้งานหน้าอื่นหลุดไปด้วย"
+        telemetryDelta:
+          - metric: "Evidence"
+            value: "สูญหาย"
+            tone: "fault"
+        nextNodeId: null
+        endingType: "dead_end"
+  - id: "n2"
+    contextTh: "รู้แล้วว่าพังเฉพาะคำขอที่มีโค้ดส่วนลด แต่ยังไม่รู้ว่าพังที่หน้าเว็บส่งข้อมูลผิด, API ประมวลผลพัง หรือ DB ปฏิเสธข้อมูล คุณจะตัดชั้นยังไงให้เร็วที่สุด?"
+    evidenceSnippet: "Browser -> CDN -> API Gateway -> Checkout Service (v4.2.0) -> Primary DB"
+    options:
+      - id: "n2_binary_cut"
+        labelTh: "ใช้ Binary Search ตัดตรงกลาง: ยิงคำขอจำลองพร้อมโค้ดส่วนลดตรงเข้า Checkout Service และเช็ก DB Query แยกกัน"
+        outcomeQuality: "optimal"
+        consequenceTh: "ยิงตรงเข้า Checkout Service เจอ 500 ทันที ส่วน DB ตอบปกติ 3 ms จึงตัดหน้าเว็บ CDN และ DB ทิ้งได้หมด เหลือโฟกัสแค่โค้ดใน Checkout Service"
+        telemetryDelta:
+          - metric: "Suspect Layers"
+            value: "4 -> 1 ชั้น"
+            tone: "hit"
+        nextNodeId: "n3"
+      - id: "n2_read_frontend_code"
+        labelTh: "เปิดไล่อ่านโค้ด React หน้า Checkout ทีละบรรทัดตั้งแต่ไฟล์แรก"
+        outcomeQuality: "suboptimal"
+        consequenceTh: "เสียเวลาไล่หน้าบ้านไป 20 นาทีกว่าจะรู้ว่า Frontend ส่ง JSON ถูกต้องแล้วและตัวที่พังคือ Backend"
+        telemetryDelta:
+          - metric: "Time Lost"
+            value: "+20 นาที"
+            tone: "warn"
+        nextNodeId: "n3"
+  - id: "n3"
+    contextTh: "เจอจุดที่พังใน Checkout Service v4.2.0 แล้ว ก่อนจะ Rollback หรือแก้โค้ด คุณจะทำขั้นตอนสุดท้ายของการ Triage ยังไง?"
+    options:
+      - id: "n3_capture_evidence"
+        labelTh: "เก็บ Request ID, Stack Trace และ Payload ตัวอย่างที่ทำซ้ำได้เก็บลง Ticket ก่อนแล้วค่อยสั่ง Rollback"
+        outcomeQuality: "optimal"
+        consequenceTh: "ระบบกลับมาขายได้ไวและทีมมีหลักฐานครบถ้วนสำหรับเขียน Regression Test ป้องกันไม่ให้โค้ดส่วนลดพังซ้ำอีก"
+        telemetryDelta:
+          - metric: "Repro & Fix"
+            value: "ครบ 100%"
+            tone: "hit"
+        nextNodeId: null
+        endingType: "resolved"
+      - id: "n3_hotfix_blind"
+        labelTh: "ลองแก้โค้ดสดบน Production โดยไม่เก็บ Log หรือทดสอบซ้ำให้มั่นใจ"
+        outcomeQuality: "pitfall"
+        consequenceTh: "แก้พลาดไปกระทบกรณีไม่มีโค้ดส่วนลดจนหน้าจ่ายเงินพัง 100% หนักกว่าเดิม"
+        telemetryDelta:
+          - metric: "Blast Radius"
+            value: "35% -> 100%"
+            tone: "fault"
+        nextNodeId: null
+        endingType: "dead_end"
+debrief:
+  optimalPathSummaryTh: "ประเมิน Blast Radius + เช็กการเปลี่ยนแปลงล่าสุด → ตัดชั้นปัญหาแบบ Binary Search จากจุดกึ่งกลาง → เก็บหลักฐานที่ทำซ้ำได้ก่อนกู้ระบบ"
+  keyLessonTh: "การไล่บั๊กที่เก่งไม่ใช่การเดาเก่ง แต่คือการตั้งสมมติฐานแล้วตัดพื้นที่ที่ไม่เกี่ยวทิ้งทีละครึ่งด้วยหลักฐานจริงอย่างเป็นระบบ"

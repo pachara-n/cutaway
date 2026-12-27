@@ -3,15 +3,134 @@ pillarId: p03
 orderInPillar: 3
 tier: v1
 phase: 3
-publishStatus: planned
-titleTh: Binary Search และเทคนิคตัดครึ่งพื้นที่คำตอบ
-shortTitleTh: Binary Search
-titleEn: Binary Search & Binary Search on Answer
-summaryTh: เข้าใจแก่น Monotonic Predicate เพื่อตัดครึ่งพื้นที่คำตอบใน O(log n) ทั้งบน Array และ Binary Search on Answer แบบกัน Off-by-one และ Infinite Loop
+publishStatus: published
+estimatedMinutes: 10
+titleTh: "Binary Search และเทคนิคตัดครึ่งพื้นที่คำตอบ"
+shortTitleTh: "Binary Search"
+titleEn: "Binary Search & Binary Search on Answer"
+summaryTh: "เข้าใจแก่น Monotonic Predicate เพื่อตัดครึ่งพื้นที่คำตอบใน O(log n) ทั้งบน Array และ Binary Search on Answer แบบกัน Off-by-one และ Infinite Loop"
 keywords: [binary-search, monotonic, lower-bound, upper-bound, log-n, bisect]
 labArchetypes: [A]
 stageEngine: precision-2d
 prerequisites: [p02-big-o-intuition, p02-arrays-linked-lists-cache]
 relatedLessons: []
 tracks: []
+interviewTrap:
+  questionTh: "Binary Search ใช้ได้เฉพาะกับ Array ที่เรียงลำดับแล้วใช่ไหม? และทำไมคนเขียน Binary Search ถึงชอบติด Infinite Loop?"
+  shallowAnswerTh: "ใช่ ต้องมี Array เรียงลำดับก่อนแล้วค่อยหาตรงกลาง ส่วน Infinite Loop เกิดจากลืมเขียน break"
+  whyItFailsTh: "พลาดหัวใจเรื่อง Monotonic Predicate ที่ทำให้ทำ Binary Search on Answer ได้แม้ไม่มี Array และไม่รู้สาเหตุจริงของ Infinite Loop จากคู่ floor + lo = mid"
+cramSummaryBullets:
+  - "แก่นแท้ของ Binary Search คือ Monotonic Predicate (F, F, F, T, T, T): แค่เงื่อนไขเปลี่ยนจากเท็จเป็นจริงครั้งเดียวแล้วไม่ย้อนกลับ ก็ตัดครึ่งได้ใน O(log n)"
+  - "ข้อมูล 1,000,000 รายการ ตัดครึ่งไม่เกิน 20 ก้าว (2²⁰ > 1 ล้าน) และ 1,000 ล้านรายการจบในแค่ 30 ก้าว"
+  - "Binary Search on Answer ใช้ค้นหาค่าต่ำสุด/สูงสุดบนช่วงคำตอบ [lo, hi] โดยไม่ต้องมี Array เช่น หาความจุรถขั้นต่ำ หรือ git bisect หา Commit แรกที่พัง"
+  - "สูตรกัน Infinite Loop: ใช้ while (lo < hi) + floor mid คู่กับ hi = mid และ lo = mid + 1 เสมอ (ถ้าจะเก็บ lo = mid ต้องปัด mid ขึ้นด้วย ceil)"
+aiEraPitfall:
+  titleTh: "AI ชอบผสม Template ระหว่าง while (lo <= hi) กับ hi = mid จนเกิด Off-by-one หรือ Infinite Loop"
+  explanationTh: "โค้ด Binary Search มีหลายสำนัก (inclusive vs half-open) เวลา AI เจนโค้ดหรือแก้ต่อจากของเดิม มักเผลอผสมขอบ hi = mid กับ while (lo <= hi) ทำให้ลูปไม่หยุดเมื่อเหลือช่องเดียว"
+  reviewChecklistTh:
+    - "ทดสอบเคสขอบเสมอ: Array ว่าง, Array มี 1 ตัว, มี 2 ตัว [4, 5], และค่าเป้าหมายอยู่นอกขอบซ้าย/ขวา"
+    - "เช็กให้ชัวร์ว่าในทุกกิ่ง if/else ช่วง [lo, hi] ต้องหดเล็กลงอย่างน้อย 1 ช่องเสมอแม้เหลือแค่ 2 ตัว"
+rubricCheckpoints:
+  - id: monotonic-predicate
+    labelTh: "มอง Binary Search เป็นการหาจุดตัด F..F → T..T (Lower/Upper Bound) ได้"
+    detailTh: "เข้าใจว่าไม่ได้แค่หาเลขที่เท่ากับ target แต่หาขอบแรกหรือขอบสุดท้ายที่ผ่านเงื่อนไขได้แม้มีเลขซ้ำ"
+  - id: search-on-answer
+    labelTh: "ประยุกต์ใช้ Binary Search on Answer กับโจทย์หาค่าต่ำสุด/สูงสุดได้"
+    detailTh: "กำหนดขอบ [lo, hi] ของคำตอบและเขียนฟังก์ชันเช็ก ok(mid) ที่เป็น Monotonic เพื่อให้เวลาเป็น O(n log R)"
+  - id: prevent-infinite-loop
+    labelTh: "อธิบายสาเหตุของ Infinite Loop (floor + lo = mid) และวิธีกันได้"
+    detailTh: "จับคู่ floor กับ (hi = mid, lo = mid + 1) สำหรับหา True แรก และจับคู่ ceil กับ (lo = mid, hi = mid - 1) สำหรับหา True สุดท้าย"
+  - id: safe-midpoint
+    labelTh: "รู้วิธีคำนวณจุดกึ่งกลาง lo + Math.floor((hi - lo) / 2) กัน Integer Overflow"
+    detailTh: "สำคัญมากในภาษา C++/Java/Go ที่ lo + hi อาจล้นขนาด int32 ได้"
+answerComparison:
+  juniorTh: "Binary Search คือการแบ่งครึ่ง Array ที่เรียงแล้วไปเรื่อยๆ จนเจอตัวเลขที่ต้องการ ใช้เวลา O(log n)"
+  solidMidTh: "Binary Search ใช้ได้กับทุกปัญหาที่มี Monotonic Predicate (F..F → T..T) ไม่ใช่แค่หาเลขใน Array เช่น Binary Search on Answer อย่างหาความจุขั้นต่ำหรือ git bisect โดยยึด Template Half-open while (lo < hi) ใช้ mid = lo + Math.floor((hi - lo) / 2) คู่กับ hi = mid และ lo = mid + 1 เพื่อกันทั้ง Integer Overflow, Off-by-one และ Infinite Loop"
+interviewPhrasing:
+  th: "แก่นของ Binary Search ไม่ใช่แค่การหาเลขใน Array ที่เรียงแล้ว แต่คือการหาจุดเปลี่ยนของ Monotonic Predicate (F..F → T..T) ซึ่งประยุกต์ทำ Binary Search on Answer ได้ด้วย เพื่อกัน Off-by-one และ Infinite Loop จะยึด Template while (lo < hi) คำนวณ mid แบบกัน Overflow และเช็กเสมอว่าทุกกิ่งทำให้ช่วงค้นหาหดลงจริง"
+  en: "Binary Search generalizes beyond sorted arrays to any monotonic predicate transitioning from False to True, enabling Binary Search on Answer. To avoid off-by-one bugs and infinite loops, I standardize on a half-open while (lo < hi) invariant, compute mid as lo + (hi - lo) / 2, and ensure both branches strictly shrink the interval even on a 2-element range."
+studioSteps:
+  - id: step-1-linear
+    eyebrowTh: "PROBLEM"
+    headingTh: "ไล่หาทีละช่อง O(n): ข้อมูลล้านตัวก็ต้องตรวจเป็นล้านครั้ง"
+    bodyTh: "ถ้าคุณมีข้อมูล 100,000 หรือ 1,000,000 รายการที่เรียงอยู่แล้ว แต่ยังเขียนลูป for ไล่เช็กตั้งแต่ช่องแรกทีละตัว พอเป้าหมายอยู่ท้ายแถว เครื่องต้องเสียแรงเช็กครบทุกตัว ทั้งที่แค่เหลือบดูตรงกลางครั้งเดียวก็ตัดทิ้งได้ตั้งครึ่งล้าน!"
+    predictPromptTh: "ลองเลื่อนขนาดข้อมูล n ไปที่ 1,000,000 แล้วเทียบจำนวนเช็กกับโหมด Lower-Bound"
+    subSteps:
+      - labelTh: "ตัดทิ้งได้แค่ทีละ 1 รายการ"
+        detailTh: "ไม่ใช้ประโยชน์จากความเรียงลำดับของข้อมูลเลย"
+        metric: "O(n)"
+      - labelTh: "ข้อมูลโต 1,000 เท่า ช้าลง 1,000 เท่า"
+        detailTh: "ช้ามากเมื่อต้องค้นหาซ้ำบ่อยๆ บนข้อมูลขนาดใหญ่"
+        metric: "1,000,000 ก้าว"
+    stagePreset: linear_scan
+  - id: step-2-bisect
+    eyebrowTh: "CONCEPT"
+    headingTh: "Monotonic Predicate (F..F → T..T): ตัดครึ่งทีละ 50%!"
+    bodyTh: "วิธีคิดที่ทำให้เขียน Binary Search ไม่เคยพลาดคือ เปลี่ยนโจทย์เป็นการถามว่า 'ช่องนี้ผ่านเงื่อนไขไหม?' (False หรือ True) เมื่อข้อมูลเรียงแบบ F, F, F, T, T, T แล้ว ถ้าตรงกลางเป็น True แปลว่าคำตอบแรกอยู่ฝั่งซ้ายหรือตัวนี้เอง (hi = mid) แต่ถ้าเป็น False แปลว่าอยู่ขวาแน่ๆ (lo = mid + 1) ข้อมูล 1 ล้านตัวจบในแค่ 20 ก้าว!"
+    predictPromptTh: "ดูบนเวที: ข้อมูล 1,000,000 รายการ ใช้ไม่เกิน 20 ก้าว เพราะตัดทิ้งครึ่งหนึ่งทุกครั้ง"
+    subSteps:
+      - labelTh: "หาขอบแรก (Lower-Bound) ได้แม้มีเลขซ้ำ"
+        detailTh: "ไม่หยุดมั่วกลางกองเลขซ้ำเหมือนโค้ดที่เช็กแค่ == target"
+        metric: "≤ 20 ก้าว"
+      - labelTh: "คำนวณ mid = lo + (hi - lo) / 2"
+        detailTh: "ปลอดภัยจาก Integer Overflow ในภาษาอย่าง Java/C++/Go"
+        metric: "O(log n)"
+    stagePreset: classic_bisect
+  - id: step-3-answer
+    eyebrowTh: "DEEP DIVE"
+    headingTh: "Binary Search on Answer: ไม่มี Array ก็ตัดครึ่งคำตอบได้!"
+    bodyTh: "เทคนิคที่ออกสัมภาษณ์บ่อยมากคือ 'หาค่าต่ำสุดที่ทำให้งานสำเร็จ' เช่น มีของต้องส่งให้หมดใน 5 วัน ต้องใช้รถบรรทุกความจุต่ำสุดกี่ตัน? เราไม่ต้องมี Array ความจุ แค่รู้ขอบต่ำสุด-สูงสุด [lo, hi] แล้วลองเดาความจุ mid ถ้ารถขนาด mid ส่งทัน (True) แปลว่าลดลงอีกได้ ถ้ารถขนาด mid ส่งไม่ทัน (False) แปลว่าต้องใหญ่กว่านี้!"
+    predictPromptTh: "สังเกตการเชื่อมระหว่างช่วงคำตอบฝั่งซ้ายกับฟังก์ชันเช็ก ok(mid) ตรงกลาง: เหมือน git bisect เป๊ะ!"
+    subSteps:
+      - labelTh: "ใช้ได้กับทุกโจทย์ที่ ok(x) เป็น Monotonic"
+        detailTh: "ถ้างบ/ความเร็ว/ความจุ x ทำได้ ค่าที่มากกว่า x ก็ต้องทำได้ทั้งหมด"
+        metric: "O(n log R)"
+      - labelTh: "git bisect ก็ใช้หลักการนี้"
+        detailTh: "ไล่หา Commit แรกที่ทำบั๊กจาก 500 Commit ในไม่เกิน 9 รอบ"
+        metric: "ใช้ได้จริง"
+    stagePreset: answer_space
+  - id: step-4-loop
+    eyebrowTh: "EXPERIMENT"
+    headingTh: "กับดัก Infinite Loop: ทำไม [4, 5] ถึงทำให้โค้ดค้างตลอดกาล?"
+    bodyTh: "บั๊กอันดับหนึ่งของ Binary Search คือการจับคู่ 'ปัดเศษลง (floor)' เข้ากับ 'lo = mid' ลองนึกภาพตอนเหลือแค่ 2 ช่องคือ lo = 4, hi = 5: ค่า mid ที่ปัดลงคือ 4 พอเข้าเงื่อนไข lo = mid ค่า lo ก็ยังเป็น 4 เหมือนเดิม ลูปเลยหมุนซ้ำไม่รู้จบ! กดโหมดสีแดงแล้วเปิดปุ่ม Code ดูวิธีแก้ให้ขาด"
+    predictPromptTh: "กดดูโหมดสีแดง 'บั๊ก Infinite Loop' แล้วคลิกปุ่ม Code เพื่อดูวิธีจับคู่ floor/ceil ที่ปลอดภัย 100%"
+    subSteps:
+      - labelTh: "floor ต้องคู่กับ lo = mid + 1 และ hi = mid"
+        detailTh: "การันตีว่าที่ [4, 5] ช่วงจะหดเหลือ 1 ช่องเสมอ"
+        metric: "หดช่วงเสมอ"
+      - labelTh: "ถ้าจะใช้ lo = mid ต้องปัด mid ขึ้น (ceil)"
+        detailTh: "เพื่อให้ mid เป็น 5 แล้วไม่ติดอยู่ที่ 4 ซ้ำๆ"
+        metric: "เช็กเคส 2 ตัว"
+    stagePreset: infinite_loop_bug
+  - id: step-5-scenario
+    eyebrowTh: "SCENARIO"
+    headingTh: "ซ้อมแก้เหตุจริง: Worker ค้าง CPU 100% + ไล่หา Commit แรกที่พัง"
+    bodyTh: "ช่วยทีมจับบั๊ก Infinite Loop ใน Binary Search และออกแบบการหา Commit ต้นเหตุ"
+    stagePreset: scenario
+  - id: step-6-rubric
+    eyebrowTh: "SUMMARY"
+    headingTh: "เช็กความเข้าใจและเทียบคำตอบสัมภาษณ์"
+    bodyTh: "ติ๊กเช็ก 4 ข้อหลัก และทวน Template กัน Off-by-one ให้แม่น"
+    stagePreset: rubric
+  - id: step-7-mastery
+    eyebrowTh: "MASTERY"
+    headingTh: "บันทึกความมั่นใจและไปบทถัดไป"
+    bodyTh: "จบเสาแพตเทิร์นอัลกอริทึมแล้ว! ไปต่อเสาเน็ตเวิร์กเรื่องวิวัฒนาการ HTTP/1.1 → HTTP/2 → HTTP/3"
+    stagePreset: mastery
+scenarioId: p03-binary-search-and-answer
 ---
+
+import Studio from '../../../labs/p03-binary-search-and-answer/Studio.tsx';
+import { loadScenario } from '../../../lib/loadScenario';
+
+<Studio
+  client:visible
+  slug="p03-binary-search-and-answer"
+  steps={frontmatter.studioSteps}
+  scenario={loadScenario('p03-binary-search-and-answer')}
+  rubrics={frontmatter.rubricCheckpoints}
+  comparison={frontmatter.answerComparison}
+  phrasing={frontmatter.interviewPhrasing}
+  aiPitfall={frontmatter.aiEraPitfall}
+  nextLesson={{ slug: 'p04-http-evolution', labelTh: 'HTTP/1.1 to HTTP/3' }}
+/>

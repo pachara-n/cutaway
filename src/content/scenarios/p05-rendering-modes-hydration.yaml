@@ -1,0 +1,77 @@
+lessonSlug: "p05-rendering-modes-hydration"
+mode: "production-incident"
+titleTh: "หน้าสินค้าเห็นรูปไวขึ้นหลังย้ายเป็น SSR แต่ปุ่มซื้อกดไม่ติดเกือบ 2 วินาที"
+briefingTh: "ทีมย้ายหน้าสินค้าร้านค้าออนไลน์จาก CSR มาเป็น SSR เพื่อหวังให้ SEO และ FCP ดีขึ้น แต่ลูกค้าบนมือถือบ่นว่าเห็นปุ่ม 'ใส่ตะกร้า' แล้วกดย้ำหลายทีไม่ตอบสนอง แถมมี Warning สีแดงเต็ม Console"
+startNodeId: "n1"
+nodes:
+  - id: "n1"
+    contextTh: "คุณเปิด DevTools ดู Timeline พบว่า FCP อยู่ที่ 320 ms แต่ TTI ยาวถึง 2,150 ms และใน Console ขึ้นข้อความ 'Hydration failed because the server rendered HTML didn't match the client' จะเริ่มแก้จากจุดไหนก่อน"
+    evidenceSnippet: "FCP: 320ms | TTI: 2150ms | JS Bundle: 540KB | Error: Text content did not match Server: '14:02' Client: '21:02'"
+    options:
+      - id: "n1_fix_mismatch_first"
+        labelTh: "แก้ต้นเหตุ Hydration Mismatch ที่เอาเวลาเครื่อง (Date/Timezone) มาเรนเดอร์ตรงๆ ระหว่าง SSR ก่อน เพื่อไม่ให้เฟรมเวิร์กรื้อ DOM วาดใหม่ทั้งต้น"
+        outcomeQuality: "optimal"
+        consequenceTh: "ย้ายการแสดงเวลาตาม Timezone ไปรันใน Client Effect ทำให้ Error หายและไม่เสียเวลาทิ้ง DOM เดิม TTI ลดทันที 520 ms"
+        telemetryDelta:
+          - metric: "Hydration Errors"
+            value: "0"
+            tone: "hit"
+        nextNodeId: "n2"
+      - id: "n1_suppress_warning"
+        labelTh: "ใส่ suppressHydrationWarning ครอบหน้าหลักทั้งหมดเพื่อปิดข้อความเตือนใน Console"
+        outcomeQuality: "pitfall"
+        consequenceTh: "แค่ซ่อนข้อความเตือนแต่โครงสร้าง DOM ยังเพี้ยน ปุ่มราคาและสต็อกแสดงผลผิดพลาดบนมือถือบางเครื่อง"
+        telemetryDelta:
+          - metric: "UI Bug Reports"
+            value: "+35%"
+            tone: "fault"
+        nextNodeId: null
+        endingType: "dead_end"
+  - id: "n2"
+    contextTh: "แก้ Mismatch แล้วแต่ Hydration Gap ยังยาวเกิน 1.3 วินาทีเพราะหน้าเว็บส่ง JS Bundle ใหญ่ 540 KB มา Hydrate ตั้งแต่บทความรีวิวไปจนถึง Footer คุณจะลด Hydration Gap ยังไง"
+    evidenceSnippet: "Static description + reviews = 80% of page | Interactive widgets = AddToCart + ImageGallery (78KB)"
+    options:
+      - id: "n2_partial_islands"
+        labelTh: "ใช้ Partial Hydration / Islands (หรือ Server Components) ให้ส่วนเนื้อหาคงที่เป็น HTML ล้วน และ Hydrate JS เฉพาะปุ่มตะกร้ากับแกลเลอรี"
+        outcomeQuality: "optimal"
+        consequenceTh: "ขนาด JS ที่ส่งลงมือถือลดจาก 540 KB เหลือ 78 KB ปุ่ม 'ใส่ตะกร้า' กดติดภายใน 460 ms หลังเปิดหน้า"
+        telemetryDelta:
+          - metric: "Shipped JS"
+            value: "78 KB (-85%)"
+            tone: "hit"
+        nextNodeId: "n3"
+      - id: "n2_back_to_csr"
+        labelTh: "ถอยกลับไปใช้ CSR เต็มรูปแบบทั้งหมดเพราะ CSR ไม่มี Hydration Gap"
+        outcomeQuality: "suboptimal"
+        consequenceTh: "ไม่มีช่วงเห็นปุ่มแต่กดไม่ติดก็จริง แต่ลูกค้ากลับไปเจอจอขาวนานเกือบ 2 วินาทีและยอดคนเข้าจาก SEO ตก"
+        telemetryDelta:
+          - metric: "FCP"
+            value: "1,850 ms"
+            tone: "warn"
+        nextNodeId: "n3"
+  - id: "n3"
+    contextTh: "หน้ารายละเอียดสินค้ามีทราฟฟิกสูงช่วงแคมเปญ แต่ราคาและคำอธิบายเปลี่ยนแค่วันละไม่กี่ครั้ง ฝั่ง Server เริ่ม CPU สูงเพราะเรนเดอร์ SSR ใหม่ทุก Request จะปิดงานยังไง"
+    options:
+      - id: "n3_ssg_isr_cache"
+        labelTh: "เปลี่ยนหน้ารายละเอียดสินค้าเป็น SSG/ISR หรือแคช HTML ที่ CDN Edge แล้วค่อยดึงเฉพาะสถานะสต็อกสดฝั่ง Client"
+        outcomeQuality: "optimal"
+        consequenceTh: "TTFB ลดจาก 260 ms เหลือ 38 ms โหลด CPU บน App Server ลดลง 90% และรองรับช่วงแคมเปญได้สบาย"
+        telemetryDelta:
+          - metric: "TTFB"
+            value: "38 ms"
+            tone: "hit"
+        nextNodeId: null
+        endingType: "resolved"
+      - id: "n3_scale_servers_only"
+        labelTh: "คง SSR สดทุก Request เหมือนเดิมแล้วซื้อเครื่อง Server เพิ่ม 10 เท่าโดยไม่แคชเลย"
+        outcomeQuality: "pitfall"
+        consequenceTh: "ค่าคลาวด์พุ่งมหาศาลและฐานข้อมูลยังรับภาระคิวรีซ้ำเดิมทุกวินาทีในช่วงแคมเปญจนล่มอยู่ดี"
+        telemetryDelta:
+          - metric: "Infra Cost"
+            value: "10x"
+            tone: "fault"
+        nextNodeId: null
+        endingType: "dead_end"
+debrief:
+  optimalPathSummaryTh: "แก้ Hydration Mismatch ที่เกิดจากค่าที่ไม่เท่ากันระหว่าง Server/Client → ลดขนาด JS ด้วย Islands/Partial Hydration เพื่อปิด Hydration Gap → แคช HTML ด้วย SSG/ISR บน CDN แล้วดึงเฉพาะข้อมูลสด"
+  keyLessonTh: "ไม่มีโหมดเรนเดอร์เดียวที่ชนะทุกงาน ต้องเลือกผสม CSR, SSR, SSG และ Islands ให้ตรงทั้งความสดของข้อมูล, SEO และงบ JS ฝั่งผู้ใช้"

@@ -3,15 +3,135 @@ pillarId: p06
 orderInPillar: 6
 tier: v1
 phase: 3
-publishStatus: planned
+publishStatus: published
+estimatedMinutes: 10
 titleTh: "N+1 Query และ Connection Pooling: สองคอขวดยอดฮิตฝั่ง DB"
 shortTitleTh: "N+1 & Conn Pooling"
 titleEn: "Production DB Bottlenecks: N+1 Queries & Connection Pooling"
 summaryTh: "จับอาการ N+1 Query ที่ซ่อนใน ORM และเข้าใจการตั้งขนาด Connection Pool ว่าทำไมเปิด Pool ใหญ่เกินกำลังเครื่องกลับทำให้ DB ช้าลง"
 keywords: [n-plus-one, connection-pool, orm, batching, pgbouncer, latency]
 labArchetypes: [B]
-stageEngine: webgl-3d
+stageEngine: precision-2d
 prerequisites: [p06-query-plans-explain]
 relatedLessons: [p12-auditing-ai-generated-code]
 tracks: [db-backend, prod-debugging]
+interviewTrap:
+  questionTh: "เมื่อเว็บเริ่มช้าและแจ้งเตือน DB Connection เต็ม ทำไมการขยาย Connection Pool เป็น 500 ถึงมักทำให้ระบบยิ่งพังหนักกว่าเดิม?"
+  shallowAnswerTh: "เพราะฐานข้อมูลต้องกิน RAM เพิ่มนิดหน่อย ถ้าอัปสเปกเครื่องแล้วขยาย Pool เพิ่มก็รับคนได้มากขึ้นเรื่อยๆ"
+  whyItFailsTh: "มองข้ามปัญหา Context Switching ของ CPU เมื่อมีท่อทำงานพร้อมกันเกินจำนวน Core และไม่แยกต้นเหตุจริงอย่าง N+1 Query หรือการถือท่อค้างรอ External API"
+cramSummaryBullets:
+  - "N+1 Query เกิดจากการยิงคิวรีดึงรายการหลัก 1 รอบ แล้ววนลูปยิงดึงข้อมูลลูกแยกอีก N รอบ แก้ได้ด้วย JOIN, Eager Loading หรือ Batch IN (...)"
+  - "Connection Pool ช่วยพักท่อ TCP/TLS กับ DB ไว้ใช้ซ้ำ แต่ถ้าคิวรีช้าหรือถือ Transaction ค้างรอ API ภายนอก ท่อจะไม่ว่างจนเกิด Pool Starvation"
+  - "เปิด Connection ตรงเข้า DB มากเกินกำลัง CPU Core จะทำให้เครื่องเสียเวลาสลับ Context และกิน RAM ต่อโปรเซสจน Throughput ตกฮวบ"
+  - "เมื่อขยาย App เป็นหลาย Pod ควรใช้ Proxy อย่าง PgBouncer (Transaction Pooling) คั่นกลางเพื่อรวมหลายร้อยท่อจาก App ให้เหลือท่อจริงฝั่ง DB แค่พอดีเครื่อง"
+aiEraPitfall:
+  titleTh: "โค้ดจาก AI มักเขียนลูป await คิวรีใน ORM และลืมคิดเรื่องหลาย Pod"
+  explanationTh: "เวลาสั่งให้ AI สร้าง Endpoint ดึงรายการพร้อมข้อมูลเชื่อมโยง มันมักเขียน for-loop ที่มี await หรือใช้ Lazy Loading ของ ORM ซึ่งดูสะอาดตาตอนทดสอบ 5 แถว แต่พอขึ้น Production จะระเบิดเป็น N+1 Query ทันที"
+  reviewChecklistTh:
+    - "ตรวจโค้ดในลูปทุกจุดว่าไม่มีการยิง DB query ซ้ำทีละรายการ (เปลี่ยนเป็น include/preload หรือ WHERE id IN)"
+    - "เช็กว่าไม่มีการเรียก External HTTP API ค้างอยู่ภายในบล็อก Database Transaction"
+    - "คำนวณจำนวนท่อรวมเป็น (จำนวน App Pods x Pool Size) เทียบกับขีดจำกัดจริงของ DB และใช้ PgBouncer เมื่อจำเป็น"
+rubricCheckpoints:
+  - id: detect-n-plus-one
+    labelTh: "มองออกและอธิบายกลไกของ N+1 Query ใน ORM ได้"
+    detailTh: "แยกออกว่าคิวรี 1 ครั้งดึงรายการหลักตามด้วย N ครั้งในลูปทำให้ Round-trip พุ่งเป็นเส้นตรงตามจำนวนข้อมูล และแก้ด้วยการรวบ Batch หรือ JOIN"
+  - id: pool-reuse-starvation
+    labelTh: "เข้าใจหน้าที่ของ Connection Pool และสาเหตุของ Pool Starvation"
+    detailTh: "รู้ว่า Pool ลดต้นทุนเปิด-ปิด TCP/Auth และรู้ว่าคิวรีช้าหรือถือท่อค้างรอ API นอกคือตัวการทำคิวรอท่อล้น"
+  - id: oversized-pool-thrash
+    labelTh: "อธิบายได้ว่าทำไมเปิด Pool ใหญ่เกินกำลังเครื่องกลับช้าลง"
+    detailTh: "ชี้ให้เห็นต้นทุน RAM ต่อ Connection และอาการ CPU Context Switching ที่ทำให้ Throughput ตกเมื่อท่อ Active เกินกำลังคอร์"
+  - id: pgbouncer-scaling
+    labelTh: "ออกแบบการสเกลหลาย App Pods ร่วมกับ PgBouncer ได้"
+    detailTh: "เข้าใจการใช้ Transaction Pooling คั่นกลางเพื่อรับท่อจากหลาย Pod โดยคุมท่อจริงฝั่ง DB ให้นิ่งและปลอดภัย"
+answerComparison:
+  juniorTh: "ถ้าหน้าเว็บดึงข้อมูลช้าก็ดูว่าลูปยิง DB บ่อยไปไหมให้ใช้ JOIN แทน ส่วนถ้า Connection เต็มก็ไปเพิ่มค่า max_connections กับขนาด Pool ให้ใหญ่ขึ้น"
+  solidMidTh: "จะแยกเช็กสองชั้นก่อนเสมอ: ชั้นแรกดู SQL Log/Trace ว่าเกิด N+1 Query หรือถือ Transaction ค้างรอ External API ไหม แล้วแก้ด้วย Eager Loading หรือ Batch IN ให้คืนท่อไว ชั้นที่สองคุมขนาด Pool ให้พอดีกับ CPU Core ของ DB เพราะเปิดท่อตรงเยอะเกินจะเกิด Context Switching และกิน RAM ถ้าต้องสเกลหลาย App Pods จะวาง PgBouncer โหมด Transaction Pooling คั่นกลางแทนการอัด max_connections"
+interviewPhrasing:
+  th: "เวลาเจอปัญหา DB ช้าหรือ Connection เต็ม เราจะไม่รีบเพิ่มขนาด Pool ทันที แต่จะตรวจก่อนว่ามี N+1 Query ที่ ORM วนยิงทีละแถว หรือมีโค้ดถือ Transaction ค้างระหว่างรอ External API ไหม ถ้าแก้ให้รวบเป็น Batch/JOIN และคืนท่อไวแล้ว แต่ยังต้องสเกลหลาย App Pods จะใช้ PgBouncer แบบ Transaction Pooling คั่นกลาง เพื่อคุมให้ท่อ Active ฝั่ง DB พอดีกับจำนวน CPU Core ไม่เกิด Context Switching จนระบบอืด"
+  en: "When facing DB latency or connection exhaustion, I resist blindly increasing pool size. First I check SQL logs and traces for N+1 loops—fixing them with eager loading or batched IN queries—and ensure no external HTTP calls sit inside open DB transactions. To scale across many app pods without thrashing DB CPU cores with context switching, I put PgBouncer in transaction pooling mode to multiplex client connections onto a lean set of backend connections."
+studioSteps:
+  - id: step-1-n-plus-one
+    eyebrowTh: "PROBLEM"
+    headingTh: "ทำไมดึงแค่ 60 ออเดอร์ถึงยิง SQL ไปถึง 61 รอบ?"
+    bodyTh: "ตอนเขียนโค้ดด้วย ORM เรามักดึงรายการออเดอร์มา 1 รอบ แล้ววนลูปดึงชื่อลูกค้าของแต่ละออเดอร์ทีละแถว ตอนทดสอบมีข้อมูล 5 แถวก็ดูเร็วดี แต่พอขึ้นของจริง 60–200 แถว แอปต้องวิ่งไปกลับฐานข้อมูลเป็นร้อยเที่ยว (N+1 Query) จนหน้าเว็บหน่วงอย่างชัดเจน"
+    predictPromptTh: "ลองเลื่อนแถบ 'รายการ (N)' จาก 20 ไป 150 ในโหมด N+1 Loop แล้วดูจำนวน Query และเวลารวมที่พุ่งตามเป็นเส้นตรง"
+    subSteps:
+      - labelTh: "ยิง 1 รอบดึงรายการหลัก + N รอบดึงข้อมูลลูก"
+        detailTh: "เสียเวลาไปกลับเครือข่าย (Round-trip) ซ้ำๆ ทุกรอบ"
+        metric: "1 + N Qry"
+      - labelTh: "ซ่อนตัวเก่งใน ORM Lazy Loading"
+        detailTh: "โค้ดดูสั้นและสะอาด แต่เบื้องหลังแอบยิงคิวรีทุกครั้งที่อ่านฟิลด์"
+        metric: "300+ ms"
+    stagePreset: n_plus_one
+  - id: step-2-batched-join
+    eyebrowTh: "SOLUTION"
+    headingTh: "รวบเป็น Batch IN หรือ JOIN เหลือแค่ 1–2 เที่ยว"
+    bodyTh: "แทนที่จะเดินไปหยิบของทีละชิ้น เราเก็บรหัสลูกค้าทั้งหมดใส่รายการเดียวแล้วขอทีเดียวด้วย WHERE id IN (...) หรือใช้ JOIN / Eager Include ของ ORM ต่อให้มี 200 ออเดอร์ แอปก็วิ่งคุยกับฐานข้อมูลแค่ 1–2 รอบจบ"
+    predictPromptTh: "กดสลับมาที่โหมด 'Batch / JOIN' แล้วลองเลื่อนแถบ N เพิ่มเป็น 200 ดูว่าจำนวน Query ยังนิ่งที่ 2 รอบและเวลาแทบไม่ขยับ"
+    subSteps:
+      - labelTh: "ตัด Round-trip จากร้อยรอบเหลือแค่ 2 รอบ"
+        detailTh: "ฐานข้อมูลดึงข้อมูลเป็นชุดได้มีประสิทธิภาพกว่าทีละแถวมาก"
+        metric: "2 Qry"
+      - labelTh: "เวลาตอบนิ่งแม้ข้อมูลเพิ่มขึ้นหลายเท่า"
+        detailTh: "ลดภาระทั้งฝั่งเครือข่ายและการ Parse SQL ของฐานข้อมูล"
+        metric: "< 15 ms"
+    stagePreset: batched_join
+  - id: step-3-pool-starved
+    eyebrowTh: "BOTTLENECK"
+    headingTh: "Connection Pool คืออะไร และทำไมคิวถึงล้นจน Timeout?"
+    bodyTh: "การเปิดท่อคุยกับ DB ใหม่ทุกครั้งต้องทำ TCP/TLS และยืนยันตัวตนซึ่งช้ามาก แอปจึงเตรียมท่อเปิดรอไว้เป็นกลุ่มเรียกว่า Connection Pool แต่ถ้าโค้ดถือท่อค้างไว้นาน (เช่น ยิง N+1 หรือไปรอ Payment API กลาง Transaction) ท่อจะถูกยึดหมดจนคำขอใหม่ต้องยืนต่อคิวรอ Timeout"
+    predictPromptTh: "ดูโหนด 'Conn Pool' ในโหมด Pool คิวล้นที่มีคำขอค้างรอเต็มคิว จากนั้นลองกดสวิตช์ 'PgBouncer: เปิด' เพื่อดูความต่าง"
+    subSteps:
+      - labelTh: "Pool ช่วยใช้ท่อซ้ำ ไม่ต้องต่อใหม่ทุกคำขอ"
+        detailTh: "ช่วยประหยัดเวลาจับมือเชื่อมต่อได้หลายสิบมิลลิวินาที"
+        metric: "Reuse"
+      - labelTh: "ถือท่อค้างนาน = คิวรอท่อล้น (Starvation)"
+        detailTh: "อย่ายิง HTTP ภายนอกค้างไว้กลาง Transaction ของฐานข้อมูล"
+        metric: "Timeout"
+    stagePreset: pool_starved
+  - id: step-4-pool-oversized
+    eyebrowTh: "TRADE-OFF"
+    headingTh: "กับดักยอดฮิต: เปิด Pool ใหญ่เกินกำลังเครื่องยิ่งทำให้ช้าลง"
+    bodyTh: "หลายคนเห็นท่อเต็มก็รีบขยาย Pool เป็น 200–500 ท่อ แต่เครื่อง DB ที่มีแค่ 4 CPU Core ทำงานพร้อมกันได้ทีละไม่กี่ท่อ การอัดท่อเข้ามามากเกินทำให้ CPU เสียเวลาสลับงานไปมา (Context Switching) และกิน RAM มหาศาล ทางแก้ที่ถูกคือใช้ PgBouncer แบบ Transaction Pooling คั่นกลางเพื่อคุมท่อจริงฝั่ง DB ให้พอดีเครื่อง"
+    predictPromptTh: "ดู DB CPU ที่พุ่งแตะ 90%+ ในโหมด Pool ใหญ่เกิน แล้วกดสวิตช์ 'PgBouncer: เปิด' เพื่อเห็นการคุมท่อจริงเหลือ 16 เส้น"
+    subSteps:
+      - labelTh: "ท่อตรงเยอะเกิน = CPU สลับงานจนค้าง (Thrashing)"
+        detailTh: "ยิ่งเปิดท่อมาก Throughput กลับลดลงและกิน RAM ต่อท่อสูง"
+        metric: "CPU 95%+"
+      - labelTh: "PgBouncer Multiplexing คั่นกลาง"
+        detailTh: "รับได้หลายร้อยท่อจากหลาย Pod แต่ส่งเข้า DB จริงแค่พอดีกำลัง Core"
+        metric: "16 Active"
+    stagePreset: pool_oversized
+  - id: step-5-scenario
+    eyebrowTh: "SCENARIO"
+    headingTh: "ซ้อมแก้เหตุจริง: หน้าออเดอร์ค้างและ DB Connection เต็มตอน Flash Sale"
+    bodyTh: "ลองตัดสินใจลำดับการแก้ปัญหาจากเหตุการณ์จริง เมื่อทั้ง N+1 Query และจำนวน Pod ที่โตขึ้นกำลังบีบฐานข้อมูลจนแทบล่ม"
+    stagePreset: scenario
+  - id: step-6-rubric
+    eyebrowTh: "SUMMARY"
+    headingTh: "เช็กความเข้าใจและเทียบคำตอบสัมภาษณ์"
+    bodyTh: "ติ๊กเช็ก 4 ประเด็นสำคัญด้านล่าง ลองเทียบคำตอบทั่วไปกับคำตอบระดับ Solid Mid และดูจุดที่ AI มักพลาด"
+    stagePreset: rubric
+  - id: step-7-mastery
+    eyebrowTh: "MASTERY"
+    headingTh: "บันทึกความมั่นใจและไปบทถัดไป"
+    bodyTh: "เลือกสถานะความคล่องของคุณเพื่อเก็บไว้ในประวัติการเรียน หรือข้ามไปบทถัดไปได้ทันที"
+    stagePreset: mastery
+scenarioId: p06-n-plus-one-and-pooling
 ---
+
+import Studio from '../../../labs/p06-n-plus-one-and-pooling/Studio.tsx';
+import { loadScenario } from '../../../lib/loadScenario';
+
+<Studio
+  client:visible
+  slug="p06-n-plus-one-and-pooling"
+  steps={frontmatter.studioSteps}
+  scenario={loadScenario('p06-n-plus-one-and-pooling')}
+  rubrics={frontmatter.rubricCheckpoints}
+  comparison={frontmatter.answerComparison}
+  phrasing={frontmatter.interviewPhrasing}
+  aiPitfall={frontmatter.aiEraPitfall}
+  nextLesson={{ slug: 'p08-systematic-bug-triage', labelTh: 'Systematic Triage' }}
+/>

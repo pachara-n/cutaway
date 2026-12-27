@@ -3,7 +3,8 @@ pillarId: p08
 orderInPillar: 3
 tier: v1
 phase: 3
-publishStatus: planned
+publishStatus: published
+estimatedMinutes: 10
 titleTh: "Logs, Metrics และ Distributed Traces (+ Correlation ID)"
 shortTitleTh: "Logs, Metrics, Traces"
 titleEn: "Observability: Structured Logs, Metrics, Traces & Correlation IDs"
@@ -14,4 +15,123 @@ stageEngine: precision-2d
 prerequisites: [p08-systematic-bug-triage]
 relatedLessons: [p09-resilience-timeouts-retries]
 tracks: [prod-debugging]
+interviewTrap:
+  questionTh: "Logs, Metrics และ Traces ต่างกันยังไง? ถ้ามี Log เยอะๆ อยู่แล้วทำไมยังต้องมี Metrics กับ Traces?"
+  shallowAnswerTh: "Logs เอาไว้ดู Error, Metrics เอาไว้ทำกราฟสวยๆ บนจอ ส่วน Traces เอาไว้ดูตอนระบบใหญ่มากๆ เท่านั้น"
+  whyItFailsTh: "ไม่เข้าใจบทบาทในการสืบเหตุจริง (What → Where → Why), ไม่รู้เรื่อง Tail Latency (p95/p99 vs Average) และอธิบายการเชื่อมข้อมูลข้ามบริการด้วย Correlation ID ไม่ได้"
+cramSummaryBullets:
+  - "Metrics คือตัวเลขสรุปตามเวลา (เช่น 4 Golden Signals: Latency, Traffic, Errors, Saturation) เอาไว้แจ้งเตือนและบอก 'อาการภาพรวม' ได้เร็วและถูก"
+  - "Distributed Traces ร้อยเส้นทางของ 1 คำขอที่วิ่งข้ามหลายบริการ (Span) เพื่อชี้ว่าเวลาไปเสียที่บริการไหนหรือคิวรีไหน"
+  - "Structured Logs (JSON) เก็บรายละเอียดเชิงลึกของเหตุการณ์เฉพาะจุดเพื่อตอบว่า 'ทำไม' คำขอนั้นถึงพัง และต้องห้ามเก็บข้อมูลลับหรือ PII"
+  - "ห้ามดูแค่ Average Latency เพราะคำขอช้า 2% ที่ค้าง 4 วินาทีจะถูกค่าเฉลี่ยกลบจนดูปกติ ต้องวัด p95/p99 และแนบ Correlation ID (trace_id) ส่งต่อทุกบริการเสมอ"
+aiEraPitfall:
+  titleTh: "โค้ดที่ AI เขียนมักใช้ console.log ข้อความดิบและลืมส่งต่อ Correlation ID"
+  explanationTh: "เวลาให้ AI ช่วยเพิ่ม Logging มันมักเขียนข้อความแบบ String ต่อกันที่ค้นหายาก ไม่มี request_id ติดมาด้วย และบางครั้งเผลอ Log อ็อบเจ็กต์ req.body หรือ headers ทั้งก้อนซึ่งมีรหัสผ่านหรือ Token ติดไปด้วย"
+  reviewChecklistTh:
+    - "เปลี่ยนข้อความ Log ธรรมดาเป็น Structured JSON ที่มี field มาตรฐาน: service, request_id/trace_id, route, duration_ms, error_code"
+    - "ตรวจให้แน่ใจว่า HTTP client และ Message Queue ส่งต่อ Header Correlation ID / traceparent ข้ามบริการครบทุกจุด"
+    - "ตรวจไม่ให้มีการ Log ข้อมูลลับ (Password, Bearer Token, Cookie, PII) และไม่ใส่ High-Cardinality Label (เช่น user_id) ลงใน Metrics"
+rubricCheckpoints:
+  - id: distinguish-three-pillars
+    labelTh: "แยกบทบาท Metrics (What), Traces (Where) และ Logs (Why) ได้ชัด"
+    detailTh: "อธิบายได้ว่าทำไมต้องใช้สามเสาร่วมกันเวลาไล่บั๊ก ไม่ใช่กวาดหาใน Log ดิบอย่างเดียว"
+  - id: percentiles-over-average
+    labelTh: "อธิบายได้ว่าทำไม p95/p99 สำคัญกว่า Average Latency"
+    detailTh: "ยกตัวอย่างเชิงตัวเลขได้ว่าถ้า 98% เร็ว 40ms และ 2% ค้าง 4 วินาที ค่าเฉลี่ยจะดูต่ำแต่ลูกค้า 1 ใน 50 คนกำลังพังจริง"
+  - id: correlation-id-stitching
+    labelTh: "เข้าใจการสร้างและส่งต่อ Correlation ID / traceparent ข้ามบริการ"
+    detailTh: "รู้วิธีสร้าง ID ที่ด่านหน้า (Gateway) แล้วส่งต่อผ่าน Header ลงสู่ทุก Span และทุกบรรทัด Log เพื่อเชื่อมรอยคำขอเดียวกัน"
+  - id: telemetry-hygiene
+    labelTh: "รู้ข้อควรระวังเรื่องความปลอดภัยและต้นทุนของ Telemetry"
+    detailTh: "หลีกเลี่ยงการ Log PII/Token และเลี่ยง High-Cardinality Tag อย่าง user_id ใน Metrics ที่ทำให้ระบบเก็บกราฟพัง"
+answerComparison:
+  juniorTh: "Logs เก็บข้อความเวลาโค้ดทำงาน, Metrics เก็บกราฟ CPU กับเวลาตอบเฉลี่ย ส่วน Traces เอาไว้ดูลำดับการทำงานของ API ช่วยให้หาบั๊กง่ายขึ้น"
+  solidMidTh: "ทั้งสามเสาทำงานต่อกันเป็นลำดับ: Metrics ใช้ 4 Golden Signals และ p95/p99 (ไม่ใช่แค่ Average ที่กลบปัญหา Tail Latency) เพื่อจับอาการและแจ้งเตือน → Traces ใช้เส้นทาง Span ชี้ว่าคำขอที่ช้าไปติดที่บริการไหน → Structured JSON Logs ที่มี Correlation ID / trace_id เดียวกันช่วยเจาะสาเหตุละเอียด โดยคุมไม่ให้มีข้อมูลลับ (PII) ใน Log และไม่ใส่ High-Cardinality Tag ใน Metrics"
+interviewPhrasing:
+  th: "เรามองสามเสาหลักเป็นลำดับการสืบสวน: Metrics ด้วย 4 Golden Signals และค่า p95/p99 บอกว่า 'เกิดอาการอะไร' โดยไม่โดนค่าเฉลี่ยหลอกตา จากนั้นใช้ Distributed Traces ไล่ดู Span ข้ามบริการเพื่อชี้ว่า 'ช้าหรือพังตรงไหน' แล้วเอา Correlation ID เดียวกันไปกรองใน Structured JSON Logs เพื่อรู้ว่า 'ทำไมถึงพัง' พร้อมระวังเรื่องไม่ Log ข้อมูลลับและไม่ยัด user_id ลงใน Metric label"
+  en: "I treat the three pillars as a triage workflow: Metrics using the four golden signals and p95/p99—never averages alone—tell us what is degraded; Distributed Traces pinpoint which service span holds the latency; and Structured JSON Logs correlated via a propagated request or trace ID explain exactly why that request failed, while keeping PII out of logs and high-cardinality IDs out of metric labels."
+studioSteps:
+  - id: step-1-metrics
+    eyebrowTh: "PILLAR 1: METRICS"
+    headingTh: "Metrics จับ 'อาการ' ภาพรวมให้รู้ก่อนลูกค้าทัก"
+    bodyTh: "Metrics คือตัวเลขที่สรุปเป็นกราฟตามเวลา เช่น 4 Golden Signals (Latency, Traffic, Errors, Saturation) ข้อดีคือเบา เก็บได้นาน และตั้งแจ้งเตือนได้ทันทีเมื่อ p99 หรือ Error Rate พุ่งขึ้นผิดปกติ"
+    predictPromptTh: "ดูการ์ด Metrics Board และลองขยับแถบ 'คำขอช้า' จาก 2% ไป 10% เพื่อดูตัวเลข Latency และ Error ที่เปลี่ยน"
+    subSteps:
+      - labelTh: "วัด 4 Golden Signals เป็นพื้นฐานทุกบริการ"
+        detailTh: "Latency, Traffic, Errors และ Saturation (ความอิ่มตัวของทรัพยากร)"
+        metric: "What failed"
+      - labelTh: "ใช้ตั้ง Alert และดูแนวโน้มได้เร็วกว่าเปิด Log"
+        detailTh: "อย่าใส่ High-Cardinality อย่าง user_id เป็น Metric Label"
+        metric: "Alert Fast"
+    stagePreset: metrics_alert
+  - id: step-2-traces
+    eyebrowTh: "PILLAR 2: TRACES"
+    headingTh: "Distributed Traces ร้อยเส้นทางคำขอเดียวข้ามหลายบริการ"
+    bodyTh: "พอ Metrics เตือนว่าหน้าจ่ายเงินช้า 4 วินาที แต่ข้างหลังมี 4 บริการต่อกัน เราจะรู้ได้ไงว่าบริการไหนช้า? Distributed Trace จะแปะ trace_id / Correlation ID ตั้งแต่ API Gateway แล้ววัดเวลาแต่ละช่วง (Span) ให้เห็นทันทีว่า 4.1 วินาทีไปจมอยู่ที่ Payment Service"
+    predictPromptTh: "ลองกดสวิตช์ 'Correlation ID: ปิด' แล้วดูโหนด Distributed Trace ที่ขาดช่วงเหลือแค่ 1/4 บริการทันที!"
+    subSteps:
+      - labelTh: "1 Trace ประกอบด้วยหลาย Span ข้ามบริการ"
+        detailTh: "เห็นเป็นขั้นบันไดเวลา ชี้ตัวการที่ช้าได้ในไม่กี่วินาที"
+        metric: "Where slow"
+      - labelTh: "หัวใจคือส่งต่อ Correlation ID / traceparent ทุกทอด"
+        detailTh: "ถ้าบริการกลางทางลืมส่ง Header ต่อ เส้นทาง Trace จะขาดทันที"
+        metric: "4/4 Hops"
+    stagePreset: trace_waterfall
+  - id: step-3-logs
+    eyebrowTh: "PILLAR 3: LOGS"
+    headingTh: "Structured JSON Logs เผย 'สาเหตุละเอียด' ด้วยการกรองแค่ครั้งเดียว"
+    bodyTh: "พอ Trace ชี้แล้วว่าพังที่ Payment Service เราเอา request_id (Correlation ID) เดียวกันไปค้นใน Structured JSON Logs ก็จะเจอบรรทัดเหตุการณ์ของคำขอนั้นทันที เช่น BANK_GATEWAY_TIMEOUT พร้อม order_id โดยไม่ต้องไล่เดาจากข้อความปนกันเป็นล้านบรรทัด"
+    predictPromptTh: "ลองสลับสวิตช์ Correlation ID ในโหมด Logs ดูความต่างระหว่างการค้นหาด้วย JSON + req_9f2a กับ Log ที่ไม่มี ID"
+    subSteps:
+      - labelTh: "เขียนเป็น JSON ที่มีคีย์มาตรฐานแทนข้อความลอยๆ"
+        detailTh: "ค้นหาและกรองด้วย request_id, service และ error_code ได้ในเสี้ยววินาที"
+        metric: "Why failed"
+      - labelTh: "ห้าม Log รหัสผ่าน, Token หรือข้อมูลส่วนบุคคล (PII)"
+        detailTh: "ข้อมูลในคลัง Log มักถูกแชร์ดูทั้งทีมและเก็บไว้หลายสัปดาห์"
+        metric: "No PII"
+    stagePreset: structured_logs
+  - id: step-4-avg-vs-p99
+    eyebrowTh: "METRIC TRAP"
+    headingTh: "ทำไมค่าเฉลี่ย (Average) ถึงหลอกตา และต้องดู p95/p99 เสมอ?"
+    bodyTh: "ลองคิดดู: ถ้าคำขอ 98% เร็วแค่ 42 ms แต่อีก 2% ค้างถึง 4,200 ms ค่าเฉลี่ยจะออกมาแค่ ~125 ms ดูเหมือนระบบเร็วมาก! แต่ในความจริงลูกค้า 1 ใน 50 คนกำลังเจอหน้าเว็บค้างเกิน 4 วินาที ค่า p99 (เปอร์เซ็นไทล์ที่ 99) คือสิ่งที่เปิดโปงความเจ็บปวดของ Tail Latency นี้"
+    predictPromptTh: "ลองปรับแถบ 'คำขอช้า' เป็น 1–3% แล้วเทียบช่อง 'เฉลี่ย Avg' กับ 'p99 Latency' บน HUD ด้านบน"
+    subSteps:
+      - labelTh: "Average กลบความช้าของกลุ่ม Tail Latency"
+        detailTh: "98% เร็ว + 2% ค้าง 4.2s = Avg 125ms แต่ลูกค้ากลุ่มนั้นใช้งานไม่ได้"
+        metric: "Avg 125ms"
+      - labelTh: "p95 และ p99 สะท้อนประสบการณ์ลูกค้ากลุ่มที่แย่ที่สุด"
+        detailTh: "ยิ่งระบบยิงหลายบริการต่อกัน โอกาสที่คำขอจะชน p99 ยิ่งทวีคูณ"
+        metric: "p99 4.2s!"
+    stagePreset: avg_vs_p99
+  - id: step-5-scenario
+    eyebrowTh: "SCENARIO"
+    headingTh: "ซ้อมแก้เหตุจริง: กราฟ Avg เขียวสดใส แต่ลูกค้า VIP บ่นว่าค้าง"
+    bodyTh: "ลองใช้ทั้ง 3 เสาหลัก Observability ไล่จากอาการที่ซ่อนใน p99 ไปจนถึงสาเหตุจริงใน Microservices"
+    stagePreset: scenario
+  - id: step-6-rubric
+    eyebrowTh: "SUMMARY"
+    headingTh: "เช็กความเข้าใจและเทียบคำตอบสัมภาษณ์"
+    bodyTh: "ติ๊กเช็ก 4 ประเด็นสำคัญด้านล่าง ลองเทียบคำตอบทั่วไปกับคำตอบระดับ Solid Mid และดูจุดที่ AI มักพลาด"
+    stagePreset: rubric
+  - id: step-7-mastery
+    eyebrowTh: "MASTERY"
+    headingTh: "บันทึกความมั่นใจและไปบทถัดไป"
+    bodyTh: "เลือกสถานะความคล่องของคุณเพื่อเก็บไว้ในประวัติการเรียน หรือข้ามไปบทถัดไปได้ทันที"
+    stagePreset: mastery
+scenarioId: p08-three-pillars-observability
 ---
+
+import Studio from '../../../labs/p08-three-pillars-observability/Studio.tsx';
+import { loadScenario } from '../../../lib/loadScenario';
+
+<Studio
+  client:visible
+  slug="p08-three-pillars-observability"
+  steps={frontmatter.studioSteps}
+  scenario={loadScenario('p08-three-pillars-observability')}
+  rubrics={frontmatter.rubricCheckpoints}
+  comparison={frontmatter.answerComparison}
+  phrasing={frontmatter.interviewPhrasing}
+  aiPitfall={frontmatter.aiEraPitfall}
+  nextLesson={{ slug: 'p08-incident-response-mitigation', labelTh: 'Incident Mitigation' }}
+/>

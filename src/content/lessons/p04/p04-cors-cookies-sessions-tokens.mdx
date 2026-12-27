@@ -3,7 +3,8 @@ pillarId: p04
 orderInPillar: 5
 tier: v1
 phase: 3
-publishStatus: planned
+publishStatus: published
+estimatedMinutes: 10
 titleTh: "CORS, Cookies และกลไกจำตัวตนบนเบราว์เซอร์"
 shortTitleTh: "CORS & Cookies"
 titleEn: "Browser Origin Model: Same-Origin Policy, CORS & Cookie Attributes"
@@ -14,4 +15,122 @@ stageEngine: precision-2d
 prerequisites: [p04-http-evolution]
 relatedLessons: [p07-authn-authz-oauth-jwt, p10-xss-and-csrf]
 tracks: [web-e2e, interview-core]
+interviewTrap:
+  questionTh: "CORS Error แปลว่า Request ไปไม่ถึง Server ใช่ไหม? และทำไมส่ง Cookie ข้ามโดเมนถึงใช้ Access-Control-Allow-Origin: * ไม่ได้?"
+  shallowAnswerTh: "ใช่ ติด CORS แปลว่า Server บล็อกไว้ก่อน ส่วน * ใช้ไม่ได้เพราะเบราว์เซอร์ไม่รองรับ"
+  whyItFailsTh: "เข้าใจผิดว่า CORS คือไฟร์วอลล์ฝั่ง Server (ทั้งที่ Simple Request วิ่งถึง Server แล้ว เบราว์เซอร์แค่บัง Response) และไม่ได้อธิบายวิธีแก้ด้วย Allowlist + Allow-Credentials + Vary: Origin"
+cramSummaryBullets:
+  - "Same-Origin Policy (SOP) เช็ก 3 ส่วน: Scheme + Host + Port ต้องตรงกันเป๊ะ เป็นกลไกของเบราว์เซอร์กันไม่ให้เว็บแปลกหน้าอ่านข้อมูลจากอีกเว็บ (ไม่ใช่ไฟร์วอลล์ Server)"
+  - "CORS คือ Header จากฝั่ง Server ที่บอกเบราว์เซอร์ว่าอนุญาต Origin ไหนอ่านผลได้ โดยคำขอแบบ JSON หรือมี Authorization Header จะยิง OPTIONS Preflight ถามก่อนเสมอ"
+  - "เมื่อส่ง Cookie ข้าม Origin (credentials: include) ห้ามใช้ Access-Control-Allow-Origin: * เด็ดขาด ต้องตรวจกับ Allowlist แล้วตอบ Origin จริงคู่กับ Allow-Credentials: true และ Vary: Origin"
+  - "Session Cookie ที่ดีต้องตั้งครบ 3 ธง: HttpOnly (กัน JS/XSS ขโมย), Secure (ส่งเฉพาะ HTTPS) และ SameSite=Lax/Strict (กันเว็บอื่นแอบยิง POST ทำ CSRF)"
+aiEraPitfall:
+  titleTh: "AI ชอบแก้ CORS Error แบบมักง่ายด้วยการเปิด origin: true (สะท้อนทุกโดเมน) คู่กับ credentials: true!"
+  explanationTh: "เวลาติด CORS แล้วขอให้ AI แก้ใน Express/Fastify มันมักใส่ cors({ origin: true, credentials: true }) ซึ่งเท่ากับสะท้อน Origin ของเว็บแฮกเกอร์ทุกเว็บกลับไปพร้อมอนุญาตให้ส่ง Cookie ได้ เกิดช่องโหว่ขโมยข้อมูลผู้ใช้เต็มรูปแบบ!"
+  reviewChecklistTh:
+    - "ห้ามตั้ง origin: true หรือสะท้อน req.headers.origin โดยไม่ตรวจกับ Allowlist ที่กำหนดตายตัวเมื่อเปิด credentials: true"
+    - "เช็กทุก Set-Cookie ของ Session ว่ามี HttpOnly, Secure และ SameSite=Lax (หรือ Strict) ครบถ้วน"
+rubricCheckpoints:
+  - id: sop-definition
+    labelTh: "นิยาม Origin (Scheme + Host + Port) และบทบาทของ Same-Origin Policy ได้ถูกต้อง"
+    detailTh: "รู้ว่า app.shop.com กับ api.shop.com หรือ localhost:3000 กับ 8080 ถือเป็นคนละ Origin และคนบังคับใช้คือเบราว์เซอร์"
+  - id: preflight-vs-simple
+    labelTh: "แยก Simple Request กับ OPTIONS Preflight Request ได้"
+    detailTh: "รู้ว่าการส่ง JSON (application/json), Custom Header หรือ Method อย่าง PUT/DELETE จะกระตุ้น OPTIONS Preflight ก่อน และใช้ Access-Control-Max-Age แคชได้"
+  - id: cors-credentials
+    labelTh: "ตั้งค่า CORS กับ Cookie (credentials: include) ได้ปลอดภัยโดยไม่ใช้ * หรือสะท้อนมั่ว"
+    detailTh: "ต้องตรวจ Allowlist → ตอบ Access-Control-Allow-Origin ตรงเป๊ะ + Access-Control-Allow-Credentials: true + Vary: Origin"
+  - id: cookie-attributes
+    labelTh: "อธิบายหน้าที่ของธง HttpOnly, Secure และ SameSite บน Cookie ได้แม่นยำ"
+    detailTh: "HttpOnly กัน XSS อ่านผ่าน JS, Secure บังคับ HTTPS, SameSite=Lax/Strict กันการแนบคุกกี้ข้ามเว็บ (CSRF)"
+answerComparison:
+  juniorTh: "CORS คือการตั้ง Header Access-Control-Allow-Origin: * บนหลังบ้านเพื่อให้หน้าเว็บยิง API ข้ามโดเมนได้โดยไม่ขึ้น Error สีแดงใน Console"
+  solidMidTh: "Same-Origin Policy เป็นกลไกฝั่งเบราว์เซอร์ที่ตรวจ Scheme+Host+Port เพื่อกันเว็บอื่นแอบอ่านข้อมูล ส่วน CORS คือชุด Header ที่ Server ใช้ผ่อนปรนอย่างมีเงื่อนไข (รวมถึงตอบ OPTIONS Preflight สำหรับ JSON/Auth Header) หากแนบ Cookie (credentials: include) ห้ามใช้ * หรือสะท้อนทุก Origin แต่ต้องเช็ก Allowlist + Allow-Credentials: true + Vary: Origin และตั้ง Cookie ด้วย HttpOnly, Secure และ SameSite=Lax เพื่อกัน XSS และ CSRF"
+interviewPhrasing:
+  th: "CORS เป็นกลไกฝั่งเบราว์เซอร์ที่ผ่อนปรน Same-Origin Policy ไม่ใช่ไฟร์วอลล์ฝั่ง Server โดยคำขอที่มี JSON หรือ Authorization Header จะยิง OPTIONS Preflight ถามสิทธิ์ก่อน หากต้องส่ง Cookie ข้าม Origin ห้ามใช้ Wildcard * หรือสะท้อน Origin ทุกเว็บ แต่ต้องตรวจ Allowlist แล้วส่ง Origin จริงคู่กับ Allow-Credentials: true และ Vary: Origin ส่วนตัว Session Cookie เองต้องล็อกด้วย HttpOnly, Secure และ SameSite=Lax เพื่อกัน XSS กับ CSRF"
+  en: "CORS is a browser-enforced relaxation of the Same-Origin Policy, not a server firewall. Non-simple requests like JSON or Authorization headers trigger an OPTIONS preflight. When sending cookies via credentials: include, wildcards (*) and blind origin reflection are forbidden or insecure—the server must validate against an explicit allowlist, return the exact origin with Allow-Credentials: true and Vary: Origin, and harden cookies with HttpOnly, Secure, and SameSite=Lax."
+studioSteps:
+  - id: step-1-sop
+    eyebrowTh: "PROBLEM"
+    headingTh: "Same-Origin Policy: ทำไม app.shop.com อ่านผลจาก api.shop.com ไม่ได้?"
+    bodyTh: "เบราว์เซอร์ถือว่า Origin ประกอบด้วย 3 ส่วนคือ Scheme (https), Host (ชื่อโดเมน) และ Port แค่เปลี่ยนจาก app.shop.com เป็น api.shop.com ก็นับเป็น 'คนละบ้าน' ทันที! เพื่อไม่ให้เว็บแปลกหน้าแอบอ่านอีเมลหรือยอดเงินธนาคารของคุณ เบราว์เซอร์จึงบล็อกไม่ให้ JS อ่านคำตอบหาก Server ไม่ได้อนุญาตไว้"
+    predictPromptTh: "สังเกตป้ายบน API Server: ฝั่ง Server อาจตอบ 200 OK ด้วยซ้ำ แต่ด่าน SOP ในเบราว์เซอร์เป็นคนบล็อกไม่ให้ JS อ่าน!"
+    subSteps:
+      - labelTh: "Origin = Scheme + Host + Port"
+        detailTh: "ต่างกันแม้แต่ Subdomain หรือเลข Port ก็ถือว่า Cross-Origin"
+        metric: "คนละ Origin"
+      - labelTh: "เบราว์เซอร์เป็นคนบล็อก ไม่ใช่ curl"
+        detailTh: "จึงห้ามใช้ CORS แทนการตรวจ Auth/CSRF บน Server เด็ดขาด"
+        metric: "ฝั่งเบราว์เซอร์"
+    stagePreset: sop_block
+  - id: step-2-preflight
+    eyebrowTh: "CONCEPT"
+    headingTh: "OPTIONS Preflight: ยิงถามก่อนส่งคำขอจริง"
+    bodyTh: "ถ้าคำขอหน้าตาซับซ้อนกว่าฟอร์มธรรมดา เช่น ส่ง Content-Type: application/json, แนบ Authorization Header หรือใช้ PUT/DELETE เบราว์เซอร์จะแอบยิงคำขอ OPTIONS (Preflight) ไปถาม API ก่อนว่า 'อนุญาตโดเมนนี้และ Header นี้ไหม?' ถ้า API ตอบ 204 พร้อม Header อนุญาต เบราว์เซอร์ถึงจะส่งคำขอจริงตามไป"
+    predictPromptTh: "ดูด่านสีทองตรงกลาง: OPTIONS วิ่งไปเช็กสิทธิ์ก่อน พอผ่านแล้ว POST/PUT จริงถึงจะออกตัวได้"
+    subSteps:
+      - labelTh: "แคชผล Preflight ด้วย Access-Control-Max-Age"
+        detailTh: "ช่วยลดจำนวน OPTIONS ซ้ำๆ ไม่ให้ทุก API Call ต้องเสียเวลาเพิ่ม 1 รอบ"
+        metric: "OPTIONS 204"
+      - labelTh: "ใส่ Vary: Origin ทุกครั้งที่ตอบ Origin แบบไดนามิก"
+        detailTh: "ป้องกัน CDN เอา CORS Header ของโดเมนหนึ่งไปแคชตอบผิดให้อีกโดเมน"
+        metric: "Vary: Origin"
+    stagePreset: cors_preflight
+  - id: step-3-cookies
+    eyebrowTh: "DEEP DIVE"
+    headingTh: "ธง Cookie 3 ตัวเหล็ก: HttpOnly, Secure และ SameSite"
+    bodyTh: "เบราว์เซอร์มีตู้เก็บ Cookie ที่ส่งแนบไปให้ Server อัตโนมัติ แต่ถ้าไม่ติดล็อกไว้ให้ดีก็เสี่ยงโดนขโมย! จำ 3 ธงนี้ให้แม่น: HttpOnly ปิดตายไม่ให้ JS อ่าน (กัน XSS), Secure บังคับวิ่งเฉพาะ HTTPS และ SameSite=Lax ไม่ส่งคุกกี้ตอนเว็บอื่นแอบยิง POST ข้ามโดเมน (กัน CSRF)"
+    predictPromptTh: "ดูตู้กุญแจสีเขียวด้านล่างพร้อมธง HttpOnly + Secure + SameSite ที่ปิดช่องโหว่ทั้ง XSS และ CSRF"
+    subSteps:
+      - labelTh: "HttpOnly ดีกว่าเก็บ Token ใน localStorage"
+        detailTh: "ต่อให้มีสคริปต์แฝง (XSS) ก็อ่านค่า Session Cookie ออกไปใช้ไม่ได้"
+        metric: "กัน XSS"
+      - labelTh: "SameSite=Lax คือค่าเริ่มต้นที่สมดุลสุด"
+        detailTh: "คลิกลิงก์จากเว็บอื่นเข้าหน้าเว็บยังล็อกอินอยู่ แต่กัน Cross-site POST ได้"
+        metric: "กัน CSRF"
+    stagePreset: cookie_flags
+  - id: step-4-wildcard
+    eyebrowTh: "EXPERIMENT"
+    headingTh: "กับดักยอดฮิต: เปิด credentials: include คู่กับ Allow-Origin: *!"
+    bodyTh: "พอจะส่ง Cookie ข้ามโดเมนด้วย fetch(..., { credentials: 'include' }) แล้วฝั่งหลังบ้านยังใส่ Access-Control-Allow-Origin: * เบราว์เซอร์จะฟ้อง CORS Error ทันที! และห้ามแก้ด้วยการสะท้อน Origin ทุกเว็บโดยไม่เช็ก Allowlist เด็ดขาด กดโหมด 4 แล้วเปิดปุ่ม Code ดูคำตอบที่ถูกต้อง"
+    predictPromptTh: "กดดูโหมด '4. บั๊ก ACAO:* + Cookie' แล้วเปิดปุ่ม Code เพื่อดูชุด Header ที่ถูกต้องและปลอดภัย"
+    subSteps:
+      - labelTh: "ห้ามใช้ * เมื่อแนบ Cookie"
+        detailTh: "ต้องตอบชื่อ Origin เป๊ะๆ จาก Allowlist + Allow-Credentials: true"
+        metric: "ห้ามใช้ *"
+      - labelTh: "ห้ามสะท้อน Origin ทุกเว็บ (origin: true)"
+        detailTh: "มิฉะนั้นเว็บแฮกเกอร์จะแอบอ่านข้อมูลบัญชีผู้ใช้พร้อม Cookie ได้ทันที"
+        metric: "เช็ก Allowlist"
+    stagePreset: wildcard_cred_bug
+  - id: step-5-scenario
+    eyebrowTh: "SCENARIO"
+    headingTh: "ซ้อมแก้เหตุจริง: แยกโดเมนแล้วติด CORS แดงทั้งระบบ + ล็อก Cookie"
+    bodyTh: "แก้บั๊ก CORS กับ Cookie อย่างปลอดภัยโดยไม่เปิดช่องโหว่ให้เว็บแปลกหน้าขโมย Session"
+    stagePreset: scenario
+  - id: step-6-rubric
+    eyebrowTh: "SUMMARY"
+    headingTh: "เช็กความเข้าใจและเทียบคำตอบสัมภาษณ์"
+    bodyTh: "ติ๊กเช็ก 4 ข้อหลัก และทวนกฎ CORS + Cookie Flags ให้ขึ้นใจ"
+    stagePreset: rubric
+  - id: step-7-mastery
+    eyebrowTh: "MASTERY"
+    headingTh: "บันทึกความมั่นใจและไปบทถัดไป"
+    bodyTh: "จบเสาเน็ตเวิร์กแล้ว! ไปต่อเสาหลังบ้านบทแรก: ออกแบบ API ให้ทนมือ (Cursor Pagination & Idempotency)"
+    stagePreset: mastery
+scenarioId: p04-cors-cookies-sessions-tokens
 ---
+
+import Studio from '../../../labs/p04-cors-cookies-sessions-tokens/Studio.tsx';
+import { loadScenario } from '../../../lib/loadScenario';
+
+<Studio
+  client:visible
+  slug="p04-cors-cookies-sessions-tokens"
+  steps={frontmatter.studioSteps}
+  scenario={loadScenario('p04-cors-cookies-sessions-tokens')}
+  rubrics={frontmatter.rubricCheckpoints}
+  comparison={frontmatter.answerComparison}
+  phrasing={frontmatter.interviewPhrasing}
+  aiPitfall={frontmatter.aiEraPitfall}
+  nextLesson={{ slug: 'p07-api-design-idempotency', labelTh: 'API & Idempotency' }}
+/>

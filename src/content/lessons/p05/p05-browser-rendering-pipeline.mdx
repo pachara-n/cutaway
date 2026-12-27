@@ -3,15 +3,135 @@ pillarId: p05
 orderInPillar: 1
 tier: v1
 phase: 3
-publishStatus: planned
+publishStatus: published
+estimatedMinutes: 10
 titleTh: "Browser Rendering Pipeline: กว่าจะได้พิกเซล (Reflow/Paint)"
 shortTitleTh: "Rendering Pipeline"
 titleEn: "Browser Rendering Pipeline: DOM, CSSOM, Layout, Paint & Composite"
 summaryTh: "ผ่า 5 ขั้นตอนวาดหน้าจอของเบราว์เซอร์ ดูต้นทุน Reflow/Repaint vs GPU Composite และจับอาการ Layout Thrashing ให้อยู่ในงบ 60Hz/120Hz"
 keywords: [dom, cssom, reflow, repaint, composite, gpu, layout-thrashing]
 labArchetypes: [B]
-stageEngine: webgl-3d
+stageEngine: precision-2d
 prerequisites: [p04-request-lifecycle-e2e]
 relatedLessons: []
 tracks: [web-e2e]
+interviewTrap:
+  questionTh: "ทำไมแอนิเมตด้วย transform ถึงลื่นกว่าการเปลี่ยน top หรือ left ทั้งที่ผลลัพธ์บนหน้าจอดูคล้ายกัน?"
+  shallowAnswerTh: "เพราะ transform ใช้ GPU ช่วยเร่งความเร็ว ส่วน top/left ใช้ CPU เฉยๆ"
+  whyItFailsTh: "ไม่ได้ไล่ขั้นตอน Pipeline ว่า top/left บังคับให้เกิด Layout (Reflow) และ Paint ใหม่ทุกเฟรมบน Main Thread ส่วน transform ข้ามไปทำแค่ Composite บนเลเยอร์ที่แยกไว้แล้ว"
+cramSummaryBullets:
+  - "เบราว์เซอร์แปลงโค้ดเป็นพิกเซลผ่าน 5 ขั้นหลัก: DOM + CSSOM → Style → Layout (Reflow) → Paint → Composite"
+  - "งบเวลาต่อ 1 เฟรมมีจำกัดมาก: จอ 60Hz มีแค่ 16.6 ms และจอ 120Hz เหลือแค่ 8.3 ms เกินนี้เมื่อไหร่เฟรมจะหลุดทันที"
+  - "แก้ขนาดหรือตำแหน่งด้วย width/top กระตุ้นครบทั้ง Layout + Paint + Composite ส่วน transform และ opacity ข้ามไปจบที่ GPU Composite เลย"
+  - "Layout Thrashing เกิดจากโค้ดที่เขียนสไตล์แล้วอ่านค่าขนาดอย่าง offsetHeight สลับกันในลูป ทำให้เบราว์เซอร์ต้องคำนวณ Layout ซ้ำหลายสิบรอบในเฟรมเดียว"
+aiEraPitfall:
+  titleTh: "AI ชอบเขียนแอนิเมชันด้วย top/height หรืออ่าน getBoundingClientRect ในลูป"
+  explanationTh: "เวลาสั่งให้ AI ทำแอนิเมชันสไลด์หรือปรับความสูงการ์ด มันมักแก้ style.top, style.height หรือวนลูปอ่าน offsetHeight สลับกับเขียน style ซึ่งทำงานดูดีตอนมีแค่ 5 ชิ้น แต่กระตุกหนักทันทีเมื่อข้อมูลจริงมีหลายร้อยชิ้น"
+  reviewChecklistTh:
+    - "ตรวจโค้ดแอนิเมชันให้ใช้ transform และ opacity แทน top/left/width/height"
+    - "แยกการอ่านค่าขนาด (offsetHeight, getBoundingClientRect) ออกจากลูปที่แก้ style (Batch Read แล้วค่อย Batch Write)"
+    - "หลีกเลี่ยงการใส่ will-change กระจายทั่วหน้าเว็บจนกินแรม GPU เกินจำเป็น"
+rubricCheckpoints:
+  - id: pipeline-order
+    labelTh: "ไล่ลำดับ 5 ขั้นตอนจาก HTML/CSS จนถึงพิกเซลบนหน้าจอได้"
+    detailTh: "เข้าใจว่าเบราว์เซอร์สร้าง DOM + CSSOM รวมเป็น Render Tree แล้วค่อยคำนวณตำแหน่งใน Layout, ระบายสีใน Paint และซ้อนเลเยอร์ใน Composite"
+  - id: property-cost
+    labelTh: "แยกต้นทุนของ CSS Property ที่กระตุ้น Layout, Paint และ Composite ได้"
+    detailTh: "รู้ว่า width/top กระทบตั้งแต่ Layout, background-color เริ่มที่ Paint ส่วน transform/opacity ข้ามไปจบที่ Composite"
+  - id: thrashing-fix
+    labelTh: "จับอาการ Layout Thrashing และรู้วิธีแก้ด้วย Batch Read/Write"
+    detailTh: "อธิบายได้ว่าทำไมการเขียน style แล้วอ่าน offsetHeight สลับกันถึงบังคับ Forced Synchronous Layout และแก้โดยรวมการอ่านไว้ก่อนการเขียน"
+  - id: frame-budget
+    labelTh: "เชื่อมโยงเวลาทำงานของ Pipeline เข้ากับงบเฟรม 60Hz และ 120Hz ได้"
+    detailTh: "คำนวณและเช็กได้ว่างานเกิน 16.6 ms (60Hz) หรือ 8.3 ms (120Hz) จะทำให้เกิดอาการกระตุก (Jank) ทันที"
+answerComparison:
+  juniorTh: "เวลาทำแอนิเมชันควรใช้ transform แทน top/left เพราะมันใช้ GPU จะได้ลื่นกว่า แล้วก็อย่าเขียนโค้ด JS หนักๆ ใน scroll"
+  solidMidTh: "เวลาเปลี่ยน top/left เบราว์เซอร์ต้องคำนวณเรขาคณิตใหม่ทั้งแถวในขั้น Layout (Reflow) แล้ว Paint ใหม่ทุกเฟรม ซึ่งกินงบ 16.6 ms (หรือ 8.3 ms บนจอ 120Hz) อย่างรวดเร็ว ต่างจาก transform/opacity ที่ข้ามไปทำแค่ Composite บนเลเยอร์ของ GPU และหากมีการอ่านค่าขนาดอย่าง offsetHeight สลับกับการแก้ style ในลูป จะเกิด Layout Thrashing ที่บังคับ Forced Reflow ซ้ำๆ จึงต้องจัดกลุ่มอ่านก่อนเขียนเสมอ"
+interviewPhrasing:
+  th: "การวาดหน้าจอของเบราว์เซอร์วิ่งผ่าน 5 ขั้นตอนคือ Style, Layout, Paint และ Composite ภายใต้งบประมาณ 16.6 มิลลิวินาทีสำหรับจอ 60Hz หรือ 8.3 มิลลิวินาทีสำหรับ 120Hz การขยับด้วย top หรือ width จะกระตุ้นตั้งแต่ขั้น Layout ซึ่งมีต้นทุนสูง ต่างจาก transform และ opacity ที่ข้ามไปจบที่ขั้น Composite ได้ทันที นอกจากนี้ต้องระวัง Layout Thrashing จากการเขียนสไตล์สลับกับอ่าน offsetHeight ในลูปด้วย"
+  en: "Browsers turn DOM and CSSOM into pixels via Style, Layout, Paint, and Composite within a strict 16.6ms budget at 60Hz—or 8.3ms at 120Hz. Animating geometric properties like top or width triggers expensive Layout and Paint every frame, whereas transform and opacity run directly on the compositor. We also batch DOM reads before writes to prevent forced synchronous layouts (layout thrashing)."
+studioSteps:
+  - id: step-1-jank
+    eyebrowTh: "PROBLEM"
+    headingTh: "ทำไมแอนิเมชันง่ายๆ ถึงกระตุกทั้งที่ไม่ได้เรียก API เลย?"
+    bodyTh: "จอ 60Hz ต้องวาดภาพใหม่ให้ทันทุก 16.6 มิลลิวินาที และจอมือถือ 120Hz เหลือเวลาแค่ 8.3 มิลลิวินาที ถ้าโค้ดของเราบังคับให้เบราว์เซอร์คำนวณขนาดและตำแหน่งกล่องใหม่ทั้งหน้าในทุกเฟรม เวลาจะล้นงบทันทีจนผู้ใช้เห็นหน้าจอกระตุก"
+    predictPromptTh: "ลองสลับปุ่ม 'จอ 60Hz' เป็น 'จอ 120Hz' แล้วดูว่างบเวลาหดลงครึ่งหนึ่งจนเฟรมเรตตกทันทีเมื่อยังใช้ width/top"
+    subSteps:
+      - labelTh: "งบเวลาต่อเฟรมสั้นกว่าที่คิด"
+        detailTh: "60Hz มีแค่ 16.6 ms ส่วน 120Hz เหลือเพียง 8.3 ms เท่านั้น"
+        metric: "16.6 / 8.3 ms"
+      - labelTh: "Reflow หนักเกินงบ = เฟรมหลุดทันที"
+        detailTh: "ถ้าวาดไม่ทันรอบจอ เบราว์เซอร์จะค้างเฟรมเดิมไว้จนดูสะดุด"
+        metric: "Jank"
+    stagePreset: overview
+  - id: step-2-pipeline
+    eyebrowTh: "CONCEPT"
+    headingTh: "5 ด่านของเบราว์เซอร์กว่าโค้ดจะกลายเป็นพิกเซลบนจอ"
+    bodyTh: "ทุกครั้งที่หน้าเว็บเปลี่ยน เบราว์เซอร์จะไล่งานเป็นสายพาน: รวม HTML เป็น DOM และ CSS เป็น CSSOM → คำนวณขนาดและพิกัดใน Layout → ระบายสีและเงาใน Paint → สุดท้ายเอาแต่ละแผ่นเลเยอร์มาซ้อนกันใน GPU Composite"
+    predictPromptTh: "สังเกตสายพานบนเวที: ในโหมด color (Paint) โหนด Layout จะจางลงเพราะไม่ต้องคำนวณขนาดใหม่ ข้ามไป Paint แล้วส่งต่อ GPU เลย"
+    subSteps:
+      - labelTh: "DOM + CSSOM รวมกันเป็น Render Tree"
+        detailTh: "คัดเฉพาะชิ้นที่มองเห็นจริงบนหน้าจอ (ไม่นับ display: none)"
+        metric: "Stage 1-2"
+      - labelTh: "Layout → Paint → Composite"
+        detailTh: "ยิ่งเริ่มจากด่านต้นสายเท่าไร ยิ่งต้องทำด่านที่เหลือตามมาครบชุด"
+        metric: "Stage 3-5"
+    stagePreset: pipeline_stages
+  - id: step-3-gpu-composite
+    eyebrowTh: "DEEP DIVE"
+    headingTh: "ทำไม transform และ opacity ถึงข้ามด่านได้ไวกว่าหลายเท่า?"
+    bodyTh: "เมื่อขยับกล่องด้วย transform หรือปรับความโปร่งใสด้วย opacity กล่องอื่นรอบข้างไม่ขยับตามและเนื้อสีข้างในไม่เปลี่ยน เบราว์เซอร์จึงข้ามทั้ง Layout และ Paint ส่งแผ่นภาพเดิมไปให้ GPU เลื่อนตำแหน่งหรือซ้อนทับทันที"
+    predictPromptTh: "กดสลับระหว่าง 'transform (GPU)' กับ 'width/top (Reflow)' แล้วลากจำนวนกล่องขึ้นเป็น 360 ชิ้น เทียบเวลาต่อเฟรมดู"
+    subSteps:
+      - labelTh: "width / top กระตุ้นครบ 3 ด่าน"
+        detailTh: "ต้องคำนวณตำแหน่งเพื่อนบ้านใหม่หมด (Layout) แล้ววาดพิกเซลใหม่ (Paint)"
+        metric: "Reflow + Paint"
+      - labelTh: "transform / opacity ข้ามตรงถึง GPU"
+        detailTh: "ไม่แตะ Main Thread Layout ทำให้ลื่นนิ่งแม้มีกล่องหลายร้อยชิ้น"
+        metric: "Composite Only"
+    stagePreset: composite_vs_reflow
+  - id: step-4-thrashing
+    eyebrowTh: "EXPERIMENT"
+    headingTh: "กับดัก Layout Thrashing: เขียนแล้วอ่านสลับในลูปจนจอค้าง"
+    bodyTh: "ปกติเบราว์เซอร์ฉลาดพอจะรวบการแก้ style หลายบรรทัดไปคำนวณ Layout ทีเดียวตอนจบเฟรม แต่ถ้าคุณแก้ style แล้วรีบอ่านค่าขนาดอย่าง offsetHeight ทันทีในลูป เบราว์เซอร์จะถูกบังคับให้หยุดคำนวณ Layout ทันทีทุกรอบจนเฟรมพังยับ"
+    predictPromptTh: "สังเกตเส้นสีแดงที่เด้งไปมาระหว่าง JS Loop กับ Layout ในโหมด Layout Thrashing — นี่คือ Forced Synchronous Layout ซ้ำหลายสิบรอบในเฟรมเดียว"
+    subSteps:
+      - labelTh: "Write → Read ซ้ำในลูป = Forced Reflow"
+        detailTh: "เบราว์เซอร์ต้องคำนวณเรขาคณิตใหม่กลางอากาศเพื่อให้ค่า offsetHeight ถูกต้อง"
+        metric: "40x+ Reflow"
+      - labelTh: "วิธีแก้: Batch Read ก่อน แล้วค่อย Batch Write"
+        detailTh: "อ่านขนาดทุกกล่องเก็บลงตัวแปรให้ครบก่อน แล้วค่อยวนเขียน style รวดเดียว"
+        metric: "1x Layout"
+    stagePreset: thrashing_lab
+  - id: step-5-scenario
+    eyebrowTh: "SCENARIO"
+    headingTh: "ซ้อมแก้เหตุจริง: หน้าตะกร้าสินค้ากระตุกเหลือ 18 FPS"
+    bodyTh: "ลองสวมบทบาทไล่แก้ปัญหาหน้าเว็บกระตุกบนมือถือจากร่องรอยใน DevTools Performance โดยไม่สร้างปัญหาหน่วยความจำตามมา"
+    stagePreset: scenario
+  - id: step-6-rubric
+    eyebrowTh: "SUMMARY"
+    headingTh: "เช็กความเข้าใจและเทียบคำตอบสัมภาษณ์"
+    bodyTh: "ตรวจเช็ก 4 จุดสำคัญของ Rendering Pipeline เทียบคำตอบระดับทั่วไปกับ Solid Mid และทวนจุดที่ AI มักพลาด"
+    stagePreset: rubric
+  - id: step-7-mastery
+    eyebrowTh: "MASTERY"
+    headingTh: "บันทึกความมั่นใจและไปบทถัดไป"
+    bodyTh: "เลือกสถานะความเข้าใจของคุณเพื่อเก็บลงประวัติการเรียน แล้วไปต่อเรื่อง Browser Event Loop ได้เลย"
+    stagePreset: mastery
+scenarioId: p05-browser-rendering-pipeline
 ---
+
+import Studio from '../../../labs/p05-browser-rendering-pipeline/Studio.tsx';
+import { loadScenario } from '../../../lib/loadScenario';
+
+<Studio
+  client:visible
+  slug="p05-browser-rendering-pipeline"
+  steps={frontmatter.studioSteps}
+  scenario={loadScenario('p05-browser-rendering-pipeline')}
+  rubrics={frontmatter.rubricCheckpoints}
+  comparison={frontmatter.answerComparison}
+  phrasing={frontmatter.interviewPhrasing}
+  aiPitfall={frontmatter.aiEraPitfall}
+  nextLesson={{ slug: 'p05-browser-event-loop-microtasks', labelTh: 'Browser Event Loop' }}
+/>

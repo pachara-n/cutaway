@@ -3,7 +3,8 @@ pillarId: p07
 orderInPillar: 1
 tier: v1
 phase: 3
-publishStatus: planned
+publishStatus: published
+estimatedMinutes: 10
 titleTh: "ออกแบบ API ให้ทนมือ: Cursor Pagination และ Idempotency"
 shortTitleTh: "API & Idempotency"
 titleEn: "Robust API Design: Cursor Pagination, Error Contracts & Idempotency"
@@ -14,4 +15,122 @@ stageEngine: precision-2d
 prerequisites: [p04-http-evolution, p06-acid-isolation-levels]
 relatedLessons: [p09-resilience-timeouts-retries]
 tracks: [web-e2e]
+interviewTrap:
+  questionTh: "ทำไมแค่เช็ก SELECT ก่อน INSERT ถึงกันตัดเงินซ้ำตอน Retry ไม่ได้? และทำไม Cursor Pagination ถึงต้องใส่ id พ่วงท้าย created_at ด้วย?"
+  shallowAnswerTh: "ใช้ Idempotency-Key เช็กในโค้ดก่อนจ่ายเงินก็พอ ส่วน Cursor แค่ใช้ created_at < lastTime ก็ไม่ซ้ำแล้ว"
+  whyItFailsTh: "พลาดทั้ง 2 จุดตายบน Production: SELECT-then-INSERT แพ้ Race Condition ตอนยิงพร้อมกัน (ต้องใช้ DB UNIQUE) และ Cursor ที่อิงแค่ created_at จะทำข้อมูลหายเมื่อมีหลายแถวสร้างเวลาเดียวกันเป๊ะ"
+cramSummaryBullets:
+  - "เน็ตหลุดหลัง Server ทำรายการเสร็จเป็นเรื่องปกติ: POST API สำคัญ (เช่น ตัดเงิน/สร้างออเดอร์) ต้องรับ Idempotency-Key จาก Client เพื่อกันทำซ้ำตอน Retry"
+  - "การล็อก Idempotency-Key ต้องบังคับด้วย DB UNIQUE Constraint (Atomic) พร้อมเช็ก Hash ของ Payload (ถ้า Key ซ้ำแต่แก้จำนวนเงิน ต้องคืน 409/422)"
+  - "Offset Pagination (LIMIT 20 OFFSET 50000) ยิ่งลึกยิ่งช้าเพราะ DB ต้องสแกนทิ้ง O(offset) แถมข้อมูลจะซ้ำหรือหายทันทีเมื่อมีแถวใหม่แทรกระหว่างเปลี่ยนหน้า"
+  - "Cursor (Keyset) Pagination ใช้ Index Seek อ่านคงที่ O(log n) และต้องใช้ Composite Tie-Breaker เช่น (created_at, id) < ($ts, $id) กันข้ามแถวที่ Timestamp เท่ากัน"
+aiEraPitfall:
+  titleTh: "AI ชอบเจน API ด้วย Offset Pagination (page/limit) และเช็ก Idempotency แบบ SELECT-then-INSERT ที่แพ้ Race Condition"
+  explanationTh: "โค้ด CRUD ส่วนใหญ่ที่ AI เจนมาจะใช้ skip/take (OFFSET) ซึ่งทำงานเร็วตอนมีข้อมูล 20 แถวในเครื่อง dev แต่พังยับบนตารางล้านแถว และมักลืมใส่ UNIQUE Constraint กับ Request Hash ให้ Idempotency-Key"
+  reviewChecklistTh:
+    - "API จ่ายเงินหรือสร้างรายการสำคัญต้องมี DB UNIQUE Constraint ผูก (user_id, idempotency_key) และตรวจ Payload Hash"
+    - "ฟีดข้อมูลที่มีการเพิ่มใหม่ตลอดเวลาหรือมีข้อมูลหลักหมื่นขึ้นไป ให้ใช้ Cursor Pagination พร้อม Composite Tie-Breaker + Index ที่ตรงลำดับ"
+rubricCheckpoints:
+  - id: idempotency-atomic
+    labelTh: "ออกแบบ Idempotency-Key ด้วย DB UNIQUE Constraint กัน Race Condition ได้"
+    detailTh: "อธิบายได้ว่าทำไม SELECT-then-INSERT ถึงพลาดเมื่อ Request ยิงพร้อมกัน และวิธีเก็บผลลัพธ์เดิมไว้ Replay กลับให้ Client"
+  - id: payload-mismatch
+    labelTh: "รู้วิธีจัดการเมื่อ Client ส่ง Key เดิมแต่เปลี่ยน Payload (และออกแบบ Error Contract ชัดเจน)"
+    detailTh: "เปรียบเทียบ Hash ของ Body ถ้าไม่ตรงให้คืน 409/422 พร้อม Error Code ที่เครื่องอ่านได้ (เช่น RFC 9457) ไม่คืน 200 ของรายการเก่า"
+  - id: offset-problems
+    labelTh: "อธิบาย 2 ปัญหาหลักของ Offset Pagination (ความช้า O(offset) และอาการข้อมูลเลื่อน/ซ้ำ)"
+    detailTh: "DB ต้องสแกนแล้วโยนแถวทิ้งจำนวนมาก และเมื่อมี Insert ใหม่เข้าหัวตาราง แถวที่อ่านไปแล้วจะเลื่อนมาโผล่ซ้ำหน้าถัดไป"
+  - id: cursor-tiebreaker
+    labelTh: "เขียนเงื่อนไข Cursor Pagination พร้อม Composite Tie-Breaker (created_at, id) ได้"
+    detailTh: "ป้องกันแถวหายเมื่อมีหลายรายการเกิดขึ้นในมิลลิวินาทีเดียวกัน และรู้ว่าต้องมี Composite Index ตรงลำดับ Sort"
+answerComparison:
+  juniorTh: "กันยิงซ้ำด้วยการส่ง Idempotency-Key มาเช็กใน Database ก่อน ส่วนการแบ่งหน้าให้เปลี่ยนจาก Offset เป็น Cursor จะได้โหลดเร็วขึ้น"
+  solidMidTh: "การกันทำซ้ำใน POST API ต้องให้ Client แนบ Idempotency-Key แล้ว Server บังคับความไม่ซ้ำแบบ Atomic ด้วย DB UNIQUE Constraint (กัน Race Condition) พร้อมตรวจ Request Hash เพื่อคืน 409/422 หาก Payload เปลี่ยน ส่วนการแบ่งหน้าฟีดขนาดใหญ่ควรใช้ Cursor Pagination คู่กับ Composite Tie-Breaker อย่าง (created_at, id) < ($ts, $id) และ Index ที่ตรงกัน เพื่อให้อ่านคงที่ใน O(log n) และไม่เกิดแถวซ้ำหรือแถวหาย"
+interviewPhrasing:
+  th: "เพื่อออกแบบ API ให้ทนต่อ Retry และข้อมูลขนาดใหญ่ สำหรับคำสั่งสร้างหรือตัดเงินจะใช้ Idempotency-Key ที่ล็อกแบบ Atomic ด้วย DB UNIQUE Constraint พร้อมตรวจ Request Hash กันรีไซเคิล Key ผิดงาน ส่วนการแบ่งหน้าจะเลี่ยง Offset ที่ช้าและข้อมูลเลื่อน มาใช้ Cursor Pagination พร้อม Composite Tie-Breaker อย่าง (created_at, id) และ Index ที่ตรงลำดับ เพื่อความเร็วคงที่และไม่ข้ามแถวเวลา Timestamp ชนกัน"
+  en: "For resilient APIs, mutating endpoints like payments should require a client-generated Idempotency-Key enforced atomically via a database UNIQUE constraint, storing a request payload hash to reject mismatches with 409/422 while safely replaying identical retries. For large or dynamic feeds, keyset/cursor pagination with a composite tie-breaker like (created_at, id) and a matching index avoids both O(offset) scan degradation and duplicate or skipped rows."
+studioSteps:
+  - id: step-1-double
+    eyebrowTh: "PROBLEM"
+    headingTh: "ฝันร้าย Retry: เน็ตหลุดหลังตัดเงิน → ยิงซ้ำจนตัดบัตรเบิ้ล!"
+    bodyTh: "สมมติลูกค้ากดจ่ายเงิน 500 บาท Server ตัดบัตรสำเร็จเรียบร้อย แต่จังหวะส่งคำตอบ 200 OK กลับ เน็ตมือถือลูกค้าดันหลุดพอดี! แอปเห็นว่า Timeout จึงยิง POST /payments ซ้ำอีกรอบ ถ้า API ไม่มีกลไกจำคำขอเดิม Server จะคิดว่านี่คือคำสั่งซื้อใหม่และตัดเงินลูกค้าซ้ำเป็น 1,000 บาททันที!"
+    predictPromptTh: "ดูบนเวทีสีแดง: Database บันทึก TX#1 -500 และ TX#2 -500 ซ้อนกันเพราะแยก Retry กับคำขอใหม่ไม่ออก"
+    subSteps:
+      - labelTh: "Timeout ไม่ได้แปลว่ารายการไม่สำเร็จ"
+        detailTh: "Client ไม่มีทางรู้ได้เลยว่า Request ตายก่อนถึง Server หรือตายตอนส่งกลับ"
+        metric: "ตัดเงิน 2 รอบ!"
+      - labelTh: "POST ไม่ได้ Idempotent โดยธรรมชาติ"
+        detailTh: "ต่างจาก GET หรือ PUT ที่ยิงซ้ำแล้วผลลัพธ์ปลายทางยังเหมือนเดิม"
+        metric: "เสี่ยงสูงสุด"
+    stagePreset: double_charge
+  - id: step-2-idempotency
+    eyebrowTh: "CONCEPT"
+    headingTh: "Idempotency-Key + DB UNIQUE: ยิงซ้ำกี่รอบก็ตัดแค่ครั้งเดียว"
+    bodyTh: "วิธีแก้มาตรฐานระดับโลกคือให้ Client สร้าง UUID แปะมาใน Header ชื่อ Idempotency-Key แล้วฝั่ง Server ใช้ UNIQUE Constraint ใน Database จอง Key นี้ไว้แบบ Atomic ก่อนตัดเงิน! ถ้ามี Retry ยิงเข้ามาด้วย Key เดิมและข้อมูลเดิม Server แค่หยิบคำตอบที่บันทึกไว้คืนกลับไปเลย ไม่ตัดเงินซ้ำ (และถ้า Key เดิมแต่แอบแก้ยอดเงิน ให้ดีดกลับด้วย 409/422!)"
+    predictPromptTh: "ดูฐานข้อมูลสีเขียว: UNIQUE(user_id, idem_key) ช่วยล็อกกัน Race Condition แม้ลูกค้ากดปุ่มรัวพร้อมกัน 2 เส้น"
+    subSteps:
+      - labelTh: "ต้องล็อกด้วย DB UNIQUE ไม่ใช่แค่ SELECT"
+        detailTh: "SELECT-then-INSERT แพ้ Race Condition ตอน Request วิ่งเข้ามาพร้อมกันเป๊ะ"
+        metric: "DB UNIQUE"
+      - labelTh: "ตรวจ Payload Hash + คืน Error Contract ชัดเจน"
+        detailTh: "ถ้า Key ซ้ำแต่แก้ยอดเงิน ต้องตอบ 409/422 พร้อม Error Code ที่ชัดเจน"
+        metric: "คืนผลเดิม"
+    stagePreset: idempotency_key
+  - id: step-3-offset
+    eyebrowTh: "DEEP DIVE"
+    headingTh: "กับดัก Offset Pagination: ยิ่งเปิดหน้าลึกยิ่งช้า แถมรายการซ้ำ!"
+    bodyTh: "มาดูเรื่องการแบ่งหน้า API บ้าง: แบบเก่าคือ LIMIT 20 OFFSET 100000 ซึ่งบังคับให้ Database ต้องอ่านแถวตั้งแต่อันแรกจนครบ 100,020 แถวแล้วโยนทิ้งแสนแถวแรก! แย่กว่านั้นคือถ้ามีออเดอร์ใหม่แทรกเข้ามาระหว่างที่ลูกค้ากดเปลี่ยนหน้า ข้อมูลทั้งหมดจะเลื่อนลงจนลูกค้าเห็นสินค้าเดิมโผล่ซ้ำหน้าถัดไป!"
+    predictPromptTh: "ลองเลื่อนแถบ OFFSET ไปที่ 200,000 แถว แล้วดูเวลาที่พุ่งขึ้นในโหมด '3. Offset ช้าและเลื่อน'"
+    subSteps:
+      - labelTh: "สแกนทิ้ง O(offset) ยิ่งหน้าลึก DB ยิ่งเหนื่อย"
+        detailTh: "ตารางหลักล้านแถวอาจทำให้ CPU พุ่งเต็มได้จากการเปิดหน้าท้ายๆ"
+        metric: "O(offset)"
+      - labelTh: "ข้อมูลเลื่อน (Row Drift) เมื่อมี Insert ใหม่"
+        detailTh: "ผู้ใช้เห็นรายการเดิมซ้ำ หรือรายการบางอันถูกข้ามหายไประหว่างเปลี่ยนหน้า"
+        metric: "ซ้ำ / หาย!"
+    stagePreset: offset_drift
+  - id: step-4-cursor
+    eyebrowTh: "EXPERIMENT"
+    headingTh: "Cursor Pagination + Tie-Breaker: เร็วคงที่ 4ms และไม่ข้ามแถว!"
+    bodyTh: "Cursor (Keyset) Pagination ไม่นับเลขหน้า แต่จำตำแหน่งแถวสุดท้ายของหน้าก่อนแล้วให้ Index กระโดดไปต่อตรงนั้นเลย อ่านแค่ 20 แถวคงที่ทุกหน้า! จุดสำคัญที่คนชอบพลาดคือต้องใช้ Composite Tie-Breaker อย่าง (created_at, id) เสมอ เพราะถ้าใช้แค่ created_at แล้วมี 2 แถวสร้างเวลาเดียวกันเป๊ะ แถวที่สองจะหายไปทันที! เปิดปุ่ม Code ดู SQL ที่ถูกต้องได้เลย"
+    predictPromptTh: "เทียบโหมด '3. Offset' กับ '4. Cursor + Tie-Breaker' ที่ความลึก 200,000 แถว แล้วกดปุ่ม Code ดูคำสั่ง SQL"
+    subSteps:
+      - labelTh: "Index Seek อ่านแค่ 20 แถวคงที่ทุกหน้า"
+        detailTh: "ไม่ต้องสแกนแถวเก่าทิ้ง ไม่ว่าจะเลื่อนลึกไปแค่ไหนก็เร็วเท่าเดิม"
+        metric: "4 ms คงที่"
+      - labelTh: "พ่วง id เป็น Tie-Breaker กัน Timestamp ชนกัน"
+        detailTh: "สร้าง Composite Index (created_at DESC, id DESC) ให้ตรงกับ ORDER BY"
+        metric: "(ts, id)"
+    stagePreset: cursor_tiebreaker
+  - id: step-5-scenario
+    eyebrowTh: "SCENARIO"
+    headingTh: "ซ้อมแก้เหตุจริง: แฟลชเซลล์ตัดเงินเบิ้ล + ฟีดรายการหายข้ามหน้า"
+    bodyTh: "ปิดช่องโหว่ Race Condition ใน Idempotency และซ่อม Cursor Pagination ที่แถวหายตอน Timestamp ซ้ำกัน"
+    stagePreset: scenario
+  - id: step-6-rubric
+    eyebrowTh: "SUMMARY"
+    headingTh: "เช็กความเข้าใจและเทียบคำตอบสัมภาษณ์"
+    bodyTh: "ติ๊กเช็ก 4 ข้อหลัก และทวนจุดต่างระหว่าง Offset กับ Cursor + Idempotency ให้ครบ"
+    stagePreset: rubric
+  - id: step-7-mastery
+    eyebrowTh: "MASTERY"
+    headingTh: "บันทึกความมั่นใจและไปบทถัดไป"
+    bodyTh: "เลือกสถานะความคล่องของคุณ แล้วไปต่อเสาเบราว์เซอร์เรื่อง Browser Rendering Pipeline"
+    stagePreset: mastery
+scenarioId: p07-api-design-idempotency
 ---
+
+import Studio from '../../../labs/p07-api-design-idempotency/Studio.tsx';
+import { loadScenario } from '../../../lib/loadScenario';
+
+<Studio
+  client:visible
+  slug="p07-api-design-idempotency"
+  steps={frontmatter.studioSteps}
+  scenario={loadScenario('p07-api-design-idempotency')}
+  rubrics={frontmatter.rubricCheckpoints}
+  comparison={frontmatter.answerComparison}
+  phrasing={frontmatter.interviewPhrasing}
+  aiPitfall={frontmatter.aiEraPitfall}
+  nextLesson={{ slug: 'p05-browser-rendering-pipeline', labelTh: 'Rendering Pipeline' }}
+/>

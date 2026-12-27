@@ -1,0 +1,77 @@
+lessonSlug: "p06-query-plans-explain"
+mode: "production-incident"
+titleTh: "คิวรีหน้าค้นหาออเดอร์เพิ่งช้าลง 80 เท่าหลังนำเข้าข้อมูลล็อตใหญ่"
+briefingTh: "เมื่อคืนทีมรันสคริปต์นำเข้าออเดอร์ย้อนหลัง 600,000 แถว เช้านี้หน้าค้นหาออเดอร์ที่เคยวิ่ง 15 ms กลายเป็น 1.4 วินาที ทั้งที่ตารางก็มี Index ครบอยู่แล้ว"
+startNodeId: "n1"
+nodes:
+  - id: "n1"
+    contextTh: "คุณต้องตรวจสอบว่าฐานข้อมูลวางแผนรันคิวรีนี้ยังไง คำสั่งไหนที่ควรรันบน Staging หรือ Read Replica เพื่อเห็นทั้งแผนและเวลาจริง"
+    evidenceSnippet: "Query: SELECT o.id, o.total, u.name FROM orders o JOIN users u ON u.id = o.user_id WHERE o.campaign_id = 'Q4' ORDER BY o.created_at DESC LIMIT 20;"
+    options:
+      - id: "n1_explain_analyze_buffers"
+        labelTh: "รัน EXPLAIN (ANALYZE, BUFFERS) เพื่อดูทั้งค่า Estimated vs Actual Rows, เวลาจริง และจำนวนหน้าดิสก์ที่อ่าน"
+        outcomeQuality: "optimal"
+        consequenceTh: "เห็นจุดผิดปกติชัดเจนทันที: โหนด Index Scan คาดว่าจะมีแค่ 18 แถว (rows=18) แต่รันจริงเจอ 92,000 แถว (actual rows=92000) จน Planner เลือก Nested Loop พัง!"
+        telemetryDelta:
+          - metric: "Est vs Actual"
+            value: "18 vs 92,000"
+            tone: "hit"
+        nextNodeId: "n2"
+      - id: "n1_explain_only"
+        labelTh: "รัน EXPLAIN เฉยๆ (ไม่ใส่ ANALYZE) แล้วสรุปว่าคิวรีนี้เร็วเพราะ cost ต่ำและ rows=18"
+        outcomeQuality: "pitfall"
+        consequenceTh: "หลงเชื่อตัวเลขเดาที่ผิดพลาด หาสาเหตุไม่เจอเพราะไม่ได้ดู Actual Rows และเวลาที่รันจริง"
+        telemetryDelta:
+          - metric: "Diagnosis"
+            value: "Missed Bug"
+            tone: "fault"
+        nextNodeId: null
+        endingType: "dead_end"
+  - id: "n2"
+    contextTh: "รู้แล้วว่า Estimated Rows (18) ต่างจาก Actual Rows (92,000) เป็นพันเท่าหลัง Bulk Import เมื่อคืน คุณจะแก้จุดนี้ยังไงก่อนเป็นอันดับแรก"
+    evidenceSnippet: "Nested Loop (cost=0.4..42.1 rows=18) (actual time=1.2..1390.4 rows=92000 loops=1)"
+    options:
+      - id: "n2_run_analyze"
+        labelTh: "รันคำสั่ง ANALYZE orders เพื่ออัปเดตสถิติตารางให้ Query Optimizer เห็นสัดส่วนข้อมูลจริงทันที"
+        outcomeQuality: "optimal"
+        consequenceTh: "Optimizer รู้ทันทีว่า campaign_id = 'Q4' มีถึง 92,000 แถวจึงเปลี่ยนจาก Nested Loop เป็น Hash Join เวลาคิวรีลดจาก 1,390 ms เหลือ 140 ms"
+        telemetryDelta:
+          - metric: "Query Latency"
+            value: "140 ms (-90%)"
+            tone: "hit"
+        nextNodeId: "n3"
+      - id: "n2_drop_all_indexes"
+        labelTh: "ลบ Index เดิมทิ้งแล้วสร้างใหม่ทั้งหมดเพื่อบังคับให้ Planner เปลี่ยนแผน"
+        outcomeQuality: "suboptimal"
+        consequenceTh: "เสียเวลา Lock/Rebuild Index บนตารางใหญ่เกินจำเป็น ทั้งที่ต้นตอคือสถิติตารางเก่าหลัง Bulk Import"
+        telemetryDelta:
+          - metric: "Maintenance Time"
+            value: "18 mins"
+            tone: "warn"
+        nextNodeId: "n3"
+  - id: "n3"
+    contextTh: "เหลือเวลา 140 ms แล้ว แต่ใน EXPLAIN ANALYZE รอบใหม่ยังเห็น 'Sort Method: external merge Disk: 5200kB' อยู่เพราะ Index มีแค่ (campaign_id) ไม่มี created_at จะปิดจ๊อบให้เหลือหลักมิลลิวินาทียังไง"
+    options:
+      - id: "n3_composite_sort_index"
+        labelTh: "ปรับ Index เป็น Composite (campaign_id, created_at DESC) แล้วตรวจด้วย EXPLAIN (ANALYZE, BUFFERS) ยืนยันว่า Disk Sort หายไป"
+        outcomeQuality: "optimal"
+        consequenceTh: "External Merge Sort หายเกลี้ยง ฐานข้อมูลดึงแค่ 20 แถวแรกแล้วหยุดทันที เวลาคิวรีจบที่ 1.9 ms"
+        telemetryDelta:
+          - metric: "Query Latency"
+            value: "1.9 ms"
+            tone: "hit"
+        nextNodeId: null
+        endingType: "resolved"
+      - id: "n3_increase_work_mem_huge"
+        labelTh: "ขยาย work_mem ของทั้งเซิร์ฟเวอร์เป็น 2 GB เพื่อให้ Sort อยู่ใน RAM แทนโดยไม่แก้ Index"
+        outcomeQuality: "pitfall"
+        consequenceTh: "ตอนผู้ใช้เข้าพร้อมกันหลายร้อยคน เซิร์ฟเวอร์ RAM เต็มจนเกิด OOM Killer ฐานข้อมูลล่มทั้งคลัสเตอร์"
+        telemetryDelta:
+          - metric: "DB Stability"
+            value: "OOM Crash"
+            tone: "fault"
+        nextNodeId: null
+        endingType: "dead_end"
+debrief:
+  optimalPathSummaryTh: "ใช้ EXPLAIN (ANALYZE, BUFFERS) เทียบ Est vs Actual Rows → อัปเดตสถิติตารางด้วย ANALYZE หลัง Bulk Import → แก้ External Disk Sort ด้วย Composite Index ที่ตรง ORDER BY"
+  keyLessonTh: "การอ่าน Query Plan ให้เป็นช่วยให้แก้คิวรีช้าตรงจุดในไม่กี่นาที โดยดู 4 สัญญาณหลัก: Seq Scan, สัดส่วน Examined vs Returned, External Sort/Filesort และ Est vs Actual Rows"

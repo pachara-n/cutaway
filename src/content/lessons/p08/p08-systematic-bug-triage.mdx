@@ -3,7 +3,8 @@ pillarId: p08
 orderInPillar: 1
 tier: v1
 phase: 3
-publishStatus: planned
+publishStatus: published
+estimatedMinutes: 10
 titleTh: "ระบบพังขึ้นมา เช็กอะไรก่อน? กรอบไล่บั๊กแบบมีระบบ"
 shortTitleTh: "Systematic Triage"
 titleEn: "Systematic Production Bug Triage & Reverse Layer Isolation"
@@ -14,4 +15,123 @@ stageEngine: precision-2d
 prerequisites: [p04-request-lifecycle-e2e]
 relatedLessons: []
 tracks: [web-e2e, prod-debugging, interview-core, ai-native]
+interviewTrap:
+  questionTh: "ถ้าอยู่ดีๆ ลูกค้าแจ้งว่าหน้าเว็บพังบน Production คุณมีขั้นตอนไล่หาสาเหตุยังไง?"
+  shallowAnswerTh: "เปิดดูโค้ดที่เพิ่งเขียน ลองเปิดเว็บในเครื่องตัวเองดูก่อน ถ้ายังไม่หายก็ลอง Restart เซิร์ฟเวอร์ดู"
+  whyItFailsTh: "ไม่มีการประเมินขอบเขตผลกระทบ (Blast Radius) ไม่เช็กความเปลี่ยนแปลงล่าสุด ไม่มีวิธีตัดชั้นระบบอย่างเป็นระบบ และเสี่ยงทำลายหลักฐานด้วยการรีสตาร์ททันที"
+cramSummaryBullets:
+  - "เริ่มทุกครั้งด้วยการวัด Blast Radius: พัง 1 คนหรือทุกคน พังเฉพาะหน้าไหน อุปกรณ์ไหน หรือ Region ไหน เพื่อจัดลำดับความด่วนได้ถูก"
+  - "เช็ก What Changed First: กว่า 70% ของเหตุ Production พังเกิดจาก Deploy ล่าสุด, Config, Feature Flag, Dependency หรือ Certificate หมดอายุ"
+  - "ตัดชั้นปัญหาแบบ Binary Search: แทนที่จะไล่เดาทีละไฟล์ ให้ทดสอบจุดกึ่งกลางของเส้นทาง (เช่น ยิง API ตรงข้ามหน้าบ้าน) เพื่อตัดผู้ต้องสงสัยทิ้งทีละครึ่ง"
+  - "เก็บหลักฐาน (Request ID, Log, Payload ที่ทำซ้ำได้) ให้ครบก่อนสั่ง Restart หรือแก้ระบบ เพื่อให้แก้ต้นเหตุได้ขาดและเขียนเทสต์กันซ้ำได้"
+aiEraPitfall:
+  titleTh: "เอา Error Message สั้นๆ โยนให้ AI เดาวิธีแก้โดยยังไม่ตัดชั้นปัญหา"
+  explanationTh: "เวลาเจอ 502 หรือ 500 หลายคนรีบก๊อปข้อความสั้นๆ ไปถาม AI แล้วได้คำแนะนำให้แก้โค้ดมั่วหลายจุด ทั้งที่ยังไม่ได้เช็กเลยว่าพังที่ CDN, Auth Token, Config หรือ Database"
+  reviewChecklistTh:
+    - "ยืนยันขอบเขตผลกระทบและเวลาที่เริ่มเกิดเหตุเทียบกับ Deploy/Config ล่าสุดก่อนถาม AI หรือแก้โค้ด"
+    - "ตัดชั้นให้ชัดก่อนว่าความผิดพลาดเกิดที่ Client, Network/LB, Backend Service หรือ Data Layer"
+    - "เก็บ Payload และ Log จริงที่ทำซ้ำปัญหาได้ เพื่อป้อนบริบทที่ถูกต้องแทนการเดาอาการ"
+rubricCheckpoints:
+  - id: assess-blast-radius
+    labelTh: "ประเมิน Blast Radius และแยกอาการจริงออกจากเสียงลือได้"
+    detailTh: "ระบุได้ว่ากระทบผู้ใช้กี่เปอร์เซ็นต์ เส้นทางไหน และแยกปัญหาเฉพาะรายออกจากเหตุล่มทั้งระบบได้ทันที"
+  - id: check-recent-changes
+    labelTh: "เช็ก What Changed (Deploy, Config, Flag, Infra) เป็นอันดับแรกๆ"
+    detailTh: "เทียบเส้นเวลา Error Spike กับประวัติ Release และการเปลี่ยนค่าตั้งค่าเพื่อหาผู้ต้องสงสัยที่มีโอกาสสูงสุด"
+  - id: binary-search-layers
+    labelTh: "ตัดชั้นระบบแบบ Binary Search / Reverse Isolation ได้"
+    detailTh: "แบ่งเส้นทาง Request ตรงกลางด้วยคำสั่งทดสอบจริง (เช่น curl เข้า API หรือเช็ก DB ตรง) เพื่อตัดชั้นที่ไม่เกี่ยวออกทีละครึ่ง"
+  - id: preserve-evidence
+    labelTh: "เก็บหลักฐานและสร้างเงื่อนไขทำซ้ำ (Repro) ก่อนรีสตาร์ท"
+    detailTh: "บันทึก Request ID, Error Log และอินพุตตัวอย่างไว้ครบก่อนดำเนินการกู้ระบบ ไม่ทำลายร่องรอยต้นเหตุ"
+answerComparison:
+  juniorTh: "จะลองเข้าหน้าเว็บดูว่าพังเหมือนกันไหม ถ้าพังก็จะเปิด Log ดูว่ามี Error อะไร แล้วเข้าไปแก้โค้ดที่สงสัยหรือลองรีสตาร์ทเซิร์ฟเวอร์"
+  solidMidTh: "จะเดินตามกรอบ Triage ทีละขั้น: 1) วัด Blast Radius ว่ากระทบใครและหน้าไหนบ้าง 2) เช็ก What Changed ล่าสุดทั้ง Deploy, Feature Flag และ Config 3) ตัดชั้นปัญหาแบบ Binary Search โดยเทสต์จุดกึ่งกลางเช่นยิง API ตรงและเช็ก DB แยกกันเพื่อตัดพื้นที่ทิ้งทีละครึ่ง 4) เก็บหลักฐาน Log/Request ID/Repro Payload ให้ครบก่อนดับไฟหรือรีสตาร์ท"
+interviewPhrasing:
+  th: "เวลา Production มีปัญหา เราจะไม่สุ่มเดาหรือรีบรีสตาร์ททันที แต่จะเริ่มจากวัด Blast Radius เพื่อรู้ขอบเขตผลกระทบก่อน จากนั้นเช็กความเปลี่ยนแปลงล่าสุดอย่าง Deploy หรือ Config ที่เวลาตรงกับ Error Spike แล้วใช้หลัก Binary Search ตัดชั้นระบบตรงกลาง เช่น ยิง API ตรงข้ามหน้าบ้านและเช็ก DB แยกกัน เพื่อบีบพื้นที่ให้เหลือชั้นเดียวในไม่กี่นาที พร้อมเก็บหลักฐาน Request ID และ Payload ที่ทำซ้ำได้ก่อนลงมือแก้"
+  en: "When production breaks, I avoid guessing or blindly restarting. First I size the blast radius to know who and which routes are impacted, then correlate the onset with recent deploys, flags, or config changes. Next I isolate the layer via binary search—probing the midpoint like calling the API directly and checking the DB separately—and always capture minimal repro evidence and request IDs before restarting or rolling back."
+studioSteps:
+  - id: step-1-blast-radius
+    eyebrowTh: "STEP 1: SCOPE"
+    headingTh: "ระบบพังขึ้นมา หยุดตั้งสติแล้ววัด Blast Radius ก่อน"
+    bodyTh: "เมื่อมีคนแจ้งว่า 'เว็บพัง!' คำแรกที่ต้องตอบให้ได้ไม่ใช่ 'แก้ไฟล์ไหน' แต่คือ 'พังกว้างแค่ไหน': พังแค่ลูกค้าคนเดียวที่เน็ตหลุด พังเฉพาะหน้าจ่ายเงิน หรือล่มทั้งเว็บไซต์ การรู้ Blast Radius ช่วยให้ตัดสินใจได้ทันทีว่าต้องระดมทีมดับไฟหรือค่อยๆ ไล่แก้"
+    predictPromptTh: "ลองเลื่อนแถบ 'นาทีหลัง Deploy' ด้านล่างเพื่อดูสัดส่วนผลกระทบที่ขยายตัวเมื่อปล่อยเวลาผ่านไป"
+    subSteps:
+      - labelTh: "แยกเฉพาะราย vs พังเป็นวงกว้าง"
+        detailTh: "ดู Error Rate แยกตาม Endpoint, Region และประเภทอุปกรณ์"
+        metric: "Scope First"
+      - labelTh: "กำหนดความเร่งด่วนได้ตรงจริง"
+        detailTh: "หน้าจ่ายเงินพัง 40% สำคัญกว่าหน้าตั้งค่าโปรไฟล์พัง 1%"
+        metric: "Priority"
+    stagePreset: blast_radius
+  - id: step-2-recent-deploy
+    eyebrowTh: "STEP 2: CHANGES"
+    headingTh: "เช็ก What Changed: อะไรเพิ่งเปลี่ยนก่อนกราฟจะพุ่ง?"
+    bodyTh: "ระบบที่ทำงานปกติมาตลอดสัปดาห์มักไม่พังเองโดยไร้สาเหตุ กว่า 70% ของเหตุ Production มักเริ่มหลังปล่อยโค้ดใหม่ (Deploy), เปลี่ยนค่า Config, เปิด Feature Flag หรือบริการภายนอกอัปเดต เทียบเวลาเริ่มเกิด Error กับไทม์ไลน์การเปลี่ยนแปลงเสมอ"
+    predictPromptTh: "ลองเลื่อนแถบ 'นาทีหลัง Deploy' ไปที่ 10 น. เทียบกับ 50 น. เพื่อดูความเชื่อมโยงกับ Release v2.14.3"
+    subSteps:
+      - labelTh: "เทียบ Timestamp กราฟพังกับ Release ล่าสุด"
+        detailTh: "ถ้า Error เริ่มพุ่งหลัง Deploy ไม่กี่นาที นั่นคือผู้ต้องสงสัยอันดับหนึ่ง"
+        metric: "v2.14.3"
+      - labelTh: "อย่าลืมเช็กสิ่งที่ไม่ได้อยู่ใน Git"
+        detailTh: "Env Var, Feature Flag, DNS, TLS Cert และ Third-party API"
+        metric: "Config/Flag"
+    stagePreset: recent_deploy
+  - id: step-3-reverse-isolation
+    eyebrowTh: "STEP 3: ISOLATE"
+    headingTh: "ตัดชั้นระบบแบบ Binary Search: ยิงตรงกลาง ตัดผู้ต้องสงสัยทีละครึ่ง"
+    bodyTh: "เส้นทางคำขอวิ่งผ่านหลายชั้น: Browser → CDN/LB → API → DB แทนที่จะไล่ตรวจตั้งแต่ไฟล์แรกทีละบรรทัด ให้ทดสอบ 'จุดกึ่งกลาง' เช่น ลองยิงตรงเข้า API ข้ามหน้าบ้าน ถ้า API ยังคืน 502 และ DB ตอบไวปกติ ก็ตัดหน้าบ้าน CDN และ DB ทิ้งได้ทันทีในครั้งเดียว!"
+    predictPromptTh: "ลองกดสวิตช์สลับระหว่าง 'Binary Search' กับ 'ตัดชั้นแบบสุ่ม' แล้วดูเวลาชี้จุดและจำนวนชั้นที่เหลือบน HUD"
+    subSteps:
+      - labelTh: "ยิงตรงเข้าชั้นกลาง (API) ข้ามหน้าบ้าน"
+        detailTh: "ถ้า API ยังพัง แปลว่าไม่ต้องเสียเวลาไล่โค้ดฝั่ง Frontend/CDN"
+        metric: "ตัดทิ้ง 50%"
+      - labelTh: "แยกเช็กปลายทาง (DB) ออกจากโค้ดแอป"
+        detailTh: "เช็กคิวรีตรงเข้า DB เพื่อแยกปัญหาฐานข้อมูลออกจากบั๊กฝั่ง API"
+        metric: "เหลือ 1 ชั้น"
+    stagePreset: reverse_isolation
+  - id: step-4-repro-evidence
+    eyebrowTh: "STEP 4: EVIDENCE"
+    headingTh: "เก็บหลักฐานให้ครบก่อนรีสตาร์ท เพื่อไม่ให้ต้นตอหายไปกับอากาศ"
+    bodyTh: "ความผิดพลาดคลาสสิกคือรีบสั่ง Restart เซิร์ฟเวอร์ทันทีจนอาการหายชั่วคราวแต่ไม่รู้ว่าเกิดจากอะไร แล้วสัปดาห์หน้าก็กลับมาพังซ้ำ ก่อนกู้ระบบควรเก็บหลักฐานขั้นต่ำ: Request ID, Stack Trace/Log และ Payload ตัวอย่างที่ใช้ทำซ้ำปัญหาได้"
+    predictPromptTh: "ดูกล่อง 'Evidence Box' ที่เก็บครบทั้ง Request ID, 502 Log และ Repro Payload ก่อนลงมือแก้ไข"
+    subSteps:
+      - labelTh: "เก็บ Request ID + Log + Input ตัวอย่าง"
+        detailTh: "ใช้ยืนยันสาเหตุจริงและสร้างชุดทดสอบซ้ำในเครื่องได้"
+        metric: "3/3 ครบ"
+      - labelTh: "รีสตาร์ทแบบไร้หลักฐาน = ซ่อนระเบิดเวลา"
+        detailTh: "ถ้าจำเป็นต้องกู้ด่วน ให้ Snapshot Log/Metrics ไว้ก่อนเสมอ"
+        metric: "No Blind Fix"
+    stagePreset: repro_evidence
+  - id: step-5-scenario
+    eyebrowTh: "SCENARIO"
+    headingTh: "ซ้อมแก้เหตุจริง: ลูกค้าแจ้งจ่ายเงินไม่ได้ในเย็นวันศุกร์"
+    bodyTh: "ฝึกตัดสินใจไล่บั๊กทีละขั้นเมื่อได้รับแจ้งเหตุแบบคลุมเครือ เลือกวิธีตัดชั้นและเก็บหลักฐานที่พาไปเจอต้นตอเร็วที่สุด"
+    stagePreset: scenario
+  - id: step-6-rubric
+    eyebrowTh: "SUMMARY"
+    headingTh: "เช็กความเข้าใจและเทียบคำตอบสัมภาษณ์"
+    bodyTh: "ติ๊กเช็ก 4 ประเด็นสำคัญด้านล่าง ลองเทียบคำตอบทั่วไปกับคำตอบระดับ Solid Mid และดูจุดที่ AI มักพลาด"
+    stagePreset: rubric
+  - id: step-7-mastery
+    eyebrowTh: "MASTERY"
+    headingTh: "บันทึกความมั่นใจและไปบทถัดไป"
+    bodyTh: "เลือกสถานะความคล่องของคุณเพื่อเก็บไว้ในประวัติการเรียน หรือข้ามไปบทถัดไปได้ทันที"
+    stagePreset: mastery
+scenarioId: p08-systematic-bug-triage
 ---
+
+import Studio from '../../../labs/p08-systematic-bug-triage/Studio.tsx';
+import { loadScenario } from '../../../lib/loadScenario';
+
+<Studio
+  client:visible
+  slug="p08-systematic-bug-triage"
+  steps={frontmatter.studioSteps}
+  scenario={loadScenario('p08-systematic-bug-triage')}
+  rubrics={frontmatter.rubricCheckpoints}
+  comparison={frontmatter.answerComparison}
+  phrasing={frontmatter.interviewPhrasing}
+  aiPitfall={frontmatter.aiEraPitfall}
+  nextLesson={{ slug: 'p08-reading-stack-traces-waterfalls', labelTh: 'Traces & Waterfalls' }}
+/>

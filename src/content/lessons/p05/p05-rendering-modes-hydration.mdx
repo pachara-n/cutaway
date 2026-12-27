@@ -3,7 +3,8 @@ pillarId: p05
 orderInPillar: 3
 tier: v1
 phase: 3
-publishStatus: planned
+publishStatus: published
+estimatedMinutes: 10
 titleTh: "CSR, SSR, SSG และ Hydration: เลือกท่าเรนเดอร์ให้เหมาะกับงาน"
 shortTitleTh: "CSR, SSR & Hydration"
 titleEn: "Web Rendering Modes: CSR, SSR, SSG, Hydration & Islands"
@@ -14,4 +15,123 @@ stageEngine: precision-2d
 prerequisites: [p05-browser-rendering-pipeline, p04-http-evolution]
 relatedLessons: []
 tracks: [web-e2e]
+interviewTrap:
+  questionTh: "SSR เร็วกว่า CSR เสมอจริงไหม? แล้วอาการ 'เห็นปุ่มบนจอแล้วแต่กดไม่ติด' เกิดจากอะไร?"
+  shallowAnswerTh: "SSR เร็วกว่าเสมอเพราะสร้าง HTML จากฝั่ง Server ให้เสร็จแล้ว ส่วนปุ่มกดไม่ติดน่าจะเป็นเพราะเน็ตช้า"
+  whyItFailsTh: "ไม่ได้แยกความต่างระหว่าง TTFB, FCP กับ TTI และไม่เข้าใจกลไก Hydration Gap ที่ HTML แสดงผลก่อนแต่ยังรอ JS ดาวน์โหลดและผูก Event Listener"
+cramSummaryBullets:
+  - "CSR ส่ง HTML เปล่าแล้วให้เบราว์เซอร์โหลด JS + เรียก API เอง (FCP ช้า เหมาะกับ Dashboard หลัง Login) ส่วน SSR ส่ง HTML เต็มหน้ามาให้เห็นไวขึ้นแต่เพิ่มภาระ Server (TTFB สูงขึ้น)"
+  - "SSG สร้าง HTML ล่วงหน้าตอน Build แล้วเสิร์ฟจาก CDN Edge ทำให้ได้ทั้ง TTFB และ FCP ต่ำสุด เหมาะกับเนื้อหาที่ไม่ได้เปลี่ยนทุกวินาที"
+  - "Hydration Gap คือช่วงเวลาหลังเห็นหน้าเว็บ (FCP) แต่ยังกดโต้ตอบไม่ได้ (TTI) เพราะเบราว์เซอร์กำลังดาวน์โหลดและผูก JS Event Listener ลงบน HTML เดิม"
+  - "Islands Architecture (Partial Hydration) ส่ง JS เฉพาะชิ้นส่วนที่โต้ตอบได้จริง ช่วยหด Hydration Gap ลงมหาศาล และต้องระวังค่าไม่ตรงกันระหว่าง Server/Client ที่ทำให้เกิด Hydration Mismatch"
+aiEraPitfall:
+  titleTh: "AI ชอบใส่ Date.now(), Math.random() หรือ window ลงใน Component ที่รัน SSR ตรงๆ"
+  explanationTh: "เวลาให้ AI เขียน Component แสดงวันที่หรือเช็กขนาดจอ มันมักอ่าน new Date() หรือ window.innerWidth ระหว่าง Render ครั้งแรก ซึ่งได้ค่าต่างกันระหว่าง Server กับ Client จนเกิด Hydration Mismatch ทำให้เฟรมเวิร์กรื้อ DOM วาดใหม่ทั้งก้อน"
+  reviewChecklistTh:
+    - "ตรวจไม่ให้ใช้ค่าไม่คงที่ (Date.now, Math.random, localStorage, window) ระหว่าง SSR Render ครั้งแรก ให้ย้ายไปอัปเดตหลัง Mount"
+    - "เช็กว่าส่วนที่เป็นเนื้อหาอ่านอย่างเดียวไม่ได้ถูกสั่ง Hydrate ทั้งหน้าพร้อมกันตั้งแต่โหลดครั้งแรกโดยไม่จำเป็น"
+    - "เลือกโหมดตามลักษณะข้อมูล: คอนเทนต์คงที่ใช้ SSG/Islands, ข้อมูลสดที่ต้อง SEO ใช้ SSR + Cache, หลังบ้านหลังล็อกอินใช้ CSR ได้"
+rubricCheckpoints:
+  - id: mode-tradeoffs
+    labelTh: "เทียบ trade-off ของ CSR, SSR และ SSG ผ่าน TTFB, FCP และ TTI ได้"
+    detailTh: "อธิบายได้ว่า CSR ช้าที่ FCP, SSR ช้าขึ้นที่ TTFB เพราะต้องคิวรีฝั่ง Server ส่วน SSG เร็วสุดที่ TTFB แต่ต้อง Rebuild/ISR เมื่อข้อมูลเปลี่ยน"
+  - id: hydration-gap
+    labelTh: "อธิบายกลไก Hydration และสาเหตุของ Hydration Gap ได้ชัดเจน"
+    detailTh: "รู้ว่า HTML ที่ส่งมาจาก SSR/SSG ยังเป็นภาพนิ่งจนกว่า JS จะโหลดและผูก Event เสร็จ ช่วงห่างระหว่าง FCP ถึง TTI จึงเกิดอาการเห็นปุ่มแต่กดไม่ติด"
+  - id: islands-architecture
+    labelTh: "เข้าใจว่า Islands Architecture ลด JS และปิด Hydration Gap ได้ยังไง"
+    detailTh: "แยกส่วน Static HTML ออกจาก Interactive Islands ทำให้ส่ง JS เฉพาะส่วนที่จำเป็น (เช่น client:visible) ลดเวลา parse และ hydrate"
+  - id: hydration-mismatch
+    labelTh: "ระบุสาเหตุและวิธีแก้ Hydration Mismatch ได้ถูกต้อง"
+    detailTh: "รู้ว่าเกิดจาก HTML จาก Server ไม่ตรงกับ Virtual DOM ที่ Client สร้างรอบแรก (เช่น Timezone, random, window) และไม่แก้ด้วยการซ่อน Warning เฉยๆ"
+answerComparison:
+  juniorTh: "CSR โหลดบนเบราว์เซอร์เลย SEO ไม่ดี ส่วน SSR กับ SSG ทำบน Server จึงเปิดเว็บเร็วกว่าและทำ SEO ดีกว่า"
+  solidMidTh: "การเลือก CSR, SSR, SSG หรือ Islands ต้องดูทั้ง TTFB, FCP, TTI และความสดของข้อมูล CSR เหมาะกับแอปหลัง Login ที่ไม่ต้อง SEO ส่วน SSR ช่วยให้ FCP ไวขึ้นแต่ต้องแลกกับ TTFB และต้นทุน Server แถมถ้าส่ง JS ก้อนใหญ่มา Hydrate ทั้งหน้าจะเกิด Hydration Gap ที่เห็นปุ่มแต่กดไม่ติด เราจึงลด JS ด้วย Islands/Partial Hydration หรือใช้ SSG บน CDN สำหรับหน้าที่เนื้อหาไม่เปลี่ยนถี่ และกัน Hydration Mismatch โดยไม่พึ่งค่าที่ต่างกันระหว่าง Server กับ Client ในรอบแรก"
+interviewPhrasing:
+  th: "SSR ไม่ได้เร็วกว่าทุกมิติ เพราะถึงจะทำให้เห็นเนื้อหาไวขึ้น (FCP ต่ำลง) แต่ Server ต้องประกอบหน้าใหม่ทุกคำขอทำให้ TTFB สูงขึ้น และถ้าส่ง JS ก้อนใหญ่มา Hydrate ทั้งหน้า จะเกิด Hydration Gap ที่ผู้ใช้เห็นปุ่มแต่กดยังไม่ติดจนกว่าจะถึง TTI วิธีแก้คือเลือกให้เหมาะกับงาน เช่น ใช้ SSG หรือ Islands Architecture ส่ง JS เฉพาะชิ้นที่โต้ตอบได้จริง และเลี่ยงค่าอย่าง Date หรือ window ระหว่าง SSR เพื่อป้องกัน Hydration Mismatch"
+  en: "SSR isn't strictly faster on every metric: it improves FCP and SEO, but raises TTFB due to per-request server work and can create a Hydration Gap where the UI is visible yet unresponsive until JS hydrates (TTI). Matching the mode to the workload—using SSG on a CDN for static content, Islands or partial hydration to shrink shipped JS, and keeping initial render deterministic to avoid hydration mismatches—gives the best balance."
+studioSteps:
+  - id: step-1-blank-vs-frozen
+    eyebrowTh: "PROBLEM"
+    headingTh: "จอขาวนาน (CSR) vs เห็นปุ่มแล้วแต่กดไม่ติด (Hydration Gap)"
+    bodyTh: "เวลาเปิดเว็บแล้วเจอ 2 อาการคลาสสิก: แบบแรกคือจอนิ่งขาวอยู่นานกว่าเนื้อหาจะโผล่ (CSR รอโหลด JS + API) แบบที่สองคือเห็นปุ่มครบแล้วแต่กดย้ำยังไงก็ไม่ทำงาน (SSR/SSG ที่ยังรอ Hydration อยู่) ทั้งสองอาการต่างกันตรงจุดที่เบราว์เซอร์เสียเวลา"
+    predictPromptTh: "ลองลาก 'ขนาด JS' ขึ้นเป็น 500 KB แล้วดูตัวเลข FCP และ TTI ในโหมด CSR ที่ผู้ใช้ต้องจ้องจอขาวนานขึ้นตามขนาด JS"
+    subSteps:
+      - labelTh: "CSR: จอขาวจนกว่า JS และ API จะเสร็จ"
+        detailTh: "TTFB เร็วเพราะส่ง HTML เปล่า แต่ FCP ช้ามากบนมือถือ"
+        metric: "FCP ช้า"
+      - labelTh: "Hydration Gap: เห็นจอแล้วแต่ยังกดไม่ได้"
+        detailTh: "ช่วงห่างระหว่าง FCP (เห็นภาพ) กับ TTI (ผูก Event เสร็จ)"
+        metric: "TTI - FCP"
+    stagePreset: overview
+  - id: step-2-csr-ssr
+    eyebrowTh: "CONCEPT"
+    headingTh: "CSR vs SSR: ย้ายงานสร้าง HTML ไปฝั่ง Server ได้อะไรและเสียอะไร?"
+    bodyTh: "SSR ให้ App Server ดึงฐานข้อมูลและประกอบ HTML เต็มหน้าส่งลงมาเลย ผู้ใช้จึงเห็นเนื้อหาไว (FCP ดีและดีต่อ SEO) แต่ต้องแลกกับ TTFB ที่สูงขึ้นเพราะ Server ต้องทำงานทุกคำขอ และยังต้องส่ง JS มา Hydrate เพื่อให้ปุ่มต่างๆ กดได้"
+    predictPromptTh: "กดสลับระหว่างปุ่ม 'CSR' กับ 'SSR' แล้วเทียบ 3 ตัวเลขด้านบน: TTFB, FCP และ TTI"
+    subSteps:
+      - labelTh: "SSR ลดเวลาจอขาว (FCP) ลงชัดเจน"
+        detailTh: "เบราว์เซอร์วาด HTML ได้ทันทีไม่ต้องรอ JS ดาวน์โหลดจบ"
+        metric: "FCP ไวขึ้น"
+      - labelTh: "ราคาที่จ่าย: TTFB + Hydration Gap"
+        detailTh: "Server รับภาระต่อคำขอเพิ่ม และต้องรอ Hydrate กว่าปุ่มจะตอบสนอง"
+        metric: "Server + Gap"
+    stagePreset: csr_vs_ssr
+  - id: step-3-ssg-islands
+    eyebrowTh: "DEEP DIVE"
+    headingTh: "SSG + Islands Architecture: ส่ง HTML จาก CDN และ Hydrate เท่าที่จำเป็น"
+    bodyTh: "ถ้าเนื้อหาไม่ได้เปลี่ยนทุกวินาที SSG จะประกอบ HTML ไว้ตั้งแต่ตอน Build แล้ววางบน CDN Edge ทำให้ TTFB เหลือแค่ ~35 ms และถ้าใช้แนวคิด Islands ส่ง JS เฉพาะชิ้นที่โต้ตอบได้ (เช่น ห้องทดลองหรือปุ่มตะกร้า) ขนาด JS จะหดลงหลายเท่าจนปุ่มกดติดแทบจะทันที"
+    predictPromptTh: "กดเทียบปุ่ม 'SSG' กับ 'Islands' แล้วดูตัวเลข 'JS ที่ส่ง' และ 'TTI กดได้' ที่ลดลงฮวบ!"
+    subSteps:
+      - labelTh: "SSG บน CDN Edge ได้ TTFB ต่ำสุด"
+        detailTh: "ไม่ต้องปลุก App Server หรือคิวรี DB ตอนผู้ใช้เปิดหน้า"
+        metric: "~35 ms TTFB"
+      - labelTh: "Islands ส่ง JS เฉพาะชิ้นโต้ตอบ"
+        detailTh: "เนื้อหาอ่านอย่างเดียวเป็น 0 KB JS ปิด Hydration Gap เกือบสนิท"
+        metric: "-80% JS"
+    stagePreset: ssg_vs_islands
+  - id: step-4-mismatch
+    eyebrowTh: "EXPERIMENT"
+    headingTh: "กับดัก Hydration Mismatch: เมื่อ HTML จาก Server ไม่ตรงกับ Client"
+    bodyTh: "ตอน Hydrate เฟรมเวิร์กจะคาดหวังว่าผลลัพธ์รอบแรกบนเบราว์เซอร์ต้องตรงกับ HTML ที่ Server ส่งมาทุกตัวอักษร ถ้าโค้ดไปเรียก Date.now(), Math.random() หรือ window ระหว่าง Render รอบแรก โครงสร้างจะไม่ตรงกันจนเบราว์เซอร์ต้องรื้อ DOM วาดใหม่ทั้งก้อน"
+    predictPromptTh: "ลองสลับปุ่ม 'Hydration Mismatch' ด้านล่าง แล้วกดปุ่ม 'Code' เพื่อดูตัวอย่างโค้ดที่ทำให้เกิดปัญหาและวิธีแก้"
+    subSteps:
+      - labelTh: "Server กับ Client สร้างผลลัพธ์ไม่ตรงกัน"
+        detailTh: "มักเกิดจาก Timezone, Random ID หรือการเช็ก window ตอน Render แรก"
+        metric: "Mismatch Fault"
+      - labelTh: "วิธีแก้: ให้ Render แรกเป็น Deterministic"
+        detailTh: "ย้ายค่าที่ขึ้นกับเบราว์เซอร์ไปอัปเดตใน Effect หลัง Mount แทน"
+        metric: "Clean Hydrate"
+    stagePreset: mismatch_lab
+  - id: step-5-scenario
+    eyebrowTh: "SCENARIO"
+    headingTh: "ซ้อมแก้เหตุจริง: หน้าสินค้า SSR เห็นรูปไวแต่ปุ่มกดไม่ติด"
+    bodyTh: "ลองตัดสินใจแก้ทั้ง Hydration Mismatch, Hydration Gap และโหลด CPU ฝั่ง Server ในเหตุการณ์จริงของร้านค้าออนไลน์"
+    stagePreset: scenario
+  - id: step-6-rubric
+    eyebrowTh: "SUMMARY"
+    headingTh: "เช็กความเข้าใจและเทียบคำตอบสัมภาษณ์"
+    bodyTh: "ทบทวน 4 เกณฑ์สำคัญของการเลือกโหมดเรนเดอร์ เทียบคำตอบ Junior กับ Solid Mid และเช็กข้อควรระวังเมื่อใช้ AI เขียน SSR"
+    stagePreset: rubric
+  - id: step-7-mastery
+    eyebrowTh: "MASTERY"
+    headingTh: "บันทึกความมั่นใจและไปบทถัดไป"
+    bodyTh: "บันทึกความคล่องของคุณแล้วก้าวเข้าสู่ Pillar 06 เรื่อง SQL Query Semantics, JOIN/NULL และ Window Functions ได้เลย"
+    stagePreset: mastery
+scenarioId: p05-rendering-modes-hydration
 ---
+
+import Studio from '../../../labs/p05-rendering-modes-hydration/Studio.tsx';
+import { loadScenario } from '../../../lib/loadScenario';
+
+<Studio
+  client:visible
+  slug="p05-rendering-modes-hydration"
+  steps={frontmatter.studioSteps}
+  scenario={loadScenario('p05-rendering-modes-hydration')}
+  rubrics={frontmatter.rubricCheckpoints}
+  comparison={frontmatter.answerComparison}
+  phrasing={frontmatter.interviewPhrasing}
+  aiPitfall={frontmatter.aiEraPitfall}
+  nextLesson={{ slug: 'p06-sql-semantics-joins-windows', labelTh: 'SQL Joins & Windows' }}
+/>

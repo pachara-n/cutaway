@@ -1,0 +1,77 @@
+lessonSlug: "p08-three-pillars-observability"
+mode: "production-incident"
+titleTh: "กราฟเฉลี่ยดูเขียวสดใส แต่ลูกค้า VIP บ่นว่าหน้าจ่ายเงินค้างบ่อย"
+briefingTh: "Dashboard แสดง Average Response Time แค่ 135 ms ทีมจึงคิดว่าปกติ แต่ทุกชั่วโมงมีลูกค้า VIP ส่งคลิปมาว่ากดจ่ายเงินแล้วหมุนค้างเกิน 4 วินาทีในระบบที่มี 4 Microservices"
+startNodeId: "n1"
+nodes:
+  - id: "n1"
+    contextTh: "ทำไมกราฟ Average 135 ms ถึงไม่โชว์ปัญหาเลย คุณจะปรับมุมมอง Metrics ยังไงให้เห็นอาการของลูกค้ากลุ่มนี้?"
+    evidenceSnippet: "Avg Latency: 135ms | Traffic: 900 req/s | VIP complaint: 'Checkout hangs > 4s every few tries'"
+    options:
+      - id: "n1_check_p99"
+        labelTh: "เปิดดู Percentile Metrics (p95 และ p99) แยกตาม Route แทนการดู Average อย่างเดียว"
+        outcomeQuality: "optimal"
+        consequenceTh: "กราฟ p99 ของ POST /checkout พุ่งสูงถึง 4,300 ms ทันที ชี้ชัดว่าลูกค้า 2% (ราว 18 คำขอต่อวินาที) กำลังค้างหนักจริงแม้ค่าเฉลี่ยจะดูต่ำ"
+        telemetryDelta:
+          - metric: "p99 Visibility"
+            value: "4,300 ms พบแล้ว"
+            tone: "hit"
+        nextNodeId: "n2"
+      - id: "n1_dismiss_vip"
+        labelTh: "สรุปว่าเน็ตลูกค้าช้าเองเพราะกราฟ Average ของระบบต่ำกว่า 200 ms"
+        outcomeQuality: "pitfall"
+        consequenceTh: "ปัญหาค้าง 4 วินาทีลามไปกระทบลูกค้ารายใหญ่ขึ้นเรื่อยๆ โดยทีมมองไม่เห็นเพราะโดนค่าเฉลี่ยหลอกตา"
+        telemetryDelta:
+          - metric: "Customer Churn"
+            value: "เพิ่มขึ้นต่อเนื่อง"
+            tone: "fault"
+        nextNodeId: null
+        endingType: "dead_end"
+  - id: "n2"
+    contextTh: "รู้แล้วว่า p99 ของ POST /checkout พุ่ง 4.3 วินาที และคำขอนี้วิ่งผ่าน Gateway → Order → Loyalty → Payment คุณจะใช้เครื่องมือไหนหาว่าบริการใดเป็นตัวถ่วง?"
+    evidenceSnippet: "Alert: p99(/checkout) = 4,300ms across Gateway -> Order -> Loyalty -> Payment"
+    options:
+      - id: "n2_distributed_trace"
+        labelTh: "เปิด Distributed Trace ของคำขอที่ช้า (กรองตาม duration > 4s) เพื่อดูเวลาของแต่ละ Span ข้ามบริการ"
+        outcomeQuality: "optimal"
+        consequenceTh: "เห็นแถบ Span ชัดเจนใน 10 วินาที: Gateway 10ms, Order 22ms, Payment 35ms ส่วน Loyalty Service กินไปถึง 4,210ms เต็มๆ!"
+        telemetryDelta:
+          - metric: "Bottleneck Found"
+            value: "Loyalty 4.2s"
+            tone: "hit"
+        nextNodeId: "n3"
+      - id: "n2_grep_all_logs"
+        labelTh: "สุ่ม SSH เข้าไปไล่ grep ไฟล์ Log ดิบทีละบริการจากทั้งหมด 4 บริการ"
+        outcomeQuality: "suboptimal"
+        consequenceTh: "ใช้เวลาไล่เทียบ Timestamp ทีละเครื่องนานกว่า 25 นาทีท่ามกลาง Log นับแสนบรรทัดกว่าจะเจอว่าติดที่ Loyalty Service"
+        telemetryDelta:
+          - metric: "MTTR Delay"
+            value: "+25 นาที"
+            tone: "warn"
+        nextNodeId: "n3"
+  - id: "n3"
+    contextTh: "เจอ Span ช้าที่ Loyalty Service แล้ว ต่อไปคุณอยากรู้เหตุผลละเอียดว่าทำไมคำขอนั้นถึงช้าใน Loyalty Service คุณควรทำยังไง?"
+    options:
+      - id: "n3_filter_structured_logs"
+        labelTh: "นำ Correlation ID / trace_id จาก Span นั้นไปกรองใน Structured JSON Logs ของ Loyalty Service"
+        outcomeQuality: "optimal"
+        consequenceTh: "เจอ Log บรรทัดเดียวชัดๆ ว่าลูกค้ากลุ่ม VIP ที่มีแต้มสะสมเกินหมื่นรายการไปโดนคำสั่งคำนวณแต้มย้อนหลังซ้ำจนติด Timeout"
+        telemetryDelta:
+          - metric: "Root Cause"
+            value: "ชัดเจนใน 1 นาที"
+            tone: "hit"
+        nextNodeId: null
+        endingType: "resolved"
+      - id: "n3_log_full_body_pii"
+        labelTh: "เปิด Debug Log บันทึก Request Body เต็มรวมถึงเลขบัตรและเบอร์โทรลูกค้าทุกคนลงระบบ Log"
+        outcomeQuality: "pitfall"
+        consequenceTh: "Log พุ่งจนดิสก์เต็มและทำข้อมูลส่วนบุคคล (PII) รั่วเข้าคลัง Log ละเมิดนโยบายความปลอดภัยอย่างร้ายแรง"
+        telemetryDelta:
+          - metric: "PII & Disk Risk"
+            value: "วิกฤต"
+            tone: "fault"
+        nextNodeId: null
+        endingType: "dead_end"
+debrief:
+  optimalPathSummaryTh: "ใช้ Metrics (p95/p99) จับอาการจริง → ใช้ Distributed Trace หาว่าบริการไหนช้า → ใช้ Correlation ID กรอง Structured JSON Logs เพื่อรู้สาเหตุละเอียดโดยไม่เก็บ PII"
+  keyLessonTh: "Metrics บอกว่าเกิดอะไรขึ้น, Traces บอกว่าไปช้าที่บริการไหน และ Structured Logs บอกว่าทำไมถึงพัง ทั้งสามเสาเชื่อมกันด้วย Correlation ID"

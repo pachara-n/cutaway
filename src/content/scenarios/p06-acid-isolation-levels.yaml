@@ -1,0 +1,77 @@
+lessonSlug: "p06-acid-isolation-levels"
+mode: "production-incident"
+titleTh: "ระบบจองคูปองจำกัดสิทธิ์ 1 ใบต่อแคมเปญหลุดแจกซ้อน 2 ใบเมื่อกดพร้อมกัน"
+briefingTh: "ระบบกระเป๋าเงินและคูปองบน PostgreSQL ใช้ Transaction ครอบโค้ดเช็กยอดแล้วบันทึกอยู่แล้ว แต่ช่วงแฟลชเซลเกิดเหตุลูกค้ากดพร้อมกัน 2 เครื่องแล้วระบบแจกคูปองเกินโควตาและยอดเงินติดลบ"
+startNodeId: "n1"
+nodes:
+  - id: "n1"
+    contextTh: "คุณตรวจโค้ดฝั่ง Backend พบว่าใช้ค่าเริ่มต้น Read Committed ของ PostgreSQL โดยยิง SELECT balance ก่อนในแอป แล้วค่อยยิง UPDATE balance = new_balance ใน Transaction เดียวกัน ทำไมยอดถึงเพี้ยนและจะแก้เคสหักยอดแถวเดียวยังไง"
+    evidenceSnippet: "BEGIN; SELECT balance FROM wallets WHERE id=9; -- both Tx read 500 -> UPDATE wallets SET balance = 100;"
+    options:
+      - id: "n1_atomic_or_for_update"
+        labelTh: "แก้เป็น Atomic Update (UPDATE ... SET balance = balance - 400 WHERE balance >= 400) หรือล็อกแถวด้วย SELECT ... FOR UPDATE"
+        outcomeQuality: "optimal"
+        consequenceTh: "ปิดช่องโหว่ Lost Update บนแถวเดียวกันได้ 100% ยอดเงินไม่มีทางติดลบแม้จะกดพร้อมกัน 50 คำขอ"
+        telemetryDelta:
+          - metric: "Negative Balances"
+            value: "0"
+            tone: "hit"
+        nextNodeId: "n2"
+      - id: "n1_just_add_begin_commit"
+        labelTh: "แค่ย้ำให้ทุกคำสั่งอยู่ใน BEGIN ... COMMIT เหมือนเดิม เพราะ ACID Transaction กัน Race Condition อัตโนมัติอยู่แล้ว"
+        outcomeQuality: "pitfall"
+        consequenceTh: "เข้าใจผิดเรื่อง Isolation Level! Read Committed ยอมให้สอง Transaction อ่านค่า 500 พร้อมกันแล้วเขียนทับกัน ยอดเงินยังติดลบเหมือนเดิม"
+        telemetryDelta:
+          - metric: "Lost Updates"
+            value: "18 cases/hr"
+            tone: "fault"
+        nextNodeId: null
+        endingType: "dead_end"
+  - id: "n2"
+    contextTh: "แก้เคสยอดเงินแล้ว แต่ยังมีเคสระบบเวรพนักงาน: กฎคือต้องมีพนักงานเข้าเวรอย่างน้อย 1 คนเสมอ แต่เมื่อพนักงาน 2 คนกดออกเวรพร้อมกันในโหมด Repeatable Read กลับผ่านทั้งคู่จนเหลือ 0 คน (Write Skew) คุณจะแก้ยังไง"
+    evidenceSnippet: "ISOLATION LEVEL REPEATABLE READ | Tx A updates row id=1 | Tx B updates row id=2 | Both see count=2 -> Commit OK -> count=0!"
+    options:
+      - id: "n2_lock_or_serializable"
+        labelTh: "ใช้ SELECT ... FOR UPDATE ล็อกแถวพนักงานที่เข้าเวรทั้งหมดในกะนั้น (หรือใช้ SERIALIZABLE + Retry Loop เมื่อเจอ Error 40001)"
+        outcomeQuality: "optimal"
+        consequenceTh: "ปิดช่องโหว่ Write Skew ข้ามแถวได้สนิท ระบบไม่เคยปล่อยให้กะทำงานเหลือพนักงาน 0 คนอีกเลย"
+        telemetryDelta:
+          - metric: "Write Skew Bugs"
+            value: "0"
+            tone: "hit"
+        nextNodeId: "n3"
+      - id: "n2_stay_repeatable_read"
+        labelTh: "คง Repeatable Read ไว้เฉยๆ แล้วเพิ่ม sleep 50ms ในโค้ดฝั่งแอป"
+        outcomeQuality: "suboptimal"
+        consequenceTh: "แค่ลดโอกาสชนลงเล็กน้อยแต่ไม่ได้แก้ที่ต้นเหตุ ถ้าผู้ใช้กดเหลื่อมกัน 50ms ก็ยังเกิด Write Skew อยู่ดี"
+        telemetryDelta:
+          - metric: "Skew Risk"
+            value: "Still Exists"
+            tone: "warn"
+        nextNodeId: "n3"
+  - id: "n3"
+    contextTh: "ทีมตัดสินใจใช้ ISOLATION LEVEL SERIALIZABLE กับระบบเวรที่ซับซ้อน แต่หลังขึ้น Production 1 ชั่วโมงเจอ Log Error 'could not serialize access due to read/write dependencies (SQLSTATE 40001)' โผล่ให้ลูกค้าเห็น 500 Error จะปิดงานยังไง"
+    options:
+      - id: "n3_retry_loop"
+        labelTh: "เพิ่ม Bounded Retry Loop (พร้อม Jitter Backoff) ฝั่งแอปสำหรับจับ SQLSTATE 40001 ให้รัน Transaction ใหม่แบบ Idempotent"
+        outcomeQuality: "optimal"
+        consequenceTh: "Transaction ที่ชนกันถูก Retry อัตโนมัติภายในไม่กี่มิลลิวินาที ลูกค้าไม่เจอ 500 Error และข้อมูลถูกต้อง 100%"
+        telemetryDelta:
+          - metric: "500 Error Rate"
+            value: "0%"
+            tone: "hit"
+        nextNodeId: null
+        endingType: "resolved"
+      - id: "n3_downgrade_read_uncommitted"
+        labelTh: "ลด Isolation Level ลงเป็น Read Uncommitted เพื่อให้ไม่เคยเกิด Serialization Error อีก"
+        outcomeQuality: "pitfall"
+        consequenceTh: "500 Error หายจริงแต่ข้อมูลพังยับ เกิดทั้ง Dirty/Non-Repeatable Read และ Write Skew กลับมาเต็มระบบ"
+        telemetryDelta:
+          - metric: "Data Integrity"
+            value: "Corrupted"
+            tone: "fault"
+        nextNodeId: null
+        endingType: "dead_end"
+debrief:
+  optimalPathSummaryTh: "แก้ Lost Update บนแถวเดียวด้วย Atomic Update / FOR UPDATE → ปิด Write Skew ข้ามแถวด้วย FOR UPDATE หรือ SERIALIZABLE → เตรียม Retry Loop จับ SQLSTATE 40001 เสมอเมื่อใช้ Serializable"
+  keyLessonTh: "แค่ห่อ BEGIN...COMMIT ไม่ได้แปลว่าปลอดภัยจาก Race Condition ต้องเลือก Isolation Level, Row Lock และกลไก Retry ให้เหมาะกับกฎความถูกต้องของข้อมูล"

@@ -1,0 +1,77 @@
+lessonSlug: "p05-browser-rendering-pipeline"
+mode: "production-incident"
+titleTh: "หน้าตะกร้าสินค้าเลื่อนแล้วกระตุกเหลือ 18 FPS บนมือถือ"
+briefingTh: "หลังปล่อยแอนิเมชันแถบโปรโมชันและรายการสินค้า 180 ชิ้น ผู้ใช้มือถือรายงานว่าหน้าเว็บเลื่อนหน่วงมาก เฟรมร่วงเหลือ 18 FPS ทั้งที่เครื่องไม่ได้รัน API หนัก"
+startNodeId: "n1"
+nodes:
+  - id: "n1"
+    contextTh: "คุณเปิด Chrome DevTools Performance แล้วเจอแท่งสีม่วง Recalculate Style และ Layout ยาวติดกันหลายสิบแท่งในเฟรมเดียว จะเริ่มตรวจสอบตรงไหนก่อน"
+    evidenceSnippet: "Warning: Forced reflow is a likely performance bottleneck (42.8 ms in scrollHandler)"
+    options:
+      - id: "n1_inspect_forced_reflow"
+        labelTh: "กดดู Call Stack ของแท่ง Forced Reflow เพื่อหาบรรทัดที่อ่าน offsetTop/getBoundingClientRect สลับกับการแก้ style"
+        outcomeQuality: "optimal"
+        consequenceTh: "เจอตัวการทันทีใน scrollHandler ที่วนลูปแก้ el.style.top แล้วอ่าน el.offsetHeight ทีละการ์ดครบ 180 รอบ"
+        telemetryDelta:
+          - metric: "Root Cause"
+            value: "Layout Thrashing"
+            tone: "hit"
+        nextNodeId: "n2"
+      - id: "n1_add_will_change_all"
+        labelTh: "ใส่ will-change: transform ให้ทุก Element ในหน้าเว็บเพื่อให้ GPU ช่วยรับภาระทั้งหมด"
+        outcomeQuality: "pitfall"
+        consequenceTh: "เบราว์เซอร์สร้าง Layer แยกเป็นร้อยชั้นจนกินหน่วยความจำ GPU เต็ม บนมือถือยิ่งหน่วงและบางเครื่องแท็บเด้งปิดเอง"
+        telemetryDelta:
+          - metric: "GPU Memory"
+            value: "+380 MB"
+            tone: "fault"
+        nextNodeId: null
+        endingType: "dead_end"
+  - id: "n2"
+    contextTh: "รู้แล้วว่าลูปอัปเดตตำแหน่งการ์ดใช้ style.top และอ่าน offsetHeight สลับกันทุกรอบ คุณจะปรับโค้ดส่วนนี้ยังไง"
+    evidenceSnippet: "cards.forEach(c => { c.style.top = y + 'px'; y += c.offsetHeight + 8; });"
+    options:
+      - id: "n2_batch_and_transform"
+        labelTh: "แยกอ่านขนาดทั้งหมดก่อนหนึ่งรอบ (Batch Read) แล้วค่อยขยับตำแหน่งด้วย transform: translate3d แทน top"
+        outcomeQuality: "optimal"
+        consequenceTh: "Forced Reflow หายเกลี้ยง และตอนเลื่อนตำแหน่งใช้แค่ GPU Composite เวลาต่อเฟรมลดจาก 42.8 ms เหลือ 2.4 ms"
+        telemetryDelta:
+          - metric: "Frame Time"
+            value: "2.4 ms"
+            tone: "hit"
+        nextNodeId: "n3"
+      - id: "n2_debounce_only"
+        labelTh: "ครอบ scrollHandler ด้วย debounce 150ms แต่ยังใช้ style.top และลูปอ่านเขียนเหมือนเดิม"
+        outcomeQuality: "suboptimal"
+        consequenceTh: "CPU เหนื่อยน้อยลงบ้าง แต่แถบโปรโมชันกระโดดเป็นจังหวะไม่ลื่น และทุกครั้งที่ทำงานก็ยังเกิด Layout Thrashing อยู่ดี"
+        telemetryDelta:
+          - metric: "Frame Time"
+            value: "36 ms (กระตุก)"
+            tone: "warn"
+        nextNodeId: "n3"
+  - id: "n3"
+    contextTh: "หน้าเว็บกลับมาลื่น 60 FPS แล้ว แต่บนมือถือจอ 120Hz (งบ 8.3 ms) พบว่าการ์ดที่มี box-shadow ซ้อนกันยังกินเวลา Paint สูงตอนโฮเวอร์ จะปิดงานยังไง"
+    options:
+      - id: "n3_opacity_layer"
+        labelTh: "วาดเงาไว้บน pseudo-element แล้วแอนิเมตเฉพาะ opacity เพื่อให้อยู่ในขั้น Composite และทดสอบบนโปรไฟล์ 120Hz"
+        outcomeQuality: "optimal"
+        consequenceTh: "ตัดงาน Repaint ตอนโฮเวอร์ทิ้ง 100% เวลาต่อเฟรมนิ่งที่ 2.1 ms ลื่นเต็มทั้งจอ 60Hz และ 120Hz"
+        telemetryDelta:
+          - metric: "120Hz FPS"
+            value: "120 FPS"
+            tone: "hit"
+        nextNodeId: null
+        endingType: "resolved"
+      - id: "n3_ignore_120hz"
+        labelTh: "ปล่อยผ่านเพราะ 60 FPS บนคอมพิวเตอร์ตั้งโต๊ะลื่นแล้ว ไม่ต้องสนใจจอ 120Hz"
+        outcomeQuality: "pitfall"
+        consequenceTh: "มือถือรุ่นใหม่ส่วนใหญ่ใช้จอ 120Hz ผู้ใช้ยังรู้สึกหน่วงและเฟรมแกว่งทุกครั้งที่แตะเลื่อน"
+        telemetryDelta:
+          - metric: "120Hz Jank"
+            value: "45% drops"
+            tone: "fault"
+        nextNodeId: null
+        endingType: "dead_end"
+debrief:
+  optimalPathSummaryTh: "จับสัญญาณ Forced Reflow ใน DevTools Performance → แยก Batch Read/Write และเปลี่ยนจาก top/left เป็น transform → ย้ายแอนิเมชันเงามาใช้ opacity เพื่อให้จบที่ GPU Composite ภายใต้งบ 8.3ms"
+  keyLessonTh: "ความลื่นของหน้าเว็บไม่ได้อยู่ที่โค้ดสั้น แต่อยู่ที่การเลี่ยง Reflow/Repaint ซ้ำซ้อนและรู้ว่า property ไหนจบที่ GPU Composite ได้"

@@ -3,7 +3,8 @@ pillarId: p08
 orderInPillar: 2
 tier: v1
 phase: 3
-publishStatus: planned
+publishStatus: published
+estimatedMinutes: 10
 titleTh: "แกะ Stack Trace และ Network Waterfall ให้เจอต้นตอใน 2 นาที"
 shortTitleTh: "Traces & Waterfalls"
 titleEn: "Reading Stack Traces, DevTools Network Waterfalls & HAR Files"
@@ -14,4 +15,123 @@ stageEngine: precision-2d
 prerequisites: [p04-request-lifecycle-e2e, p08-systematic-bug-triage]
 relatedLessons: []
 tracks: [prod-debugging]
+interviewTrap:
+  questionTh: "เมื่อเปิด DevTools Network Waterfall แล้วเห็นคำขอหนึ่งใช้เวลารวม 2 วินาที คุณแยกยังไงว่าช้าที่เน็ต, เซิร์ฟเวอร์ หรือไฟล์ใหญ่เกิน?"
+  shallowAnswerTh: "ดูช่อง Time รวมว่าเกิน 1 วินาทีไหม ถ้าช้าก็ลองลดขนาดรูปหรือเพิ่มความเร็วเซิร์ฟเวอร์"
+  whyItFailsTh: "ดูแค่เวลารวมโดยไม่อ่านแถบ Timing แยกช่วง (Queueing, DNS/TLS, TTFB, Content Download) ทำให้แก้ผิดชั้นและเสียเวลา"
+cramSummaryBullets:
+  - "อ่าน Stack Trace ให้ไว: ดูชื่อ Error + ข้อความ (และ Caused by ด้านล่างในภาษาที่มี Exception Chaining) แล้วข้ามเฟรม Library/node_modules ไปที่บรรทัดโค้ดแอปของเราบรรทัดแรก"
+  - "ใน Network Waterfall: แถบ Queueing ยาวแปลว่าเบราว์เซอร์ติดลิมิตจำนวนท่อพร้อมกันหรือ Main Thread ไม่ว่าง ส่วน DNS/TLS ยาวแปลว่าเสียเวลาเปิดการเชื่อมต่อใหม่"
+  - "แถบ Waiting (TTFB) กินสัดส่วนสูงสุดแปลว่าคำขอถึงเซิร์ฟเวอร์แล้ว แต่ Backend หรือ Database ใช้เวลาประมวลผลนาน"
+  - "แถบ Content Download ยาวแปลว่าส่งข้อมูลขนาดใหญ่เกินจำเป็นหรือไม่ได้บีบอัด (Gzip/Brotli) และเวลาแชร์ไฟล์ HAR ต้องล้าง Cookie/Auth Header ออกก่อนเสมอ"
+aiEraPitfall:
+  titleTh: "ก๊อปแค่บรรทัด Error สั้นๆ โดยตัด Stack Frame และ Caused by ทิ้ง"
+  explanationTh: "หลายคนส่งให้ AI แค่ 'TypeError: Cannot read properties of null' โดยไม่แนบเฟรมโค้ดแอปหรือ Root Cause ด้านล่าง ทำให้ AI เดาผิดไฟล์ หรือแก้ปัญหาที่ปลายเหตุแทนจุดที่ส่งค่า null เข้ามา"
+  reviewChecklistTh:
+    - "แนบทั้งข้อความ Error, Caused by (ถ้ามี) และเฟรมโค้ดฝั่งแอปของเราที่เกี่ยวข้อง ไม่ใช่แค่เฟรมของ Framework"
+    - "เช็กแถบ Timing แยกช่วง (Queueing / DNS+TLS / TTFB / Download) ก่อนสรุปว่าช้าฝั่งหน้าบ้านหรือหลังบ้าน"
+    - "ตรวจลบ Authorization Header, Cookie และข้อมูลส่วนตัวออกจากไฟล์ HAR ทุกครั้งก่อนส่งต่อหรืออัปโหลดลง Ticket"
+rubricCheckpoints:
+  - id: read-stack-trace
+    labelTh: "แกะ Stack Trace แบบข้ามเฟรม Library ไปหาโค้ดแอปและ Caused by ได้"
+    detailTh: "แยกเฟรม Runtime/node_modules ออกจากซอร์สโค้ดของเราได้ทันที และรู้ว่าภาษาอย่าง Java/Go/JS สมัยใหม่อาจซ่อนต้นตอไว้ในบล็อก Caused by"
+  - id: decode-waterfall-phases
+    labelTh: "อ่านความหมายของแถบ Queueing, DNS/TLS, TTFB และ Download ได้แม่นยำ"
+    detailTh: "บอกได้ว่าแถบไหนยาวสะท้อนปัญหาชั้นใด ตั้งแต่ข้อจำกัดท่อของเบราว์เซอร์, การเชื่อมต่อเครือข่าย, งานหลังบ้าน จนถึงขนาด Payload"
+  - id: map-symptom-to-fix
+    labelTh: "จับคู่คอขวดใน Waterfall กับแนวทางแก้ที่ตรงจุดได้"
+    detailTh: "เช่น TTFB สูงไปตรวจ SQL/API, Download ยาวไปเปิด Brotli + Pagination, Queueing ยาวไปใช้ HTTP/2 หรือลดคำขอซ้ำซ้อน"
+  - id: har-file-hygiene
+    labelTh: "ใช้ไฟล์ HAR สืบปัญหาข้ามทีมได้อย่างปลอดภัย"
+    detailTh: "รู้ว่าไฟล์ HAR บันทึก Header ลับอย่าง Cookie และ Bearer Token ไว้ด้วย จึงต้องล้างข้อมูลลับก่อนแชร์เสมอ"
+answerComparison:
+  juniorTh: "ถ้าเจอ Stack Trace ก็อ่านจากบรรทัดบนสุดลงมาเรื่อยๆ ส่วนเวลาเว็บช้าก็เปิดดูแท็บ Network ว่าไฟล์ไหนโหลดนานที่สุดแล้วไปลดขนาดไฟล์หรือลองเช็ก API ดู"
+  solidMidTh: "เวลาอ่าน Stack Trace จะดูชนิด Error และ Caused by ก่อน แล้วข้ามเฟรมของ Framework/node_modules ลงมาที่เฟรมโค้ดของเราบรรทัดแรก ส่วนใน Network Waterfall จะเปิดดูแท็บ Timing แยก 4 ช่วง: Queueing (ติดคิวเบราว์เซอร์), DNS/TLS (ต่อท่อใหม่), Waiting/TTFB (คอขวด Backend/DB) และ Content Download (ไฟล์ใหญ่หรือยังไม่บีบอัด) พร้อมล้าง Token/Cookie ก่อนส่งไฟล์ HAR ให้ทีม"
+interviewPhrasing:
+  th: "การแกะ Stack Trace ให้ไวคืออ่าน Error กับ Caused by แล้วข้ามเฟรมของ Library ไปดูบรรทัดแรกที่เป็นโค้ดของแอปเราเลย ส่วนการอ่าน Network Waterfall จะไม่ดูแค่เวลารวม แต่ดูสัดส่วน 4 แถบเวลา: Queueing บอกเรื่องคิวท่อฝั่งเบราว์เซอร์, DNS/TLS บอกเรื่องการต่อการเชื่อมต่อใหม่, TTFB สูงชี้ตรงไปที่ Backend หรือ DB ช้า และ Content Download ยาวชี้เรื่องขนาด Payload กับการบีบอัด"
+  en: "To read stack traces fast, I check the error message and any chained 'Caused by' root error, then skip framework and node_modules frames to land on the first application frame. In a network waterfall, I break total latency into Queueing, DNS/TLS, TTFB, and Content Download so I immediately know whether to optimize connection reuse, backend queries, or payload compression—and I always scrub cookies and auth headers before sharing HAR files."
+studioSteps:
+  - id: step-1-stack-trace
+    eyebrowTh: "STACK TRACE"
+    headingTh: "แกะ Stack Trace ยาวเป็นหน้ากระดาษให้เจอจุดพังใน 30 วินาที"
+    bodyTh: "มือใหม่มักตกใจเวลาเห็น Error ยาว 20 บรรทัดแล้วพยายามไล่อ่านทุกบรรทัดใน node_modules วิธีอ่านที่ไวคือดู 2 จุดเท่านั้น: ข้อความ Error ด้านบน (หรือ Caused by ด้านล่างถ้ามีการห่อ Error ซ้อน) แล้วกวาดสายตาข้ามเฟรม Library ลงมาหา 'ไฟล์โค้ดของเราบรรทัดแรก'"
+    predictPromptTh: "ลองกดสวิตช์ 'ข้าม Library / H2' ด้านล่างเพื่อเทียบจำนวนเฟรมที่ต้องอ่านระหว่าง 18 เฟรมกับ 2 เฟรม"
+    subSteps:
+      - labelTh: "อ่านชนิด Error และข้อความ (รวมถึง Caused by)"
+        detailTh: "บอกได้ว่าพังเพราะอะไร เช่น อ่านฟิลด์จากค่า null หรือเชื่อมต่อถูกปฏิเสธ"
+        metric: "What failed"
+      - labelTh: "ข้ามเฟรม Library ลงหาไฟล์โค้ดแอปของเราบรรทัดแรก"
+        detailTh: "เฟรมของ Express/React แค่เป็นทางผ่าน ต้นตอมักอยู่ในไฟล์ของเราเอง"
+        metric: "pay.ts:48"
+    stagePreset: stack_trace
+  - id: step-2-wf-dns-tls
+    eyebrowTh: "WATERFALL: CONNECT"
+    headingTh: "แถบ DNS และ TLS ยาว: ปัญหาตอนเปิดท่อ ไม่ใช่เซิร์ฟเวอร์คิดช้า"
+    bodyTh: "ใน DevTools แท็บ Network เมื่อคลิกดู Timing ของคำขอที่ช้า ถ้าเห็นแถบ DNS Lookup, Initial Connection และ SSL/TLS ยาวผิดปกติ แต่ TTFB สั้นนิดเดียว นั่นแปลว่าแอปกำลังเสียเวลาเปิดการเชื่อมต่อใหม่ซ้ำๆ หรือขาด Keep-Alive / Preconnect"
+    predictPromptTh: "ดูโหนด 'DNS / TLS Edge' ที่ติดไฟแดง 540 ms แล้วลองกดสวิตช์เปิด Keep-Alive / H2 เพื่อดูเวลาที่ลดลง"
+    subSteps:
+      - labelTh: "DNS + TCP + TLS ยาว = เสียเวลาจับมือเปิดท่อใหม่"
+        detailTh: "มักเกิดเมื่อยิงไปหลายโดเมนย่อยหรือไม่ได้เปิด Connection Reuse"
+        metric: "540 ms"
+      - labelTh: "TTFB ยังไวปกติ ชี้ชัดว่าหลังบ้านไม่ได้ช้า"
+        detailTh: "แก้ที่ Keep-Alive, HTTP/2 หรือ Preconnect แทนการรื้อโค้ด API"
+        metric: "42 ms FB"
+    stagePreset: wf_dns_tls
+  - id: step-3-wf-ttfb
+    eyebrowTh: "WATERFALL: TTFB"
+    headingTh: "แถบ Waiting (TTFB) ยาวสุด: ฟันธงได้เลยว่าคอขวดอยู่ฝั่งหลังบ้าน"
+    bodyTh: "TTFB (Time to First Byte) คือเวลาตั้งแต่เบราว์เซอร์ส่งคำขอเสร็จจนได้รับไบต์แรกกลับมาจากเซิร์ฟเวอร์ ถ้าแถบสีเขียวนี้กินเวลา 80–90% ของทั้งหมด แปลว่าเครือข่ายส่งถึงเร็วแล้ว แต่ Backend กำลังติดคิวรีช้า, N+1 Query หรือรอ External API อยู่"
+    predictPromptTh: "ดูแถบเวลาบนโหนด Waterfall Bar และ Backend API ที่ TTFB พุ่งถึง 1,420 ms ขณะที่ DNS/TLS แค่ 34 ms"
+    subSteps:
+      - labelTh: "TTFB = เวลารอเซิร์ฟเวอร์ประมวลผลจนส่งไบต์แรก"
+        detailTh: "ถ้าแถบนี้ยาว หน้าบ้านแก้เท่าไหร่ก็ไม่หาย ต้องไปไล่ Backend/DB"
+        metric: "1,420 ms"
+      - labelTh: "ใช้แยกปัญหาหน้าบ้าน vs หลังบ้านในไม่กี่วินาที"
+        detailTh: "ไม่ต้องเดาหรือโทษกันระหว่างทีม Frontend และ Backend"
+        metric: "Server Side"
+    stagePreset: wf_ttfb
+  - id: step-4-wf-queue-dl
+    eyebrowTh: "WATERFALL: QUEUE & DL"
+    headingTh: "Queueing ยาว vs Content Download ยาว และข้อควรระวังไฟล์ HAR"
+    bodyTh: "ถ้าแถบ Queueing ยาว แปลว่าเบราว์เซอร์ต่อคิวรอท่อว่าง (เช่น HTTP/1.1 จำกัด 6 ท่อต่อโดเมน) ส่วนถ้าแถบ Content Download ยาว แปลว่าข้อมูลตอบกลับใหญ่เกินไปหรือลืมเปิดบีบอัด Gzip/Brotli และหากจะส่งไฟล์ HAR ให้เพื่อนร่วมทีม ต้องลบ Cookie กับ Authorization Header ออกก่อนเสมอ!"
+    predictPromptTh: "ลองเลื่อนแถบ 'ขนาดไฟล์' จาก 200 KB ไป 1,800 KB และสลับ H1/H2 เพื่อดูช่วง Queueing และ Download ที่เปลี่ยนทันที"
+    subSteps:
+      - labelTh: "Queueing ยาว = คิวท่อเต็ม / Download ยาว = ไฟล์ใหญ่"
+        detailTh: "แก้ด้วย HTTP/2, เปิด Brotli/Gzip และตัดฟิลด์ JSON ที่ไม่จำเป็น"
+        metric: "Payload KB"
+      - labelTh: "ล้างข้อมูลลับก่อนแชร์ไฟล์ HAR ทุกครั้ง"
+        detailTh: "ไฟล์ HAR เก็บ Session Cookie และ Bearer Token ไว้ครบในไฟล์เดียว"
+        metric: "Scrub HAR"
+    stagePreset: wf_queue_dl
+  - id: step-5-scenario
+    eyebrowTh: "SCENARIO"
+    headingTh: "ซ้อมแก้เหตุจริง: หน้ารายงานช้า 3.6 วินาทีและปุ่ม Export พัง"
+    bodyTh: "ฝึกแกะทั้งไฟล์ HAR และ Stack Trace จากเหตุการณ์จริง เพื่อชี้คอขวดให้ตรงจุดและแชร์หลักฐานอย่างปลอดภัย"
+    stagePreset: scenario
+  - id: step-6-rubric
+    eyebrowTh: "SUMMARY"
+    headingTh: "เช็กความเข้าใจและเทียบคำตอบสัมภาษณ์"
+    bodyTh: "ติ๊กเช็ก 4 ประเด็นสำคัญด้านล่าง ลองเทียบคำตอบทั่วไปกับคำตอบระดับ Solid Mid และดูจุดที่ AI มักพลาด"
+    stagePreset: rubric
+  - id: step-7-mastery
+    eyebrowTh: "MASTERY"
+    headingTh: "บันทึกความมั่นใจและไปบทถัดไป"
+    bodyTh: "เลือกสถานะความคล่องของคุณเพื่อเก็บไว้ในประวัติการเรียน หรือข้ามไปบทถัดไปได้ทันที"
+    stagePreset: mastery
+scenarioId: p08-reading-stack-traces-waterfalls
 ---
+
+import Studio from '../../../labs/p08-reading-stack-traces-waterfalls/Studio.tsx';
+import { loadScenario } from '../../../lib/loadScenario';
+
+<Studio
+  client:visible
+  slug="p08-reading-stack-traces-waterfalls"
+  steps={frontmatter.studioSteps}
+  scenario={loadScenario('p08-reading-stack-traces-waterfalls')}
+  rubrics={frontmatter.rubricCheckpoints}
+  comparison={frontmatter.answerComparison}
+  phrasing={frontmatter.interviewPhrasing}
+  aiPitfall={frontmatter.aiEraPitfall}
+  nextLesson={{ slug: 'p08-three-pillars-observability', labelTh: 'Logs, Metrics, Traces' }}
+/>

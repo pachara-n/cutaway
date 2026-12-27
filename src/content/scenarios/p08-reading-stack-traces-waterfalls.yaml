@@ -1,0 +1,77 @@
+lessonSlug: "p08-reading-stack-traces-waterfalls"
+mode: "production-incident"
+titleTh: "หน้ารายงานยอดขายโหลดนาน 3.6 วินาที แล้วกดปุ่มส่งออกพัง"
+briefingTh: "ผู้ใช้บ่นว่าหน้า Report โหลดหมุนนานกว่า 3 วินาที และพอกด Export CSV ก็ขึ้นจอขาว ทีม QA ส่งไฟล์ HAR จาก DevTools และ Error Stack Trace ยาว 25 บรรทัดมาให้คุณช่วยแกะ"
+startNodeId: "n1"
+nodes:
+  - id: "n1"
+    contextTh: "เปิดไฟล์ HAR ของคำขอ GET /api/reports/monthly เห็นแถบ Timing ดังนี้ คุณจะฟันธงว่าคอขวดอยู่ที่ชั้นไหน?"
+    evidenceSnippet: "Queueing: 8ms | DNS+SSL: 29ms | Waiting (TTFB): 2,840ms | Content Download: 720ms (Payload 2.4MB JSON)"
+    options:
+      - id: "n1_ttfb_and_payload"
+        labelTh: "ชี้คอขวดหลักที่ Backend/DB เพราะ TTFB กินไป 2.84 วินาที และจดเรื่องลดขนาด JSON 2.4MB เป็นงานรอง"
+        outcomeQuality: "optimal"
+        consequenceTh: "คุณไม่เสียเวลาไปแก้ DNS หรือ CDN และพาทีม Backend เจอคิวรีสรุปยอดที่ไม่มี Index แถมลด Payload จาก 2.4MB เหลือ 180KB ด้วย Pagination + Brotli"
+        telemetryDelta:
+          - metric: "Total Load"
+            value: "3.6s -> 190ms"
+            tone: "hit"
+        nextNodeId: "n2"
+      - id: "n1_blame_cdn"
+        labelTh: "ย้าย CDN และเปลี่ยน DNS Provider เพราะเห็นเวลารวมเกิน 3 วินาที"
+        outcomeQuality: "pitfall"
+        consequenceTh: "DNS+SSL เดิมใช้เวลาแค่ 29ms เท่านั้น ย้าย CDN ไปก็เสียเวลาฟรีและหน้า Report ยังช้า 3.5 วินาทีเท่าเดิม"
+        telemetryDelta:
+          - metric: "TTFB"
+            value: "2,840 ms (เดิม)"
+            tone: "fault"
+        nextNodeId: null
+        endingType: "dead_end"
+  - id: "n2"
+    contextTh: "ถัดมาคุณเปิด Stack Trace ของปุ่ม Export CSV ที่พัง มีทั้งหมด 25 บรรทัด โดย 10 บรรทัดแรกเป็นเฟรมใน node_modules และ react-dom คุณควรโฟกัสบรรทัดไหนก่อน?"
+    evidenceSnippet: "TypeError: Cannot read properties of undefined (reading 'toFixed') -> ... (10 frames in node_modules) -> at formatRow (src/utils/csv.ts:64:18) -> Caused by: price is undefined"
+    options:
+      - id: "n2_read_root_and_app_frame"
+        labelTh: "อ่านข้อความ Error + Caused by แล้วข้ามเฟรม node_modules ลงไปดูเฟรมโค้ดแอปแรกที่ src/utils/csv.ts:64"
+        outcomeQuality: "optimal"
+        consequenceTh: "เจอจุดพังใน 30 วินาที: แถวสินค้าที่ยกเลิกแล้วส่ง price เป็น undefined เข้าฟังก์ชัน formatRow ที่เรียก price.toFixed(2) ตรงๆ"
+        telemetryDelta:
+          - metric: "Debug Time"
+            value: "30 วินาที"
+            tone: "hit"
+        nextNodeId: "n3"
+      - id: "n2_debug_library"
+        labelTh: "เข้าไปเปิดอ่านซอร์สโค้ดของ react-dom บรรทัดบนสุดก่อนเพราะอยู่ติด Error มากที่สุด"
+        outcomeQuality: "suboptimal"
+        consequenceTh: "เสียเวลาไป 25 นาทีอ่านโค้ดภายใน Library กว่าจะรู้ว่า Library แค่เรียกฟังก์ชัน formatRow ของเราต่ออีกทอด"
+        telemetryDelta:
+          - metric: "Time Lost"
+            value: "+25 นาที"
+            tone: "warn"
+        nextNodeId: "n3"
+  - id: "n3"
+    contextTh: "ก่อนส่งไฟล์ HAR ที่ QA อัดมาจาก Production เข้าแชตสาธารณะของทีมเพื่ออธิบายสาเหตุ คุณต้องระวังเรื่องอะไรสำคัญที่สุด?"
+    options:
+      - id: "n3_sanitize_har"
+        labelTh: "ลบ Header ลับอย่าง Cookie, Authorization Token และข้อมูลส่วนตัวลูกค้าออกจากไฟล์ HAR ก่อนแชร์เสมอ"
+        outcomeQuality: "optimal"
+        consequenceTh: "ทีมได้หลักฐาน Timing ครบถ้วนโดยไม่ทำ Session Cookie หรือ Bearer Token ของลูกค้ารั่วไหลในแชตและ Ticket"
+        telemetryDelta:
+          - metric: "Security Hygiene"
+            value: "ปลอดภัย 100%"
+            tone: "hit"
+        nextNodeId: null
+        endingType: "resolved"
+      - id: "n3_upload_raw_har"
+        labelTh: "อัปโหลดไฟล์ HAR ดิบลง Ticket สาธารณะทันทีเพื่อให้ทุกคนเปิดดูได้เร็ว"
+        outcomeQuality: "pitfall"
+        consequenceTh: "ไฟล์ HAR เก็บ Cookie และ Authorization Header ไว้ครบแบบข้อความเปล่า ทำให้เสี่ยงเกิดการสวมรอยบัญชีผู้ใช้ทันที"
+        telemetryDelta:
+          - metric: "Token Leak"
+            value: "ความเสี่ยงสูง"
+            tone: "fault"
+        nextNodeId: null
+        endingType: "dead_end"
+debrief:
+  optimalPathSummaryTh: "แยกคอขวดด้วยแถบเวลา Waterfall (TTFB = หลังบ้าน, Download = ขนาดไฟล์, DNS/TLS = การเชื่อมต่อ) → อ่าน Error + ข้ามเฟรม Library หาเฟรมแอปแรก → ล้างข้อมูลลับใน HAR ก่อนแชร์"
+  keyLessonTh: "Stack Trace และ Network Waterfall คือเครื่องเอกซเรย์ชั้นดี อ่านให้ถูกจุดจะชี้ชั้นปัญหาได้ในไม่กี่สิบวินาทีโดยไม่ต้องเดาสุ่ม"

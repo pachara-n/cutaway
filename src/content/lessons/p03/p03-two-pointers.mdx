@@ -3,15 +3,134 @@ pillarId: p03
 orderInPillar: 1
 tier: v1
 phase: 3
-publishStatus: planned
+publishStatus: published
+estimatedMinutes: 10
 titleTh: "Two Pointers: ลดลูปซ้อน O(n²) เหลือรอบเดียวด้วยตัวชี้สองฝั่ง"
-shortTitleTh: Two Pointers
-titleEn: Two Pointers Pattern (Opposite-End & Fast-Slow)
-summaryTh: ใช้ตัวชี้สองฝั่งตัดพื้นที่คำตอบที่เป็นไปไม่ได้ทิ้งทั้งแถวจนลดงานเหลือ O(n) แบบไม่เปลือง RAM ทั้งแบบวิ่งสวนกันและ Fast-Slow
+shortTitleTh: "Two Pointers"
+titleEn: "Two Pointers Pattern (Opposite-End & Fast-Slow)"
+summaryTh: "ใช้ตัวชี้สองฝั่งตัดพื้นที่คำตอบที่เป็นไปไม่ได้ทิ้งทั้งแถวจนลดงานเหลือ O(n) แบบไม่เปลือง RAM ทั้งแบบวิ่งสวนกันและ Fast-Slow"
 keywords: [two-pointers, fast-slow, invariant, array, cycle-detection, algorithm]
 labArchetypes: [A]
 stageEngine: precision-2d
 prerequisites: [p02-arrays-linked-lists-cache]
 relatedLessons: [p02-big-o-intuition]
 tracks: [interview-core]
+interviewTrap:
+  questionTh: "ทำไม Opposite-End Two Pointers ถึงลดเวลาจาก O(n²) เหลือ O(n) ได้โดยไม่พลาดคำตอบ? แล้วถ้าข้อมูลไม่เรียงล่ะ?"
+  shallowAnswerTh: "เพราะเราใช้ตัวแปร left กับ right ขยับเข้าหากันทีละตัวในลูป while รอบเดียว เลยเร็วเป็น O(n)"
+  whyItFailsTh: "ไม่ได้อธิบายหัวใจเรื่อง 'การตัดพื้นที่คำตอบ' (Invariant) บนข้อมูลที่เรียงลำดับ ทำให้ตอบไม่ได้ว่าทำไมข้อมูลที่ไม่เรียงถึงใช้ท่านี้ไม่ได้"
+cramSummaryBullets:
+  - "Opposite-End (L=0, R=n-1) ใช้ได้เมื่อข้อมูลมีลำดับชัดเจน (Monotonic/Sorted): ทุกก้าวที่ขยับ L หรือ R คือการตัดคู่คำตอบที่เป็นไปไม่ได้ทิ้งทั้งแถวใน O(1)"
+  - "ลดงานจากลูปซ้อน O(n²) เหลือ O(n) และใช้หน่วยความจำเพิ่มแค่ O(1) ไม่ต้องสร้าง HashMap หรือ Array สำเนา"
+  - "Fast-Slow Pointers (เต่าเดิน 1 ก้าว / กระต่ายเดิน 2 ก้าว) ใช้ตรวจ Cycle หรือหาจุดกึ่งกลาง Linked List ได้ใน O(n) เวลาและ O(1) RAM"
+  - "ถ้าข้อมูลยังไม่เรียง ห้ามใช้ Opposite-End ตรงๆ ต้องเลือกระหว่าง Sort ก่อน (O(n log n)) หรือใช้ HashMap (O(n) time, O(n) space) แทน"
+aiEraPitfall:
+  titleTh: "AI ชอบเขียน Two Pointers แบบวิ่งสวนโดยลืมเช็กว่า Input เรียงลำดับมาหรือยัง หรือลืมคืน Index เดิม"
+  explanationTh: "เวลาให้ AI ช่วยแก้โจทย์จับคู่ตัวเลข บางครั้งมันสั่ง arr.sort() ทับของเดิมทันที (แถมใน JS default .sort() เรียงเป็นตัวอักษร!) ทำให้ Index เดิมเพี้ยนหรือเรียงตัวเลขผิดลำดับ"
+  reviewChecklistTh:
+    - "ตรวจเงื่อนไขตั้งต้นเสมอว่าข้อมูลเรียงลำดับ (Sorted) จริงไหมก่อนใช้ Opposite-End"
+    - "ถ้าใช้ .sort() ใน JavaScript ต้องใส่ comparator (a, b) => a - b และเช็กว่าโจทย์ต้องการ 'ค่า' หรือ 'Index เดิม'"
+rubricCheckpoints:
+  - id: invariant-prune
+    labelTh: "อธิบายเหตุผลที่ขยับ L หรือ R แล้วไม่พลาดคำตอบ (Invariant) ได้"
+    detailTh: "เมื่อ Array เรียงน้อยไปมาก ถ้า arr[L]+arr[R] น้อยกว่าเป้า แสดงว่าจับ arr[L] กับตัวที่เล็กกว่า arr[R] ก็ยิ่งน้อยกว่าเป้า จึงตัด arr[L] ทิ้งได้ทันที"
+  - id: sorted-requirement
+    labelTh: "รู้ข้อจำกัดว่า Opposite-End ต้องอาศัยข้อมูลที่เรียงแล้ว และรู้ทางเลือกเมื่อไม่เรียง"
+    detailTh: "ถ้าไม่เรียงจะพังทันที ต้องเลือกใช้ HashMap (O(n) time, O(n) space) หรือ Sort ก่อน (O(n log n) time, O(1) space)"
+  - id: fast-slow-cycle
+    labelTh: "อธิบายหลักการ Fast-Slow Pointers ในการตรวจ Cycle หรือหาจุดกึ่งกลางได้"
+    detailTh: "ตัวไวขยับเร็วกว่าตัวช้า 1 ก้าวต่อรอบ ถ้ามีวงกลมระยะห่างจะลดทีละ 1 จนชนกันแน่นอน โดยไม่เปลือง RAM เก็บ Visited Set"
+  - id: in-place-o1
+    labelTh: "รู้วิธีใช้ Same-Direction (Read/Write) เพื่อแก้ข้อมูล In-place ใน O(1) Space"
+    detailTh: "เช่นลบตัวซ้ำหรือย้ายเลข 0 ไปท้าย Array โดยใช้ตัวชี้ write คอยจดตำแหน่งที่ต้องเขียนทับโดยไม่สร้าง Array ใหม่"
+answerComparison:
+  juniorTh: "Two Pointers คือการใช้ตัวแปร i กับ j สองตัววิ่งใน Array พร้อมกันในลูปเดียว เพื่อไม่ให้ต้องเขียนลูปซ้อนสองชั้น"
+  solidMidTh: "Two Pointers ลดงานจาก O(n²) เหลือ O(n) และใช้ RAM แค่ O(1) โดยอาศัย Invariant ตัดพื้นที่คำตอบทิ้งทุกก้าว: แบบ Opposite-End ต้องใช้บนข้อมูลที่เรียงแล้วเพื่อตัดคู่ที่เป็นไปไม่ได้ทิ้งทั้งแถวเมื่อ sum น้อยหรือมากเกินเป้า ส่วนแบบ Fast-Slow ใช้ความเร็วต่างกัน (1x vs 2x) หาจุดกึ่งกลางหรือตรวจ Cycle ใน Linked List โดยไม่ต้องใช้ HashSet เปลืองหน่วยความจำ"
+interviewPhrasing:
+  th: "หัวใจของ Two Pointers คือการรักษา Invariant เพื่อตัดพื้นที่คำตอบทิ้งทุกครั้งที่ขยับตัวชี้ ทำให้ลดเวลาจาก O(n²) เหลือ O(n) ด้วยหน่วยความจำ O(1) โดยแบบ Opposite-End อาศัยข้อมูลที่เรียงลำดับแล้วในการตัดสินใจขยับ L หรือ R ส่วนแบบ Fast-Slow อาศัยความเร็วต่างกัน 1 ก้าวต่อรอบในการตรวจ Cycle หรือหาจุดกึ่งกลางโดยไม่ต้องสร้าง Visited Set"
+  en: "Two Pointers reduces O(n²) nested scans to O(n) time with O(1) extra space by maintaining an invariant that prunes impossible candidates on every move. Opposite-end pointers rely on sorted order to safely advance L or retract R, while fast-slow pointers exploit a 1-step relative speed gap to detect cycles or find midpoints without a visited hash set."
+studioSteps:
+  - id: step-1-brute
+    eyebrowTh: "PROBLEM"
+    headingTh: "ลูปซ้อน O(n²): จับคู่เทียบทุกตัวจนเครื่องค้าง"
+    bodyTh: "เวลาต้องหาเลข 2 ตัวในรายการที่บวกกันได้เท่าเป้าหมาย วิธีตรงไปตรงมาคือเขียนลูป for ซ้อนกัน 2 ชั้น แต่พอมีข้อมูลแค่ 10,000 ตัว จำนวนการเทียบจะพุ่งเกือบ 50 ล้านครั้ง! ลองเลื่อนแถบขนาดข้อมูล n ดูตัวเลขที่พุ่งแบบทวีคูณ"
+    predictPromptTh: "ลองเลื่อนแถบ n ไปที่ 5,000 แล้วดูจำนวนเทียบที่พุ่งเกินสิบล้านครั้งในโหมดลูปซ้อน"
+    subSteps:
+      - labelTh: "ทำงานซ้ำซ้อนโดยไม่ใช้ข้อมูลที่รู้แล้ว"
+        detailTh: "แม้รายการจะเรียงลำดับมาสวยๆ แต่ลูปซ้อนก็ยังไล่เทียบทุกคู่แบบตาบอด"
+        metric: "O(n²)"
+      - labelTh: "โต 10 เท่า ช้าลง 100 เท่า"
+        detailTh: "ข้อมูลระดับหมื่นขึ้นไปเริ่มเห็นอาการ API Timeout ชัดเจน"
+        metric: "คอขวด CPU"
+    stagePreset: brute_nested
+  - id: step-2-opposite
+    eyebrowTh: "CONCEPT"
+    headingTh: "วิ่งสวนทาง (Opposite-End): ตัดพื้นที่ทิ้งทั้งแถวในก้าวเดียว"
+    bodyTh: "ถ้ารายการเรียงจากน้อยไปมากแล้ว ลองวางตัวชี้ซ้าย L ไว้ต้นแถว และขวา R ไว้ท้ายแถว ถ้ารวมกันแล้ว 'น้อยกว่าเป้า' แปลว่าตัวซ้ายตัวนี้จับคู่กับใครก็ไม่มีทางถึงเป้าแน่นอน จึงขยับ L ขึ้นได้เลย! ถ้ารวมแล้ว 'เกินเป้า' ก็ถอย R ลง ทำแบบนี้จนมาเจอกัน จบในรอบเดียว"
+    predictPromptTh: "สังเกตบนเวที: ทั้ง L และ R บีบเข้าหากัน ใช้จำนวนเทียบไม่เกิน n ครั้งและ RAM แค่ O(1)"
+    subSteps:
+      - labelTh: "ทุกก้าวตัดตัวเลือกที่ไม่ใช่ทิ้งถาวร"
+        detailTh: "ไม่เคยต้องเดินย้อนหลัง จึงการันตีเวลา O(n)"
+        metric: "O(n) Time"
+      - labelTh: "ไม่สร้างโครงสร้างข้อมูลเสริม"
+        detailTh: "จำแค่ตัวเลขดัชนี L และ R ในตัวแปร 2 ตัว"
+        metric: "O(1) RAM"
+    stagePreset: opposite_end
+  - id: step-3-fast-slow
+    eyebrowTh: "DEEP DIVE"
+    headingTh: "Fast-Slow (เต่ากับกระต่าย): จับ Cycle โดยไม่ใช้ HashSet"
+    bodyTh: "อีกท่าไม้ตายของ Two Pointers คือให้ตัวชี้ 2 ตัววิ่งไปทางเดียวกันแต่ความเร็วต่างกัน: slow ก้าวทีละ 1 ส่วน fast ก้าวทีละ 2 ถ้า Linked List มีวงกลม ตัว fast จะวิ่งวนไล่น็อกรอบจนมาชน slow แน่นอน (และถ้าไม่มีวงกลม พอ fast ถึงปลายทาง slow จะอยู่กึ่งกลางพอดี!)"
+    predictPromptTh: "ดูแพ็กเก็ตฝั่งขวา (Fast) ที่วิ่งไวกว่าฝั่งซ้าย (Slow) 2 เท่า โดยกล่อง RAM ด้านล่างยังนิ่งอยู่ที่ O(1)"
+    subSteps:
+      - labelTh: "ระยะห่างในวงกลมลดลงทีละ 1 ทุกก้าว"
+        detailTh: "Fast ไม่มีทางกระโดดข้าม Slow ไปเฉยๆ ในวงกลมได้"
+        metric: "ชนกันแน่นอน"
+      - labelTh: "ประหยัด RAM กว่า Visited Set มหาศาล"
+        detailTh: "ใช้กับลิสต์ยาวหลายล้านโหนดได้โดยไม่เสี่ยงหน่วยความจำเต็ม"
+        metric: "O(1) Space"
+    stagePreset: fast_slow
+  - id: step-4-pitfall
+    eyebrowTh: "EXPERIMENT"
+    headingTh: "กับดักยอดฮิต: เผลอใช้ Opposite-End กับข้อมูลที่ไม่ได้เรียง!"
+    bodyTh: "พลังของ Opposite-End มาจากการที่ข้อมูล 'เรียงลำดับแล้ว' เท่านั้น ถ้าคุณเอาไปใช้กับ Array ที่คละกันอยู่ การขยับ L ขึ้นไม่ได้แปลว่าผลรวมจะเพิ่มขึ้นเสมอไป! ลองกดสลับโหมดด้านล่างเทียบระหว่าง 'วิ่งสวน L↔R' กับ 'กับดัก: ข้อมูลไม่เรียง' แล้วเปิดปุ่ม Code ดูวิธีแก้ด้วย HashMap"
+    predictPromptTh: "กดดูโหมดสีแดง 'กับดัก: ข้อมูลไม่เรียง' แล้วเปิดปุ่ม Code เพื่อดูทางเลือกเมื่อ Input ไม่ได้เรียง"
+    subSteps:
+      - labelTh: "Invariant พัง = ตัดคำตอบจริงทิ้งแบบเงียบๆ"
+        detailTh: "โค้ดไม่ Error ไม่ Crash แต่คืนค่า null ทั้งที่มีคำตอบอยู่"
+        metric: "บั๊กเงียบ!"
+      - labelTh: "ทางเลือกเมื่อข้อมูลไม่เรียง"
+        detailTh: "ใช้ HashMap (O(n) time & RAM) หรือ Sort ก่อนถ้าแลกเวลาเป็น O(n log n) ได้"
+        metric: "Trade-off"
+    stagePreset: unsorted_pitfall
+  - id: step-5-scenario
+    eyebrowTh: "SCENARIO"
+    headingTh: "ซ้อมแก้โจทย์สัมภาษณ์จริง: 50,000 รายการ + ตรวจ Loop ใน RAM จำกัด"
+    bodyTh: "ลองตัดสินใจเลือกแพตเทิร์นที่เหมาะกับเงื่อนไขเวลาและหน่วยความจำในแต่ละด่าน"
+    stagePreset: scenario
+  - id: step-6-rubric
+    eyebrowTh: "SUMMARY"
+    headingTh: "เช็กความเข้าใจและเทียบคำตอบสัมภาษณ์"
+    bodyTh: "ติ๊กเช็ก 4 ข้อหลัก และเทียบคำตอบแบบท่องจำกับแบบเข้าใจ Invariant จริง"
+    stagePreset: rubric
+  - id: step-7-mastery
+    eyebrowTh: "MASTERY"
+    headingTh: "บันทึกความมั่นใจและไปบทถัดไป"
+    bodyTh: "เลือกสถานะความคล่องของคุณ แล้วไปต่อเรื่อง Sliding Window ที่ต่อยอดจาก Two Pointers"
+    stagePreset: mastery
+scenarioId: p03-two-pointers
 ---
+
+import Studio from '../../../labs/p03-two-pointers/Studio.tsx';
+import { loadScenario } from '../../../lib/loadScenario';
+
+<Studio
+  client:visible
+  slug="p03-two-pointers"
+  steps={frontmatter.studioSteps}
+  scenario={loadScenario('p03-two-pointers')}
+  rubrics={frontmatter.rubricCheckpoints}
+  comparison={frontmatter.answerComparison}
+  phrasing={frontmatter.interviewPhrasing}
+  aiPitfall={frontmatter.aiEraPitfall}
+  nextLesson={{ slug: 'p03-sliding-window', labelTh: 'Sliding Window' }}
+/>

@@ -3,15 +3,134 @@ pillarId: p04
 orderInPillar: 4
 tier: v1
 phase: 3
-publishStatus: planned
+publishStatus: published
+estimatedMinutes: 10
 titleTh: "HTTP/1.1 → HTTP/2 → HTTP/3: แก้คอขวด Head-of-Line ยังไง"
 shortTitleTh: "HTTP/1.1 to HTTP/3"
 titleEn: "HTTP Semantics & Evolution (HTTP/1.1, HTTP/2, HTTP/3)"
 summaryTh: "เทียบวิวัฒนาการ HTTP ตั้งแต่ท่อเดี่ยว, Multiplexing ใน HTTP/2 จนถึง QUIC บน UDP ใน HTTP/3 พร้อมความต่างของ Safe และ Idempotent Methods"
 keywords: [http, http2, http3, quic, multiplexing, idempotent, status-codes]
 labArchetypes: [B]
-stageEngine: webgl-3d
+stageEngine: precision-2d
 prerequisites: [p04-tcp-vs-udp, p04-tls-https-handshake]
 relatedLessons: [p05-rendering-modes-hydration, p07-api-design-idempotency, p12-agent-loop-tool-calling-mcp]
 tracks: [web-e2e]
+interviewTrap:
+  questionTh: "HTTP/2 มี Multiplexing แล้วทำไมยังต้องมี HTTP/3 ที่รันบน UDP? แล้ว HTTP/3 ยอมให้ข้อมูลหายเหมือน UDP เปล่าๆ เหรอ?"
+  shallowAnswerTh: "HTTP/3 ใช้ UDP เพราะ UDP เร็วกว่า TCP โดยไม่ต้องเช็กว่าข้อมูลถึงครบไหม"
+  whyItFailsTh: "เข้าใจผิดมหันต์! HTTP/3 ไม่ได้ยอมให้ข้อมูลหาย แต่ใช้โปรโตคอล QUIC มาสร้างความเชื่อถือได้และแยก Stream อิสระบน UDP เพื่อแก้ TCP-level Head-of-Line Blocking ที่ HTTP/2 ยังติดอยู่"
+cramSummaryBullets:
+  - "HTTP/1.1 ติด Application-level Head-of-Line (HoL) Blocking: 1 ท่อต้องรอคำขอแรกตอบจบก่อน เบราว์เซอร์จึงต้องฝืนเปิด 6 ท่อ TCP และส่ง Text Header ซ้ำๆ"
+  - "HTTP/2 แก้ HoL ชั้นแอปด้วย Binary Framing + Multiplexing (ส่งหลายไฟล์สลับกันใน 1 ท่อ TCP) และบีบอัด Header ด้วย HPACK"
+  - "แต่ HTTP/2 ยังติด TCP-level HoL Blocking: บนเน็ตมือถือที่ Packet Loss แพ็กเก็ตเดียวหายจะกักทุก Stream ในท่อ TCP เดียวกันให้ค้างหมด"
+  - "HTTP/3 ใช้ QUIC บน UDP แยกความน่าเชื่อถือเป็นราย Stream อิสระ ฝัง TLS 1.3 (0/1-RTT) และมี Connection ID ทำให้สลับ Wi-Fi ↔ 5G สายไม่หลุด (พร้อมยึดกฎ Safe/Idempotent Methods ทุกเวอร์ชัน)"
+aiEraPitfall:
+  titleTh: "AI ชอบแนะนำเทคนิคยุค HTTP/1.1 (เช่น Domain Sharding) หรือเขียน Action ลบข้อมูลเป็น GET"
+  explanationTh: "บทความเก่าจำนวนมากสอนให้แตกโดเมน static1/static2 เพื่อหลบขีดจำกัด 6 ท่อของ HTTP/1.1 ซึ่งพอใช้กับ HTTP/2-3 กลับทำให้ช้าลง หรือบางครั้ง AI สร้างลิงก์ GET สำหรับ Action ที่เปลี่ยนข้อมูล ทำให้ Prefetch/Crawler เผลอไปกดลบของจริง"
+  reviewChecklistTh:
+    - "ห้ามใช้ GET สำหรับการสร้าง/แก้/ลบข้อมูล (GET ต้อง Safe และ Cache ได้)"
+    - "ไม่ทำ Domain Sharding หรือรวมไฟล์ยักษ์ไร้เหตุผลบนเว็บที่รัน HTTP/2 หรือ HTTP/3 อยู่แล้ว"
+rubricCheckpoints:
+  - id: http1-vs-http2
+    labelTh: "แยกความต่างของ HTTP/1.1 HoL กับ HTTP/2 Multiplexing + HPACK ได้"
+    detailTh: "อธิบายได้ว่า HTTP/2 หั่นคำขอเป็น Binary Frames ส่งสลับใน 1 ท่อ TCP ช่วยลดจำนวน Handshake และลดขนาด Header ซ้ำซ้อน"
+  - id: tcp-hol-limit
+    labelTh: "อธิบายได้ว่าทำไม HTTP/2 ถึงยังติด TCP-level HoL Blocking ตอนมี Packet Loss"
+    detailTh: "TCP มองทุกอย่างเป็นท่อไบต์เส้นเดียว หากแพ็กเก็ตของ Stream 1 หาย ระบบปฏิบัติการจะยังไม่ส่ง Stream 2 และ 3 ที่มาถึงแล้วให้แอป"
+  - id: http3-quic
+    labelTh: "อธิบายจุดเด่นของ HTTP/3 (QUIC บน UDP) โดยไม่สับสนว่าข้อมูลหายได้"
+    detailTh: "QUIC สร้าง Reliability แยกราย Stream เองบน UDP, รวม TLS 1.3 เหลือ 1-RTT/0-RTT และใช้ Connection ID รองรับการเปลี่ยน IP (Wi-Fi ↔ 5G)"
+  - id: http-semantics
+    labelTh: "แยก Safe Methods (GET) กับ Idempotent Methods (PUT/DELETE) และ Non-Idempotent (POST) ได้"
+    detailTh: "รู้ว่า Proxy/Browser สามารถ Cache หรือ Prefetch GET ได้ แต่ห้าม Auto-Retry POST ถ้าไม่มี Idempotency-Key"
+answerComparison:
+  juniorTh: "HTTP/2 ส่งหลายไฟล์พร้อมกันได้ ส่วน HTTP/3 เปลี่ยนจาก TCP มาใช้ UDP เลยโหลดเว็บได้เร็วกว่าเดิม"
+  solidMidTh: "HTTP/1.1 ติดปัญหาคิวตันชั้นแอป (Application HoL) ทำให้ต้องเปิดหลายท่อ TCP; HTTP/2 แก้ด้วย Multiplexing และ HPACK บน 1 ท่อ TCP แต่พอเกิด Packet Loss บนเน็ตมือถือก็ยังติด TCP-level HoL เพราะ TCP บังคับเรียงลำดับทั้งท่อ; HTTP/3 จึงใช้ QUIC บน UDP เพื่อแยกการซ่อมแพ็กเก็ตเป็นราย Stream อิสระ ผนวก TLS 1.3 ลด RTT และรองรับ Connection Migration ตอนสลับ Wi-Fi/5G"
+interviewPhrasing:
+  th: "HTTP/2 แก้ Application-level Head-of-Line Blocking ของ HTTP/1.1 ด้วย Multiplexing บนท่อ TCP เดียว แต่เมื่อเกิด Packet Loss จะยังติด TCP-level HoL ที่ทำทุก Stream ค้างพร้อมกัน HTTP/3 จึงย้ายไปใช้ QUIC บน UDP ที่ยังคงส่งข้อมูลครบถ้วนแต่แยกการซ่อมแพ็กเก็ตอิสระต่อกันทุก Stream พร้อมฝัง TLS 1.3 ลด Handshake และใช้ Connection ID กันสายหลุดตอนเปลี่ยนเครือข่าย"
+  en: "HTTP/2 solves HTTP/1.1's application-level head-of-line blocking with binary multiplexing over a single TCP connection, but a single lost packet still stalls every stream due to TCP-level HoL blocking. HTTP/3 runs QUIC over UDP to provide per-stream independent recovery, integrated 1-RTT/0-RTT TLS 1.3, and connection migration via Connection IDs across network switches."
+studioSteps:
+  - id: step-1-http1
+    eyebrowTh: "PROBLEM"
+    headingTh: "HTTP/1.1: ท่อหนึ่งส่งได้ทีละคำขอ (Application HoL)"
+    bodyTh: "ในยุค HTTP/1.1 การขอไฟล์ HTML, CSS, JS และรูปภาพผ่านท่อ TCP เดียวกันต้องต่อแถวเรียงคิว ถ้าคำขอแรกช้า คำขอถัดไปก็ต้องนั่งรอ (Head-of-Line Blocking) เบราว์เซอร์เลยต้องแก้ขัดด้วยการเปิดท่อ TCP พร้อมกันถึง 6 ท่อต่อโดเมน แถมยังส่ง Header ตัวอักษรยาวๆ ซ้ำทุกรอบ!"
+    predictPromptTh: "ดูท่อตรงกลางในโหมด HTTP/1.1: ไฟล์ [2] และ [3] ต้องติดคิวรอไฟล์ [1] จบก่อน"
+    subSteps:
+      - labelTh: "เปิด 6 ท่อ TCP = เปลือง Handshake 6 รอบ"
+        detailTh: "แต่ละท่อต้องผ่าน TCP + TLS Handshake และแยกควบคุมความเร็ว"
+        metric: "6 ท่อ TCP"
+      - labelTh: "Header เป็นข้อความเปล่า ส่งซ้ำทุกไฟล์"
+        detailTh: "Cookie และ User-Agent ถูกส่งซ้ำเป็นกิโลไบต์ในทุก Request"
+        metric: "HoL ชัดเจน"
+    stagePreset: http1_hol
+  - id: step-2-http2
+    eyebrowTh: "CONCEPT"
+    headingTh: "HTTP/2 Multiplexing: สลับส่งหลายไฟล์พร้อมกันใน 1 ท่อ TCP"
+    bodyTh: "HTTP/2 เปลี่ยนจากการส่งข้อความต่อแถว มาหั่นทุกคำขอเป็นชิ้น Binary เล็กๆ (Frames) แปะเลข Stream แล้วส่งสลับปะปนกันไปในท่อ TCP เดียวได้เลย! พร้อมบีบอัด Header ที่ซ้ำกันด้วย HPACK ทำให้บนเน็ตที่นิ่ง โหลดหน้าเว็บเร็วขึ้นกว่าเดิมมาก"
+    predictPromptTh: "สังเกตท่อสีฟ้า: Stream 1, 2, 3 วิ่งสลับกันใน 1 ท่อ TCP เดียว เวลาโหลดลดฮวบ!"
+    subSteps:
+      - labelTh: "Multiplexing จบคิวตันชั้น HTTP"
+        detailTh: "ไฟล์เล็กไม่ต้องรอไฟล์ใหญ่ตอบเสร็จก่อนอีกต่อไป"
+        metric: "1 ท่อ TCP"
+      - labelTh: "บีบอัด Header ด้วย HPACK"
+        detailTh: "ลดขนาดข้อมูลส่วนหัวที่ส่งซ้ำในทุก Request ลงได้มหาศาล"
+        metric: "HPACK"
+    stagePreset: http2_mux
+  - id: step-3-tcp-hol
+    eyebrowTh: "DEEP DIVE"
+    headingTh: "จุดตาย HTTP/2: แพ็กเก็ตหายแค่ชิ้นเดียว ทุก Stream ค้างหมด!"
+    bodyTh: "แต่ HTTP/2 ยังวิ่งอยู่บน TCP ซึ่งมองทุกอย่างเป็น 'ท่อไบต์เส้นเดียวที่ห้ามข้ามลำดับ' พอคุณขึ้นรถไฟฟ้าหรือใช้ 4G แล้วแพ็กเก็ตของ Stream 1 หายไปชิ้นเดียว ระบบปฏิบัติการจะกักข้อมูลของ Stream 2 และ 3 ที่มาถึงแล้วไม่ให้ส่งถึงเบราว์เซอร์ จนกว่าจะซ่อม Stream 1 เสร็จ นี่คือ TCP-level HoL Blocking!"
+    predictPromptTh: "ดูสถานะสีแดงเมื่อเน็ตหลุด 2% Loss: แม้ S2 และ S3 มาถึงแล้ว แต่ต้องค้างรอ S1 ทั้งหมด!"
+    subSteps:
+      - labelTh: "TCP ไม่รู้จัก Stream ของ HTTP/2"
+        detailTh: "มันเห็นแค่ลำดับไบต์เดียว จึงสั่งหยุดรอทั้งท่อเมื่อมีชิ้นหาย"
+        metric: "TCP HoL!"
+      - labelTh: "เน็ตมือถือยิ่งแกว่ง HTTP/2 ยิ่งแพ้"
+        detailTh: "บางครั้งบนเน็ตที่ Loss สูง HTTP/2 อาจช้ากว่าหลายท่อด้วยซ้ำ"
+        metric: "ค้างยกแผง"
+    stagePreset: http2_tcp_hol
+  - id: step-4-http3
+    eyebrowTh: "EXPERIMENT"
+    headingTh: "HTTP/3 (QUIC บน UDP): แยก Stream อิสระ + สลับ Wi-Fi/5G ไม่หลุด!"
+    bodyTh: "HTTP/3 แก้ที่รากเหง้าโดยสร้างโปรโตคอล QUIC บน UDP ให้ควบคุมการส่งซ่อมและลำดับข้อมูล 'แยกกันเป็นราย Stream' แถมฝัง TLS 1.3 ลดรอบเปิดสาย และจำการเชื่อมต่อด้วย Connection ID (เดินออกจาก Wi-Fi ไป 5G สายไม่ขาด!) ลองกดสวิตช์ 'เน็ตนิ่ง / เน็ตมือถือหลุด' เทียบ HTTP/2 กับ HTTP/3 ดูความต่างทันที!"
+    predictPromptTh: "ลองสลับปุ่มระหว่าง HTTP/2 กับ HTTP/3 ขณะเปิดสวิตช์ 'เน็ตมือถือหลุด (2% Loss)' แล้วเปิดปุ่ม Code ทวนกฎ Safe/Idempotent"
+    subSteps:
+      - labelTh: "Stream 1 หาย แต่ Stream 2 & 3 วิ่งต่อ!"
+        detailTh: "QUIC ซ่อมเฉพาะ Stream ที่มีปัญหาโดยไม่ลากไฟล์อื่นมาค้าง"
+        metric: "ไร้ HoL"
+      - labelTh: "กฎ HTTP Semantics เหมือนเดิมทุกเวอร์ชัน"
+        detailTh: "GET = Safe · PUT/DELETE = Idempotent · POST = ห้าม Retry มั่ว"
+        metric: "QUIC/UDP"
+    stagePreset: http3_quic
+  - id: step-5-scenario
+    eyebrowTh: "SCENARIO"
+    headingTh: "ซ้อมแก้เหตุจริง: HTTP/2 ค้างบน 4G + บั๊ก GET ลบออเดอร์"
+    bodyTh: "วินิจฉัยอาการค้างบนเครือข่ายมือถือ เลือกทางแก้ด้วย HTTP/3 และวางกฎ HTTP Methods ให้ปลอดภัย"
+    stagePreset: scenario
+  - id: step-6-rubric
+    eyebrowTh: "SUMMARY"
+    headingTh: "เช็กความเข้าใจและเทียบคำตอบสัมภาษณ์"
+    bodyTh: "ติ๊กเช็ก 4 ข้อหลัก และทวนให้แม่นว่าทำไม HTTP/3 บน UDP ถึงไม่ได้แปลว่ายอมให้ข้อมูลหาย"
+    stagePreset: rubric
+  - id: step-7-mastery
+    eyebrowTh: "MASTERY"
+    headingTh: "บันทึกความมั่นใจและไปบทถัดไป"
+    bodyTh: "ไปต่อบทสุดท้ายของเสาเน็ตเวิร์ก: CORS, Cookies และกลไกจำตัวตนบนเบราว์เซอร์"
+    stagePreset: mastery
+scenarioId: p04-http-evolution
 ---
+
+import Studio from '../../../labs/p04-http-evolution/Studio.tsx';
+import { loadScenario } from '../../../lib/loadScenario';
+
+<Studio
+  client:visible
+  slug="p04-http-evolution"
+  steps={frontmatter.studioSteps}
+  scenario={loadScenario('p04-http-evolution')}
+  rubrics={frontmatter.rubricCheckpoints}
+  comparison={frontmatter.answerComparison}
+  phrasing={frontmatter.interviewPhrasing}
+  aiPitfall={frontmatter.aiEraPitfall}
+  nextLesson={{ slug: 'p04-cors-cookies-sessions-tokens', labelTh: 'CORS & Cookies' }}
+/>
