@@ -3,15 +3,134 @@ pillarId: p01
 orderInPillar: 2
 tier: v1
 phase: 2
-publishStatus: planned
-titleTh: ทำไม 0.1 + 0.2 !== 0.3, UTF-8 ภาษาไทย และ 64-bit ID
-shortTitleTh: Floats, UTF-8 & IDs
+publishStatus: published
+estimatedMinutes: 10
+titleTh: "ทำไม 0.1 + 0.2 !== 0.3, UTF-8 ภาษาไทย และ 64-bit ID"
+shortTitleTh: "Floats, UTF-8 & IDs"
 titleEn: "Data Representation: IEEE 754 Floats, UTF-8 & 64-bit JSON IDs"
-summaryTh: เจาะ 3 กับดักระดับบิตที่พังบน Production บ่อย ทั้งทศนิยม IEEE 754, สระไทย/Emoji ใน UTF-8 และเลข 64-bit ID ที่โดนปัดเศษใน JSON
+summaryTh: "เจาะ 3 กับดักระดับบิตที่พังบน Production บ่อย ทั้งทศนิยม IEEE 754, สระไทย/Emoji ใน UTF-8 และเลข 64-bit ID ที่โดนปัดเศษใน JSON"
 keywords: [ieee-754, float, utf8, grapheme, 64-bit, json, encoding]
 labArchetypes: [A]
 stageEngine: precision-2d
 prerequisites: []
 relatedLessons: [p06-db-paradigms-storage]
 tracks: [interview-core]
+interviewTrap:
+  questionTh: "ทำไม 0.1 + 0.2 ในโปรแกรมถึงไม่เท่ากับ 0.3? และทำไมส่งเลข 64-bit ID ผ่าน JSON ถึงเพี้ยนในหน้าเว็บ?"
+  shallowAnswerTh: "เพราะ JavaScript มีบั๊กเรื่องทศนิยม ให้ใช้ toFixed(2) แก้เอา ส่วน ID ใหญ่เกินก็ใช้ BigInt"
+  whyItFailsTh: "ไม่ใช่บั๊กของ JS แต่คือมาตรฐาน IEEE 754 ที่ใช้กันทุกภาษา และการแก้เรื่องเงินด้วย Float + toFixed ยังเสี่ยงยอดสะสมคลาดเคลื่อน"
+cramSummaryBullets:
+  - "คอมพิวเตอร์เก็บเลขทศนิยมด้วยฐาน 2 (IEEE 754) ซึ่งเขียน 0.1 แบบลงตัวไม่ได้เหมือนที่ฐาน 10 เขียน 1/3 ไม่จบ จึงเหลือเศษจิ๋ว"
+  - "ระบบการเงินห้ามใช้ Float เด็ดขาด ให้เก็บเป็นจำนวนเต็มหน่วยย่อย (สตางค์/เซ็นต์) หรือชนิดข้อมูล Decimal"
+  - "ตัวอักษรไทยใน UTF-8 ใช้ 3 ไบต์ต่อตัว และสระบน/วรรณยุกต์แยก Code Point การตัดคำด้วย .slice() จึงเสี่ยงสระแหว่ง ให้ใช้ Intl.Segmenter"
+  - "JS Number เก็บจำนวนเต็มแม่นยำสุดแค่ 53 บิต (2^53 - 1) เลข 64-bit ID จาก Database จึงต้องส่งเป็น String ใน JSON เสมอ"
+aiEraPitfall:
+  titleTh: "AI มักใช้ type float/number กับราคาเงิน และใช้ .slice() ตัดข้อความไทย"
+  explanationTh: "เวลาให้ AI ออกแบบ Schema ตารางสินค้าหรือฟังก์ชันตัดข้อความสั้นๆ มันมักตั้งคอลัมน์ price เป็น FLOAT และเขียน text.slice(0, 20) ซึ่งจะสร้างบั๊กยอดเงินเพี้ยนและสระไทยขาดเมื่อเจอข้อมูลจริง"
+  reviewChecklistTh:
+    - "ตรวจ Schema ฐานข้อมูลและโค้ดคำนวณเงินว่าใช้ Integer (สตางค์) หรือ DECIMAL/NUMERIC เสมอ"
+    - "ตรวจ API ที่ส่งเลข 64-bit ID (เช่น Snowflake/BigInt) ว่า serialize เป็น String ใน JSON"
+rubricCheckpoints:
+  - id: ieee-754
+    labelTh: "อธิบายได้ว่าทำไม 0.1 + 0.2 ถึงได้ 0.30000000000000004"
+    detailTh: "เลข 0.1 ในฐาน 2 เป็นทศนิยมซ้ำไม่รู้จบเหมือน 1/3 ในฐาน 10 เมื่อตัดเก็บใน 64 บิตจึงมีเศษคลาดเคลื่อนเล็กน้อย"
+  - id: money-storage
+    labelTh: "เลือกวิธีเก็บและคำนวณยอดเงินอย่างปลอดภัยได้"
+    detailTh: "เก็บเป็นหน่วยย่อยจำนวนเต็ม (เช่น 100 สตางค์ = 1 บาท) หรือใช้ Decimal type แทน Float/Double"
+  - id: utf8-thai
+    labelTh: "เข้าใจโครงสร้าง UTF-8 ภาษาไทยและวิธีตัดข้อความไม่ให้สระแหว่ง"
+    detailTh: "1 พยางค์ไทยอย่าง 'ก้ำ' ประกอบด้วยหลาย Code Points และกิน 9 ไบต์ ต้องตัดตาม Grapheme ด้วย Intl.Segmenter"
+  - id: id-64bit
+    labelTh: "ป้องกันเลข 64-bit ID โดนปัดเศษใน JSON ได้"
+    detailTh: "JavaScript Number แม่นยำแค่ 53 บิต (MAX_SAFE_INTEGER) จึงต้องส่ง ID ขนาด 64 บิตเป็น String เสมอ"
+answerComparison:
+  juniorTh: "0.1 + 0.2 ไม่เท่ากับ 0.3 เป็นเพราะ JavaScript คำนวณทศนิยมเพี้ยน ปกติก็ใช้ toFixed(2) ช่วยปัด ส่วน ID ใหญ่ๆ ก็ใส่ BigInt เอา"
+  solidMidTh: "ปัญหานี้เกิดจากมาตรฐาน IEEE 754 ที่เก็บทศนิยมด้วยฐาน 2 ซึ่งเป็นกันทุกภาษาไม่ใช่แค่ JS เพราะ 0.1 เป็นทศนิยมซ้ำในฐาน 2 งานการเงินจึงต้องเก็บเป็นจำนวนเต็มหน่วยย่อย (สตางค์) หรือ Decimal นอกจากนี้ JSON ยังแปลงเลขเป็น IEEE 754 53-bit ในเบราว์เซอร์ ทำให้ 64-bit ID โดนปัดเศษท้าย จึงต้องส่งเป็น String ส่วนภาษาไทย/Emoji ควรตัดด้วย Grapheme Segmenter เพื่อไม่ให้สระแหว่ง"
+interviewPhrasing:
+  th: "สาเหตุที่ 0.1 + 0.2 ไม่เท่ากับ 0.3 ไม่ใช่บั๊กของภาษา แต่เป็นข้อจำกัดของมาตรฐานทศนิยมฐาน 2 (IEEE 754) ที่เขียน 0.1 ให้ลงตัวไม่ได้เหมือน 1/3 ในฐาน 10 งานเกี่ยวกับเงินจึงต้องเก็บเป็นจำนวนเต็มหน่วยสตางค์หรือ Decimal และด้วยมาตรฐานเดียวกันนี้ เลข 64-bit ID ที่เกิน 53 บิตจะโดนปัดเศษใน JSON จึงต้องส่งเป็น String เสมอ ส่วนข้อความไทยควรตัดด้วย Intl.Segmenter เพื่อไม่ให้ผ่ากลางสระหรือวรรณยุกต์"
+  en: "0.1 + 0.2 !== 0.3 isn't a JS quirk—it's IEEE 754 binary floating-point representation where 0.1 is a repeating binary fraction. For money, I store integer minor units (cents/satang) or use a Decimal type. For the same 53-bit precision limit, 64-bit IDs must be serialized as JSON strings, and Thai/emoji text should be sliced by grapheme clusters using Intl.Segmenter."
+studioSteps:
+  - id: step-1-float
+    eyebrowTh: "PROBLEM"
+    headingTh: "ทำไม 0.1 + 0.2 ถึงได้ 0.30000000000000004?"
+    bodyTh: "ในเลขฐาน 10 ที่เราใช้กัน 1/3 เขียนให้จบไม่ได้ (0.3333...) คอมพิวเตอร์ที่ใช้เลขฐาน 2 ก็เจอปัญหาเดียวกันกับเลข 0.1! พอต้องตัดเก็บในพื้นที่ 64 บิตจึงเหลือเศษจิ๋วติดมา ทำให้การเช็กยอดเงินด้วย === 0.3 พังได้ทันที"
+    predictPromptTh: "ดูผลลัพธ์ด้านบน: 0.1 + 0.2 กลายเป็น 0.30000000000000004 และสถานะขึ้นเตือนสีแดงทันที"
+    subSteps:
+      - labelTh: "เลข 0.1 เป็นทศนิยมซ้ำไม่รู้จบในฐาน 2"
+        detailTh: "0.0001100110011... ต้องโดนปัดที่บิตที่ 53"
+        metric: "IEEE 754"
+      - labelTh: "เทียบเท่ากับ (===) จึงพัง"
+        detailTh: "ยอดเงินลูกค้าแค่หลักสตางค์ก็ทำให้ระบบปฏิเสธการโอนได้"
+        metric: "false!"
+    stagePreset: float_naive
+  - id: step-2-cents
+    eyebrowTh: "CONCEPT"
+    headingTh: "วิธีแก้เรื่องเงินที่ถูกต้อง: เก็บเป็นจำนวนเต็ม (สตางค์)"
+    bodyTh: "แทนที่จะเก็บ 0.10 บาทและ 0.20 บาทเป็น Float ให้แปลงเป็นจำนวนเต็มหน่วยย่อย (10 สตางค์ + 20 สตางค์ = 30 สตางค์) หรือใช้ชนิดข้อมูล Decimal ในฐานข้อมูล จำนวนเต็มจะไม่โดนปัดเศษฐาน 2 แม่นยำ 100% ทุกยอดโอน"
+    predictPromptTh: "ดูบนเวที: แปลงเป็น 10 + 20 จำนวนเต็มแล้วผลลัพธ์ตรงเป๊ะ 30 สตางค์ (0.30 ฿)"
+    subSteps:
+      - labelTh: "คำนวณด้วยจำนวนเต็ม (Integer)"
+        detailTh: "10 + 20 = 30 ไม่มีเศษทศนิยมค้างในบิต"
+        metric: "100% ตรง"
+      - labelTh: "ค่อยหาร 100 ตอนแสดงผลบนหน้าจอ"
+        detailTh: "แยกการคำนวณออกจากรูปแบบการแสดงผล (Format)"
+        metric: "0.30 ฿"
+    stagePreset: float_cents
+  - id: step-3-utf8
+    eyebrowTh: "DEEP DIVE"
+    headingTh: "กับดัก UTF-8 ภาษาไทย: 1 พยางค์ แต่ทำไม .length ได้ 3?"
+    bodyTh: "คำว่า 'ก้ำ' ตาเราเห็นเป็น 1 ตัว แต่คอมพิวเตอร์เก็บแยกเป็น 3 ชิ้น (ก + ้ + ำ) รวมกินพื้นที่ถึง 9 ไบต์! ถ้าคุณใช้ .slice(0, 2) เพื่อย่อชื่อสินค้า สระอำหรือวรรณยุกต์จะถูกตัดทิ้งจนคำอ่านเพี้ยนทันที"
+    predictPromptTh: "สังเกตช่องบิตตรงกลาง: 'ก้ำ' แยกออกเป็น 3 ก้อนรวม 9 Bytes — เวลาตัดข้อความไทยต้องใช้ Intl.Segmenter เสมอ"
+    subSteps:
+      - labelTh: "อักษรไทย 1 ตัวใช้ 3 Bytes ใน UTF-8"
+        detailTh: "ภาษาอังกฤษใช้แค่ 1 Byte แต่ภาษาไทยและ Emoji ใช้ 3–4 Bytes"
+        metric: "9 Bytes"
+      - labelTh: "ตัดคำด้วย Grapheme แทน .slice()"
+        detailTh: "Intl.Segmenter รู้ว่าพยัญชนะ+สระ+วรรณยุกต์คือ 1 ก้อนห้ามผ่ากลาง"
+        metric: "ไม่แหว่ง"
+    stagePreset: utf8_thai
+  - id: step-4-64bit
+    eyebrowTh: "EXPERIMENT"
+    headingTh: "กับดัก 64-bit ID: ส่งผ่าน JSON แล้วเลขท้ายเปลี่ยนเอง!"
+    bodyTh: "ระบบใหญ่มักใช้ ID ขนาด 64 บิต (เช่น Snowflake ID) แต่ JavaScript Number เก็บจำนวนเต็มแม่นยำได้แค่ 53 บิต (9,007,199,254,740,991) พอ JSON แปลงเลขที่ใหญ่กว่านั้น เลขท้ายจะโดนปัดทิ้งทันที! ทางแก้ที่ง่ายและชัวร์ที่สุดคือส่งเป็น String ใน JSON"
+    predictPromptTh: "ลองกดสลับปุ่มด้านล่างระหว่าง '64-bit ID (Number)' กับ '64-bit ID (String)' ดูเลขท้าย 993 ที่เปลี่ยนเป็น 992!"
+    subSteps:
+      - labelTh: "เลขเกิน 2^53 - 1 โดนปัดเศษเงียบๆ"
+        detailTh: "9007199254740993 กลายเป็น 9007199254740992 โดยไม่มี Error เตือน"
+        metric: "53-bit Cap"
+      - labelTh: "ส่งเป็น JSON String เพื่อกันพังข้ามภาษา"
+        detailTh: "\"9007199254740993\" รักษาครบทุกหลักบนทุกเบราว์เซอร์"
+        metric: "ปลอดภัย"
+    stagePreset: id_64bit_num
+  - id: step-5-scenario
+    eyebrowTh: "SCENARIO"
+    headingTh: "ซ้อมแก้เหตุจริง: ยอดโอนเพี้ยน + ใบเสร็จผิดคนบน Production"
+    bodyTh: "ลองวินิจฉัยและแก้ทั้ง 3 บั๊กระดับบิตที่เกิดขึ้นพร้อมกันในระบบชำระเงิน"
+    stagePreset: scenario
+  - id: step-6-rubric
+    eyebrowTh: "SUMMARY"
+    headingTh: "เช็กความเข้าใจและเทียบคำตอบสัมภาษณ์"
+    bodyTh: "ทวน 4 ข้อหลัก เปรียบเทียบคำตอบระดับ Junior vs Solid Mid และเช็กจุดที่ AI มักพลาด"
+    stagePreset: rubric
+  - id: step-7-mastery
+    eyebrowTh: "MASTERY"
+    headingTh: "บันทึกความมั่นใจและไปบทถัดไป"
+    bodyTh: "เลือกสถานะความคล่องของคุณ หรือกดไปต่อบท Process vs Thread"
+    stagePreset: mastery
+scenarioId: p01-data-representation-utf8-floats
 ---
+
+import DataRepStudio from '../../../labs/p01-data-representation-utf8-floats/DataRepStudio.tsx';
+import { loadScenario } from '../../../lib/loadScenario';
+
+<DataRepStudio
+  client:visible
+  slug="p01-data-representation-utf8-floats"
+  steps={frontmatter.studioSteps}
+  scenario={loadScenario('p01-data-representation-utf8-floats')}
+  rubrics={frontmatter.rubricCheckpoints}
+  comparison={frontmatter.answerComparison}
+  phrasing={frontmatter.interviewPhrasing}
+  aiPitfall={frontmatter.aiEraPitfall}
+  nextLesson={{ slug: 'p01-process-vs-thread', labelTh: 'Process vs Thread' }}
+/>

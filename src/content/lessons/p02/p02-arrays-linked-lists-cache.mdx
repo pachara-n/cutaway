@@ -3,15 +3,134 @@ pillarId: p02
 orderInPillar: 2
 tier: v1
 phase: 2
-publishStatus: planned
-titleTh: Array, Linked List และทำไม CPU Cache Locality ถึงสำคัญ
-shortTitleTh: Arrays & Cache
-titleEn: Arrays, Dynamic Resizing, Linked Lists & CPU Cache Locality
-summaryTh: เทียบการวางข้อมูลเรียงติดกันของ Array กับ Pointer ของ Linked List และเหตุผลเชิง Hardware Cache Line ที่ทำให้ Array ชนะในงานจริง
+publishStatus: published
+estimatedMinutes: 10
+titleTh: "Array, Linked List และทำไม CPU Cache Locality ถึงสำคัญ"
+shortTitleTh: "Arrays & Cache"
+titleEn: "Arrays, Dynamic Resizing, Linked Lists & CPU Cache Locality"
+summaryTh: "เทียบการวางข้อมูลเรียงติดกันของ Array กับ Pointer ของ Linked List และเหตุผลเชิง Hardware Cache Line ที่ทำให้ Array ชนะในงานจริง"
 keywords: [array, linked-list, cache-locality, cache-line, dynamic-array, memory]
 labArchetypes: [A]
 stageEngine: precision-2d
 prerequisites: [p01-memory-stack-heap, p02-big-o-intuition]
 relatedLessons: [p03-two-pointers, p03-binary-search-and-answer]
 tracks: []
+interviewTrap:
+  questionTh: "ทั้ง Array และ Linked List วนอ่านครบทุกตัวเป็น O(n) เท่ากัน ทำไมในงานจริง Array ถึงเร็วกว่าเกือบ 10 เท่า?"
+  shallowAnswerTh: "เพราะ Array เข้าถึงด้วย Index ได้เลย และไม่ต้องเก็บตัวแปร Pointer เพิ่ม"
+  whyItFailsTh: "ตอบเรื่อง Pointer ถูกแค่ครึ่งเดียว แต่พลาดหัวใจระดับฮาร์ดแวร์คือ CPU Cache Line (Spatial Locality) ที่ดึงข้อมูลเรียงติดกันมาทีเดียวหลายช่อง"
+cramSummaryBullets:
+  - "Array วางข้อมูลเรียงชิดติดกันใน RAM ทำให้เข้าถึงช่องไหนก็ได้ทันทีใน O(1) ด้วยสูตรที่อยู่ตั้งต้น + (index × ขนาดช่อง)"
+  - "CPU ไม่ได้ดึงข้อมูลจาก RAM ทีละช่อง แต่ดึงเป็นก้อน 64 Bytes (Cache Line) ทำให้การวนอ่าน Array เกิด Cache Hit สูงมาก (~88%+)"
+  - "Linked List วางแต่ละโหนดกระจายตามมุมต่างๆ ของ Heap การเดินตาม Pointer จึงทำให้ CPU เกิด Cache Miss แทบทุกก้าว"
+  - "Dynamic Array ขยายพื้นที่ทีละ 2 เท่าเวลาเต็ม เฉลี่ยแล้วการ push ท้ายแถวยังเร็ว O(1) (Amortized)"
+aiEraPitfall:
+  titleTh: "AI ชอบเขียน .shift() หรือ .unshift() บน Array ก้อนใหญ่ในลูป"
+  explanationTh: "การดึงของออกจากหัวแถว Array (.shift()) ต้องขยับข้อมูลที่เหลือทุกตัวมาทางซ้าย (O(n)) ถ้าใช้ Array ทำคิวที่มีหลายหมื่นรายการจะช้ามาก ควรใช้ Ring Buffer / Index Pointer หรือ Deque แทน"
+  reviewChecklistTh:
+    - "หลีกเลี่ยง array.shift() หรือ array.unshift() ภายในลูปที่มีข้อมูลเยอะ"
+    - "เลือก Array เป็นค่าเริ่มต้นเสมอ และใช้ Doubly Linked List เฉพาะงานที่ต้องย้ายโหนดกลางด้วย Pointer อย่าง LRU Cache"
+rubricCheckpoints:
+  - id: contiguous-memory
+    labelTh: "อธิบายได้ว่าทำไม Array ถึงเข้าถึงช่องใดก็ได้ใน O(1)"
+    detailTh: "เพราะวางเรียงติดกันในหน่วยความจำ คำนวณที่อยู่ตรงเป๊ะจาก base + index * size ได้ทันที"
+  - id: cache-line
+    labelTh: "อธิบายบทบาทของ CPU Cache Line (64B) และ Spatial Locality ได้"
+    detailTh: "CPU ดึงข้อมูลติดกัน 64 ไบต์เข้า L1 Cache ทีเดียว ทำให้วนอ่าน Array แทบไม่ต้องรอ RAM ซ้ำ ต่างจาก Linked List ที่ Cache Miss ตลอดทาง"
+  - id: dynamic-resize
+    labelTh: "เข้าใจการขยายขนาด 2 เท่าของ Dynamic Array (Amortized O(1))"
+    detailTh: "การเพิ่มขนาดทีละ 2 เท่าทำให้ต้นทุนการก๊อปปี้ถูกเฉลี่ยหายไป เหลือ O(1) ต่อการ push 1 ครั้ง"
+  - id: when-linked-list
+    labelTh: "รู้จุดที่ Linked List มีประโยชน์จริงในงาน Production"
+    detailTh: "เช่น LRU Cache ที่ใช้ HashMap ชี้ตรงไปที่โหนดใน Doubly Linked List เพื่อย้ายไปหัวแถวใน O(1)"
+answerComparison:
+  juniorTh: "Array เร็วกว่าเพราะเก็บเป็นช่องติดกัน อ่านด้วย Index ได้เลย ส่วน Linked List ใช้เวลาแทรกข้อมูลตรงกลางเร็วกว่า"
+  solidMidTh: "ในงานจริง Array ชนะ Linked List ขาดลอยแม้ Big-O การวนอ่านจะเป็น O(n) เท่ากัน เพราะข้อมูลเรียงติดกันใน RAM (Spatial Locality) เมื่อ CPU อ่านช่องแรกมันจะดึงเพื่อนบ้านเข้ามาใน L1 Cache Line (64B) พร้อมกันทีเดียว ทำให้ Cache Hit สูงมาก ต่างจาก Linked List ที่กระโดดตาม Pointer จน Cache Miss ทุกก้าว ส่วนการขยายพื้นที่ 2 เท่าของ Dynamic Array ก็เฉลี่ยเป็น Amortized O(1) เราจึงใช้ Array เป็นหลักและเก็บ Linked List ไว้เฉพาะเคสอย่าง LRU Cache"
+interviewPhrasing:
+  th: "เหตุผลที่ Array เร็วกว่า Linked List หลายเท่าแม้ Big-O ตอนวนอ่านจะเป็น O(n) เท่ากันคือ CPU Cache Locality เพราะ CPU ดึงข้อมูลจาก RAM เข้า L1 Cache เป็นก้อน 64 ไบต์ (Cache Line) การที่ Array วางข้อมูลเรียงติดกันทำให้ดึงทีเดียวได้หลายช่องและเกิด Cache Hit สูงมาก ต่างจาก Linked List ที่โหนดกระจายอยู่คนละมุมของ Heap จึง Cache Miss แทบทุกก้าว เราจึงใช้ Dynamic Array เป็นค่าเริ่มต้นและใช้ Linked List เฉพาะงานอย่าง LRU Cache"
+  en: "Even though iterating an array and a linked list are both O(n), arrays are often an order of magnitude faster because of CPU cache locality. CPUs fetch memory in 64-byte cache lines, so contiguous array elements enjoy near-100% cache hits, whereas pointer-chasing in a linked list triggers repeated cache misses. With 2x resizing giving amortized O(1) appends, arrays are the practical default unless you specifically need O(1) mid-list splicing like an LRU cache."
+studioSteps:
+  - id: step-1-array
+    eyebrowTh: "CONCEPT"
+    headingTh: "Array: วางเรียงชิดติดกันเหมือนตู้ล็อกเกอร์มีเลขห้อง"
+    bodyTh: "Array จองพื้นที่ติดกันเป็นแถวยาวใน RAM ทำให้คอมพิวเตอร์เปิดช่องที่ 500 ได้ทันทีโดยไม่ต้องเดินนับจากช่องแรก (O(1)) และที่สำคัญกว่านั้นคือมันถูกใจ CPU สุดๆ!"
+    predictPromptTh: "ดูบนเวที: CPU ดึง RAM 1 รอบได้ข้อมูลเรียงติดกันหลายช่องรวดเดียว ค่า Cache Hit สูงถึง 88%!"
+    subSteps:
+      - labelTh: "คำนวณที่อยู่ได้ตรงเป๊ะ (O(1))"
+        detailTh: "ที่อยู่ = จุดเริ่ม + (เลขช่อง × ขนาดข้อมูล)"
+        metric: "Random O(1)"
+      - labelTh: "ดึงทีเดียวได้ทั้งก้อน (64B Cache Line)"
+        detailTh: "อ่านช่อง [0] ปุ๊บ ช่อง [1]..[7] มารออยู่ใน L1 Cache แล้ว!"
+        metric: "Hit 88%"
+    stagePreset: array_contiguous
+  - id: step-2-cache
+    eyebrowTh: "DEEP DIVE"
+    headingTh: "CPU Cache Line: ทำไมการวางของติดกันถึงชนะทุกอย่าง"
+    bodyTh: "การวิ่งไปหยิบข้อมูลจาก RAM ช้ากว่าการหยิบจาก L1 Cache ในตัว CPU เกือบ 100 เท่า! CPU เลยฉลาดพอที่จะดึงข้อมูลรอบข้างติดมือมาด้วยทีละ 64 ไบต์ (Spatial Locality) โครงสร้างที่วางข้อมูลเรียงติดกันอย่าง Array เลยวิ่งฉิว"
+    predictPromptTh: "ลองลากแถบจำนวนช่องด้านล่างดูรอบดึง RAM ที่น้อยกว่าจำนวนช่องถึง 8 เท่า!"
+    subSteps:
+      - labelTh: "L1 Cache Hit ใช้เวลาแค่ ~1 ns"
+        detailTh: "เหมือนหยิบของที่วางอยู่บนโต๊ะทำงานตรงหน้า"
+        metric: "~1 ns"
+      - labelTh: "RAM Fetch ใช้เวลา ~100 ns"
+        detailTh: "เหมือนต้องลุกเดินออกไปหยิบของที่โกดังทุกครั้ง"
+        metric: "~100 ns"
+    stagePreset: array_contiguous
+  - id: step-3-ll
+    eyebrowTh: "PROBLEM"
+    headingTh: "Linked List: กระโดดตามป้ายชี้จน CPU Cache พังทุกรอบ"
+    bodyTh: "Linked List ไม่ต้องจองที่ติดกัน แต่ละโหนดเลยถูกวางกระจัดกระจายคนละมุมของ Heap เวลา CPU วนอ่านทีละตัวต้องวิ่งตาม Pointer ไปคนละที่ตลอด ทำให้ของที่ดึงเข้า Cache มาเสียเปล่า (Cache Miss แทบ 100%) และใช้เวลามากกว่า Array เกือบ 10 เท่า!"
+    predictPromptTh: "ดูแถบด้านบน: Cache Hit ร่วงจาก 88% เหลือแค่ 8% และเวลารวมพุ่งทะลุ 24,000 ns!"
+    subSteps:
+      - labelTh: "กระโดดข้ามที่อยู่ RAM ทุกก้าว"
+        detailTh: "CPU เดาไม่ได้ว่าโหนดถัดไปอยู่ตรงไหน (Prefetch ไม่ได้)"
+        metric: "Hit 8%"
+      - labelTh: "กิน RAM เพิ่มสำหรับเก็บ Pointer"
+        detailTh: "ทุกโหนดต้องพกที่อยู่ของตัวถัดไปติดตัวไว้เสมอ"
+        metric: "+8 B/โหนด"
+    stagePreset: linked_list
+  - id: step-4-resize
+    eyebrowTh: "EXPERIMENT"
+    headingTh: "Dynamic Array: ขยายขนาด 2 เท่าเมื่อเต็ม = เฉลี่ย O(1)"
+    bodyTh: "JS Array, Python List หรือ Rust Vec ล้วนเป็น Dynamic Array เมื่อพื้นที่จองไว้เต็ม มันจะจองแถวใหม่ใหญ่กว่าเดิม 2 เท่าแล้วย้ายของเดิมไปวางทีเดียว เพราะนานๆ ย้ายทีหนึ่ง เฉลี่ยแล้วการเพิ่มข้อมูลท้ายแถวยังเร็ว O(1) (Amortized)"
+    predictPromptTh: "ลองสลับปุ่มทั้ง 3 โหมดด้านล่างเทียบ Cache Hit และเวลารวมด้วยตาตัวเอง"
+    subSteps:
+      - labelTh: "ขยายทีละ 2 เท่า (Geometric Growth)"
+        detailTh: "ลดจำนวนครั้งที่ต้องก๊อปปี้ย้ายบ้านให้น้อยที่สุด"
+        metric: "Amortized O(1)"
+      - labelTh: "ระวังการลบ/แทรกที่หัวแถว (.shift)"
+        detailTh: "ต้องเลื่อนของทุกช่องตามมาหมด กลายเป็น O(n)"
+        metric: "เลี่ยง .shift()"
+    stagePreset: array_resize
+  - id: step-5-scenario
+    eyebrowTh: "SCENARIO"
+    headingTh: "ซ้อมตอบสัมภาษณ์: ทำไม Array ชนะ Linked List ในโลกจริง?"
+    bodyTh: "ฝึกตอบคำถามไล่จี้เรื่อง Cache Line, Dynamic Resizing และเคส LRU Cache"
+    stagePreset: scenario
+  - id: step-6-rubric
+    eyebrowTh: "SUMMARY"
+    headingTh: "เช็กความเข้าใจและเทียบคำตอบสัมภาษณ์"
+    bodyTh: "ติ๊กเช็ก 4 ข้อหลัก และเทียบคำตอบระดับ Junior กับ Solid Mid"
+    stagePreset: rubric
+  - id: step-7-mastery
+    eyebrowTh: "MASTERY"
+    headingTh: "บันทึกความมั่นใจและไปบทถัดไป"
+    bodyTh: "เลือกสถานะความคล่องของคุณ หรือกดไปต่อบท Hash Tables & Collisions"
+    stagePreset: mastery
+scenarioId: p02-arrays-linked-lists-cache
 ---
+
+import ArraysCacheStudio from '../../../labs/p02-arrays-linked-lists-cache/ArraysCacheStudio.tsx';
+import { loadScenario } from '../../../lib/loadScenario';
+
+<ArraysCacheStudio
+  client:visible
+  slug="p02-arrays-linked-lists-cache"
+  steps={frontmatter.studioSteps}
+  scenario={loadScenario('p02-arrays-linked-lists-cache')}
+  rubrics={frontmatter.rubricCheckpoints}
+  comparison={frontmatter.answerComparison}
+  phrasing={frontmatter.interviewPhrasing}
+  aiPitfall={frontmatter.aiEraPitfall}
+  nextLesson={{ slug: 'p02-hash-tables-collisions', labelTh: 'Hash Tables & Collisions' }}
+/>

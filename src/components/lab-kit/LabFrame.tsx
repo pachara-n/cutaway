@@ -232,11 +232,11 @@ export function LabFrame({
             </span>
           </div>
 
-          <div className="flex items-center justify-between gap-3 overflow-x-auto dts-scroll pb-0.5">
-            {/* Single Unified Recessed Telemetry Bar */}
+          <div className="flex items-center justify-between gap-2.5 min-w-0">
+            {/* Single Unified Recessed Telemetry Bar (scrolls internally so Replay/Pause NEVER clip!) */}
             {hud.length > 0 && (
               <div
-                className="inline-flex items-center divide-x rounded-[10px] border shrink-0 overflow-hidden"
+                className="inline-flex items-center divide-x rounded-[10px] border min-w-0 overflow-x-auto dts-scroll"
                 style={{
                   background: 'var(--sheet)',
                   borderColor: 'var(--line-soft)',
@@ -248,13 +248,13 @@ export function LabFrame({
               </div>
             )}
 
-            {/* Borderless Quiet Playback Controls */}
+            {/* Borderless Quiet Playback Controls (Always 100% Visible) */}
             <div className="flex items-center gap-1.5 shrink-0">
               {onReplay && (
                 <button
                   type="button"
                   onClick={onReplay}
-                  className="dts-btn-ghost h-8 px-3 inline-flex items-center gap-1.5 text-[12.5px] font-medium cursor-pointer whitespace-nowrap"
+                  className="dts-btn-ghost h-8 px-2.5 inline-flex items-center gap-1.5 text-[12px] font-medium cursor-pointer whitespace-nowrap"
                 >
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
@@ -267,16 +267,16 @@ export function LabFrame({
                 <button
                   type="button"
                   onClick={onTogglePause}
-                  className="dts-btn-ghost h-8 px-3 inline-flex items-center gap-1.5 text-[12.5px] font-medium cursor-pointer whitespace-nowrap"
+                  className="dts-btn-ghost h-8 px-2.5 inline-flex items-center gap-1.5 text-[12px] font-medium cursor-pointer whitespace-nowrap"
                 >
-                  <span>{isPaused ? '▶ เล่นต่อ' : '⏸ หยุดชั่วคราว'}</span>
+                  <span>{isPaused ? '▶ เล่น' : '⏸ พัก'}</span>
                 </button>
               )}
               {onReset && !onTogglePause && (
                 <button
                   type="button"
                   onClick={onReset}
-                  className="dts-btn-ghost h-8 px-3 inline-flex items-center gap-1.5 text-[12.5px] font-medium cursor-pointer whitespace-nowrap"
+                  className="dts-btn-ghost h-8 px-2.5 inline-flex items-center gap-1.5 text-[12px] font-medium cursor-pointer whitespace-nowrap"
                 >
                   <span>รีเซ็ต</span>
                 </button>

@@ -3,15 +3,134 @@ pillarId: p01
 orderInPillar: 3
 tier: v1
 phase: 2
-publishStatus: planned
-titleTh: Process กับ Thread ต่างกันตรงไหน และ OS สลับงานยังไง
-shortTitleTh: Process vs Thread
-titleEn: Processes, Threads & OS Context Switching
-summaryTh: แยกสิ่งที่ Process กับ Thread แชร์หรือแยกกันให้ชัด พร้อมเห็นจังหวะ OS สลับบริบท (Context Switch) ว่าทำไมเพิ่ม Thread เยอะเกินแล้วเครื่องช้าลง
+publishStatus: published
+estimatedMinutes: 10
+titleTh: "Process กับ Thread ต่างกันตรงไหน และ OS สลับงานยังไง"
+shortTitleTh: "Process vs Thread"
+titleEn: "Processes, Threads & OS Context Switching"
+summaryTh: "แยกสิ่งที่ Process กับ Thread แชร์หรือแยกกันให้ชัด พร้อมเห็นจังหวะ OS สลับบริบท (Context Switch) ว่าทำไมเพิ่ม Thread เยอะเกินแล้วเครื่องช้าลง"
 keywords: [process, thread, context-switch, os, cpu-bound, io-bound]
 labArchetypes: [C]
 stageEngine: precision-2d
 prerequisites: [p01-memory-stack-heap]
 relatedLessons: [p11-linux-processes-signals-ports, p11-vm-vs-containers-docker]
 tracks: [interview-core]
+interviewTrap:
+  questionTh: "Process กับ Thread ต่างกันยังไง? แล้วถ้าเครื่องมี 4 CPU Cores เราเปิด 200 Threads งานจะเร็วขึ้น 50 เท่าไหม?"
+  shallowAnswerTh: "Thread คือ Process ย่อยที่เบากว่า ยิ่งเปิด Thread เยอะยิ่งทำงานพร้อมกันได้เยอะและเร็วขึ้น"
+  whyItFailsTh: "ไม่รู้ว่าอะไรแชร์/แยกกันระหว่าง Process กับ Thread และไม่รู้จักต้นทุน Context Switching ที่ทำให้งาน CPU ช้าลงเมื่อเปิด Thread ล้น"
+cramSummaryBullets:
+  - "Process เหมือนบ้านคนละหลัง: มีพื้นที่หน่วยความจำ (RAM/Heap) แยกขาดจากกัน แครชหนึ่งตัวไม่ลากตัวอื่นดับ แต่เปิดใหม่แพงกว่า"
+  - "Thread เหมือนคนหลายคนอยู่ในบ้านเดียวกัน: แชร์ Heap ร่วมกันแต่มี Stack แยกของใครของมัน เบาและคุยกันไว แต่ต้องระวัง Race Condition และพังแล้วพังทั้ง Process"
+  - "Context Switching คือจังหวะที่ OS พักงานหนึ่งเพื่อสลับไปรันอีกงาน ต้องเซฟ Register และเสีย CPU Cache Locality"
+  - "งานคำนวณหนัก (CPU-bound) ควรตั้งจำนวน Thread ใกล้เคียงจำนวน CPU Cores ถ้ายัดเกินมากจะเกิด Thrashing ช้ากว่าเดิม"
+aiEraPitfall:
+  titleTh: "AI ชอบตั้งค่า Thread Pool สูงเวอร์ (เช่น 100–200) โดยไม่ดูจำนวนแกน CPU"
+  explanationTh: "เวลาขอให้ AI เขียนโค้ดประมวลผลไฟล์ขนานกัน มันมักใส่เลข concurrency สูงๆ ตายตัวโดยไม่แยกงาน CPU-bound กับ I/O-bound ทำให้ขึ้นเครื่องจริงแล้วเกิด Context Switch Thrashing"
+  reviewChecklistTh:
+    - "แยกให้ออกว่างานเป็น CPU-bound (จำกัดเท่าจำนวน CPU Cores) หรือ I/O-bound (รอเน็ต/ดิสก์ ตั้งสูงกว่า Cores ได้)"
+    - "ถ้างานเสี่ยงแครช (เช่น native C++ addon) ให้แยก Process เพื่อกันลากระบบหลักล่ม"
+rubricCheckpoints:
+  - id: memory-isolation
+    labelTh: "แยกได้ว่า Process กับ Thread แชร์อะไรและแยกอะไรกัน"
+    detailTh: "Process แยกหน่วยความจำ (Heap/Stack) ขาดจากกัน ส่วน Thread แชร์ Heap และไฟล์ที่เปิดร่วมกัน แต่แยก Stack กับตัวนับคำสั่งของใครของมัน"
+  - id: fault-blast-radius
+    labelTh: "อธิบายขอบเขตความเสียหายเมื่อเกิด Crash ได้"
+    detailTh: "Process หนึ่งแครชไม่กระทบ Process อื่น แต่ Thread หนึ่งหน่วยความจำพังจะทำให้ทั้ง Process ดับพร้อมกัน"
+  - id: context-switch
+    labelTh: "อธิบายต้นทุนของ OS Context Switching ได้"
+    detailTh: "ทุกครั้งที่สลับ Thread บน CPU แกนเดียวกัน OS ต้องเซฟ/โหลดสถานะและทำให้ข้อมูลใน CPU Cache เย็นลง (Cache Miss)"
+  - id: sizing-rule
+    labelTh: "เลือกจำนวน Thread ให้เหมาะกับงาน CPU-bound vs I/O-bound ได้"
+    detailTh: "CPU-bound ตั้งใกล้เคียงจำนวนแกน CPU ส่วน I/O-bound ตั้งสูงกว่าแกนได้เพราะส่วนใหญ่รอนอก CPU"
+answerComparison:
+  juniorTh: "Process คือโปรแกรมหนึ่งตัว ส่วน Thread คือการทำงานย่อยข้างในที่เบากว่าและสร้างได้เร็วกว่า ทำให้ทำงานพร้อมกันหลายอย่างได้"
+  solidMidTh: "Process แยกพื้นที่หน่วยความจำ (Address Space) ออกจากกันเด็ดขาด จึงปลอดภัยกว่าเมื่อตัวหนึ่งแครชแต่กิน RAM และสลับงานแพงกว่า ส่วน Thread หลายตัวใน Process เดียวกันแชร์ Heap ร่วมกันแต่มี Stack แยกของตัวเอง จึงเบามากแต่ต้องคุม Race Condition และถ้าเปิด Thread เกินจำนวน CPU Cores ในงานคำนวณหนัก (CPU-bound) OS จะเสียเวลาสลับ Context Switch จนงานจริงช้าลง (Thrashing)"
+interviewPhrasing:
+  th: "ความต่างหลักคือขอบเขตหน่วยความจำ: Process แยก RAM และ Heap ขาดจากกัน แครชหนึ่งตัวไม่กระทบตัวอื่นแต่กินทรัพยากรมากกว่า ส่วน Thread อยู่ใน Process เดียวกัน แชร์ Heap ร่วมกันแต่แยก Stack ของใครของมัน จึงสร้างไวและสื่อสารกันเร็วแต่ต้องระวัง Race Condition และสำหรับงานคำนวณหนัก (CPU-bound) เราจะไม่เปิด Thread ล้นเกินจำนวน CPU Cores เพราะจะเสียเวลาไปกับการสลับงาน (Context Switch) จนระบบช้าลงแทน"
+  en: "The key difference is memory isolation: processes have separate address spaces—so a crash is contained at higher memory cost—whereas threads share the same heap with private stacks, making them lighter but requiring synchronization. For CPU-bound work, spawning far more threads than CPU cores causes context-switching thrashing and hurts throughput."
+studioSteps:
+  - id: step-1-process
+    eyebrowTh: "CONCEPT"
+    headingTh: "Process = บ้านคนละหลัง (แยก RAM ขาดจากกัน)"
+    bodyTh: "เวลาคุณเปิด Chrome หลายแท็บหรือรันเว็บหลายตัว แต่ละ Process จะได้พื้นที่หน่วยความจำ (RAM) เป็นของตัวเอง ข้อดีคือถ้าตัวหนึ่งแครช อีกตัวไม่ดับตามไปด้วย ข้อเสียคือเปิดบ้านแต่ละหลังกิน RAM เยอะกว่า"
+    predictPromptTh: "ดูบนเวที: Process A และ Process B แยกบ้านกันชัดเจน ไม่มี Heap กลางร่วมกัน"
+    subSteps:
+      - labelTh: "แยกหน่วยความจำขาดจากกัน"
+        detailTh: "ตัวหนึ่งแครชไม่ลากอีกตัวพังตาม (Fault Isolation)"
+        metric: "ปลอดภัยสูง"
+      - labelTh: "ใช้ RAM สูงกว่า"
+        detailTh: "แต่ละ Process ต้องมีพื้นที่พื้นฐานของตัวเอง"
+        metric: "~48 MB/ตัว"
+    stagePreset: multi_process
+  - id: step-2-thread
+    eyebrowTh: "CONCEPT"
+    headingTh: "Thread = หลายคนอยู่ในบ้านเดียวกัน (แชร์ Heap)"
+    bodyTh: "Thread หลายตัวใน Process เดียวกันจะแชร์โกดัง Heap ร่วมกัน แต่มี Stack ส่วนตัวของใครของมัน ทำให้สร้างไว กิน RAM น้อยมาก และส่งข้อมูลถึงกันได้ทันที แต่ต้องระวังอย่าให้สองคนแย่งแก้ของชิ้นเดียวกันพร้อมกัน (Race Condition)"
+    predictPromptTh: "สังเกต Heap สีม่วงตรงกลางที่โผล่ขึ้นมาเชื่อม Thread 1 และ Thread 2 พร้อมค่า RAM ที่ลดฮวบ!"
+    subSteps:
+      - labelTh: "แชร์ Heap กลาง แต่แยก Stack ส่วนตัว"
+        detailTh: "สร้างงานเพิ่มได้ไวและประหยัด RAM มาก"
+        metric: "~4 MB/ตัว"
+      - labelTh: "พังหนึ่งตัว = พังทั้งบ้าน"
+        detailTh: "ต้องระวัง Race Condition และ Memory Crash"
+        metric: "Shared Risk"
+    stagePreset: multi_thread
+  - id: step-3-switch
+    eyebrowTh: "DEEP DIVE"
+    headingTh: "OS สลับงานยังไงเมื่อ Thread เยอะกว่าแกน CPU?"
+    bodyTh: "เมื่อเรามี 12 Threads แต่ CPU มีแค่ 4 แกน OS จะใช้เทคนิคสลับงานความเร็วสูง (Context Switch) แบ่งเวลาให้แต่ละ Thread รันทีละเสี้ยววินาที ทำให้ดูเหมือนทุกงานเดินไปพร้อมกัน แต่ทุกครั้งที่สลับจะมีต้นทุนเวลาเซฟและโหลดสถานะงานเก่า"
+    predictPromptTh: "ดูแถบ 'เวลาสลับงานทิ้ง' ด้านบนที่เริ่มขยับขึ้นเมื่อจำนวนงานมากกว่าแกน CPU"
+    subSteps:
+      - labelTh: "พักงานเก่าและจดจำตำแหน่งค้างไว้"
+        detailTh: "OS เซฟ Register และ Stack Pointer ของ Thread เดิม"
+        metric: "Save State"
+      - labelTh: "โหลดงานใหม่ขึ้นรันบนแกน CPU"
+        detailTh: "ข้อมูลเก่าใน CPU Cache โดนไล่ออก (Cache Miss)"
+        metric: "Overhead"
+    stagePreset: context_switch
+  - id: step-4-thrash
+    eyebrowTh: "EXPERIMENT"
+    headingTh: "กับดัก Thrashing: ยิ่งเปิด Thread ล้น งานยิ่งเสร็จช้าลง!"
+    bodyTh: "หลายคนคิดว่าเปิด 48 หรือ 200 Threads บนเครื่อง 4 แกนจะยิ่งเร็ว แต่ความจริง OS จะหมดเวลาส่วนใหญ่ไปกับการสลับงานไปมาจนแทบไม่ได้ทำงานจริง! ลองลากแถบ 'จำนวนงาน' ด้านล่างเพื่อเห็นจุดที่งานที่ได้จริงร่วงลง"
+    predictPromptTh: "สังเกต CPU เปลี่ยนเป็นสีแดง: เวลาสลับงานทิ้งพุ่งเกิน 70% จนความเร็วทำงานจริงตกลงอย่างชัดเจน!"
+    subSteps:
+      - labelTh: "งานคำนวณหนัก (CPU-bound)"
+        detailTh: "ตั้งจำนวน Thread ≈ จำนวนแกน CPU (เช่น 4 ตัวสำหรับ 4 Cores)"
+        metric: "1x Cores"
+      - labelTh: "งานรอเน็ต/ดิสก์ (I/O-bound)"
+        detailTh: "ตั้งมากกว่า Cores ได้ เพราะระหว่างรอ I/O แกน CPU ว่าง"
+        metric: "ตั้งสูงได้"
+    stagePreset: thrashing
+  - id: step-5-scenario
+    eyebrowTh: "SCENARIO"
+    headingTh: "ซ้อมแก้เหตุจริง: เพิ่ม Thread เป็น 200 แล้วเครื่องช้าลง 3 เท่า!"
+    bodyTh: "ลองตัดสินใจแก้ระบบแปลงรูป 4-Core ให้เร็วสูงสุดโดยไม่ลากเว็บหลักดับตาม"
+    stagePreset: scenario
+  - id: step-6-rubric
+    eyebrowTh: "SUMMARY"
+    headingTh: "เช็กความเข้าใจและเทียบคำตอบสัมภาษณ์"
+    bodyTh: "ติ๊กเช็ก 4 ข้อหลัก และเทียบคำตอบระดับ Junior กับ Solid Mid"
+    stagePreset: rubric
+  - id: step-7-mastery
+    eyebrowTh: "MASTERY"
+    headingTh: "บันทึกความมั่นใจและไปบทถัดไป"
+    bodyTh: "เลือกสถานะความคล่องของคุณ หรือกดไปต่อบท Event Loop vs Thread Pool"
+    stagePreset: mastery
+scenarioId: p01-process-vs-thread
 ---
+
+import ProcessThreadStudio from '../../../labs/p01-process-vs-thread/ProcessThreadStudio.tsx';
+import { loadScenario } from '../../../lib/loadScenario';
+
+<ProcessThreadStudio
+  client:visible
+  slug="p01-process-vs-thread"
+  steps={frontmatter.studioSteps}
+  scenario={loadScenario('p01-process-vs-thread')}
+  rubrics={frontmatter.rubricCheckpoints}
+  comparison={frontmatter.answerComparison}
+  phrasing={frontmatter.interviewPhrasing}
+  aiPitfall={frontmatter.aiEraPitfall}
+  nextLesson={{ slug: 'p01-event-loop-vs-thread-pool', labelTh: 'Event Loop vs Thread Pool' }}
+/>

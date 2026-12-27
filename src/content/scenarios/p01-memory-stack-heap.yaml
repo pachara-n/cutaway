@@ -1,0 +1,56 @@
+lessonSlug: p01-memory-stack-heap
+mode: production-incident
+titleTh: ตะกร้าสินค้าลูกค้าเปลี่ยนราคาเองหลังเรียกฟังก์ชันส่วนลด
+briefingTh: ทีมเพิ่งปล่อยโค้ดคำนวณส่วนลดชั่วคราว แต่ลูกค้าทักว่าราคาเต็มในตะกร้าถูกแก้ทับถาวร ทั้งที่ไม่ได้กดบันทึก!
+startNodeId: n1
+nodes:
+  - id: n1
+    contextTh: ฟังก์ชัน previewDiscount(cart) ทำแค่ cart.total -= 100 เพื่อโชว์ราคาหลังลด แต่ตัวแปร cart นอกฟังก์ชันดันลดลงตามไปด้วย เกิดจากอะไร?
+    evidenceSnippet: "function previewDiscount(cart) {\n  cart.total = cart.total - 100;\n  return cart.total;\n}"
+    options:
+      - id: a
+        labelTh: เพราะ cart ถูกส่งเป็นป้ายชี้ (Reference) ไปที่ Object ก้อนเดียวกันบน Heap
+        outcomeQuality: optimal
+        consequenceTh: ถูกต้อง! ใน Call by Sharing การแก้ property บนตัวชี้เดียวกันจะไปแก้ข้อมูลจริงบน Heap ทันที
+        telemetryDelta:
+          - metric: Root Cause
+            value: Shared Heap Ref
+            tone: hit
+        nextNodeId: n2
+      - id: b
+        labelTh: เพราะ JavaScript ก็อปปี้ Object ทั้งก้อนลง Stack แต่จำผิดช่อง
+        outcomeQuality: pitfall
+        consequenceTh: ไม่ใช่ — Object ไม่ได้ถูกก็อปปี้ลง Stack แต่เก็บไว้บน Heap แล้วส่งแค่ป้ายชี้มาให้ฟังก์ชัน
+        nextNodeId: n2
+  - id: n2
+    contextTh: น้องในทีมลองแก้โดยเขียนบรรทัด cart = { ...cart } ก่อนหักราคา แต่รายการสินค้าข้างใน (cart.items[0].price) ยังโดนแก้ทับอยู่ดี ทำไม?
+    evidenceSnippet: "const copy = { ...cart };\ncopy.items[0].price = 0; // กระทบ cart.items ข้างนอก!"
+    options:
+      - id: a
+        labelTh: เพราะ { ...cart } เป็น Shallow Copy ก๊อปแค่ชั้นนอก ส่วน array items ยังชี้ก้อนเดิมบน Heap
+        outcomeQuality: optimal
+        consequenceTh: เฉียบขาด! ต้องโคลนชั้นในด้วย (เช่น structuredClone หรือ map สร้าง array ใหม่)
+        nextNodeId: n3
+      - id: b
+        labelTh: เพราะ const ห้ามแก้ค่าใน Object เลยทำให้หน่วยความจำเพี้ยน
+        outcomeQuality: pitfall
+        consequenceTh: const ห้ามแค่เปลี่ยนตัวชี้ (reassign) แต่ไม่ได้ล็อก property ข้างใน Object บน Heap
+        nextNodeId: n3
+  - id: n3
+    contextTh: ก่อนปิดงาน คุณควรเพิ่มกติกาแบบไหนเพื่อกันบั๊กแอบแก้ข้อมูลข้ามฟังก์ชันอีก?
+    options:
+      - id: a
+        labelTh: เขียนฟังก์ชันคำนวณแบบ Pure (คืนค่าใหม่ไม่แก้ input) และตรวจด้วย Unit Test ว่าตัวแปรต้นทางไม่เปลี่ยน
+        outcomeQuality: optimal
+        consequenceTh: เยี่ยม! จบปัญหา Side-Effect ที่ต้นเหตุและจับบั๊กได้ตั้งแต่ตอนรันเทส
+        nextNodeId: null
+        endingType: resolved
+      - id: b
+        labelTh: แปลงเป็น JSON.stringify แล้ว parse ใหม่ทุกบรรทัดในทุกฟังก์ชัน
+        outcomeQuality: suboptimal
+        consequenceTh: แก้ได้เฉพาะจุดแต่ช้าและทำ Date/Map พัง ควรออกแบบฟังก์ชันให้ไม่แก้ input โดยตรงดีกว่า
+        nextNodeId: null
+        endingType: resolved
+debrief:
+  optimalPathSummaryTh: แยกป้ายชี้บน Stack กับก้อน Object บน Heap ให้ชัด ระวัง Shallow Copy และเขียนฟังก์ชันคำนวณแบบไม่แก้ input เดิม
+  keyLessonTh: แก้ property ผ่าน Reference กระทบทุกที่ที่ชี้ก้อนเดียวกันบน Heap แต่การสั่ง = ก้อนใหม่แค่เปลี่ยนป้ายชี้ของตัวเอง

@@ -3,15 +3,134 @@ pillarId: p02
 orderInPillar: 1
 tier: v1
 phase: 2
-publishStatus: planned
+publishStatus: published
+estimatedMinutes: 10
 titleTh: "Big-O แบบเห็นภาพ: ทำไม O(n²) ถึงพังเวลาข้อมูลโต"
-shortTitleTh: Big-O Intuition
-titleEn: Big-O Time & Space Complexity (Upper Bound, Amortized & Trade-offs)
-summaryTh: เข้าใจ Big-O ในฐานะขอบเขตบนของอัตราการโต จับ Hidden Loop ที่ซ่อนในเมธอดมาตรฐาน และใช้ Space-Time Trade-off หั่นงานจาก O(n²) เหลือ O(n)
+shortTitleTh: "Big-O Intuition"
+titleEn: "Big-O Time & Space Complexity (Upper Bound, Amortized & Trade-offs)"
+summaryTh: "เข้าใจ Big-O ในฐานะขอบเขตบนของอัตราการโต จับ Hidden Loop ที่ซ่อนในเมธอดมาตรฐาน และใช้ Space-Time Trade-off หั่นงานจาก O(n²) เหลือ O(n)"
 keywords: [big-o, complexity, amortized, space-time, performance, algorithm]
 labArchetypes: [A]
 stageEngine: precision-2d
 prerequisites: []
 relatedLessons: [p03-two-pointers, p06-indexing-deep-dive]
 tracks: [interview-core]
+interviewTrap:
+  questionTh: "ทำไมโค้ดที่รันไวมากตอนเทส 50 รายการ ถึงค้าง 10 วินาทีพอข้อมูลโตเป็น 20,000 รายการ? และจะหั่นจาก O(n²) เหลือ O(n) ยังไง?"
+  shallowAnswerTh: "Big-O คือความเร็วของโค้ด ยิ่งน้อยยิ่งดี ถ้าช้าก็ลองเปลี่ยนจาก filter เป็น for-loop ดู"
+  whyItFailsTh: "Big-O ไม่ได้วัดวินาทีแต่วัดอัตราการโตเมื่อ N เพิ่มขึ้น และการเปลี่ยนรูปแบบลูปไม่ได้แก้ Hidden Loop อย่าง .includes() ที่ซ่อนข้างใน"
+cramSummaryBullets:
+  - "Big-O วัดว่า 'จำนวนงานจะโตเร็วแค่ไหนเมื่อข้อมูล N เพิ่มขึ้น' ไม่ใช่เวลาเป็นวินาทีแบบตายตัว"
+  - "O(n²) อันตรายมากตอนขึ้นเว็บจริง: ข้อมูลเพิ่มแค่ 10 เท่า แต่งานพุ่ง 100 เท่า (10,000 รายการ = 100 ล้านรอบ!)"
+  - "ระวัง Hidden Loop: การเรียก .includes(), .indexOf(), .find() หรือ .splice() บน Array ข้างในลูปจะทำให้โค้ดสั้นๆ กลายเป็น O(n²) ทันที"
+  - "ท่าแก้ยอดฮิตคือ Space-Time Trade-off: ยอมใช้ RAM เพิ่ม O(n) เพื่อสร้าง Hash Set/Map แล้วเปลี่ยนการค้นในลูปเหลือ O(1)"
+aiEraPitfall:
+  titleTh: "AI ชอบเขียนโค้ดสั้นอ่านง่ายด้วย .filter() ซ้อน .includes() ซึ่งเป็น O(n²)"
+  explanationTh: "โค้ดที่ AI เจนให้มักเน้นความสั้นสวยงาม เช่น listA.filter(x => listB.includes(x)) ซึ่งผ่านเทสเล็กๆ ได้หมด แต่พอเจอข้อมูลระดับหมื่นแถวบน Production จะทำให้หน้าเว็บหรือ API ค้างทันที"
+  reviewChecklistTh:
+    - "มองหา .includes(), .indexOf(), .find() หรือ .some() ที่ถูกเรียกซ้ำข้างในลูปหรือ .map()/.filter()"
+    - "แปลง Array ที่ต้องค้นหาบ่อยให้เป็น Set หรือ Map ก่อนเข้าลูปเสมอ"
+rubricCheckpoints:
+  - id: growth-rate
+    labelTh: "อธิบายได้ว่า Big-O วัดอัตราการโตของงานเมื่อข้อมูลขยายตัว"
+    detailTh: "แยกความต่างระหว่าง O(1), O(log n), O(n) และ O(n²) ได้ชัดเจนเมื่อ N ขยายจากร้อยเป็นหมื่น"
+  - id: hidden-loops
+    labelTh: "จับ Hidden Loop ที่ซ่อนในเมธอดมาตรฐานของภาษาได้"
+    detailTh: "รู้ว่า Array.includes/indexOf/find คือ O(n) ถ้าวางในลูปจะกลายเป็น O(n²) ทันที"
+  - id: space-time-tradeoff
+    labelTh: "ใช้ Hash Set/Map แลก RAM เพื่อลดเวลาจาก O(n²) เหลือ O(n) ได้"
+    detailTh: "สร้าง Set ไว้ก่อนลูป (O(n) space) เพื่อให้การเช็กแต่ละรอบเหลือ O(1)"
+  - id: scale-testing
+    labelTh: "รู้ว่าเทสข้อมูลเล็กหลอกตาได้ ต้องประเมินที่ขนาดข้อมูลจริง"
+    detailTh: "100 รายการ O(n²) ทำแค่ 10,000 รอบดูเหมือนเร็ว แต่พอเป็น 20,000 รายการพุ่งเป็น 400 ล้านรอบ"
+answerComparison:
+  juniorTh: "Big-O เอาไว้วัดว่าโค้ดเร็วแค่ไหน O(1) เร็วสุด ส่วน O(n²) ช้าสุดเพราะมีลูป 2 ชั้น ควรพยายามเลี่ยงลูปซ้อนกัน"
+  solidMidTh: "Big-O คือขอบเขตบนของอัตราการเติบโตของงานตามขนาดข้อมูล N โค้ดที่ดูเร็วตอน 50 แถวอาจค้างทันทีที่ 20,000 แถวถ้าเป็น O(n²) โดยเฉพาะ Hidden Loop อย่างการเรียก Array.includes() ข้างใน .filter() วิธีแก้ที่ทำได้ทันทีคือใช้ Space-Time Trade-off เปลี่ยน Array เป็น Hash Set ก่อนลูปเพื่อลดงานจาก O(n²) เหลือ O(n)"
+interviewPhrasing:
+  th: "Big-O ไม่ได้บอกเวลาเป็นมิลลิวินาทีตรงๆ แต่บอกอัตราการโตของงานเมื่อข้อมูล N ใหญ่ขึ้น จุดที่พบบ่อยที่สุดบน Production คือ Hidden Loop อย่างการเรียก Array.includes หรือ .find ข้างในลูป ทำให้กลายเป็น O(n²) ซึ่งข้อมูลเพิ่ม 10 เท่าแต่งานโต 100 เท่า วิธีแก้ที่ได้ผลทันทีคือยอมใช้ RAM เพิ่มเป็น Hash Set หรือ Map ก่อนเข้าลูป เพื่อหั่นงานทั้งหมดลงเหลือ O(n)"
+  en: "Big-O describes how work scales as input size N grows rather than raw wall-clock time. One of the most common production traps is hidden O(n²) loops—such as calling Array.includes() inside a filter—which feels instant on 50 items but stalls on 20,000. Trading O(n) memory for a Hash Set or Map turns inner lookups into O(1) and brings the whole operation down to O(n)."
+studioSteps:
+  - id: step-1-on2
+    eyebrowTh: "PROBLEM"
+    headingTh: "ทำไมโค้ดที่เคยเร็ว 1 ms ถึงค้างทันทีเมื่อลูกค้าโตขึ้น?"
+    bodyTh: "เมื่อคุณเขียนลูปซ้อนลูป (หรือเรียก .includes() ข้างในลูป) นั่นคือ O(n²) ตอนมีข้อมูล 100 ชิ้นมันทำงานแค่ 10,000 รอบเสร็จในพริบตา แต่พอข้อมูลเพิ่มเป็น 10,000 ชิ้น งานจะพุ่งทะยานเป็น 100 ล้านรอบจนหน้าเว็บค้าง!"
+    predictPromptTh: "ดูบนเวที: ที่ N = 10,000 แบบ O(n²) ต้องหมุนถึง 100,000,000 รอบ ใช้เวลาเกิน 1 วินาที!"
+    subSteps:
+      - labelTh: "ข้อมูลโต 10 เท่า → งานโต 100 เท่า"
+        detailTh: "ความน่ากลัวของเลขยกกำลังสองคือมันโตแบบระเบิดตัว"
+        metric: "100M รอบ"
+      - labelTh: "Hidden Loop ชอบซ่อนในโค้ดสั้นๆ"
+        detailTh: "orders.filter(o => banned.includes(o.id)) คือ O(n²) เต็มตัว"
+        metric: "ค้าง!"
+    stagePreset: on2_boom
+  - id: step-2-fast
+    eyebrowTh: "CONCEPT"
+    headingTh: "พลังของ O(1) และ O(log n): ข้อมูลโตแค่ไหนก็ยังนิ่ง"
+    bodyTh: "O(1) คือการหยิบของตรงช่องเลยทันที (เช่น เปิด Array ด้วย Index หรือค้นใน Hash Map) ส่วน O(log n) คือการตัดครึ่งข้อมูลทิ้งทีละรอบ (เช่น Binary Search) ต่อให้ข้อมูลมี 10,000 หรือ 1 ล้านชิ้น ก็ใช้แค่ 14–20 ก้าวเท่านั้น!"
+    predictPromptTh: "ดูตัวเลขด้านบน: ข้อมูล 10,000 ชิ้นเท่าเดิม แต่ O(log n) ใช้แค่ 14 ก้าว (0.28 ms)!"
+    subSteps:
+      - labelTh: "O(1) · เวลาคงที่"
+        detailTh: "ข้อมูล 10 ชิ้นหรือ 1 ล้านชิ้นก็ใช้ 1 ก้าวเท่ากัน"
+        metric: "1 ก้าว"
+      - labelTh: "O(log n) · ตัดครึ่งทีละรอบ"
+        detailTh: "ข้อมูลเพิ่ม 2 เท่า ใช้ก้าวเพิ่มแค่ 1 ก้าวเท่านั้น"
+        metric: "14 ก้าว"
+    stagePreset: fast_o1_logn
+  - id: step-3-tradeoff
+    eyebrowTh: "DEEP DIVE"
+    headingTh: "ท่าไม้ตายวิศวกร: ยอมใช้ RAM นิดหน่อย เพื่อหั่น O(n²) เหลือ O(n)"
+    bodyTh: "ในงานจริงเรามักใช้หลัก 'Space-Time Trade-off' คือยอมจองพื้นที่ RAM เพิ่ม (O(n)) สร้าง Hash Set เก็บรายชื่อที่ต้องการเช็กไว้ก่อน แล้วเดินวนข้อมูลหลักแค่รอบเดียว เปลี่ยนงาน 100 ล้านรอบให้เหลือแค่ 10,000 รอบ!"
+    predictPromptTh: "สังเกตก้อน Hash Set สีม่วงที่โผล่ขึ้นมาทางขวา — เวลาลดจาก 1,200 ms เหลือแค่ 20 ms!"
+    subSteps:
+      - labelTh: "สร้าง Hash Set ก่อนเข้าลูป"
+        detailTh: "เสีย RAM เพิ่ม O(n) แต่คุ้มค่ามาก"
+        metric: "Set O(n)"
+      - labelTh: "ค้นหาข้างในลูปเหลือ O(1)"
+        detailTh: "เวลารวมทั้งฟังก์ชันลดจาก 100 ล้านรอบเหลือ 10,000 รอบ"
+        metric: "20 ms"
+    stagePreset: space_time
+  - id: step-4-scale
+    eyebrowTh: "EXPERIMENT"
+    headingTh: "ลองลากสไลเดอร์เร่ง N ดูจุดที่ O(n²) ระเบิด!"
+    bodyTh: "ลองลากแถบข้อมูล N ด้านล่างจาก 100 ไปถึง 25,000 แล้วกดสลับปุ่มระหว่าง O(n²) กับ O(n) Hash Set คุณจะเห็นชัดทันทีว่าทำไมตอนเทส 100 แถวถึงดูไม่ออกว่าโค้ดมีปัญหา"
+    predictPromptTh: "ที่ N = 20,000 งาน O(n²) พุ่งแตะ 400 ล้านรอบ (เกือบ 5 วินาที) ขณะที่ O(n) จบใน 40 ms!"
+    subSteps:
+      - labelTh: "เทสด้วยข้อมูลน้อย = หลอกตา"
+        detailTh: "ที่ N = 100 ทุกแบบเสร็จต่ำกว่า 1 ms หมด"
+        metric: "N = 100"
+      - labelTh: "ข้อมูลจริงระดับหมื่น = ชี้เป็นชี้ตาย"
+        detailTh: "ส่วนต่างความเร็วห่างกันเกิน 100 เท่าทันที"
+        metric: "N = 20,000"
+    stagePreset: scale_n
+  - id: step-5-scenario
+    eyebrowTh: "SCENARIO"
+    headingTh: "ซ้อมแก้เหตุจริง: หน้ากรองรายชื่อซ้ำค้าง 12 วินาที!"
+    bodyTh: "จับ Hidden Loop ที่ซ่อนอยู่ในโค้ด 3 บรรทัดและหั่นเวลาลงเหลือไม่กี่มิลลิวินาที"
+    stagePreset: scenario
+  - id: step-6-rubric
+    eyebrowTh: "SUMMARY"
+    headingTh: "เช็กความเข้าใจและเทียบคำตอบสัมภาษณ์"
+    bodyTh: "ติ๊กเช็ก 4 ข้อหลัก และเทียบคำตอบระดับ Junior กับ Solid Mid"
+    stagePreset: rubric
+  - id: step-7-mastery
+    eyebrowTh: "MASTERY"
+    headingTh: "บันทึกความมั่นใจและไปบทถัดไป"
+    bodyTh: "เลือกสถานะความคล่องของคุณ หรือกดไปต่อบท Array vs Linked List & CPU Cache"
+    stagePreset: mastery
+scenarioId: p02-big-o-intuition
 ---
+
+import BigOStudio from '../../../labs/p02-big-o-intuition/BigOStudio.tsx';
+import { loadScenario } from '../../../lib/loadScenario';
+
+<BigOStudio
+  client:visible
+  slug="p02-big-o-intuition"
+  steps={frontmatter.studioSteps}
+  scenario={loadScenario('p02-big-o-intuition')}
+  rubrics={frontmatter.rubricCheckpoints}
+  comparison={frontmatter.answerComparison}
+  phrasing={frontmatter.interviewPhrasing}
+  aiPitfall={frontmatter.aiEraPitfall}
+  nextLesson={{ slug: 'p02-arrays-linked-lists-cache', labelTh: 'Arrays & CPU Cache' }}
+/>

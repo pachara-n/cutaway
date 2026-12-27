@@ -1,0 +1,51 @@
+lessonSlug: p04-tcp-vs-udp
+mode: interview-followup
+titleTh: "แอปวิดีโอคอลกระตุกทุกครั้งที่เน็ตมือถือหลุด 1% — ควรใช้ TCP หรือ UDP?"
+briefingTh: "ทีมกำลังพัฒนาฟีเจอร์วิดีโอคอลสดบนมือถือ ตอนแรกใช้ TCP แล้วพบว่าแค่สัญญาณมือถือหลุดไป 1% ภาพและเสียงค้างยาว 2 วินาทีแล้วค่อยเร่งสปีดตาม"
+startNodeId: n1
+nodes:
+  - id: n1
+    contextTh: "ทำไมแพ็กเก็ตเสียงหายไปแค่ 1 ชิ้นบน TCP ถึงทำให้ภาพและเสียงค้างยาวเป็นวินาที?"
+    evidenceSnippet: "Packet #102 lost (1% mobile loss)\nTCP buffers #103..#125 until #102 retransmits!"
+    options:
+      - id: a
+        labelTh: "เกิด Head-of-Line Blocking: TCP บังคับส่งมอบตามลำดับเป๊ะ จึงกักแพ็กเก็ตใหม่ไว้หมดเพื่อรอส่ง #102 ซ้ำ"
+        outcomeQuality: optimal
+        consequenceTh: "ถูกต้อง! สำหรับวิดีโอคอลสด เสียงเมื่อ 2 วินาทีที่แล้วไม่มีประโยชน์แล้ว การปล่อยข้ามไปเล่นเฟรมปัจจุบันจะลื่นกว่ามาก"
+        nextNodeId: n2
+      - id: b
+        labelTh: "เพราะ TCP ส่งข้อมูลเป็นวิดีโอไม่ได้"
+        outcomeQuality: pitfall
+        consequenceTh: "TCP ส่งวิดีโอได้ (เช่น YouTube / VOD ที่บัฟเฟอร์ล่วงหน้าได้) แต่ไม่เหมาะกับวิดีโอคอลสดที่ทนดีเลย์ไม่ได้"
+        nextNodeId: n2
+  - id: n2
+    contextTh: "ถ้าเปลี่ยนมาใช้ UDP สำหรับเสียง/วิดีโอสด แล้วข้อความแชต (Chat) ในห้องประชุมเดียวกันควรส่งผ่านอะไร?"
+    options:
+      - id: a
+        labelTh: "ส่งแชตผ่าน TCP (หรือ reliable stream บน QUIC) เพราะข้อความต้องครบห้ามหายและเรียงลำดับถูก"
+        outcomeQuality: optimal
+        consequenceTh: "เยี่ยม! แยกโปรโตคอลตามธรรมชาติของข้อมูล: สดไวใช้ UDP, ชัวร์ครบใช้ TCP/QUIC"
+        nextNodeId: n3
+      - id: b
+        labelTh: "ส่งแชตผ่าน UDP เปล่าๆ โดยไม่เช็กว่าถึงไหม"
+        outcomeQuality: pitfall
+        consequenceTh: "ข้อความสำคัญหรือเลขบัญชีที่ส่งในแชตจะหายเงียบไปกลางทางโดยไม่มีใครรู้!"
+        nextNodeId: n3
+  - id: n3
+    contextTh: "แล้วทำไมมาตรฐานเว็บใหม่อย่าง HTTP/3 ถึงสร้าง QUIC ทับบน UDP แทนที่จะใช้ TCP ต่อ?"
+    options:
+      - id: a
+        labelTh: "เพื่อตัด TCP Head-of-Line Blocking ทิ้งโดยแยกหลาย Stream อิสระต่อกัน และลดรอบ Handshake ลง"
+        outcomeQuality: optimal
+        consequenceTh: "เป๊ะมาก! ได้ทั้งความชัวร์ครบ 100% แบบ TCP และไม่บล็อกข้ามสายบนเน็ตมือถือ"
+        nextNodeId: null
+        endingType: resolved
+      - id: b
+        labelTh: "เพราะ HTTP/3 ยอมให้ไฟล์เว็บหายบางส่วนได้"
+        outcomeQuality: pitfall
+        consequenceTh: "QUIC รับประกันความครบ 100% เหมือน TCP แค่ย้ายกลไกความชัวร์มาคุมเองบน UDP เพื่อแก้ปัญหาติดคิว"
+        nextNodeId: null
+        endingType: resolved
+debrief:
+  optimalPathSummaryTh: "จับอาการ Head-of-Line Blocking บน TCP, เลือก UDP สำหรับงาน Real-time และเข้าใจเหตุผลที่ QUIC/HTTP3 สร้างบน UDP"
+  keyLessonTh: "TCP เน้นชัวร์ครบแต่ติดคิวเมื่อแพ็กเก็ตหาย ส่วน UDP เน้นสดไวไม่มี Handshake และเป็นฐานให้ QUIC แยกสายได้อิสระ"

@@ -284,8 +284,8 @@ export function DioramaTileGraphic({ node }: { node: DioramaNodeSpec }) {
                 <path d="M -34 -6 L 0 -22 L 34 -6 L 0 10 Z" fill={isTop ? pal.topA : pal.topB} stroke={pal.stroke} strokeWidth="1.2" />
                 <path d="M -34 -6 L 0 10 L 0 18 L -34 2 Z" fill={pal.leftA} stroke={pal.stroke} strokeWidth="1.1" />
                 <path d="M 34 -6 L 0 10 L 0 18 L 34 2 Z" fill={pal.rightA} stroke={pal.stroke} strokeWidth="1.1" />
-                <text x="0" y="-3" textAnchor="middle" fill="#0b0d12" fontSize="9.5" fontWeight="700" fontFamily="JetBrains Mono, Anuphan, sans-serif">
-                  {frame}
+                <text x="0" y="-3" textAnchor="middle" fill="#0b0d12" fontSize="8.5" fontWeight="700" fontFamily="JetBrains Mono, Anuphan, sans-serif">
+                  {frame.length > 10 ? `${frame.slice(0, 9)}…` : frame}
                 </text>
               </g>
             );
@@ -384,15 +384,15 @@ export function DioramaTileGraphic({ node }: { node: DioramaNodeSpec }) {
       const keys = slots.length > 0 ? slots.slice(0, 3) : ['10', '42', '80'];
       return (
         <g>
-          <path d="M -48 -4 L 0 -26 L 48 -4 L 0 18 Z" fill={node.highlight ? pal.topA : pal.topB} stroke={pal.stroke} strokeWidth="1.3" />
-          <path d="M -48 -4 L 0 18 L 0 28 L -48 6 Z" fill={pal.leftA} stroke={pal.stroke} strokeWidth="1.2" />
-          <path d="M 48 -4 L 0 18 L 0 28 L 48 6 Z" fill={pal.rightA} stroke={pal.stroke} strokeWidth="1.2" />
+          <path d="M -54 -4 L 0 -28 L 54 -4 L 0 20 Z" fill={node.highlight ? pal.topA : pal.topB} stroke={pal.stroke} strokeWidth="1.3" />
+          <path d="M -54 -4 L 0 20 L 0 30 L -54 6 Z" fill={pal.leftA} stroke={pal.stroke} strokeWidth="1.2" />
+          <path d="M 54 -4 L 0 20 L 0 30 L 54 6 Z" fill={pal.rightA} stroke={pal.stroke} strokeWidth="1.2" />
           <text
             x="0"
             y="-1"
             textAnchor="middle"
             fill="#0b0d12"
-            fontSize="10.5"
+            fontSize="9"
             fontWeight="700"
             fontFamily="JetBrains Mono, Anuphan, sans-serif"
           >

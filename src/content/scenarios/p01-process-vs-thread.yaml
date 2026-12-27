@@ -1,0 +1,55 @@
+lessonSlug: p01-process-vs-thread
+mode: production-incident
+titleTh: เพิ่ม Worker Threads จาก 8 เป็น 200 แต่เว็บกลับช้าลงกว่าเดิม!
+briefingTh: เครื่อง Server มี CPU 4 แกน ทีมอยากให้ประมวลผลรูปเร็วขึ้นเลยปรับจำนวน Thread เป็น 200 แต่ CPU พุ่ง 100% และงานเสร็จช้ากว่าเดิม 3 เท่า
+startNodeId: n1
+nodes:
+  - id: n1
+    contextTh: เครื่องมี 4 CPU Cores แต่งานแปลงรูปเป็น CPU-bound ล้วนๆ การตั้ง 200 Threads เกิดอะไรขึ้นข้างใน OS?
+    evidenceSnippet: "CPU Cores: 4 | Active Threads: 200\nContext Switches/sec: 84,000 | Throughput: -65%"
+    options:
+      - id: a
+        labelTh: OS หมดเวลาไปกับการสลับงาน (Context Switching) และทำ CPU Cache พังตลอดเวลา
+        outcomeQuality: optimal
+        consequenceTh: ถูกต้อง! งาน CPU-bound ควรมีจำนวน Thread ใกล้เคียงจำนวนแกน CPU จริง (เช่น 4–8 ตัว)
+        telemetryDelta:
+          - metric: Overhead
+            value: Thrashing
+            tone: fault
+        nextNodeId: n2
+      - id: b
+        labelTh: เพราะ Thread แยก RAM กันหมดเลยกินหน่วยความจำจนเต็ม
+        outcomeQuality: pitfall
+        consequenceTh: Thread แชร์ Heap ร่วมกัน (Process ต่างหากที่แยก RAM) ปัญหาหลักตอนนี้คือ Context Switch Thrashing
+        nextNodeId: n2
+  - id: n2
+    contextTh: มีโมดูลแปลงรูปตัวหนึ่งที่ใช้ C++ Library และมีโอกาสแครช (Segmentation Fault) บ้าง ถ้ารันเป็น Thread ใน Process เดียวกับเว็บหลักจะเกิดอะไรขึ้น?
+    options:
+      - id: a
+        labelTh: ถ้า Thread แปลงรูปแครช มันจะลาก Process เว็บหลักทั้งก้อนดับตามไปด้วย
+        outcomeQuality: optimal
+        consequenceTh: แม่นยำ! เพราะ Thread อยู่ในพื้นที่หน่วยความจำเดียวกัน ถ้าต้องการกันล่มต้องแยกเป็น Process หรือ Worker Service ต่างหาก
+        nextNodeId: n3
+      - id: b
+        labelTh: OS จะปิดเฉพาะ Thread นั้น เว็บหลักไม่เป็นไรเลย
+        outcomeQuality: pitfall
+        consequenceTh: ผิด — หน่วยความจำพังใน Thread หนึ่งทำให้ OS สั่งฆ่าทั้ง Process เพื่อความปลอดภัย
+        nextNodeId: n3
+  - id: n3
+    contextTh: สรุปแล้วควรจัดสถาปัตยกรรมเครื่องแปลงรูป 4-Core นี้อย่างไรให้เร็วและไม่ลากเว็บหลักล่ม?
+    options:
+      - id: a
+        labelTh: แยก Worker Process ออกจากเว็บหลัก และจำกัดตัวทำงานพร้อมกันที่ 4 ตัว (เท่าจำนวนแกน CPU)
+        outcomeQuality: optimal
+        consequenceTh: สมบูรณ์แบบ! ได้ทั้งความเร็วสูงสุดโดยไม่สลับงานทิ้ง และแยกความเสี่ยงหากปลั๊กอินแครช
+        nextNodeId: null
+        endingType: resolved
+      - id: b
+        labelTh: ลดเหลือ 1 Thread ใน Process เว็บหลัก
+        outcomeQuality: suboptimal
+        consequenceTh: ใช้ CPU แค่ 1 จาก 4 แกน เสียของ 75% และยังเสี่ยงลากเว็บหลักดับอยู่ดี
+        nextNodeId: null
+        endingType: resolved
+debrief:
+  optimalPathSummaryTh: จับอาการ Thrashing จาก Context Switch, เข้าใจขอบเขตการล่มของ Process vs Thread และตั้งขนาด Worker ให้เหมาะกับ CPU Cores
+  keyLessonTh: Thread แชร์บ้านจึงเบาแต่พังยกหลัง ส่วน Process แยกบ้านจึงปลอดภัยกว่า และเพิ่ม Thread เกินจำนวนแกน CPU ในงานคำนวณจะยิ่งช้าลง

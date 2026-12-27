@@ -3,15 +3,134 @@ pillarId: p02
 orderInPillar: 3
 tier: v1
 phase: 2
-publishStatus: planned
-titleTh: Hash Table ทำงานยังไง ทำไมค้นไว O(1) และตอน Hash ชนกัน
-shortTitleTh: Hash Tables
-titleEn: Hash Tables, Hash Functions, Collisions & Rehashing
-summaryTh: ผ่าไส้ใน Hash Table ตั้งแต่แปลง Key เป็น Bucket Index, แก้ Collision ด้วย Chaining/Probing, โหลดแฟกเตอร์ ไปจนถึงเคส Worst-Case O(n)
+publishStatus: published
+estimatedMinutes: 10
+titleTh: "Hash Table ทำงานยังไง ทำไมค้นไว O(1) และตอน Hash ชนกัน"
+shortTitleTh: "Hash Tables"
+titleEn: "Hash Tables, Hash Functions, Collisions & Rehashing"
+summaryTh: "เจาะการทำงานของ Hash Table ตั้งแต่แปลง Key เป็นหมายเลขช่อง, แก้ Hash ชนกันด้วย Chaining, จังหวะ Rehash ไปจนถึงเคส Worst-Case O(n)"
 keywords: [hash-table, hashmap, collision, chaining, load-factor, rehashing]
 labArchetypes: [A]
 stageEngine: precision-2d
 prerequisites: [p02-arrays-linked-lists-cache]
 relatedLessons: [p03-sliding-window, p06-db-paradigms-storage, p07-caching-strategies-pitfalls]
 tracks: [db-backend, interview-core]
+interviewTrap:
+  questionTh: "Hash Table (Map/Object/Dict) ค้นข้อมูลเจอใน O(1) ได้ยังไง? แล้วมีโอกาสไหมที่มันจะช้ากลายเป็น O(n)?"
+  shallowAnswerTh: "เพราะมันจำคู่ Key-Value ไว้ เลยหยิบได้ทันทีใน O(1) เสมอ"
+  whyItFailsTh: "ไม่รู้ว่าข้างในคือ Array ที่ใช้ Hash Function แปลง Key เป็น Index, ไม่รู้เรื่อง Collision + Load Factor และไม่รู้ว่า Worst Case พังเป็น O(n) ได้"
+cramSummaryBullets:
+  - "ข้างใน Hash Table คือ Array ธรรมดา (Buckets) ที่ใช้ Hash Function แปลง Key เช่น 'user_42' เป็นหมายเลขช่องแล้วเปิดหยิบตรงจุดใน O(1)"
+  - "เมื่อ 2 Key แปลงได้เลขช่องเดียวกันเรียกว่า Hash Collision แก้ได้ด้วย Separate Chaining (ห้อยรายการต่อในช่อง) หรือ Open Addressing (ขยับหาช่องว่างถัดไป)"
+  - "เมื่อจำนวนของต่อจำนวนช่อง (Load Factor) แตะ ~0.75 ระบบจะขยายตาราง 2 เท่าและคำนวณช่องใหม่ (Rehashing) เพื่อรักษาความเร็ว O(1)"
+  - "ถ้า Hash Function แย่หรือโดนโจมตีให้ทุก Key ชนช่องเดียว (Hash Flooding) เวลาค้นจะพังกลายเป็น O(n) ทันที"
+aiEraPitfall:
+  titleTh: "AI ชอบใช้ Object/Map โดยเอา Object ที่เปลี่ยนค่าได้มาทำเป็น Key หรือลืมเรื่อง Prototype"
+  explanationTh: "การใช้ Key ที่เปลี่ยนค่าได้ (Mutable) หรือเอา plain `{}` ใน JS เก็บคีย์ที่มาจากผู้ใช้ตรงๆ (เช่น `__proto__`) เสี่ยงทั้งหาข้อมูลไม่เจอและช่องโหว่ Prototype Pollution ควรใช้ `new Map()` หรือ `Object.create(null)` แทน"
+  reviewChecklistTh:
+    - "ใช้ Map/Set แทน plain Object เมื่อคีย์มาจากอินพุตภายนอกหรือเพิ่ม-ลบข้อมูลถี่"
+    - "ใช้คีย์ที่เปลี่ยนค่าไม่ได้ (Immutable) เสมอ เช่น String หรือ Number ID"
+rubricCheckpoints:
+  - id: hash-to-index
+    labelTh: "อธิบายได้ว่า Hash Table แปลง Key เป็นช่อง Array ยังไง"
+    detailTh: "ส่ง Key เข้า Hash Function ได้ตัวเลข แล้วหารเอาเศษ (% bucketCount) เพื่อกระโดดเปิดช่อง Array ตรงจุดใน O(1)"
+  - id: collision-handling
+    labelTh: "อธิบายวิธีรับมือเมื่อเกิด Hash Collision ได้"
+    detailTh: "รู้จัก Separate Chaining (ห้อยลิสต์/ต้นไม้ในช่องนั้น) และ Open Addressing (ขยับไปช่องว่างถัดไป)"
+  - id: load-factor-rehash
+    labelTh: "เข้าใจ Load Factor (~0.75) และจังหวะ Rehashing ขยาย 2 เท่า"
+    detailTh: "เมื่อตารางเริ่มแน่นต้องขยายช่อง 2 เท่าแล้วย้ายข้อมูลใหม่เพื่อไม่ให้การชนสะสมจนค้นช้า"
+  - id: worst-case
+    labelTh: "รู้เคสที่ Hash Table เสื่อมจาก O(1) กลายเป็น O(n)"
+    detailTh: "เกิดเมื่อ Hash Function กระจายไม่ดีหรือโดน Hash Flooding ให้ทุก Key ลงช่องเดียวกัน"
+answerComparison:
+  juniorTh: "Hash Table เก็บข้อมูลแบบ Key-Value ทำให้ค้นหาได้เร็ว O(1) ตลอด ต่างจาก Array ที่ต้องไล่หา"
+  solidMidTh: "เบื้องหลัง Hash Table คือ Array ของ Buckets ที่ใช้ Hash Function แปลง Key เป็นหมายเลขช่อง (% size) เพื่อให้เข้าถึงได้ใน O(1) เฉลี่ย ถ้าสอง Key ชนช่องเดียวกันจะแก้ด้วย Chaining หรือ Open Addressing และเมื่อ Load Factor เกิน ~0.75 ระบบจะ Rehash ขยายตาราง 2 เท่า แต่ถ้า Hash กระจายแย่จนชนช่องเดียวกันหมด ความเร็วจะตกเป็น O(n) ใน Worst Case"
+interviewPhrasing:
+  th: "ข้างใน Hash Table จริงๆ คือ Array ของ Buckets ที่ใช้ Hash Function แปลง Key เป็นเลข Index เพื่อเปิดหยิบได้ทันทีใน O(1) ถ้ามีสอง Key ได้เลขช่องซ้ำกัน (Collision) ก็จะแก้ด้วย Chaining หรือ Open Addressing และคอยคุม Load Factor ไม่ให้เกินราว 0.75 ด้วยการ Rehash ขยายขนาด 2 เท่า ดังนั้น O(1) คือค่าเฉลี่ย ส่วน Worst Case ถ้า Hash ชนกันหมดอาจช้าลงเป็น O(n) ได้"
+  en: "Under the hood, a hash table is an array of buckets indexed by hashing the key modulo the bucket count for average O(1) lookups. Collisions are resolved via separate chaining or open addressing, and when the load factor crosses ~0.75 the table rehashes to double its capacity. However, with a poor hash function or hash-flooding input, worst-case lookup degrades to O(n)."
+studioSteps:
+  - id: step-1-o1
+    eyebrowTh: "CONCEPT"
+    headingTh: "เบื้องหลัง O(1): แปลงชื่อ Key เป็นเลขช่อง Array ในพริบตา"
+    bodyTh: "Hash Table ไม่ได้มีเวทมนตร์อะไร ข้างในคือ Array ธรรมดา! เวลาคุณเก็บข้อมูลด้วย Key 'user_42' มันจะโยนชื่อนี้เข้าเครื่องบดเลข (Hash Function) แล้วหารเอาเศษ (% 16) ได้เป็นเลขช่อง #3 จากนั้นกระโดดเปิดช่อง #3 ทันทีใน 1 ก้าว!"
+    predictPromptTh: "ดูบนเวที: Key วิ่งผ่าน Hash Function แล้วพุ่งตรงไปเปิดช่อง [3] ในก้าวเดียว (ค้นเฉลี่ย 1 ก้าว)"
+    subSteps:
+      - labelTh: "Hash Function แปลง Key เป็นตัวเลข"
+        detailTh: "Key เดิมต้องได้ตัวเลขเดิมเสมอ (Deterministic)"
+        metric: "hash(k)"
+      - labelTh: "หารเอาเศษ (% ช่องทั้งหมด)"
+        detailTh: "บีบเลขให้ลงช่อง 0..15 แล้วเปิดหยิบใน O(1)"
+        metric: "1 ก้าว"
+    stagePreset: healthy_o1
+  - id: step-2-collision
+    eyebrowTh: "DEEP DIVE"
+    headingTh: "ถ้า 2 Key แปลงได้เลขช่องเดียวกัน (Hash Collision) ทำยังไง?"
+    bodyTh: "เพราะจำนวน Key ที่เป็นไปได้มีไม่จำกัด แต่ช่อง Array มีจำกัด วันหนึ่งสอง Key ต้องได้เลขช่องซ้ำกันแน่นอน! วิธีแก้ยอดฮิตคือ Separate Chaining คือห้อยเป็นแถวย่อยต่อท้ายในช่อง #3 แล้วเช็กเทียบ Key จริงอีกนิดหน่อย"
+    predictPromptTh: "สังเกตแถว Chaining สีม่วงใต้ช่อง [3] — ยังค้นเจอไวมากที่เฉลี่ย 1.4 ก้าว"
+    subSteps:
+      - labelTh: "Separate Chaining"
+        detailTh: "ห้อยรายการย่อยไว้ใน Bucket เดียวกัน (Java HashMap เปลี่ยนเป็น Tree ถ้ายาวเกิน 8)"
+        metric: "1.4 ก้าว"
+      - labelTh: "Open Addressing"
+        detailTh: "ขยับไปหาช่องถัดไปที่ว่างแทน (ใช้ใน Python dict เพื่อ Cache Locality)"
+        metric: "Probing"
+    stagePreset: collision_chain
+  - id: step-3-rehash
+    eyebrowTh: "CONCEPT"
+    headingTh: "Load Factor แตะ 0.75 → ขยายตาราง 2 เท่า (Rehash)"
+    bodyTh: "ถ้าใส่ของจนช่องเริ่มเต็ม (Load Factor = จำนวนของ / จำนวนช่อง เกิน 0.75) โอกาสชนกันจะสูงขึ้นเรื่อยๆ ระบบเลยขยายตารางเป็น 2 เท่า (16 → 32 ช่อง) แล้วย้ายของทั้งหมดลงช่องใหม่เพื่อรักษาความเร็ว O(1) ไว้"
+    predictPromptTh: "ดูแถบด้านบน: จำนวนช่องขยายเป็น 32 และค่าเฉลี่ยการค้นกลับมาเหลือ 1.1 ก้าวเหมือนเดิม!"
+    subSteps:
+      - labelTh: "เกณฑ์ยอดฮิต: Load Factor ~0.75"
+        detailTh: "สมดุลระหว่างความประหยัด RAM กับโอกาสการชนต่ำ"
+        metric: "0.75"
+      - labelTh: "ขยาย 2 เท่าแล้วคำนวณตำแหน่งใหม่"
+        detailTh: "นานๆ ทำทีหนึ่ง เฉลี่ยแล้วการเพิ่มข้อมูลยังเป็น Amortized O(1)"
+        metric: "16 → 32"
+    stagePreset: high_load_rehash
+  - id: step-4-worst
+    eyebrowTh: "EXPERIMENT"
+    headingTh: "Worst Case O(n): เมื่อทุก Key ชนลงช่องเดียวกันหมด!"
+    bodyTh: "ถ้าเขียน Hash Function แย่ๆ (หรือเจอแฮกเกอร์ส่ง Key ที่จงใจให้ Hash ซ้ำกันหมด — Hash Flooding) ทุกตัวจะไปกองต่อหางในช่อง [0] ช่องเดียว ทำให้ Hash Table เสื่อมสภาพกลายเป็น Linked List ที่ต้องไล่หาทีละตัวเป็น O(n)!"
+    predictPromptTh: "ดูบนเวทีสีแดง: ทุก Key ลงช่อง [0] ยาว 16 ตัว — ภาษาสมัยใหม่จึงสุ่ม Hash Seed กันการโจมตีนี้เสมอ"
+    subSteps:
+      - labelTh: "O(1) คือค่าเฉลี่ย ไม่ใช่การันตีทุกเคส"
+        detailTh: "Worst Case เมื่อชนหมดคือ O(n)"
+        metric: "16 ก้าว"
+      - labelTh: "Key ต้องเปลี่ยนค่าไม่ได้ (Immutable)"
+        detailTh: "ถ้าแก้ค่า Key หลังใส่ลง Map จะหาตำแหน่งเดิมไม่เจออีกเลย"
+        metric: "ห้าม Mutate"
+    stagePreset: dos_worst_case
+  - id: step-5-scenario
+    eyebrowTh: "SCENARIO"
+    headingTh: "ซ้อมแก้เหตุจริง: Cache กิน CPU 100% เพราะทุก Key ลง Bucket #0!"
+    bodyTh: "ลองจับอาการ Hash Collision, ตั้งเกณฑ์ Rehash และป้องกันบั๊ก Key เปลี่ยนค่า"
+    stagePreset: scenario
+  - id: step-6-rubric
+    eyebrowTh: "SUMMARY"
+    headingTh: "เช็กความเข้าใจและเทียบคำตอบสัมภาษณ์"
+    bodyTh: "ติ๊กเช็ก 4 ข้อหลัก และทวนจุดต่างระหว่างคำตอบ Junior กับ Solid Mid"
+    stagePreset: rubric
+  - id: step-7-mastery
+    eyebrowTh: "MASTERY"
+    headingTh: "บันทึกความมั่นใจและไปบทถัดไป"
+    bodyTh: "เลือกสถานะความคล่องของคุณ หรือกดไปต่อบท BST, B+Tree และ Trie"
+    stagePreset: mastery
+scenarioId: p02-hash-tables-collisions
 ---
+
+import HashTablesStudio from '../../../labs/p02-hash-tables-collisions/HashTablesStudio.tsx';
+import { loadScenario } from '../../../lib/loadScenario';
+
+<HashTablesStudio
+  client:visible
+  slug="p02-hash-tables-collisions"
+  steps={frontmatter.studioSteps}
+  scenario={loadScenario('p02-hash-tables-collisions')}
+  rubrics={frontmatter.rubricCheckpoints}
+  comparison={frontmatter.answerComparison}
+  phrasing={frontmatter.interviewPhrasing}
+  aiPitfall={frontmatter.aiEraPitfall}
+  nextLesson={{ slug: 'p02-trees-bst-btree-trie', labelTh: 'BST, B+Tree & Trie' }}
+/>

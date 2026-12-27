@@ -1,0 +1,56 @@
+lessonSlug: p01-data-representation-utf8-floats
+mode: production-incident
+titleTh: ยอดโอนไม่ตรง 1 สตางค์ + ลูกค้าเปิดใบเสร็จผิดคน!
+briefingTh: "ระบบชำระเงินมี 2 แจ้งเตือนพร้อมกัน: ยอดรวมสินค้า 0.1 + 0.2 เช็กไม่ผ่าน และลูกค้าบางคนกดดูออเดอร์แล้วได้เลขใบเสร็จเพี้ยนไป 1 หลัก"
+startNodeId: n1
+nodes:
+  - id: n1
+    contextTh: ฝั่ง Backend เช็ก if (a + b === expectedTotal) แล้วขึ้น false ทั้งที่ a=0.1, b=0.2, expected=0.3 ควรแก้ที่ต้นตอยังไง?
+    evidenceSnippet: "0.1 + 0.2 === 0.3 // false (ได้ 0.30000000000000004)"
+    options:
+      - id: a
+        labelTh: เก็บและคำนวณยอดเงินเป็นจำนวนเต็มหน่วยย่อย (สตางค์/เซ็นต์) หรือใช้ Decimal type
+        outcomeQuality: optimal
+        consequenceTh: ถูกต้อง 100%! จำนวนเต็มไม่ติดปัญหาเลขทศนิยมฐาน 2 (IEEE 754)
+        telemetryDelta:
+          - metric: Precision
+            value: 100% Exact
+            tone: hit
+        nextNodeId: n2
+      - id: b
+        labelTh: ใช้ Math.floor ปัดเศษทิ้งทุกครั้งก่อนเช็ก
+        outcomeQuality: pitfall
+        consequenceTh: อันตรายมาก! การปัดทิ้งสะสมจะทำให้บัญชีขาดดุลและยอดหายไปเรื่อยๆ
+        nextNodeId: n2
+  - id: n2
+    contextTh: ต่อมาพบว่า Snowflake ID 64-bit จาก DB (9007199254740993) พอส่งผ่าน JSON ถึงหน้าเว็บกลายเป็น 9007199254740992 แก้ยังไงให้ชัวร์สุด?
+    evidenceSnippet: "JSON.parse('{\"orderId\": 9007199254740993}').orderId\n// -> 9007199254740992"
+    options:
+      - id: a
+        labelTh: "ส่ง 64-bit ID เป็น String ใน API JSON (\"9007199254740993\")"
+        outcomeQuality: optimal
+        consequenceTh: ตรงจุด! String ไม่ถูกแปลงเป็น IEEE 754 53-bit Number บน JavaScript
+        nextNodeId: n3
+      - id: b
+        labelTh: ขอให้ผู้ใช้เปลี่ยนเบราว์เซอร์ใหม่
+        outcomeQuality: pitfall
+        consequenceTh: ทุกเบราว์เซอร์ใช้มาตรฐาน JS Number เดียวกัน (MAX_SAFE_INTEGER = 2^53 - 1) ปัญหาอยู่ที่รูปแบบ JSON
+        nextNodeId: n3
+  - id: n3
+    contextTh: "แถมอีกจุด: หน้าโปรไฟล์ตัดชื่อภาษาไทยด้วย name.slice(0, 10) แล้วสระลอยแหว่ง ควรแก้ด้วยวิธีไหน?"
+    options:
+      - id: a
+        labelTh: ใช้ Intl.Segmenter แยกหน่วยตัวอักษรที่ตาเห็น (Grapheme) ก่อนตัดคำ
+        outcomeQuality: optimal
+        consequenceTh: สวยงาม! ไม่ตัดผ่ากลางสระไทย วรรณยุกต์ หรือ Emoji อีกต่อไป
+        nextNodeId: null
+        endingType: resolved
+      - id: b
+        labelTh: คูณความยาวเป็น 3 เท่าแล้วค่อย slice
+        outcomeQuality: suboptimal
+        consequenceTh: ยังมีโอกาสตัดผ่ากลางพยางค์ที่มีสระบน/วรรณยุกต์อยู่ดี ควรใช้ Grapheme Segmenter
+        nextNodeId: null
+        endingType: resolved
+debrief:
+  optimalPathSummaryTh: เก็บเงินเป็นจำนวนเต็มสตางค์, ส่ง 64-bit ID เป็น String ใน JSON, และตัดข้อความไทยด้วย Intl.Segmenter
+  keyLessonTh: ข้อมูลที่ตาเห็นไม่ตรงกับบิตที่เครื่องเก็บเสมอไป ทั้งทศนิยมฐาน 2, เลขเกิน 53-bit และสระผสม UTF-8

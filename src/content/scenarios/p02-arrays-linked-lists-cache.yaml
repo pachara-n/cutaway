@@ -1,0 +1,51 @@
+lessonSlug: p02-arrays-linked-lists-cache
+mode: interview-followup
+titleTh: "ทำไม Array ถึงวิ่งเร็วกว่า Linked List ขาดลอยแม้เดินไล่ข้อมูล O(n) เท่ากัน?"
+briefingTh: "ในการสัมภาษณ์สาย Backend ผู้สัมภาษณ์ถามว่าโครงสร้างข้อมูลที่ต้องวนอ่านทุกตัว (O(n)) ระหว่าง Array กับ Linked List อันไหนเร็วกว่าและเพราะอะไร"
+startNodeId: n1
+nodes:
+  - id: n1
+    contextTh: "ทั้ง Array และ Linked List มี Big-O ตอนวนอ่านครบทุกตัวเป็น O(n) เท่ากัน แต่พอวัดเวลาจริง Array เร็วกว่าเกือบ 10 เท่า เพราะอะไร?"
+    evidenceSnippet: "Loop 1,000,000 ints:\nArray (contiguous): 1.2 ms\nLinked List (pointers): 14.8 ms"
+    options:
+      - id: a
+        labelTh: "Array วางเรียงติดกันใน RAM ทำให้ CPU ดึงทีเดียวเข้า Cache Line ได้หลายช่อง (Spatial Locality)"
+        outcomeQuality: optimal
+        consequenceTh: "ตรงจุดระดับฮาร์ดแวร์! CPU แทบไม่ต้องวิ่งไปรอ RAM ใหม่ ต่างจาก Linked List ที่กระโดดตาม Pointer จน Cache Miss รัวๆ"
+        nextNodeId: n2
+      - id: b
+        labelTh: "เพราะ Big-O ของ Array จริงๆ คือ O(1) ตอนวนลูป"
+        outcomeQuality: pitfall
+        consequenceTh: "ไม่ใช่ — การวนครบ n ตัวคือ O(n) เหมือนกัน ความต่างอยู่ที่ค่าคงที่ระดับ CPU Cache"
+        nextNodeId: n2
+  - id: n2
+    contextTh: "ผู้สัมภาษณ์ถามต่อ: แล้วถ้าต้องเพิ่มข้อมูลต่อท้าย (push) บ่อยๆ Array ที่ต้องขยายขนาด 2 เท่าเวลาเต็มจะไม่ช้าเป็น O(n) เหรอ?"
+    options:
+      - id: a
+        labelTh: "นานๆ จะขยายทีหนึ่งและขยายทีละ 2 เท่า เมื่อเฉลี่ยต้นทุนต่อครั้ง (Amortized) ยังเป็น O(1) อยู่ดี"
+        outcomeQuality: optimal
+        consequenceTh: "เป๊ะ! นี่คือเหตุผลที่ Dynamic Array (JS Array, Java ArrayList, Rust Vec) เป็นค่าเริ่มต้นในงานจริง"
+        nextNodeId: n3
+      - id: b
+        labelTh: "ขยายขนาดทีละ 1 ช่องทุกครั้งจะประหยัดเวลาที่สุด"
+        outcomeQuality: pitfall
+        consequenceTh: "ขยายทีละ 1 ช่องทำให้ต้องก๊อปปี้ใหม่ทุกครั้งที่ push กลายเป็น O(n²) ทันที!"
+        nextNodeId: n3
+  - id: n3
+    contextTh: "แล้วเมื่อไรถึงควรเลือกใช้ Doubly Linked List จริงๆ ในงาน Production?"
+    options:
+      - id: a
+        labelTh: "เมื่อต้องย้ายหรือลบโหนดตรงกลาง/หัวท้ายใน O(1) โดยถือ Pointer ของโหนดนั้นไว้แล้ว เช่น LRU Cache"
+        outcomeQuality: optimal
+        consequenceTh: "คำตอบระดับ Solid Mid! LRU Cache จับคู่ HashMap + Doubly Linked List เพื่อย้ายรายการที่ใช้ล่าสุดใน O(1)"
+        nextNodeId: null
+        endingType: resolved
+      - id: b
+        labelTh: "ใช้แทน Array ทุกที่ที่มีข้อมูลเกิน 100 ตัว"
+        outcomeQuality: pitfall
+        consequenceTh: "ควรใช้ Array เป็นหลักเพราะ Cache Locality ดีกว่ามาก และใช้ Linked List เฉพาะงานที่จำเป็นจริงๆ"
+        nextNodeId: null
+        endingType: resolved
+debrief:
+  optimalPathSummaryTh: "เชื่อมโยงโครงสร้างข้อมูลกับ CPU Cache Line, อธิบาย Amortized O(1) ของ Dynamic Array และรู้เคสใช้งานจริงของ Linked List อย่าง LRU Cache"
+  keyLessonTh: "Big-O เท่ากันไม่ได้แปลว่าเร็วเท่ากัน — การเรียงข้อมูลติดกันให้ถูกใจ CPU Cache คืออาวุธลับของ Array"

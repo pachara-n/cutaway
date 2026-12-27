@@ -3,15 +3,134 @@ pillarId: p04
 orderInPillar: 3
 tier: v1
 phase: 2
-publishStatus: planned
+publishStatus: published
+estimatedMinutes: 10
 titleTh: "HTTPS & TLS 1.3: คุยแบบเข้ารหัสได้ยังไงทั้งที่ไม่เคยเจอกัน"
 shortTitleTh: "HTTPS & TLS 1.3"
 titleEn: "HTTPS, TLS 1.3 Handshake (ECDHE), Forward Secrecy & CA Trust"
 summaryTh: "แยก 3 หน้าที่ใน TLS 1.3 ทั้ง CA/Signature ยืนยันตัวตน, ECDHE แลกกุญแจแบบมี Perfect Forward Secrecy และ Symmetric Encryption"
 keywords: [https, tls, ecdhe, forward-secrecy, certificate, ca, encryption]
 labArchetypes: [B]
-stageEngine: webgl-3d
+stageEngine: precision-2d
 prerequisites: [p04-tcp-vs-udp, p10-hashing-encryption-encoding]
 relatedLessons: []
 tracks: [web-e2e, interview-core]
+interviewTrap:
+  questionTh: "HTTPS เข้ารหัสข้อมูลระหว่างเครื่องผู้ใช้กับเว็บที่ไม่เคยเจอกันมาก่อนได้ยังไง? และ Forward Secrecy คืออะไร?"
+  shallowAnswerTh: "ใช้กุญแจ Public/Private Key ของ SSL เข้ารหัสข้อมูลทั้งหมดที่ส่งไปมาระหว่างเบราว์เซอร์กับเซิร์ฟเวอร์"
+  whyItFailsTh: "ไม่ได้ใช้ Asymmetric เข้ารหัสข้อมูลจริงเพราะช้าเกินไป ต้องอธิบาย Hybrid Encryption (CA + ECDHE + AES) และ Forward Secrecy ให้ครบ"
+cramSummaryBullets:
+  - "TLS 1.3 แยกงานเป็น 3 ชั้นชัดเจน: (1) ยืนยันตัวตนด้วยใบรับรองจาก CA, (2) ตกลงกุญแจลับร่วมกันด้วย ECDHE ใน 1-RTT, (3) เข้ารหัสข้อมูลจริงด้วย Symmetric AES-GCM"
+  - "ต้องใช้ Hybrid Encryption เพราะ Asymmetric ช้ากว่า Symmetric (AES) นับพันเท่า จึงใช้แค่ตอนเปิดสายแล้วส่งข้อมูลจริงด้วย AES"
+  - "Perfect Forward Secrecy (ECDHE) สร้างกุญแจชั่วคราวแบบใช้แล้วทิ้งทุกเซสชัน ต่อให้ Private Key ของเว็บหลุดในอนาคตก็ถอดข้อมูลเก่าไม่ได้"
+  - "ถ้าใบรับรองหมดอายุหรือชื่อโดเมนไม่ตรง เบราว์เซอร์จะตัดสายและโชว์หน้าแดงทันทีเพื่อกันเว็บปลอม (MITM)"
+aiEraPitfall:
+  titleTh: "AI ชอบแนะนำให้ใส่ rejectUnauthorized: false เพื่อปิดการตรวจใบรับรองเวลาติด SSL Error"
+  explanationTh: "เวลาเจอ SSL error ในเครื่อง dev แล้วถาม AI มันมักแนะนำให้ตั้ง NODE_TLS_REJECT_UNAUTHORIZED=0 ซึ่งถ้าเผลอหลุดขึ้น Production จะเปิดประตูให้แฮกเกอร์ปลอมตัวดักข้อมูล (MITM) ได้ 100%"
+  reviewChecklistTh:
+    - "ห้ามปิดการตรวจ SSL Certificate (rejectUnauthorized: false) บน Production เด็ดขาด"
+    - "ตั้งระบบต่ออายุใบรับรองอัตโนมัติ (เช่น Let's Encrypt / ACM) และตั้งแจ้งเตือนก่อนหมดอายุ 14 วัน"
+rubricCheckpoints:
+  - id: ca-trust
+    labelTh: "อธิบายบทบาทของ Certificate Authority (CA) ในการกันเว็บปลอมได้"
+    detailTh: "เบราว์เซอร์มีรายชื่อ Root CA ที่เชื่อถือฝังมาในเครื่อง จึงตรวจลายเซ็นดิจิทัลบนใบรับรองได้ว่านี่คือ shop.example ตัวจริง"
+  - id: hybrid-encryption
+    labelTh: "อธิบายเหตุผลของ Hybrid Encryption (ECDHE + AES) ได้"
+    detailTh: "Asymmetric ใช้แลกกุญแจลับได้บนเน็ตสาธารณะแต่ช้า จึงใช้แค่ตอนเปิดสาย แล้วเปลี่ยนเป็น Symmetric AES-GCM ที่เร็วกว่านับพันเท่า"
+  - id: forward-secrecy
+    labelTh: "อธิบาย Perfect Forward Secrecy ใน TLS 1.3 ได้"
+    detailTh: "แต่ละเซสชันสร้างกุญแจชั่วคราว (Ephemeral) แยกกันและลบทิ้งหลังคุยจบ แม้ Private Key เซิร์ฟเวอร์รั่ววันหน้าก็ถอดทราฟฟิกเก่าไม่ได้"
+  - id: tls13-speed
+    labelTh: "รู้ว่า TLS 1.3 ลดรอบทักทายเหลือ 1-RTT"
+    detailTh: "ส่ง Key Share ไปพร้อม ClientHello ตั้งแต่รอบแรก ลดดีเลย์เปิดเว็บลงครึ่งหนึ่งจาก TLS 1.2"
+answerComparison:
+  juniorTh: "HTTPS ใช้ใบรับรอง SSL ที่มี Public Key กับ Private Key มาเข้ารหัสข้อมูลทั้งหมดไม่ให้คนกลางแอบอ่านบน Wi-Fi ได้"
+  solidMidTh: "HTTPS (TLS 1.3) ใช้ Hybrid Encryption แยก 3 หน้าที่: 1) ยืนยันตัวตนเซิร์ฟเวอร์ด้วยใบรับรองที่เซ็นโดย CA กันเว็บปลอม 2) ตกลงกุญแจลับร่วมกันด้วย ECDHE ใน 1-RTT ซึ่งให้ Perfect Forward Secrecy (กุญแจใช้แล้วทิ้ง ถอดย้อนหลังไม่ได้) และ 3) เข้ารหัสข้อมูลจริงทั้งหมดด้วย Symmetric AES-GCM เพราะเร็วกว่า Asymmetric นับพันเท่า"
+interviewPhrasing:
+  th: "TLS 1.3 ทำงานแบบ Hybrid โดยแยกเป็น 3 ส่วน: หนึ่งคือใช้ใบรับรองที่เซ็นโดย CA ยืนยันว่าเซิร์ฟเวอร์เป็นตัวจริงไม่ใช่ MITM, สองคือใช้ ECDHE ตกลงกุญแจลับชั่วคราวร่วมกันในแค่ 1-RTT ซึ่งได้ Perfect Forward Secrecy ทำให้ถอดข้อมูลย้อนหลังไม่ได้แม้ Private Key หลุดในอนาคต, และสามคือใช้กุญแจ Symmetric (AES-GCM) เข้ารหัสข้อมูลจริงทั้งหมดเพราะเร็วกว่า Asymmetric มาก"
+  en: "TLS 1.3 uses hybrid cryptography across three roles: a CA-signed certificate proves the server's identity against MITM attacks, ECDHE derives a fresh ephemeral session key in 1-RTT for Perfect Forward Secrecy, and symmetric AES-GCM encrypts the actual traffic because it is orders of magnitude faster than asymmetric crypto."
+studioSteps:
+  - id: step-1-http
+    eyebrowTh: "PROBLEM"
+    headingTh: "HTTP เปล่า: รหัสผ่านวิ่งเป็นข้อความธรรมดาบน Wi-Fi!"
+    bodyTh: "ถ้าเว็บไม่ใช้ HTTPS ข้อมูลทุกอย่างตั้งแต่รหัสผ่าน คุกกี้ล็อกอิน ไปจนถึงเลขบัตร จะวิ่งผ่านเราเตอร์ Wi-Fi เป็นข้อความอ่านออกหมด ใครที่อยู่เครือข่ายเดียวกันก็แอบดักอ่านหรือแก้หน้าเว็บกลางทางได้ทันที"
+    predictPromptTh: "ดูบนเวทีสีแดง: เส้นทางโชว์ password=1234 เปลือยๆ โดยไม่มีทั้งการยืนยันตัวตนและการเข้ารหัส"
+    subSteps:
+      - labelTh: "ใครบน Wi-Fi เดียวกันก็ดักอ่านได้"
+        detailTh: "ข้อมูลวิ่งเป็น Plaintext ไม่มีเกราะป้องกัน"
+        metric: "เสี่ยง 100%"
+      - labelTh: "แอบแก้ข้อมูลกลางทางได้ (MITM)"
+        detailTh: "คนกลางสามารถฉีดสคริปต์ปลอมหรือเปลี่ยนเลขบัญชีปลายทางได้"
+        metric: "ไม่ปลอดภัย"
+    stagePreset: http_plain
+  - id: step-2-ca
+    eyebrowTh: "CONCEPT"
+    headingTh: "ด่านที่ 1: ตรวจใบรับรอง (CA) ยืนยันว่านี่คือร้านตัวจริง"
+    bodyTh: "ก่อนจะส่งข้อมูลลับ เราต้องแน่ใจก่อนว่าไม่ได้กำลังคุยกับเว็บปลอม! Web Server จึงยื่นใบรับรองดิจิทัลที่ออกให้โดยองค์กรรับรอง (CA) ที่เบราว์เซอร์ของคุณรู้จักและเชื่อถืออยู่แล้ว"
+    predictPromptTh: "สังเกตโล่ CA สีทองด้านบนที่ช่วยตรวจลายเซ็นยืนยันว่าฝั่งขวาคือ shop.example ตัวจริง"
+    subSteps:
+      - labelTh: "ตรวจลายเซ็น CA + ชื่อโดเมน + วันหมดอายุ"
+        detailTh: "ถ้าไม่ตรงแม้แต่อย่างเดียว เบราว์เซอร์จะตัดสายทันที"
+        metric: "Trust Chain"
+      - labelTh: "ป้องกันการปลอมตัวเป็นเว็บจริง (MITM)"
+        detailTh: "คนกลางไม่มี Private Key ของร้าน จึงปลอมลายเซ็นไม่ได้"
+        metric: "ยืนยันตัวตน"
+    stagePreset: ca_verify
+  - id: step-3-ecdhe
+    eyebrowTh: "DEEP DIVE"
+    headingTh: "ด่านที่ 2: สร้างกุญแจลับร่วมกันด้วย ECDHE (1-RTT + Forward Secrecy)"
+    bodyTh: "ความมหัศจรรย์ของคณิตศาสตร์ ECDHE คือทั้งสองฝั่งแลกชิ้นส่วนสาธารณะกันกลางเน็ต แต่คำนวณออกมาได้ 'กุญแจลับเดียวกัน' โดยที่คนดักฟังคำนวณตามไม่ได้! และใน TLS 1.3 กุญแจนี้จะถูกลบทิ้งทันทีหลังคุยจบ (Perfect Forward Secrecy)"
+    predictPromptTh: "ดูแถบด้านบน: จบในแค่ 1-RTT และได้ทั้งการเข้ารหัสและ Forward Secrecy!"
+    subSteps:
+      - labelTh: "สร้างกุญแจชั่วคราวใหม่ทุกเซสชัน"
+        detailTh: "ต่อให้ Private Key เซิร์ฟเวอร์รั่วปีหน้า ก็ถอดข้อมูลวันนี้ไม่ได้"
+        metric: "Forward Secrecy"
+      - labelTh: "TLS 1.3 ไวขึ้นเท่าตัว (1-RTT)"
+        detailTh: "ส่งส่วนแลกกุญแจไปตั้งแต่คำทักทายแรก"
+        metric: "1 RTT"
+    stagePreset: ecdhe_pfs
+  - id: step-4-aes
+    eyebrowTh: "EXPERIMENT"
+    headingTh: "ด่านที่ 3: ส่งข้อมูลจริงด้วย AES-GCM (Hybrid Encryption)"
+    bodyTh: "หลังได้กุญแจลับร่วมกันแล้ว ทั้งสองฝั่งจะเปลี่ยนมาใช้การเข้ารหัสแบบกุญแจสมมาตร (Symmetric AES-GCM) ส่งหน้าเว็บ รูปภาพ และ API ทั้งหมดเพราะเร็วกว่า Asymmetric นับพันเท่า ลองกดปุ่ม 'จำลองใบรับรองปลอม' ด้านล่างดูระบบป้องกันทำงานจริง!"
+    predictPromptTh: "กดสลับระหว่าง '3. เข้ารหัส AES-GCM' กับ 'จำลองใบรับรองปลอม' เพื่อดูจังหวะที่เบราว์เซอร์ตัดสายทันที"
+    subSteps:
+      - labelTh: "AES-GCM เร็วและตรวจการถูกแก้ไขได้ในตัว"
+        detailTh: "กิน CPU น้อยมากจนส่งวิดีโอ 4K ผ่าน HTTPS ได้สบาย"
+        metric: "AES-GCM"
+      - labelTh: "ห้ามปิดตรวจใบรับรอง (rejectUnauthorized: false)"
+        detailTh: "ถ้าปิดเมื่อไร เกราะป้องกันเว็บปลอมทั้งหมดจะหายไปทันที"
+        metric: "ห้ามปิดตรวจ"
+    stagePreset: aes_stream
+  - id: step-5-scenario
+    eyebrowTh: "SCENARIO"
+    headingTh: "ซ้อมแก้เหตุจริง: ใบรับรองหมดอายุ + คำถามเรื่อง Forward Secrecy"
+    bodyTh: "วินิจฉัยหน้าเตือนสีแดงและอธิบายเหตุผลเบื้องหลัง Hybrid Encryption ให้ทีมเข้าใจ"
+    stagePreset: scenario
+  - id: step-6-rubric
+    eyebrowTh: "SUMMARY"
+    headingTh: "เช็กความเข้าใจและเทียบคำตอบสัมภาษณ์"
+    bodyTh: "ติ๊กเช็ก 4 ข้อหลัก และทวน 3 หน้าที่ของ TLS 1.3 ให้ขึ้นใจ"
+    stagePreset: rubric
+  - id: step-7-mastery
+    eyebrowTh: "MASTERY"
+    headingTh: "บันทึกความมั่นใจและไปบทถัดไป"
+    bodyTh: "เลือกสถานะความคล่องของคุณ หรือกดไปต่อเสา Databases บท DB Paradigms"
+    stagePreset: mastery
+scenarioId: p04-tls-https-handshake
 ---
+
+import TlsHandshakeStudio from '../../../labs/p04-tls-https-handshake/TlsHandshakeStudio.tsx';
+import { loadScenario } from '../../../lib/loadScenario';
+
+<TlsHandshakeStudio
+  client:visible
+  slug="p04-tls-https-handshake"
+  steps={frontmatter.studioSteps}
+  scenario={loadScenario('p04-tls-https-handshake')}
+  rubrics={frontmatter.rubricCheckpoints}
+  comparison={frontmatter.answerComparison}
+  phrasing={frontmatter.interviewPhrasing}
+  aiPitfall={frontmatter.aiEraPitfall}
+  nextLesson={{ slug: 'p06-db-paradigms-storage', labelTh: 'DB Paradigms' }}
+/>

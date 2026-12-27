@@ -1,0 +1,51 @@
+lessonSlug: p02-hash-tables-collisions
+mode: production-incident
+titleTh: "จู่ๆ ระบบค้นหาข้อมูลใน Cache ช้าลง 100 เท่า ทั้งที่ข้อมูลมีไม่กี่หมื่นชิ้น!"
+briefingTh: "บริการ In-Memory Cache ที่ใช้ Custom HashMap เริ่มกิน CPU 100% หลังทีมเปลี่ยน Key จาก User ID เป็น Object เอง"
+startNodeId: n1
+nodes:
+  - id: n1
+    contextTh: "ตรวจพบว่าทุก Key ที่ใส่ลงไปตกลง Bucket #0 ช่องเดียวกันหมด ทำให้เวลา get(key) พุ่งจาก 0.01 ms เป็น 12 ms เกิดอะไรขึ้น?"
+    evidenceSnippet: "Buckets: 1024 | Bucket[0] chain length: 18,420\nBuckets[1..1023]: empty"
+    options:
+      - id: a
+        labelTh: "Hash Function กระจายค่าไม่ได้ (Collision 100%) ทำให้ Hash Table เสื่อมสภาพกลายเป็น Linked List O(n)"
+        outcomeQuality: optimal
+        consequenceTh: "ถูกต้อง! หัวใจของ O(1) คือ Hash Function ที่กระจายสม่ำเสมอ ถ้าทุกตัวชนช่องเดียวก็ต้องเดินไล่ทีละตัว"
+        nextNodeId: n2
+      - id: b
+        labelTh: "เพราะ Hash Table เก็บได้ไม่เกิน 1,000 ชิ้น"
+        outcomeQuality: pitfall
+        consequenceTh: "Hash Table เก็บได้หลายล้านชิ้นถ้า Hash กระจายดีและ Rehash ขยายช่องตาม Load Factor"
+        nextNodeId: n2
+  - id: n2
+    contextTh: "หลังแก้ Hash Function ให้กระจายดีแล้ว แต่พอข้อมูลแตะ 80% ของจำนวนช่อง (Load Factor 0.8) การค้นเริ่มช้าลง ต้องทำอย่างไร?"
+    options:
+      - id: a
+        labelTh: "ทำ Rehashing: ขยายขนาดตาราง Buckets เป็น 2 เท่าเมื่อ Load Factor เกิน ~0.75 แล้วกระจาย Key ลงช่องใหม่"
+        outcomeQuality: optimal
+        consequenceTh: "เป๊ะ! การรักษา Load Factor ให้ต่ำกว่า ~0.75 ช่วยให้เฉลี่ยการชนต่ำและค้นเจอใน O(1) เสมอ"
+        nextNodeId: n3
+      - id: b
+        labelTh: "เปลี่ยนให้ Bucket ขยายทีละ 1 ช่องทุกครั้งที่เพิ่มข้อมูล"
+        outcomeQuality: pitfall
+        consequenceTh: "การ Rehash ต้องย้ายของทุกชิ้น ถ้าขยายทีละ 1 ช่องจะกลายเป็น O(n²) ทันที"
+        nextNodeId: n3
+  - id: n3
+    contextTh: "ข้อควรระวังอีกข้อ: ถ้ามีคนเอา Object ที่แก้ค่าได้ (Mutable) ไปเป็น Key แล้วไปเปลี่ยนฟิลด์ข้างในทีหลัง จะเกิดอะไรขึ้น?"
+    options:
+      - id: a
+        labelTh: "ค่า Hash ของ Key จะเปลี่ยน ทำให้ Map คำนวณไปเปิดผิด Bucket และหาข้อมูลเดิมไม่เจออีกเลย!"
+        outcomeQuality: optimal
+        consequenceTh: "แม่นมาก! Key ของ Hash Table จึงควรเป็น Immutable (เช่น String, Number หรือ Frozen Key)"
+        nextNodeId: null
+        endingType: resolved
+      - id: b
+        labelTh: "Map จะย้ายช่องให้เองอัตโนมัติ"
+        outcomeQuality: pitfall
+        consequenceTh: "Map ไม่รู้ว่าคุณแอบแก้ค่าข้างใน Object จึงยังคงวางไว้ที่ Bucket เดิมจนหาไม่เจอ"
+        nextNodeId: null
+        endingType: resolved
+debrief:
+  optimalPathSummaryTh: "จับอาการ Collision เสื่อมเป็น O(n), รู้เกณฑ์ Load Factor 0.75 + Rehash 2x และใช้ Key แบบ Immutable เสมอ"
+  keyLessonTh: "Hash Table เร็ว O(1) ได้เพราะ 2 อย่าง: Hash Function ที่กระจายดี และ Rehash ขยายช่องก่อนตารางแน่นเกินไป"
