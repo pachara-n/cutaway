@@ -433,6 +433,48 @@ export function LabFrame({
               </div>
             )}
 
+            {/* Hairline "Under the Hood" Micro-Trace (fills empty space meaningfully on Steps 1-4) */}
+            {!rightExtra && activeStep.subSteps && activeStep.subSteps.length > 0 && (
+              <section className="pt-5 border-t space-y-3" style={{ borderColor: 'var(--line-soft)' }}>
+                <h3 className="text-[12.5px] font-semibold" style={{ color: 'var(--muted)' }}>
+                  เบื้องหลังขั้นตอนนี้
+                </h3>
+                <ol className="divide-y" style={{ borderColor: 'var(--line-soft)' }}>
+                  {activeStep.subSteps.map((sub, i) => (
+                    <li
+                      key={sub.labelTh}
+                      className="py-2.5 first:pt-0 last:pb-0 flex items-start gap-3"
+                      style={{ borderColor: 'var(--line-soft)' }}
+                    >
+                      <span
+                        className="font-mono text-[11px] font-semibold pt-0.5 shrink-0"
+                        style={{ color: 'var(--brand-ink)' }}
+                      >
+                        {String(i + 1).padStart(2, '0')}
+                      </span>
+                      <div className="min-w-0 flex-1 space-y-0.5">
+                        <div className="flex items-baseline justify-between gap-2">
+                          <span className="text-[13.5px] font-semibold leading-snug" style={{ color: 'var(--ink)' }}>
+                            {sub.labelTh}
+                          </span>
+                          {sub.metric && (
+                            <span className="font-mono text-[11.5px] shrink-0" style={{ color: 'var(--muted)' }}>
+                              {sub.metric}
+                            </span>
+                          )}
+                        </div>
+                        {sub.detailTh && (
+                          <p className="text-[12.5px] leading-[1.6]" style={{ color: 'var(--muted)' }}>
+                            {sub.detailTh}
+                          </p>
+                        )}
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            )}
+
             {rightExtra && (
               <div className="pt-6 border-t" style={{ borderColor: 'var(--line-soft)' }}>
                 {rightExtra}
@@ -441,30 +483,55 @@ export function LabFrame({
           </div>
         </div>
 
-        {/* Clean Pinned Footer Navigation (+110px Breathing Room, Zero Cluttered Checklist) */}
+        {/* Clean Pinned Footer Navigation + Quiet Keyboard Shortcut Hints */}
         <div
-          className="px-6 py-4 border-t flex items-center gap-2.5 shrink-0"
+          className="px-6 pt-3.5 pb-4 border-t space-y-2.5 shrink-0"
           style={{ borderColor: 'var(--line)' }}
         >
-          <button
-            type="button"
-            disabled={activeIndex === 0}
-            onClick={() => onStepChange(Math.max(0, activeIndex - 1))}
-            className="dts-btn-ghost h-11 px-4 text-[14px] font-medium cursor-pointer disabled:opacity-35 shrink-0"
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              disabled={activeIndex === 0}
+              onClick={() => onStepChange(Math.max(0, activeIndex - 1))}
+              className="dts-btn-ghost h-11 px-4 text-[14px] font-medium cursor-pointer disabled:opacity-35 shrink-0"
+            >
+              ย้อนกลับ
+            </button>
+            <button
+              type="button"
+              disabled={activeIndex === steps.length - 1}
+              onClick={() => onStepChange(Math.min(steps.length - 1, activeIndex + 1))}
+              className="dts-btn-pop flex-1 h-11 px-4 text-[14px] flex items-center justify-between gap-2 cursor-pointer disabled:opacity-35 min-w-0"
+            >
+              <span className="truncate">
+                {nextLabel ? `ถัดไป: ${nextLabel}` : 'จบบทเรียนแล้ว'}
+              </span>
+              <span aria-hidden="true">→</span>
+            </button>
+          </div>
+
+          <div
+            className="hidden sm:flex items-center justify-center gap-3 text-[11.5px]"
+            style={{ color: 'var(--muted-2)' }}
           >
-            ย้อนกลับ
-          </button>
-          <button
-            type="button"
-            disabled={activeIndex === steps.length - 1}
-            onClick={() => onStepChange(Math.min(steps.length - 1, activeIndex + 1))}
-            className="dts-btn-pop flex-1 h-11 px-4 text-[14px] flex items-center justify-between gap-2 cursor-pointer disabled:opacity-35 min-w-0"
-          >
-            <span className="truncate">
-              {nextLabel ? `ถัดไป: ${nextLabel}` : 'จบบทเรียนแล้ว'}
+            <span className="inline-flex items-center gap-1">
+              <kbd className="px-1.5 py-0.5 rounded-[4px] font-mono text-[10px]" style={{ background: 'var(--ctrl-bg)', color: 'var(--muted)' }}>←</kbd>
+              <kbd className="px-1.5 py-0.5 rounded-[4px] font-mono text-[10px]" style={{ background: 'var(--ctrl-bg)', color: 'var(--muted)' }}>→</kbd>
+              <span>เปลี่ยนขั้น</span>
             </span>
-            <span aria-hidden="true">→</span>
-          </button>
+            {(onReplay || onReset) && (
+              <span className="inline-flex items-center gap-1">
+                <kbd className="px-1.5 py-0.5 rounded-[4px] font-mono text-[10px]" style={{ background: 'var(--ctrl-bg)', color: 'var(--muted)' }}>R</kbd>
+                <span>{onReplay ? 'เล่นซ้ำ' : 'รีเซ็ต'}</span>
+              </span>
+            )}
+            {onTogglePause && (
+              <span className="inline-flex items-center gap-1">
+                <kbd className="px-1.5 py-0.5 rounded-[4px] font-mono text-[10px]" style={{ background: 'var(--ctrl-bg)', color: 'var(--muted)' }}>Space</kbd>
+                <span>หยุดชั่วคราว</span>
+              </span>
+            )}
+          </div>
         </div>
       </aside>
     </div>

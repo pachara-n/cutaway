@@ -1,9 +1,16 @@
+export interface StudioStepSubItem {
+  labelTh: string;
+  detailTh?: string;
+  metric?: string;
+}
+
 export interface StudioStep {
   id: string;
   eyebrowTh: string;
   headingTh: string;
   bodyTh: string;
   predictPromptTh?: string;
+  subSteps?: StudioStepSubItem[];
   stagePreset: string;
 }
 

@@ -59,25 +59,53 @@ studioSteps:
     eyebrowTh: "CONCEPT · THE INDEX TRAVERSAL"
     headingTh: "โครงสร้าง B+Tree ที่ย่อแสนแถวเหลือแค่ 3 ก้าว"
     bodyTh: "แทนที่จะไล่เปิดทุกบล็อกบนจานดิสก์ ฐานข้อมูลโดดลงต้นไม้ B+Tree แค่ 3 ชั้นไปยังโหนดใบที่เรียงรอไว้แล้ว ลองสลับระหว่าง ESR Index กับ No Index เพื่อเทียบจำนวนแถวที่อ่านจริง"
-    predictPromptTh: "ลองสลับไป No Index แล้วเทียบกับ ESR Index ดูตัวเลข Rows และ Latency มุมซ้ายล่าง"
+    predictPromptTh: "ลองสลับไป No Index แล้วเทียบกับ ESR Index ดูตัวเลข Rows และ Latency ด้านบน"
+    subSteps:
+      - labelTh: "Full Table Scan (ไม่มี Index)"
+        detailTh: "ต้องเปิดอ่านข้อมูลทุกบล็อกบนจานดิสก์จนครบทั้งแสนแถว"
+        metric: "~350 ms"
+      - labelTh: "B+Tree Index Seek"
+        detailTh: "กระโดดข้าม Root → Internal → Leaf แค่ 3 ก้าวตรงสู่เป้าหมาย"
+        metric: "~2 ms"
     stagePreset: overview
   - id: step-2-btree
     eyebrowTh: "02 · B+TREE MECHANICS"
     headingTh: "B+Tree 3 ชั้นทำงานยังไงถึงย่อแสนแถวเหลือ 3 ก้าว"
     bodyTh: "B+Tree แยก Internal Node ไว้เก็บเฉพาะ Key + Pointer ทำให้ยัดได้หลายร้อยกิ่งต่อ 1 Disk Page ต้นไม้แสนแถวจึงสูงแค่ 3 ชั้น แถมโหนดใบด้านล่างยังเชื่อมกันเป็น Linked List เพื่อกวาดข้อมูลต่อเนื่องได้เลย"
-    predictPromptTh: "กดสลับไป ESR Index แล้วกด Run Query เพื่อดูพัลส์แสงวิ่งจาก Root ลงใบใน 3 Hops"
+    predictPromptTh: "กดสลับไป ESR Index แล้วกด Replay เพื่อดูพัลส์แสงวิ่งจาก Root ลงใบใน 3 Hops"
+    subSteps:
+      - labelTh: "Root & Internal Nodes เก็บเฉพาะป้ายบอกทาง"
+        detailTh: "บรรจุได้หลายร้อยคีย์ต่อ 1 หน้าดิสก์ ต้นไม้จึงกว้างและเตี้ยมาก"
+        metric: "3 hops"
+      - labelTh: "Leaf Nodes เรียงลำดับและเชื่อมต่อกัน"
+        detailTh: "พอลงถึงใบแรกก็กวาดช่วง Range ต่อเนื่องได้ทันทีไม่ต้องปีนกลับขึ้นบน"
+        metric: "Linked List"
     stagePreset: btree_hops
   - id: step-3-esr-ers
     eyebrowTh: "03 · HONEST ESR vs ERS"
     headingTh: "ESR ไม่ได้ชนะเสมอไป: ดูจุดตัดตอน Range แคบ vs กว้าง"
     bodyTh: "เมื่อช่วงเวลาแคบมาก (เช่น 2% ของข้อมูล) ลำดับ ERS กรองเหลือไม่กี่สิบแถวแล้ว Sort ใน RAM จบไวกว่า แต่พอช่วงเวลากว้าง (60%) พร้อม LIMIT 20 ลำดับ ESR จะเรียงรอไว้แล้ว กวาดครบ 20 แถวก็หยุดเลย"
     predictPromptTh: "ลองเลื่อน Slider ช่วง Range Width จาก 2% ไป 80% แล้วสลับ ESR กับ ERS ดูฝั่งที่สแกนแถวน้อยกว่าสลับข้างกันจริง"
+    subSteps:
+      - labelTh: "ช่วง Range กว้าง + LIMIT เล็ก"
+        detailTh: "ESR เรียงตามคอลัมน์ Sort รอไว้แล้ว หยิบครบ 20 แถวก็หยุดทันที"
+        metric: "ESR ชนะ"
+      - labelTh: "ช่วง Range แคบมาก (2–5%)"
+        detailTh: "ERS บีบแถวเหลือนิดเดียวตั้งแต่ต้น แล้ว Sort ใน RAM จบเร็วกว่า"
+        metric: "ERS ชนะ"
     stagePreset: esr_vs_ers
   - id: step-4-covering-write
     eyebrowTh: "04 · COVERING & WRITE PENALTY"
     headingTh: "ข้ามการอ่านดิสก์ด้วย Covering Index และต้นทุนฝั่ง Write"
     bodyTh: "ปกติหลังเจอในใบ B+Tree ยังต้องวิ่งไปหยิบแถวเต็มจาก Heap (Postgres) หรือ Clustered PK (InnoDB) แต่ถ้าเก็บคอลัมน์ที่ต้องการครบใน Index (Covering) ค่า Heap Fetches จะเหลือ 0 ทันที แลกกับขนาด Index ที่โตขึ้นและภาระตอน INSERT/UPDATE"
-    predictPromptTh: "ลองสลับไปโหมด Covering แล้วกดปุ่ม + จำลอง INSERT ดูท่อลงจานดิสก์ดับลงขณะที่ Write Cost พุ่งขึ้น"
+    predictPromptTh: "ลองสลับไปโหมด Covering แล้วกดปุ่ม + INSERT Cost ดูท่อลงจานดิสก์ดับลงขณะที่ Write Cost พุ่งขึ้น"
+    subSteps:
+      - labelTh: "Index-Only Scan (Covering)"
+        detailTh: "ตอบครบทุกคอลัมน์จากโหนดใบ ไม่ต้องลงไปเปิดแถวเต็มบน Heap"
+        metric: "0 Fetches"
+      - labelTh: "Write Amplification Trade-off"
+        detailTh: "ทุกครั้งที่ INSERT/UPDATE ต้องอัปเดต B+Tree ทุกต้นที่สร้างไว้"
+        metric: "Write 6x"
     stagePreset: covering_write
   - id: step-5-scenario
     eyebrowTh: "05 · PRODUCTION SCENARIO"

@@ -84,6 +84,11 @@ const publishedLessonSchema = z.object({
     headingTh: z.string().min(5),
     bodyTh: z.string().min(15),
     predictPromptTh: z.string().optional(),
+    subSteps: z.array(z.object({
+      labelTh: z.string().min(3),
+      detailTh: z.string().optional(),
+      metric: z.string().optional(),
+    })).optional(),
     stagePreset: z.string().min(1),
   })).min(5).max(8),
   scenarioId: z.string().min(1),

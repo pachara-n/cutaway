@@ -55,25 +55,53 @@ studioSteps:
     eyebrowTh: "01 · THE ILLUSION OF SAFETY"
     headingTh: "ทำไมเทสในเครื่องถึงผ่านหมด (จังหวะที่ไม่ชนกัน)"
     bodyTh: "เมื่อยิงคำขอถอน 800 บาททีละครั้ง (Offset T+3) คำขอ A อ่าน 1,000 → เช็กผ่าน → เขียนเหลือ 200 จบก่อนที่คำขอ B จะเริ่มอ่าน คำขอ B จึงเห็น 200 และถูกปฏิเสธ โค้ดจึงดูเหมือนถูกต้อง 100%"
-    predictPromptTh: "ดูแกนเวลาทางขวาตอน T+3: Req A เขียน DB=200 เสร็จที่ T2 ก่อน Req B เริ่ม READ ที่ T3"
+    predictPromptTh: "ดูแกนเวลาตอน T+3: Req A เขียน DB=200 เสร็จที่ T2 ก่อน Req B เริ่ม READ ที่ T3"
+    subSteps:
+      - labelTh: "Req A จบครบ Read → Check → Write"
+        detailTh: "ยอดในฐานข้อมูลถูกอัปเดตเป็น 200 บาทเรียบร้อยที่ T2"
+        metric: "DB = 200"
+      - labelTh: "Req B มาอ่านทีหลังจึงเห็นยอดจริง"
+        detailTh: "เงื่อนไข 200 >= 800 เป็นเท็จ จึงถูกปฏิเสธอย่างปลอดภัย"
+        metric: "REJECT"
     stagePreset: serial_safe
   - id: step-2-interleave
     eyebrowTh: "02 · CHECK-THEN-ACT RACE"
     headingTh: "แค่ขยับจังหวะเข้ามาแทรกกลาง เงิน 1,000 ก็ถูกถอน 1,600!"
     bodyTh: "เมื่อ Req B เริ่มที่ Tick T+1 (หลัง Req A อ่านไปแล้วแต่ยังเขียนไม่เสร็จ) Req B ก็อ่านได้ยอด 1,000 เหมือนกัน! ทั้งคู่เช็กผ่าน if (1000 >= 800) แล้วจ่ายเงินออกคนละ 800 บาท รวม 1,600 บาท"
     predictPromptTh: "ลองเลื่อน Step Scrubber ทีละ Tick (T0 → T4) เพื่อจับจังหวะที่ทั้ง Req A และ Req B เห็น 1,000"
+    subSteps:
+      - labelTh: "ทั้งคู่ผ่านด่าน READ ได้ยอดเก่า 1,000"
+        detailTh: "ช่องว่างระหว่าง Read กับ Write เปิดโอกาสให้อีกคำขอแทรกคิวได้"
+        metric: "T0 & T1"
+      - labelTh: "จ่ายเงินออกซ้ำ (Double-Spend)"
+        detailTh: "ทั้ง A และ B อนุมัติจ่าย 800 บาทจากเงินต้นแค่ 1,000 บาท"
+        metric: "1,600 ฿"
     stagePreset: race_interleave
   - id: step-3-same-tick
     eyebrowTh: "03 · LOST UPDATE AT T+0"
     headingTh: "ยิงพร้อมกันเป๊ะ (T+0): ทั้งจ่ายซ้ำแถม Lost Update"
     bodyTh: "ไม่ว่าจะเป็น T+0 หรือ T+1 ตราบใดที่การ READ ของคำขอที่สองเกิดก่อนการ WRITE ของคำขอแรก ผลลัพธ์จะพังเสมอ แถมยอด DB สุดท้ายยังโดนเขียนทับเหลือ 200 เหมือนไม่มีใครรู้ว่าเงินหายไป 800 บาท"
     predictPromptTh: "ลองลาก Slider Offset ระหว่าง T+0, T+1, T+2 และ T+3 ดูว่าตารางเวลาไหนพังและไหนรอด"
+    subSteps:
+      - labelTh: "เขียนทับกันเอง (Lost Update)"
+        detailTh: "Req B คำนวณ 1,000 - 800 = 200 แล้วเขียนทับค่า 200 ของ Req A"
+        metric: "DB = 200"
+      - labelTh: "ยอดเงินจริงไม่ตรงกับบัญชี"
+        detailTh: "เงินออกไป 1,600 แต่ในฐานข้อมูลหายไปแค่ 800 บาท"
+        metric: "-800 ฿"
     stagePreset: same_tick
   - id: step-4-atomic
     eyebrowTh: "04 · ATOMIC CAS / ROW LOCK"
     headingTh: "เปิด Atomic Guard พิสูจน์ว่ารอดทุกตารางเวลา 100%"
     bodyTh: "เมื่อเปลี่ยนเป็นการอัปเดตแบบ Atomic ในฐานข้อมูล (UPDATE ... WHERE balance >= 800) คำขอ B จะติด WAIT LOCK รอจนคำขอ A จบ พอถึงคิวอ่านจะได้ยอด 200 จริงและถูก REJECT ทุก Offset!"
     predictPromptTh: "เปิดสวิตช์ Atomic CAS แล้วลองลาก Slider Offset ตั้งแต่ T+0 ถึง T+3 ดูว่า Double-Spend เป็น 0 ทุกค่า"
+    subSteps:
+      - labelTh: "รวม Read + Check + Write เป็นคำสั่งเดียว"
+        detailTh: "Database ล็อกแถวบัญชีชั่วคราวระหว่างหักยอด ไม่มีใครแทรกกลางได้"
+        metric: "Atomic"
+      - labelTh: "รอดทุกจังหวะแม้กระจายหลาย App Server"
+        detailTh: "เพราะตัวคุมคิวอยู่ที่ Database กลาง ไม่ใช่ตัวแปรใน RAM เครื่องเดียว"
+        metric: "0 Race"
     stagePreset: atomic_guard
   - id: step-5-scenario
     eyebrowTh: "05 · PRODUCTION SCENARIO"
