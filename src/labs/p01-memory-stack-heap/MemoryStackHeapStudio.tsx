@@ -1,4 +1,4 @@
-﻿import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { BaseStudioProps } from '@/lib/studioTypes';
 import { LabFrame } from '@/components/lab-kit/LabFrame';
 import { BranchingSimulator } from '@/components/lab-kit/BranchingSimulator';
@@ -9,13 +9,13 @@ import type { DioramaSceneSpec } from '@/components/diorama/types';
 import { simulateMemoryModel, type MemoryAction } from './logic';
 
 const ACTIONS: Array<{ id: MemoryAction; label: string }> = [
-  { id: 'call_push', label: 'à¹€à¸£à¸µà¸¢à¸à¸Ÿà¸±à¸‡à¸à¹Œà¸Šà¸±à¸™à¸‹à¹‰à¸­à¸™' },
-  { id: 'mutate_prop', label: 'à¹à¸à¹‰ property à¸‚à¹‰à¸²à¸‡à¹ƒà¸™' },
-  { id: 'reassign_ref', label: 'à¸ªà¸±à¹ˆà¸‡ = à¸à¹‰à¸­à¸™à¹ƒà¸«à¸¡à¹ˆ' },
-  { id: 'stack_overflow', label: 'à¸§à¸™à¹€à¸£à¸µà¸¢à¸à¹„à¸¡à¹ˆà¸£à¸¹à¹‰à¸ˆà¸š' },
+  { id: 'call_push', label: 'เรียกฟังก์ชันซ้อน' },
+  { id: 'mutate_prop', label: 'แก้ property ข้างใน' },
+  { id: 'reassign_ref', label: 'สั่ง = ก้อนใหม่' },
+  { id: 'stack_overflow', label: 'วนเรียกไม่รู้จบ' },
 ];
 
-const STEP_SHORT_LABELS = ['Stack & Heap', 'à¹à¸à¹‰à¸„à¹ˆà¸²à¸‚à¹‰à¸²à¸‡à¹ƒà¸™', 'à¹€à¸›à¸¥à¸µà¹ˆà¸¢à¸™à¸•à¸±à¸§à¸Šà¸µà¹‰', 'Stack à¹€à¸•à¹‡à¸¡', 'à¸‹à¹‰à¸­à¸¡à¹à¸à¹‰à¸ˆà¸£à¸´à¸‡', 'Rubric', 'à¸ªà¸£à¸¸à¸›'];
+const STEP_SHORT_LABELS = ['Stack & Heap', 'แก้ค่าข้างใน', 'เปลี่ยนตัวชี้', 'Stack เต็ม', 'ซ้อมแก้จริง', 'Rubric', 'สรุป'];
 
 export default function MemoryStackHeapStudio({
   slug,
@@ -54,7 +54,7 @@ export default function MemoryStackHeapStudio({
 
     return {
       viewBox: stepIdx === 0 ? [95, 50, 560, 340] : [50, 36, 700, 380],
-      ariaLabel: 'à¹à¸œà¸™à¸ à¸²à¸ž 2.5 à¸¡à¸´à¸•à¸´à¹à¸ªà¸”à¸‡à¸«à¸™à¹ˆà¸§à¸¢à¸„à¸§à¸²à¸¡à¸ˆà¸³ Stack à¹à¸¥à¸° Heap à¸žà¸£à¹‰à¸­à¸¡à¸•à¸±à¸§à¸Šà¸µà¹‰ Reference',
+      ariaLabel: 'แผนภาพ 2.5 มิติแสดงหน่วยความจำ Stack และ Heap พร้อมตัวชี้ Reference',
       nodes: [
         {
           id: 'stack',
@@ -62,9 +62,9 @@ export default function MemoryStackHeapStudio({
           y: 236,
           kind: 'stack',
           color: sim.overflowed ? 'rose' : 'teal',
-          label: 'Stack Â· à¸„à¸´à¸§à¸Ÿà¸±à¸‡à¸à¹Œà¸Šà¸±à¸™',
-          sublabel: 'à¹€à¸‚à¹‰à¸²à¸—à¸µà¸«à¸¥à¸±à¸‡ à¸­à¸­à¸à¸à¹ˆà¸­à¸™ (LIFO)',
-          badge: sim.overflowed ? 'Stack Overflow!' : `${sim.stackFrames.length} à¹€à¸Ÿà¸£à¸¡`,
+          label: 'Stack · คิวฟังก์ชัน',
+          sublabel: 'เข้าทีหลัง ออกก่อน (LIFO)',
+          badge: sim.overflowed ? 'Stack Overflow!' : `${sim.stackFrames.length} เฟรม`,
           badgeTone: sim.overflowed ? 'fault' : 'teal',
           metaSlots: sim.stackFrames,
           visible: true,
@@ -76,11 +76,11 @@ export default function MemoryStackHeapStudio({
           y: 190,
           kind: 'heap',
           color: isMutate ? 'amber' : 'violet',
-          label: 'Heap Â· à¸à¹‰à¸­à¸™ Object #0x4A',
-          sublabel: `à¸•à¸±à¸§à¸™à¸­à¸à¹€à¸«à¹‡à¸™à¸¢à¸­à¸” ${sim.outerCartTotal} à¸¿`,
-          badge: isMutate ? 'à¹‚à¸”à¸™à¹à¸à¹‰à¹€à¸›à¹‡à¸™ 400à¸¿!' : `à¸¢à¸­à¸” ${sim.outerCartTotal} à¸¿`,
+          label: 'Heap · ก้อน Object #0x4A',
+          sublabel: `ตัวนอกเห็นยอด ${sim.outerCartTotal} ฿`,
+          badge: isMutate ? 'โดนแก้เป็น 400฿!' : `ยอด ${sim.outerCartTotal} ฿`,
           badgeTone: isMutate ? 'amber' : 'violet',
-          metaSlots: [`0x4A`, `${sim.outerCartTotal}à¸¿`],
+          metaSlots: [`0x4A`, `${sim.outerCartTotal}฿`],
           visible: showHeap,
         },
         {
@@ -89,11 +89,11 @@ export default function MemoryStackHeapStudio({
           y: 325,
           kind: 'heap',
           color: 'blue',
-          label: 'Heap Â· à¸à¹‰à¸­à¸™à¹ƒà¸«à¸¡à¹ˆ #0x9F',
-          sublabel: 'à¸Ÿà¸±à¸‡à¸à¹Œà¸Šà¸±à¸™à¸Šà¸µà¹‰à¸¡à¸²à¸à¹‰à¸­à¸™à¸™à¸µà¹‰à¹à¸—à¸™',
-          badge: 'à¸¢à¸­à¸” 0 à¸¿ (à¹à¸¢à¸à¸à¹‰à¸­à¸™)',
+          label: 'Heap · ก้อนใหม่ #0x9F',
+          sublabel: 'ฟังก์ชันชี้มาก้อนนี้แทน',
+          badge: 'ยอด 0 ฿ (แยกก้อน)',
           badgeTone: 'teal',
-          metaSlots: ['0x9F', '0à¸¿'],
+          metaSlots: ['0x9F', '0฿'],
           visible: isReassign,
           scale: 0.9,
         },
@@ -105,7 +105,7 @@ export default function MemoryStackHeapStudio({
           to: { x: 495, y: 185 },
           visible: showHeap && !sim.overflowed,
           color: isMutate ? 'amber' : 'teal',
-          label: isMutate ? 'à¸Šà¸µà¹‰à¸à¹‰à¸­à¸™à¹€à¸”à¸µà¸¢à¸§à¸à¸±à¸™ (0x4A)' : 'main â†’ 0x4A',
+          label: isMutate ? 'ชี้ก้อนเดียวกัน (0x4A)' : 'main → 0x4A',
           labelTone: isMutate ? 'amber' : 'teal',
           packet: { mode: 'bounce', outboundColor: '#fbbf24', returnColor: '#2dd4bf' },
         },
@@ -115,7 +115,7 @@ export default function MemoryStackHeapStudio({
           to: { x: 498, y: 318 },
           visible: isReassign,
           color: 'blue',
-          label: 'reset â†’ 0x9F (à¸à¹‰à¸­à¸™à¹ƒà¸«à¸¡à¹ˆ)',
+          label: 'reset → 0x9F (ก้อนใหม่)',
           labelTone: 'neutral',
           packet: { mode: 'forward', outboundColor: '#38bdf8' },
         },
@@ -126,10 +126,10 @@ export default function MemoryStackHeapStudio({
   return (
     <LabFrame
       meta={{
-        breadcrumb: '01. à¸£à¸°à¸šà¸šà¸›à¸à¸´à¸šà¸±à¸•à¸´à¸à¸²à¸£à¹à¸¥à¸°à¸«à¸™à¹ˆà¸§à¸¢à¸„à¸§à¸²à¸¡à¸ˆà¸³ / à¸šà¸—à¸—à¸µà¹ˆ 1 à¸ˆà¸²à¸ 5',
-        titleTh: 'Stack à¸à¸±à¸š Heap à¸•à¹ˆà¸²à¸‡à¸à¸±à¸™à¸¢à¸±à¸‡à¹„à¸‡ à¹à¸¥à¸°à¸«à¸™à¹ˆà¸§à¸¢à¸„à¸§à¸²à¸¡à¸ˆà¸³à¸—à¸³à¸‡à¸²à¸™à¸¢à¸±à¸‡à¹„à¸‡',
-        subtitleTh: 'à¹à¸¢à¸à¸„à¸§à¸²à¸¡à¸•à¹ˆà¸²à¸‡à¸£à¸°à¸«à¸§à¹ˆà¸²à¸‡ Stack à¸—à¸µà¹ˆà¹€à¸à¹‡à¸šà¸•à¸±à¸§à¹à¸›à¸£à¸Šà¸±à¹ˆà¸§à¸„à¸£à¸²à¸§à¸à¸±à¸š Heap à¸—à¸µà¹ˆà¹€à¸à¹‡à¸š Object à¹à¸¥à¸°à¹€à¸‚à¹‰à¸²à¹ƒà¸ˆ Call by Sharing à¹à¸šà¸šà¹€à¸«à¹‡à¸™à¸ à¸²à¸ž',
-        durationLabel: '10 à¸™à¸²à¸—à¸µ',
+        breadcrumb: '01. ระบบปฏิบัติการและหน่วยความจำ / บทที่ 1 จาก 5',
+        titleTh: 'Stack กับ Heap ต่างกันยังไง และหน่วยความจำทำงานยังไง',
+        subtitleTh: 'แยกความต่างระหว่าง Stack ที่เก็บตัวแปรชั่วคราวกับ Heap ที่เก็บ Object และเข้าใจ Call by Sharing แบบเห็นภาพ',
+        durationLabel: '10 นาที',
         engineLabel: 'Beginner',
       }}
       steps={steps}
@@ -140,21 +140,21 @@ export default function MemoryStackHeapStudio({
       isPaused={isPaused}
       onTogglePause={() => setIsPaused((p) => !p)}
       hud={[
-        { label: 'Stack à¹€à¸Ÿà¸£à¸¡', value: `${sim.stackFrames.length} à¸Šà¸±à¹‰à¸™`, tone: sim.overflowed ? 'fault' : 'flow' },
-        { label: 'à¸à¹‰à¸­à¸™à¸šà¸™ Heap', value: `${sim.heapRetainedCount} à¸à¹‰à¸­à¸™`, tone: 'warn' },
-        { label: 'à¸¢à¸­à¸”à¸•à¸±à¸§à¸™à¸­à¸', value: `${sim.outerCartTotal} à¸¿`, tone: action === 'mutate_prop' ? 'warn' : 'hit' },
-        { label: 'à¸¢à¸­à¸”à¹ƒà¸™à¸Ÿà¸±à¸‡à¸à¹Œà¸Šà¸±à¸™', value: `${sim.innerCartTotal} à¸¿`, tone: 'flow' },
+        { label: 'Stack เฟรม', value: `${sim.stackFrames.length} ชั้น`, tone: sim.overflowed ? 'fault' : 'flow' },
+        { label: 'ก้อนบน Heap', value: `${sim.heapRetainedCount} ก้อน`, tone: 'warn' },
+        { label: 'ยอดตัวนอก', value: `${sim.outerCartTotal} ฿`, tone: action === 'mutate_prop' ? 'warn' : 'hit' },
+        { label: 'ยอดในฟังก์ชัน', value: `${sim.innerCartTotal} ฿`, tone: 'flow' },
       ]}
       legend={[
-        { label: 'Stack (à¹€à¸£à¹‡à¸§/à¸Šà¸±à¹ˆà¸§à¸„à¸£à¸²à¸§)', color: '#2dd4bf' },
-        { label: 'Heap (Object à¹ƒà¸«à¸à¹ˆ)', color: '#a78bfa' },
+        { label: 'Stack (เร็ว/ชั่วคราว)', color: '#2dd4bf' },
+        { label: 'Heap (Object ใหญ่)', color: '#a78bfa' },
         { label: 'Stack Overflow', color: '#fb7185' },
       ]}
       narratorCaption={sim.explanationTh}
       nextLesson={nextLesson}
       stage={<DioramaCanvas scene={scene} isPaused={isPaused} replayNonce={replayNonce} />}
       stageControls={
-        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="à¹€à¸¥à¸·à¸­à¸à¸à¸²à¸£à¸—à¸”à¸¥à¸­à¸‡à¸«à¸™à¹ˆà¸§à¸¢à¸„à¸§à¸²à¸¡à¸ˆà¸³">
+        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="เลือกการทดลองหน่วยความจำ">
           {ACTIONS.map((a) => (
             <button
               key={a.id}

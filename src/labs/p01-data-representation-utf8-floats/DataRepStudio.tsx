@@ -1,4 +1,4 @@
-﻿import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { BaseStudioProps } from '@/lib/studioTypes';
 import { LabFrame } from '@/components/lab-kit/LabFrame';
 import { BranchingSimulator } from '@/components/lab-kit/BranchingSimulator';
@@ -10,13 +10,13 @@ import { simulateDataTrap, type DataTrapMode } from './logic';
 
 const MODES: Array<{ id: DataTrapMode; label: string }> = [
   { id: 'float_naive', label: '0.1 + 0.2 (Float)' },
-  { id: 'float_cents', label: 'à¹€à¸à¹‡à¸šà¹€à¸›à¹‡à¸™à¸ªà¸•à¸²à¸‡à¸„à¹Œ (à¹à¸à¹‰)' },
-  { id: 'utf8_thai', label: 'à¸ªà¸£à¸°à¹„à¸—à¸¢ UTF-8' },
+  { id: 'float_cents', label: 'เก็บเป็นสตางค์ (แก้)' },
+  { id: 'utf8_thai', label: 'สระไทย UTF-8' },
   { id: 'id_64bit_num', label: '64-bit ID (Number)' },
   { id: 'id_64bit_str', label: '64-bit ID (String)' },
 ];
 
-const STEP_SHORT_LABELS = ['à¸—à¸¨à¸™à¸´à¸¢à¸¡à¹€à¸žà¸µà¹‰à¸¢à¸™', 'à¹€à¸à¹‡à¸šà¸ªà¸•à¸²à¸‡à¸„à¹Œ', 'à¸ªà¸£à¸°à¹„à¸—à¸¢ UTF-8', '64-bit ID', 'à¸‹à¹‰à¸­à¸¡à¹à¸à¹‰à¸ˆà¸£à¸´à¸‡', 'Rubric', 'à¸ªà¸£à¸¸à¸›'];
+const STEP_SHORT_LABELS = ['ทศนิยมเพี้ยน', 'เก็บสตางค์', 'สระไทย UTF-8', '64-bit ID', 'ซ้อมแก้จริง', 'Rubric', 'สรุป'];
 
 export default function DataRepStudio({
   slug,
@@ -51,18 +51,18 @@ export default function DataRepStudio({
   const scene = useMemo<DioramaSceneSpec>(() => {
     const slots =
       mode === 'utf8_thai'
-        ? ['à¸(3B)', 'à¸³(3B)', 'à¹‰(3B)']
+        ? ['ก(3B)', 'ำ(3B)', '้(3B)']
         : mode === 'id_64bit_num'
-          ? ['53-bit', 'à¸›à¸±à¸”à¹€à¸¨à¸©!']
+          ? ['53-bit', 'ปัดเศษ!']
           : mode === 'id_64bit_str'
-            ? ['String', 'à¸„à¸£à¸š 64b']
+            ? ['String', 'ครบ 64b']
             : mode === 'float_cents'
               ? ['10 + 20', '= 30']
-              : ['0.00011', 'à¸‹à¹‰à¸³à¹„à¸¡à¹ˆà¸ˆà¸š'];
+              : ['0.00011', 'ซ้ำไม่จบ'];
 
     return {
       viewBox: [42, 34, 720, 385],
-      ariaLabel: 'à¹à¸œà¸™à¸ à¸²à¸ž 2.5 à¸¡à¸´à¸•à¸´à¹à¸ªà¸”à¸‡à¸à¸²à¸£à¹à¸›à¸¥à¸‡à¸‚à¹‰à¸­à¸¡à¸¹à¸¥à¹€à¸›à¹‡à¸™à¸šà¸´à¸•à¹ƒà¸™à¸«à¸™à¹ˆà¸§à¸¢à¸„à¸§à¸²à¸¡à¸ˆà¸³à¹à¸¥à¸°à¸œà¸¥à¸¥à¸±à¸žà¸˜à¹Œà¸šà¸™à¸«à¸™à¹‰à¸²à¸ˆà¸­',
+      ariaLabel: 'แผนภาพ 2.5 มิติแสดงการแปลงข้อมูลเป็นบิตในหน่วยความจำและผลลัพธ์บนหน้าจอ',
       nodes: [
         {
           id: 'input-doc',
@@ -70,7 +70,7 @@ export default function DataRepStudio({
           y: 232,
           kind: 'doc',
           color: 'blue',
-          label: 'à¸‚à¹‰à¸­à¸¡à¸¹à¸¥à¸•à¹‰à¸™à¸—à¸²à¸‡',
+          label: 'ข้อมูลต้นทาง',
           sublabel: sim.inputDisplay,
           metaSlots: [sim.inputDisplay],
           visible: true,
@@ -81,7 +81,7 @@ export default function DataRepStudio({
           y: 232,
           kind: 'bucket',
           color: sim.isBug ? 'rose' : 'teal',
-          label: 'à¸•à¸±à¸§à¸ˆà¸±à¸”à¹€à¸à¹‡à¸šà¸£à¸°à¸”à¸±à¸šà¸šà¸´à¸•',
+          label: 'ตัวจัดเก็บระดับบิต',
           sublabel: sim.storedDisplay,
           badge: `${sim.byteCount} Bytes`,
           badgeTone: sim.isBug ? 'fault' : 'teal',
@@ -95,9 +95,9 @@ export default function DataRepStudio({
           y: 232,
           kind: 'laptop',
           color: sim.isBug ? 'rose' : 'emerald',
-          label: 'à¸œà¸¥à¸¥à¸±à¸žà¸˜à¹Œà¸—à¸µà¹ˆà¹à¸­à¸›à¹„à¸”à¹‰',
+          label: 'ผลลัพธ์ที่แอปได้',
           sublabel: sim.outputDisplay,
-          badge: sim.isBug ? 'à¹€à¸žà¸µà¹‰à¸¢à¸™!' : 'à¸•à¸£à¸‡à¹€à¸›à¹Šà¸° 100%',
+          badge: sim.isBug ? 'เพี้ยน!' : 'ตรงเป๊ะ 100%',
           badgeTone: sim.isBug ? 'fault' : 'teal',
           visible: true,
           fault: sim.isBug,
@@ -111,7 +111,7 @@ export default function DataRepStudio({
           control: { x: 278, y: 204 },
           visible: true,
           color: 'blue',
-          label: 'à¹à¸›à¸¥à¸‡à¹€à¸›à¹‡à¸™à¸šà¸´à¸•',
+          label: 'แปลงเป็นบิต',
           packet: { mode: 'forward', outboundColor: '#38bdf8' },
         },
         {
@@ -121,7 +121,7 @@ export default function DataRepStudio({
           control: { x: 529, y: 204 },
           visible: true,
           color: sim.isBug ? 'rose' : 'teal',
-          label: sim.isBug ? 'à¸‚à¹‰à¸­à¸¡à¸¹à¸¥à¸„à¸¥à¸²à¸”à¹€à¸„à¸¥à¸·à¹ˆà¸­à¸™' : 'à¸­à¹ˆà¸²à¸™à¸„à¹ˆà¸²à¸à¸¥à¸±à¸šà¸•à¸£à¸‡',
+          label: sim.isBug ? 'ข้อมูลคลาดเคลื่อน' : 'อ่านค่ากลับตรง',
           labelTone: sim.isBug ? 'fault' : 'teal',
           fault: sim.isBug,
           packet: { mode: 'forward', outboundColor: sim.isBug ? '#fb7185' : '#2dd4bf' },
@@ -132,7 +132,7 @@ export default function DataRepStudio({
           id: 'result-banner',
           x: 405,
           y: 78,
-          text: `${sim.inputDisplay}  â†’  ${sim.outputDisplay}`,
+          text: `${sim.inputDisplay}  →  ${sim.outputDisplay}`,
           tone: sim.isBug ? 'fault' : 'teal',
           visible: true,
         },
@@ -143,10 +143,10 @@ export default function DataRepStudio({
   return (
     <LabFrame
       meta={{
-        breadcrumb: '01. à¸£à¸°à¸šà¸šà¸›à¸à¸´à¸šà¸±à¸•à¸´à¸à¸²à¸£à¹à¸¥à¸°à¸«à¸™à¹ˆà¸§à¸¢à¸„à¸§à¸²à¸¡à¸ˆà¸³ / à¸šà¸—à¸—à¸µà¹ˆ 2 à¸ˆà¸²à¸ 5',
-        titleTh: 'à¸—à¸³à¹„à¸¡ 0.1 + 0.2 !== 0.3, UTF-8 à¸ à¸²à¸©à¸²à¹„à¸—à¸¢ à¹à¸¥à¸° 64-bit ID',
-        subtitleTh: 'à¹€à¸ˆà¸²à¸° 3 à¸šà¸±à¹Šà¸à¸£à¸°à¸”à¸±à¸šà¸šà¸´à¸•à¸—à¸µà¹ˆà¹‚à¸œà¸¥à¹ˆà¸šà¹ˆà¸­à¸¢à¸—à¸µà¹ˆà¸ªà¸¸à¸”à¹ƒà¸™à¸‡à¸²à¸™à¸ˆà¸£à¸´à¸‡ à¸—à¸±à¹‰à¸‡à¸¢à¸­à¸”à¹€à¸‡à¸´à¸™à¹€à¸žà¸µà¹‰à¸¢à¸™ à¸ªà¸£à¸°à¹„à¸—à¸¢à¹à¸«à¸§à¹ˆà¸‡ à¹à¸¥à¸°à¹€à¸¥à¸‚ ID à¹‚à¸”à¸™à¸›à¸±à¸”à¹€à¸¨à¸©',
-        durationLabel: '10 à¸™à¸²à¸—à¸µ',
+        breadcrumb: '01. ระบบปฏิบัติการและหน่วยความจำ / บทที่ 2 จาก 5',
+        titleTh: 'ทำไม 0.1 + 0.2 !== 0.3, UTF-8 ภาษาไทย และ 64-bit ID',
+        subtitleTh: 'เจาะ 3 บั๊กระดับบิตที่โผล่บ่อยที่สุดในงานจริง ทั้งยอดเงินเพี้ยน สระไทยแหว่ง และเลข ID โดนปัดเศษ',
+        durationLabel: '10 นาที',
         engineLabel: 'Beginner',
       }}
       steps={steps}
@@ -157,20 +157,20 @@ export default function DataRepStudio({
       isPaused={isPaused}
       onTogglePause={() => setIsPaused((p) => !p)}
       hud={[
-        { label: 'à¸­à¸´à¸™à¸žà¸¸à¸•', value: sim.inputDisplay, tone: 'flow' },
-        { label: 'à¸‚à¸™à¸²à¸”à¹€à¸à¹‡à¸š', value: `${sim.byteCount} B`, tone: 'warn' },
-        { label: 'à¸œà¸¥à¸¥à¸±à¸žà¸˜à¹Œ', value: sim.outputDisplay, tone: sim.isBug ? 'fault' : 'hit' },
-        { label: 'à¸ªà¸–à¸²à¸™à¸°', value: sim.isBug ? 'à¹€à¸ªà¸µà¹ˆà¸¢à¸‡à¸šà¸±à¹Šà¸' : 'à¸›à¸¥à¸­à¸”à¸ à¸±à¸¢', tone: sim.isBug ? 'fault' : 'hit' },
+        { label: 'อินพุต', value: sim.inputDisplay, tone: 'flow' },
+        { label: 'ขนาดเก็บ', value: `${sim.byteCount} B`, tone: 'warn' },
+        { label: 'ผลลัพธ์', value: sim.outputDisplay, tone: sim.isBug ? 'fault' : 'hit' },
+        { label: 'สถานะ', value: sim.isBug ? 'เสี่ยงบั๊ก' : 'ปลอดภัย', tone: sim.isBug ? 'fault' : 'hit' },
       ]}
       legend={[
-        { label: 'à¹€à¸à¹‡à¸šà¸•à¸£à¸‡ 100%', color: '#2dd4bf' },
-        { label: 'à¹€à¸ªà¸µà¹ˆà¸¢à¸‡à¸‚à¹‰à¸­à¸¡à¸¹à¸¥à¹€à¸žà¸µà¹‰à¸¢à¸™', color: '#fb7185' },
+        { label: 'เก็บตรง 100%', color: '#2dd4bf' },
+        { label: 'เสี่ยงข้อมูลเพี้ยน', color: '#fb7185' },
       ]}
       narratorCaption={sim.summaryTh}
       nextLesson={nextLesson}
       stage={<DioramaCanvas scene={scene} isPaused={isPaused} replayNonce={replayNonce} />}
       stageControls={
-        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="à¹€à¸¥à¸·à¸­à¸à¸•à¸±à¸§à¸­à¸¢à¹ˆà¸²à¸‡à¸à¸±à¸šà¸”à¸±à¸à¸šà¸´à¸•">
+        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="เลือกตัวอย่างกับดักบิต">
           {MODES.map((m) => (
             <button
               key={m.id}

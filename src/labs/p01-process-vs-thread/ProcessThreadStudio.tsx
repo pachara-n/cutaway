@@ -1,4 +1,4 @@
-﻿import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { BaseStudioProps } from '@/lib/studioTypes';
 import { LabFrame } from '@/components/lab-kit/LabFrame';
 import { BranchingSimulator } from '@/components/lab-kit/BranchingSimulator';
@@ -9,12 +9,12 @@ import type { DioramaSceneSpec } from '@/components/diorama/types';
 import { simulateOsScheduling, type ExecutionMode } from './logic';
 
 const MODES: Array<{ id: ExecutionMode; label: string }> = [
-  { id: 'multi_process', label: 'à¹à¸¢à¸ Process' },
-  { id: 'multi_thread', label: 'à¹à¸Šà¸£à¹Œ Thread' },
-  { id: 'thrashing', label: 'à¹€à¸›à¸´à¸” Thread à¸¥à¹‰à¸™ (à¸Šà¹‰à¸²à¸¥à¸‡!)' },
+  { id: 'multi_process', label: 'แยก Process' },
+  { id: 'multi_thread', label: 'แชร์ Thread' },
+  { id: 'thrashing', label: 'เปิด Thread ล้น (ช้าลง!)' },
 ];
 
-const STEP_SHORT_LABELS = ['Process', 'Threads', 'à¸ªà¸¥à¸±à¸šà¸‡à¸²à¸™ OS', 'Thread à¸¥à¹‰à¸™', 'à¸‹à¹‰à¸­à¸¡à¹à¸à¹‰à¸ˆà¸£à¸´à¸‡', 'Rubric', 'à¸ªà¸£à¸¸à¸›'];
+const STEP_SHORT_LABELS = ['Process', 'Threads', 'สลับงาน OS', 'Thread ล้น', 'ซ้อมแก้จริง', 'Rubric', 'สรุป'];
 
 export default function ProcessThreadStudio({
   slug,
@@ -63,7 +63,7 @@ export default function ProcessThreadStudio({
 
     return {
       viewBox: [42, 32, 720, 390],
-      ariaLabel: 'à¹à¸œà¸™à¸ à¸²à¸ž 2.5 à¸¡à¸´à¸•à¸´à¹€à¸›à¸£à¸µà¸¢à¸šà¹€à¸—à¸µà¸¢à¸š Process, Thread à¹à¸¥à¸°à¸à¸²à¸£à¸ªà¸¥à¸±à¸šà¸‡à¸²à¸™à¸šà¸™ CPU 4 à¹à¸à¸™',
+      ariaLabel: 'แผนภาพ 2.5 มิติเปรียบเทียบ Process, Thread และการสลับงานบน CPU 4 แกน',
       nodes: [
         {
           id: 'cpu',
@@ -71,8 +71,8 @@ export default function ProcessThreadStudio({
           y: 120,
           kind: 'cpu',
           color: isThrash ? 'rose' : 'amber',
-          label: 'CPU Â· 4 à¹à¸à¸™à¸›à¸£à¸°à¸¡à¸§à¸¥à¸œà¸¥',
-          badge: `à¸ªà¸¥à¸±à¸šà¸‡à¸²à¸™à¸—à¸´à¹‰à¸‡ ${sim.contextSwitchOverheadPct}%`,
+          label: 'CPU · 4 แกนประมวลผล',
+          badge: `สลับงานทิ้ง ${sim.contextSwitchOverheadPct}%`,
           badgeTone: isThrash ? 'fault' : 'amber',
           metaSlots: ['4 CORES'],
           visible: true,
@@ -84,8 +84,8 @@ export default function ProcessThreadStudio({
           y: 295,
           kind: isProc ? 'server' : 'stack',
           color: 'teal',
-          label: isProc ? 'Process A (à¹à¸¢à¸ RAM)' : 'Thread 1 (Stack à¹à¸¢à¸)',
-          sublabel: isProc ? 'à¹à¸„à¸£à¸Šà¹„à¸¡à¹ˆà¸à¸£à¸°à¸—à¸šà¸•à¸±à¸§à¸­à¸·à¹ˆà¸™' : 'à¹à¸Šà¸£à¹Œ Heap à¸à¸¥à¸²à¸‡',
+          label: isProc ? 'Process A (แยก RAM)' : 'Thread 1 (Stack แยก)',
+          sublabel: isProc ? 'แครชไม่กระทบตัวอื่น' : 'แชร์ Heap กลาง',
           metaSlots: ['T1:fn()'],
           visible: true,
         },
@@ -95,8 +95,8 @@ export default function ProcessThreadStudio({
           y: 300,
           kind: 'heap',
           color: 'violet',
-          label: 'Heap à¸—à¸µà¹ˆà¹à¸Šà¸£à¹Œà¸£à¹ˆà¸§à¸¡à¸à¸±à¸™',
-          sublabel: `à¹ƒà¸Šà¹‰ RAM à¸£à¸§à¸¡ ${sim.memoryMb} MB`,
+          label: 'Heap ที่แชร์ร่วมกัน',
+          sublabel: `ใช้ RAM รวม ${sim.memoryMb} MB`,
           metaSlots: ['Shared', 'Memory'],
           visible: !isProc,
         },
@@ -106,8 +106,8 @@ export default function ProcessThreadStudio({
           y: 295,
           kind: isProc ? 'server' : 'stack',
           color: isThrash ? 'rose' : 'blue',
-          label: isProc ? 'Process B (à¹à¸¢à¸ RAM)' : `Thread 2..${threads}`,
-          sublabel: isThrash ? 'à¹à¸¢à¹ˆà¸‡ CPU à¸ˆà¸™à¸ªà¸¥à¸±à¸šà¸‡à¸²à¸™à¹„à¸¡à¹ˆà¸—à¸±à¸™!' : 'à¸—à¸³à¸‡à¸²à¸™à¸ªà¸¥à¸±à¸šà¸šà¸™ CPU',
+          label: isProc ? 'Process B (แยก RAM)' : `Thread 2..${threads}`,
+          sublabel: isThrash ? 'แย่ง CPU จนสลับงานไม่ทัน!' : 'ทำงานสลับบน CPU',
           metaSlots: isThrash ? ['T46', 'T47', 'T48'] : ['T2:fn()'],
           visible: true,
           fault: isThrash,
@@ -121,7 +121,7 @@ export default function ProcessThreadStudio({
           control: { x: 278, y: 205 },
           visible: true,
           color: 'teal',
-          label: 'à¸•à¸²à¸£à¸²à¸‡à¸£à¸±à¸™ (Schedule)',
+          label: 'ตารางรัน (Schedule)',
           packet: { mode: 'bounce', outboundColor: '#fbbf24', returnColor: '#2dd4bf' },
         },
         {
@@ -131,7 +131,7 @@ export default function ProcessThreadStudio({
           control: { x: 532, y: 205 },
           visible: true,
           color: isThrash ? 'rose' : 'blue',
-          label: isThrash ? 'Context Switch à¸–à¸µà¹ˆà¸¢à¸´à¸š!' : 'à¸ªà¸¥à¸±à¸šà¸šà¸£à¸´à¸šà¸—',
+          label: isThrash ? 'Context Switch ถี่ยิบ!' : 'สลับบริบท',
           labelTone: isThrash ? 'fault' : 'neutral',
           fault: isThrash,
           packet: { mode: 'bounce', outboundColor: '#fbbf24', returnColor: '#38bdf8' },
@@ -159,11 +159,11 @@ export default function ProcessThreadStudio({
   return (
     <LabFrame
       meta={{
-        breadcrumb: '01. à¸£à¸°à¸šà¸šà¸›à¸à¸´à¸šà¸±à¸•à¸´à¸à¸²à¸£à¹à¸¥à¸°à¸«à¸™à¹ˆà¸§à¸¢à¸„à¸§à¸²à¸¡à¸ˆà¸³ / à¸šà¸—à¸—à¸µà¹ˆ 3 à¸ˆà¸²à¸ 5',
-        titleTh: 'Process à¸à¸±à¸š Thread à¸•à¹ˆà¸²à¸‡à¸à¸±à¸™à¸•à¸£à¸‡à¹„à¸«à¸™ à¹à¸¥à¸° OS à¸ªà¸¥à¸±à¸šà¸‡à¸²à¸™à¸¢à¸±à¸‡à¹„à¸‡',
-        subtitleTh: 'à¹€à¸›à¸£à¸µà¸¢à¸šà¹€à¸—à¸µà¸¢à¸šà¸à¸²à¸£à¹à¸¢à¸à¸šà¹‰à¸²à¸™ (Process) à¸à¸±à¸šà¸­à¸¢à¸¹à¹ˆà¸šà¹‰à¸²à¸™à¹€à¸”à¸µà¸¢à¸§à¸à¸±à¸™ (Thread) à¹à¸¥à¸°à¸”à¸¹à¸§à¹ˆà¸²à¸—à¸³à¹„à¸¡à¹€à¸žà¸´à¹ˆà¸¡ Thread à¹€à¸¢à¸­à¸°à¹„à¸›à¹€à¸„à¸£à¸·à¹ˆà¸­à¸‡à¸¢à¸´à¹ˆà¸‡à¸Šà¹‰à¸²',
-        durationLabel: '10 à¸™à¸²à¸—à¸µ',
-        engineLabel: 'Beginner â†’ Mid',
+        breadcrumb: '01. ระบบปฏิบัติการและหน่วยความจำ / บทที่ 3 จาก 5',
+        titleTh: 'Process กับ Thread ต่างกันตรงไหน และ OS สลับงานยังไง',
+        subtitleTh: 'เปรียบเทียบการแยกบ้าน (Process) กับอยู่บ้านเดียวกัน (Thread) และดูว่าทำไมเพิ่ม Thread เยอะไปเครื่องยิ่งช้า',
+        durationLabel: '10 นาที',
+        engineLabel: 'Beginner → Mid',
       }}
       steps={steps}
       stepShortLabels={STEP_SHORT_LABELS}
@@ -173,15 +173,15 @@ export default function ProcessThreadStudio({
       isPaused={isPaused}
       onTogglePause={() => setIsPaused((p) => !p)}
       hud={[
-        { label: 'à¸ˆà¸³à¸™à¸§à¸™à¸‡à¸²à¸™', value: `${sim.threadCount}`, tone: 'flow' },
-        { label: 'à¹ƒà¸Šà¹‰ RAM', value: `${sim.memoryMb} MB`, tone: sim.memoryMb > 180 ? 'warn' : 'hit' },
-        { label: 'à¹€à¸§à¸¥à¸²à¸ªà¸¥à¸±à¸šà¸‡à¸²à¸™à¸—à¸´à¹‰à¸‡', value: `${sim.contextSwitchOverheadPct}%`, tone: sim.contextSwitchOverheadPct > 35 ? 'fault' : 'hit' },
-        { label: 'à¸‡à¸²à¸™à¸—à¸µà¹ˆà¹„à¸”à¹‰à¸ˆà¸£à¸´à¸‡', value: `${sim.effectiveThroughput} ops/s`, tone: sim.effectiveThroughput < 200 ? 'fault' : 'hit' },
+        { label: 'จำนวนงาน', value: `${sim.threadCount}`, tone: 'flow' },
+        { label: 'ใช้ RAM', value: `${sim.memoryMb} MB`, tone: sim.memoryMb > 180 ? 'warn' : 'hit' },
+        { label: 'เวลาสลับงานทิ้ง', value: `${sim.contextSwitchOverheadPct}%`, tone: sim.contextSwitchOverheadPct > 35 ? 'fault' : 'hit' },
+        { label: 'งานที่ได้จริง', value: `${sim.effectiveThroughput} ops/s`, tone: sim.effectiveThroughput < 200 ? 'fault' : 'hit' },
       ]}
       legend={[
-        { label: 'Process à¹à¸¢à¸ RAM', color: '#2dd4bf' },
-        { label: 'Heap à¹à¸Šà¸£à¹Œà¸£à¹ˆà¸§à¸¡à¸à¸±à¸™', color: '#a78bfa' },
-        { label: 'à¸ªà¸¥à¸±à¸šà¸‡à¸²à¸™à¸ˆà¸™à¸¥à¹‰à¸™', color: '#fb7185' },
+        { label: 'Process แยก RAM', color: '#2dd4bf' },
+        { label: 'Heap แชร์ร่วมกัน', color: '#a78bfa' },
+        { label: 'สลับงานจนล้น', color: '#fb7185' },
       ]}
       narratorCaption={sim.statusTh}
       nextLesson={nextLesson}
@@ -206,7 +206,7 @@ export default function ProcessThreadStudio({
             ))}
           </div>
           <label className="flex items-center gap-2 font-mono text-[11.5px]">
-            <span style={{ color: 'var(--muted)' }}>à¸ˆà¸³à¸™à¸§à¸™à¸‡à¸²à¸™ {threads}</span>
+            <span style={{ color: 'var(--muted)' }}>จำนวนงาน {threads}</span>
             <input
               type="range"
               min={2}

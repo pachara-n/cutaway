@@ -1,4 +1,4 @@
-﻿import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { BaseStudioProps } from '@/lib/studioTypes';
 import { LabFrame } from '@/components/lab-kit/LabFrame';
 import { BranchingSimulator } from '@/components/lab-kit/BranchingSimulator';
@@ -11,11 +11,11 @@ import { simulateCrypto, type CryptoMode } from './logic';
 const MODES: Array<{ id: CryptoMode; label: string }> = [
   { id: 'base64_encode', label: 'Base64 (Encoding)' },
   { id: 'aes_encrypt', label: 'AES-256 (Encryption)' },
-  { id: 'sha256_unsalted', label: 'SHA-256 (à¹„à¸¡à¹ˆà¸¡à¸µ Salt)' },
-  { id: 'argon2_salted', label: 'Argon2id + Salt (à¹à¸™à¸°à¸™à¸³)' },
+  { id: 'sha256_unsalted', label: 'SHA-256 (ไม่มี Salt)' },
+  { id: 'argon2_salted', label: 'Argon2id + Salt (แนะนำ)' },
 ];
 
-const STEP_SHORT_LABELS = ['Encoding', 'Encryption', 'Hash à¹„à¸§à¹„à¸›', 'Argon2 + Salt', 'à¸‹à¹‰à¸­à¸¡à¹à¸à¹‰à¸ˆà¸£à¸´à¸‡', 'Rubric', 'à¸ªà¸£à¸¸à¸›'];
+const STEP_SHORT_LABELS = ['Encoding', 'Encryption', 'Hash ไวไป', 'Argon2 + Salt', 'ซ้อมแก้จริง', 'Rubric', 'สรุป'];
 
 export default function CryptoBasicsStudio({
   slug,
@@ -51,7 +51,7 @@ export default function CryptoBasicsStudio({
     const unsafePwd = !sim.safeForPassword && mode !== 'aes_encrypt';
     return {
       viewBox: [38, 30, 730, 390],
-      ariaLabel: 'à¹à¸œà¸™à¸ à¸²à¸ž 2.5 à¸¡à¸´à¸•à¸´à¹€à¸›à¸£à¸µà¸¢à¸šà¹€à¸—à¸µà¸¢à¸š Encoding, Encryption, Fast Hash à¹à¸¥à¸° Salted Argon2id',
+      ariaLabel: 'แผนภาพ 2.5 มิติเปรียบเทียบ Encoding, Encryption, Fast Hash และ Salted Argon2id',
       nodes: [
         {
           id: 'plain',
@@ -59,7 +59,7 @@ export default function CryptoBasicsStudio({
           y: 230,
           kind: 'doc',
           color: 'amber',
-          label: 'à¸‚à¹‰à¸­à¸„à¸§à¸²à¸¡à¸•à¸±à¹‰à¸‡à¸•à¹‰à¸™',
+          label: 'ข้อความตั้งต้น',
           sublabel: '"password123"',
           metaSlots: ['password123'],
           visible: true,
@@ -72,13 +72,13 @@ export default function CryptoBasicsStudio({
           color: sim.safeForPassword ? 'teal' : mode === 'aes_encrypt' ? 'blue' : 'rose',
           label:
             mode === 'base64_encode'
-              ? 'Base64 (à¹„à¸¡à¹ˆà¸¡à¸µà¸à¸¸à¸à¹à¸ˆ)'
+              ? 'Base64 (ไม่มีกุญแจ)'
               : mode === 'aes_encrypt'
-                ? 'AES-256 (à¹ƒà¸Šà¹‰ Secret Key)'
+                ? 'AES-256 (ใช้ Secret Key)'
                 : mode === 'sha256_unsalted'
-                  ? 'SHA-256 (à¹„à¸§à¹€à¸à¸´à¸™ + à¹„à¸¡à¹ˆà¸¡à¸µ Salt)'
+                  ? 'SHA-256 (ไวเกิน + ไม่มี Salt)'
                   : 'Argon2id + Unique Salt',
-          badge: sim.reversible ? 'à¹à¸›à¸¥à¸‡à¸à¸¥à¸±à¸šà¹„à¸”à¹‰' : 'à¸—à¸²à¸‡à¹€à¸”à¸µà¸¢à¸§ (One-way)',
+          badge: sim.reversible ? 'แปลงกลับได้' : 'ทางเดียว (One-way)',
           badgeTone: sim.safeForPassword ? 'teal' : mode === 'aes_encrypt' ? 'violet' : 'fault',
           metaSlots: [mode === 'base64_encode' ? 'B64' : 'SHA256'],
           visible: true,
@@ -90,7 +90,7 @@ export default function CryptoBasicsStudio({
           y: 230,
           kind: 'database',
           color: sim.safeForPassword ? 'emerald' : mode === 'aes_encrypt' ? 'violet' : 'rose',
-          label: 'à¸œà¸¥à¸—à¸µà¹ˆà¹€à¸à¹‡à¸šà¸¥à¸‡ DB',
+          label: 'ผลที่เก็บลง DB',
           sublabel: sim.outputPreview,
           badge: sim.crackTimeLabel,
           badgeTone: sim.safeForPassword ? 'teal' : mode === 'aes_encrypt' ? 'violet' : 'fault',
@@ -105,7 +105,7 @@ export default function CryptoBasicsStudio({
           to: { x: 345, y: 230 },
           visible: true,
           color: 'amber',
-          label: mode === 'argon2_salted' ? '+ à¹€à¸à¸¥à¸·à¸­à¸ªà¸¸à¹ˆà¸¡à¹€à¸‰à¸žà¸²à¸°à¸„à¸™' : 'à¸ªà¹ˆà¸‡à¹€à¸‚à¹‰à¸²à¹à¸›à¸¥à¸‡',
+          label: mode === 'argon2_salted' ? '+ เกลือสุ่มเฉพาะคน' : 'ส่งเข้าแปลง',
           labelTone: mode === 'argon2_salted' ? 'teal' : 'amber',
           packet: { mode: 'forward', outboundColor: '#fbbf24' },
         },
@@ -115,7 +115,7 @@ export default function CryptoBasicsStudio({
           to: { x: 602, y: 230 },
           visible: true,
           color: sim.safeForPassword ? 'teal' : mode === 'aes_encrypt' ? 'blue' : 'rose',
-          label: sim.reversible ? 'à¸–à¸­à¸”à¸à¸¥à¸±à¸šà¹„à¸”à¹‰ â‡„' : 'à¸¢à¹‰à¸­à¸™à¸à¸¥à¸±à¸šà¹„à¸¡à¹ˆà¹„à¸”à¹‰ â†’',
+          label: sim.reversible ? 'ถอดกลับได้ ⇄' : 'ย้อนกลับไม่ได้ →',
           labelTone: sim.safeForPassword ? 'teal' : mode === 'aes_encrypt' ? 'neutral' : 'fault',
           fault: unsafePwd,
           packet: { mode: sim.reversible ? 'bounce' : 'forward', outboundColor: '#2dd4bf', returnColor: '#38bdf8' },
@@ -127,10 +127,10 @@ export default function CryptoBasicsStudio({
   return (
     <LabFrame
       meta={{
-        breadcrumb: '10. à¸„à¸§à¸²à¸¡à¸›à¸¥à¸­à¸”à¸ à¸±à¸¢à¸žà¸·à¹‰à¸™à¸à¸²à¸™ / à¸šà¸—à¸—à¸µà¹ˆ 1 à¸ˆà¸²à¸ 4',
-        titleTh: 'Encoding, Hashing à¹à¸¥à¸° Encryption: 3 à¸„à¸³à¸—à¸µà¹ˆà¸«à¹‰à¸²à¸¡à¸ˆà¸³à¸ªà¸¥à¸±à¸šà¸à¸±à¸™',
-        subtitleTh: 'à¹à¸¢à¸ Base64, AES à¹à¸¥à¸° Argon2id + Salt à¹ƒà¸«à¹‰à¸‚à¸²à¸” à¸žà¸£à¹‰à¸­à¸¡à¸£à¸¹à¹‰à¸§à¹ˆà¸²à¸—à¸³à¹„à¸¡à¹€à¸à¹‡à¸šà¸£à¸«à¸±à¸ªà¸œà¹ˆà¸²à¸™à¸”à¹‰à¸§à¸¢ SHA-256 à¹€à¸›à¸¥à¹ˆà¸²à¹† à¸–à¸¶à¸‡à¹„à¸¡à¹ˆà¸žà¸­',
-        durationLabel: '10 à¸™à¸²à¸—à¸µ',
+        breadcrumb: '10. ความปลอดภัยพื้นฐาน / บทที่ 1 จาก 4',
+        titleTh: 'Encoding, Hashing และ Encryption: 3 คำที่ห้ามจำสลับกัน',
+        subtitleTh: 'แยก Base64, AES และ Argon2id + Salt ให้ขาด พร้อมรู้ว่าทำไมเก็บรหัสผ่านด้วย SHA-256 เปล่าๆ ถึงไม่พอ',
+        durationLabel: '10 นาที',
         engineLabel: 'Beginner',
       }}
       steps={steps}
@@ -141,21 +141,21 @@ export default function CryptoBasicsStudio({
       isPaused={isPaused}
       onTogglePause={() => setIsPaused((p) => !p)}
       hud={[
-        { label: 'à¸¢à¹‰à¸­à¸™à¸à¸¥à¸±à¸šà¹„à¸”à¹‰à¹„à¸«à¸¡', value: sim.reversible ? 'à¹„à¸”à¹‰ (2 à¸—à¸²à¸‡)' : 'à¹„à¸¡à¹ˆà¹„à¸”à¹‰ (à¸—à¸²à¸‡à¹€à¸”à¸µà¸¢à¸§)', tone: 'flow' },
-        { label: 'à¹ƒà¸Šà¹‰à¸à¸¸à¸à¹à¸ˆà¸¥à¸±à¸š', value: sim.needsSecretKey ? 'à¹ƒà¸Šà¹ˆ (Key)' : 'à¹„à¸¡à¹ˆà¹ƒà¸Šà¹‰', tone: 'warn' },
-        { label: 'à¹€à¸à¹‡à¸šà¸£à¸«à¸±à¸ªà¸œà¹ˆà¸²à¸™', value: sim.safeForPassword ? 'à¸›à¸¥à¸­à¸”à¸ à¸±à¸¢!' : 'à¸«à¹‰à¸²à¸¡à¹ƒà¸Šà¹‰!', tone: sim.safeForPassword ? 'hit' : 'fault' },
-        { label: 'à¸—à¸™à¸à¸²à¸£à¹€à¸”à¸² GPU', value: sim.crackTimeLabel.split(' ')[0] ?? '', tone: sim.safeForPassword ? 'hit' : 'fault' },
+        { label: 'ย้อนกลับได้ไหม', value: sim.reversible ? 'ได้ (2 ทาง)' : 'ไม่ได้ (ทางเดียว)', tone: 'flow' },
+        { label: 'ใช้กุญแจลับ', value: sim.needsSecretKey ? 'ใช่ (Key)' : 'ไม่ใช้', tone: 'warn' },
+        { label: 'เก็บรหัสผ่าน', value: sim.safeForPassword ? 'ปลอดภัย!' : 'ห้ามใช้!', tone: sim.safeForPassword ? 'hit' : 'fault' },
+        { label: 'ทนการเดา GPU', value: sim.crackTimeLabel.split(' ')[0] ?? '', tone: sim.safeForPassword ? 'hit' : 'fault' },
       ]}
       legend={[
-        { label: 'à¸›à¸¥à¸­à¸”à¸ à¸±à¸¢à¸ªà¸³à¸«à¸£à¸±à¸šà¸£à¸«à¸±à¸ªà¸œà¹ˆà¸²à¸™', color: '#2dd4bf' },
-        { label: 'à¹€à¸‚à¹‰à¸²à¸£à¸«à¸±à¸ªà¹€à¸›à¸´à¸”à¸­à¹ˆà¸²à¸™à¸à¸¥à¸±à¸šà¹„à¸”à¹‰', color: '#38bdf8' },
-        { label: 'à¹€à¸ªà¸µà¹ˆà¸¢à¸‡à¹‚à¸”à¸™à¸–à¸­à¸”/à¹€à¸”à¸²', color: '#fb7185' },
+        { label: 'ปลอดภัยสำหรับรหัสผ่าน', color: '#2dd4bf' },
+        { label: 'เข้ารหัสเปิดอ่านกลับได้', color: '#38bdf8' },
+        { label: 'เสี่ยงโดนถอด/เดา', color: '#fb7185' },
       ]}
       narratorCaption={sim.captionTh}
       nextLesson={nextLesson}
       stage={<DioramaCanvas scene={scene} isPaused={isPaused} replayNonce={replayNonce} />}
       stageControls={
-        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="à¹€à¸¥à¸·à¸­à¸à¸£à¸¹à¸›à¹à¸šà¸šà¸à¸²à¸£à¹à¸›à¸¥à¸‡à¸‚à¹‰à¸­à¸¡à¸¹à¸¥">
+        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="เลือกรูปแบบการแปลงข้อมูล">
           {MODES.map((m) => (
             <button
               key={m.id}

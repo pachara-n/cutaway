@@ -1,4 +1,4 @@
-﻿import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { BaseStudioProps } from '@/lib/studioTypes';
 import { LabFrame } from '@/components/lab-kit/LabFrame';
 import { BranchingSimulator } from '@/components/lab-kit/BranchingSimulator';
@@ -9,13 +9,13 @@ import type { DioramaSceneSpec } from '@/components/diorama/types';
 import { simulateTreeChoice, type TreeKind } from './logic';
 
 const MODES: Array<{ id: TreeKind; label: string }> = [
-  { id: 'unbalanced_bst', label: 'BST à¹€à¸­à¸µà¸¢à¸‡ (à¸žà¸±à¸‡)' },
+  { id: 'unbalanced_bst', label: 'BST เอียง (พัง)' },
   { id: 'balanced_bst', label: 'Balanced BST (RAM)' },
   { id: 'btree_db', label: 'B+Tree (Database)' },
-  { id: 'trie_prefix', label: 'Trie (à¸„à¹‰à¸™à¸„à¸³à¸™à¸³à¸«à¸™à¹‰à¸²)' },
+  { id: 'trie_prefix', label: 'Trie (ค้นคำนำหน้า)' },
 ];
 
-const STEP_SHORT_LABELS = ['BST à¹€à¸­à¸µà¸¢à¸‡', 'Balanced BST', 'B+Tree DB', 'Trie à¸„à¹‰à¸™à¸„à¸³', 'à¸‹à¹‰à¸­à¸¡à¹à¸à¹‰à¸ˆà¸£à¸´à¸‡', 'Rubric', 'à¸ªà¸£à¸¸à¸›'];
+const STEP_SHORT_LABELS = ['BST เอียง', 'Balanced BST', 'B+Tree DB', 'Trie ค้นคำ', 'ซ้อมแก้จริง', 'Rubric', 'สรุป'];
 
 export default function TreesStudio({
   slug,
@@ -53,7 +53,7 @@ export default function TreesStudio({
     const isTrie = kind === 'trie_prefix';
     return {
       viewBox: [42, 24, 720, 410],
-      ariaLabel: 'à¹à¸œà¸™à¸ à¸²à¸ž 2.5 à¸¡à¸´à¸•à¸´à¹€à¸›à¸£à¸µà¸¢à¸šà¹€à¸—à¸µà¸¢à¸šà¹‚à¸„à¸£à¸‡à¸ªà¸£à¹‰à¸²à¸‡à¸•à¹‰à¸™à¹„à¸¡à¹‰ BST, B+Tree à¹à¸¥à¸° Trie',
+      ariaLabel: 'แผนภาพ 2.5 มิติเปรียบเทียบโครงสร้างต้นไม้ BST, B+Tree และ Trie',
       nodes: [
         {
           id: 'root',
@@ -61,8 +61,8 @@ export default function TreesStudio({
           y: 95,
           kind: 'tree',
           color: isUnbal ? 'rose' : isTrie ? 'violet' : 'amber',
-          label: isTrie ? 'Root ("")' : isBtree ? 'B+Tree Root (~500 à¸à¸´à¹ˆà¸‡)' : 'Root Node',
-          badge: `à¸ªà¸¹à¸‡ ${sim.treeHeight} à¸Šà¸±à¹‰à¸™`,
+          label: isTrie ? 'Root ("")' : isBtree ? 'B+Tree Root (~500 กิ่ง)' : 'Root Node',
+          badge: `สูง ${sim.treeHeight} ชั้น`,
           badgeTone: isUnbal ? 'fault' : 'teal',
           metaSlots: isTrie ? ['a', 'c', 's'] : isBtree ? ['100', '500', '900'] : ['50'],
           visible: true,
@@ -74,7 +74,7 @@ export default function TreesStudio({
           y: 215,
           kind: 'tree',
           color: isUnbal ? 'rose' : 'slate',
-          label: isTrie ? '"s" â†’ "sh"' : isUnbal ? 'à¹€à¸­à¸µà¸¢à¸‡à¸‚à¸§à¸²à¹€à¸£à¸·à¹ˆà¸­à¸¢à¹†...' : 'à¸à¸´à¹ˆà¸‡à¸‹à¹‰à¸²à¸¢',
+          label: isTrie ? '"s" → "sh"' : isUnbal ? 'เอียงขวาเรื่อยๆ...' : 'กิ่งซ้าย',
           metaSlots: isTrie ? ['sh'] : ['25'],
           visible: true,
           dimmed: !isUnbal && !isTrie,
@@ -87,7 +87,7 @@ export default function TreesStudio({
           y: isUnbal ? 330 : 215,
           kind: 'tree',
           color: isUnbal ? 'rose' : isTrie ? 'violet' : 'teal',
-          label: isTrie ? '"sho" â†’ "shop"' : isBtree ? 'Internal Page' : isUnbal ? 'à¸à¸¥à¸²à¸¢à¹€à¸›à¹‡à¸™à¹€à¸ªà¹‰à¸™à¸•à¸£à¸‡ O(n)!' : 'à¸à¸´à¹ˆà¸‡à¸‚à¸§à¸² (à¸ªà¸¡à¸”à¸¸à¸¥)',
+          label: isTrie ? '"sho" → "shop"' : isBtree ? 'Internal Page' : isUnbal ? 'กลายเป็นเส้นตรง O(n)!' : 'กิ่งขวา (สมดุล)',
           metaSlots: isTrie ? ['shop', 'shoe'] : isBtree ? ['501..700'] : ['75'],
           visible: true,
           fault: isUnbal,
@@ -99,8 +99,8 @@ export default function TreesStudio({
           y: 342,
           kind: 'bucket',
           color: 'teal',
-          label: 'Leaf Page (à¹€à¸Šà¸·à¹ˆà¸­à¸¡à¹€à¸›à¹‡à¸™à¹à¸–à¸§)',
-          badge: 'à¸­à¹ˆà¸²à¸™à¸”à¸´à¸ªà¸à¹Œà¹à¸„à¹ˆ 3 à¸£à¸­à¸š',
+          label: 'Leaf Page (เชื่อมเป็นแถว)',
+          badge: 'อ่านดิสก์แค่ 3 รอบ',
           badgeTone: 'teal',
           metaSlots: ['*510', '*511', '*512'],
           visible: isBtree,
@@ -112,7 +112,7 @@ export default function TreesStudio({
           y: 342,
           kind: 'bucket',
           color: 'blue',
-          label: 'Leaf à¸–à¸±à¸”à¹„à¸› (Range)',
+          label: 'Leaf ถัดไป (Range)',
           metaSlots: ['513', '514', '515'],
           visible: isBtree,
           scale: 0.85,
@@ -135,7 +135,7 @@ export default function TreesStudio({
           to: { x: isUnbal ? 470 : 545, y: isUnbal ? 300 : 185 },
           visible: true,
           color: isUnbal ? 'rose' : isTrie ? 'violet' : 'teal',
-          label: isTrie ? 'à¸•à¸±à¸§à¸­à¸±à¸à¸©à¸£à¸–à¸±à¸”à¹„à¸›' : undefined,
+          label: isTrie ? 'ตัวอักษรถัดไป' : undefined,
           fault: isUnbal,
           packet: { mode: 'forward', outboundColor: '#2dd4bf' },
         },
@@ -164,10 +164,10 @@ export default function TreesStudio({
   return (
     <LabFrame
       meta={{
-        breadcrumb: '02. à¹‚à¸„à¸£à¸‡à¸ªà¸£à¹‰à¸²à¸‡à¸‚à¹‰à¸­à¸¡à¸¹à¸¥à¹ƒà¸Šà¹‰à¸‡à¸²à¸™à¸ˆà¸£à¸´à¸‡ / à¸šà¸—à¸—à¸µà¹ˆ 4 à¸ˆà¸²à¸ 4',
-        titleTh: 'BST, B+Tree à¹à¸¥à¸° Trie: à¸—à¸³à¹„à¸¡ DB à¸à¸±à¸šà¸„à¹‰à¸™à¸«à¸²à¸„à¸³à¹ƒà¸Šà¹‰à¸•à¹‰à¸™à¹„à¸¡à¹‰à¸„à¸™à¸¥à¸°à¹à¸šà¸š',
-        subtitleTh: 'à¹€à¸›à¸£à¸µà¸¢à¸šà¹€à¸—à¸µà¸¢à¸šà¸„à¸§à¸²à¸¡à¸ªà¸¹à¸‡à¸‚à¸­à¸‡à¸•à¹‰à¸™à¹„à¸¡à¹‰ 1 à¸¥à¹‰à¸²à¸™à¹à¸–à¸§à¸£à¸°à¸«à¸§à¹ˆà¸²à¸‡ BST à¹ƒà¸™ RAM, B+Tree à¸šà¸™à¸”à¸´à¸ªà¸à¹Œ à¹à¸¥à¸° Trie à¸ªà¸³à¸«à¸£à¸±à¸š Autocomplete',
-        durationLabel: '10 à¸™à¸²à¸—à¸µ',
+        breadcrumb: '02. โครงสร้างข้อมูลใช้งานจริง / บทที่ 4 จาก 4',
+        titleTh: 'BST, B+Tree และ Trie: ทำไม DB กับค้นหาคำใช้ต้นไม้คนละแบบ',
+        subtitleTh: 'เปรียบเทียบความสูงของต้นไม้ 1 ล้านแถวระหว่าง BST ใน RAM, B+Tree บนดิสก์ และ Trie สำหรับ Autocomplete',
+        durationLabel: '10 นาที',
         engineLabel: 'Intermediate',
       }}
       steps={steps}
@@ -178,21 +178,21 @@ export default function TreesStudio({
       isPaused={isPaused}
       onTogglePause={() => setIsPaused((p) => !p)}
       hud={[
-        { label: 'à¸‚à¹‰à¸­à¸¡à¸¹à¸¥à¸—à¸±à¹‰à¸‡à¸«à¸¡à¸”', value: '1,000,000', tone: 'flow' },
-        { label: 'à¸„à¸§à¸²à¸¡à¸ªà¸¹à¸‡à¸•à¹‰à¸™à¹„à¸¡à¹‰', value: `${sim.treeHeight} à¸Šà¸±à¹‰à¸™`, tone: sim.treeHeight > 30 ? 'fault' : 'hit' },
-        { label: 'à¸£à¸­à¸šà¸­à¹ˆà¸²à¸™à¸”à¸´à¸ªà¸à¹Œ', value: `${sim.diskReads} à¸£à¸­à¸š`, tone: sim.diskReads > 10 ? 'warn' : 'hit' },
-        { label: 'à¹€à¸«à¸¡à¸²à¸°à¸à¸±à¸šà¸‡à¸²à¸™', value: sim.bestForTh.split(' ')[0] ?? '', tone: 'flow' },
+        { label: 'ข้อมูลทั้งหมด', value: '1,000,000', tone: 'flow' },
+        { label: 'ความสูงต้นไม้', value: `${sim.treeHeight} ชั้น`, tone: sim.treeHeight > 30 ? 'fault' : 'hit' },
+        { label: 'รอบอ่านดิสก์', value: `${sim.diskReads} รอบ`, tone: sim.diskReads > 10 ? 'warn' : 'hit' },
+        { label: 'เหมาะกับงาน', value: sim.bestForTh.split(' ')[0] ?? '', tone: 'flow' },
       ]}
       legend={[
-        { label: 'B+Tree (à¸”à¸´à¸ªà¸à¹Œ 3 à¸Šà¸±à¹‰à¸™)', color: '#2dd4bf' },
-        { label: 'Trie (à¸„à¸³à¸™à¸³à¸«à¸™à¹‰à¸²)', color: '#a78bfa' },
-        { label: 'BST à¹€à¸­à¸µà¸¢à¸‡ (à¸Šà¹‰à¸² O(n))', color: '#fb7185' },
+        { label: 'B+Tree (ดิสก์ 3 ชั้น)', color: '#2dd4bf' },
+        { label: 'Trie (คำนำหน้า)', color: '#a78bfa' },
+        { label: 'BST เอียง (ช้า O(n))', color: '#fb7185' },
       ]}
       narratorCaption={sim.captionTh}
       nextLesson={nextLesson}
       stage={<DioramaCanvas scene={scene} isPaused={isPaused} replayNonce={replayNonce} />}
       stageControls={
-        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="à¹€à¸¥à¸·à¸­à¸à¸Šà¸™à¸´à¸”à¸•à¹‰à¸™à¹„à¸¡à¹‰">
+        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="เลือกชนิดต้นไม้">
           {MODES.map((m) => (
             <button
               key={m.id}

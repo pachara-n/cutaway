@@ -1,4 +1,4 @@
-﻿import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { BaseStudioProps } from '@/lib/studioTypes';
 import { LabFrame } from '@/components/lab-kit/LabFrame';
 import { BranchingSimulator } from '@/components/lab-kit/BranchingSimulator';
@@ -16,13 +16,13 @@ const PARADIGMS: Array<{ id: DbParadigm; label: string }> = [
 ];
 
 const WORKLOADS: Array<{ id: QueryWorkload; label: string }> = [
-  { id: 'oltp_bank', label: 'à¸‡à¸²à¸™à¹‚à¸­à¸™à¹€à¸‡à¸´à¸™/à¸­à¸­à¹€à¸”à¸­à¸£à¹Œ' },
-  { id: 'catalog_nested', label: 'à¹à¸„à¸•à¸•à¸²à¸¥à¹‡à¸­à¸à¸ªà¸´à¸™à¸„à¹‰à¸²' },
+  { id: 'oltp_bank', label: 'งานโอนเงิน/ออเดอร์' },
+  { id: 'catalog_nested', label: 'แคตตาล็อกสินค้า' },
   { id: 'session_cache', label: 'Session / Cache' },
-  { id: 'analytics_sum', label: 'à¸£à¸§à¸¡à¸¢à¸­à¸” 100 à¸¥à¹‰à¸²à¸™à¹à¸–à¸§' },
+  { id: 'analytics_sum', label: 'รวมยอด 100 ล้านแถว' },
 ];
 
-const STEP_SHORT_LABELS = ['Relational', 'Document', 'Key-Value', 'Columnar', 'à¸‹à¹‰à¸­à¸¡à¹à¸à¹‰à¸ˆà¸£à¸´à¸‡', 'Rubric', 'à¸ªà¸£à¸¸à¸›'];
+const STEP_SHORT_LABELS = ['Relational', 'Document', 'Key-Value', 'Columnar', 'ซ้อมแก้จริง', 'Rubric', 'สรุป'];
 
 export default function DbParadigmsStudio({
   slug,
@@ -87,7 +87,7 @@ export default function DbParadigmsStudio({
 
     return {
       viewBox: [38, 30, 730, 390],
-      ariaLabel: 'à¹à¸œà¸™à¸ à¸²à¸ž 2.5 à¸¡à¸´à¸•à¸´à¹€à¸›à¸£à¸µà¸¢à¸šà¹€à¸—à¸µà¸¢à¸šà¸à¸²à¸™à¸‚à¹‰à¸­à¸¡à¸¹à¸¥ 4 à¸•à¸£à¸°à¸à¸¹à¸¥à¸•à¸²à¸¡à¸¥à¸±à¸à¸©à¸“à¸°à¸à¸²à¸£à¹ƒà¸Šà¹‰à¸‡à¸²à¸™à¸ˆà¸£à¸´à¸‡',
+      ariaLabel: 'แผนภาพ 2.5 มิติเปรียบเทียบฐานข้อมูล 4 ตระกูลตามลักษณะการใช้งานจริง',
       nodes: [
         {
           id: 'app-query',
@@ -95,7 +95,7 @@ export default function DbParadigmsStudio({
           y: 230,
           kind: 'server',
           color: 'blue',
-          label: 'à¸„à¸³à¸ªà¸±à¹ˆà¸‡à¸ˆà¸²à¸à¹à¸­à¸›',
+          label: 'คำสั่งจากแอป',
           sublabel: WORKLOADS.find((w) => w.id === workload)?.label,
           visible: true,
         },
@@ -107,7 +107,7 @@ export default function DbParadigmsStudio({
           color: bad ? 'rose' : good ? 'teal' : 'amber',
           label: PARADIGMS.find((p) => p.id === paradigm)?.label ?? paradigm,
           sublabel: sim.diskLayoutTh,
-          badge: good ? 'à¸•à¸£à¸‡à¸‡à¸²à¸™à¹€à¸›à¹Šà¸°!' : bad ? 'à¹„à¸¡à¹ˆà¹€à¸«à¸¡à¸²à¸°à¸à¸±à¸šà¸‡à¸²à¸™à¸™à¸µà¹‰!' : 'à¸žà¸­à¹ƒà¸Šà¹‰à¹„à¸”à¹‰',
+          badge: good ? 'ตรงงานเป๊ะ!' : bad ? 'ไม่เหมาะกับงานนี้!' : 'พอใช้ได้',
           badgeTone: bad ? 'fault' : good ? 'teal' : 'amber',
           metaSlots: slots,
           visible: true,
@@ -119,7 +119,7 @@ export default function DbParadigmsStudio({
           y: 230,
           kind: 'laptop',
           color: bad ? 'rose' : 'emerald',
-          label: 'à¸œà¸¥à¸¥à¸±à¸žà¸˜à¹Œà¸›à¸¥à¸²à¸¢à¸—à¸²à¸‡',
+          label: 'ผลลัพธ์ปลายทาง',
           sublabel: sim.latencyLabel,
           badge: sim.latencyLabel,
           badgeTone: bad ? 'fault' : 'teal',
@@ -157,11 +157,11 @@ export default function DbParadigmsStudio({
   return (
     <LabFrame
       meta={{
-        breadcrumb: '06. à¸à¸²à¸™à¸‚à¹‰à¸­à¸¡à¸¹à¸¥à¹à¸¥à¸°à¸ªà¸•à¸­à¹€à¸£à¸ˆ / à¸šà¸—à¸—à¸µà¹ˆ 1 à¸ˆà¸²à¸ 6',
-        titleTh: 'Relational, Document, Key-Value à¹à¸¥à¸° Columnar à¹€à¸¥à¸·à¸­à¸à¸¢à¸±à¸‡à¹„à¸‡',
-        subtitleTh: 'à¹€à¸¥à¸·à¸­à¸à¸à¸²à¸™à¸‚à¹‰à¸­à¸¡à¸¹à¸¥ 4 à¸•à¸£à¸°à¸à¸¹à¸¥à¹ƒà¸«à¹‰à¸•à¸£à¸‡à¸à¸±à¸šà¸§à¸´à¸˜à¸µà¸­à¹ˆà¸²à¸™-à¹€à¸‚à¸µà¸¢à¸™à¸‚à¹‰à¸­à¸¡à¸¹à¸¥à¸ˆà¸£à¸´à¸‡ (OLTP vs OLAP) à¹à¸—à¸™à¸à¸²à¸£à¹€à¸”à¸²à¸•à¸²à¸¡à¸à¸£à¸°à¹à¸ª',
-        durationLabel: '10 à¸™à¸²à¸—à¸µ',
-        engineLabel: 'Beginner â†’ Mid',
+        breadcrumb: '06. ฐานข้อมูลและสตอเรจ / บทที่ 1 จาก 6',
+        titleTh: 'Relational, Document, Key-Value และ Columnar เลือกยังไง',
+        subtitleTh: 'เลือกฐานข้อมูล 4 ตระกูลให้ตรงกับวิธีอ่าน-เขียนข้อมูลจริง (OLTP vs OLAP) แทนการเดาตามกระแส',
+        durationLabel: '10 นาที',
+        engineLabel: 'Beginner → Mid',
       }}
       steps={steps}
       stepShortLabels={STEP_SHORT_LABELS}
@@ -171,22 +171,22 @@ export default function DbParadigmsStudio({
       isPaused={isPaused}
       onTogglePause={() => setIsPaused((p) => !p)}
       hud={[
-        { label: 'à¸à¸²à¸™à¸‚à¹‰à¸­à¸¡à¸¹à¸¥', value: PARADIGMS.find((p) => p.id === paradigm)?.label.split(' ')[0] ?? '', tone: 'flow' },
-        { label: 'à¸„à¸§à¸²à¸¡à¹€à¸‚à¹‰à¸²à¸à¸±à¸™', value: sim.fitScore === 'optimal' ? 'à¸•à¸£à¸‡à¸‡à¸²à¸™à¹€à¸›à¹Šà¸°' : sim.fitScore === 'mismatch' ? 'à¸œà¸´à¸”à¸›à¸£à¸°à¹€à¸ à¸—' : 'à¸žà¸­à¹ƒà¸Šà¹‰à¹„à¸”à¹‰', tone: sim.fitScore === 'mismatch' ? 'fault' : sim.fitScore === 'optimal' ? 'hit' : 'warn' },
-        { label: 'à¸„à¸§à¸²à¸¡à¹€à¸£à¹‡à¸§', value: sim.latencyLabel, tone: sim.fitScore === 'mismatch' ? 'fault' : 'hit' },
-        { label: 'à¹‚à¸„à¸£à¸‡à¸ªà¸£à¹‰à¸²à¸‡à¸”à¸´à¸ªà¸à¹Œ', value: paradigm === 'columnar' ? 'Column' : paradigm === 'key_value' ? 'RAM Hash' : paradigm === 'document' ? 'JSON Doc' : 'Row Table', tone: 'warn' },
+        { label: 'ฐานข้อมูล', value: PARADIGMS.find((p) => p.id === paradigm)?.label.split(' ')[0] ?? '', tone: 'flow' },
+        { label: 'ความเข้ากัน', value: sim.fitScore === 'optimal' ? 'ตรงงานเป๊ะ' : sim.fitScore === 'mismatch' ? 'ผิดประเภท' : 'พอใช้ได้', tone: sim.fitScore === 'mismatch' ? 'fault' : sim.fitScore === 'optimal' ? 'hit' : 'warn' },
+        { label: 'ความเร็ว', value: sim.latencyLabel, tone: sim.fitScore === 'mismatch' ? 'fault' : 'hit' },
+        { label: 'โครงสร้างดิสก์', value: paradigm === 'columnar' ? 'Column' : paradigm === 'key_value' ? 'RAM Hash' : paradigm === 'document' ? 'JSON Doc' : 'Row Table', tone: 'warn' },
       ]}
       legend={[
-        { label: 'à¸•à¸£à¸‡à¸‡à¸²à¸™à¹€à¸›à¹Šà¸°', color: '#2dd4bf' },
-        { label: 'à¸žà¸­à¹ƒà¸Šà¹‰à¹„à¸”à¹‰', color: '#f59e0b' },
-        { label: 'à¹€à¸¥à¸·à¸­à¸à¸œà¸´à¸”à¸›à¸£à¸°à¹€à¸ à¸—', color: '#fb7185' },
+        { label: 'ตรงงานเป๊ะ', color: '#2dd4bf' },
+        { label: 'พอใช้ได้', color: '#f59e0b' },
+        { label: 'เลือกผิดประเภท', color: '#fb7185' },
       ]}
       narratorCaption={sim.captionTh}
       nextLesson={nextLesson}
       stage={<DioramaCanvas scene={scene} isPaused={isPaused} replayNonce={replayNonce} />}
       stageControls={
         <div className="space-y-2">
-          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="à¹€à¸¥à¸·à¸­à¸à¸à¸²à¸™à¸‚à¹‰à¸­à¸¡à¸¹à¸¥">
+          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="เลือกฐานข้อมูล">
             <span className="text-[11.5px] font-semibold mr-1" style={{ color: 'var(--muted)' }}>DB:</span>
             {PARADIGMS.map((p) => (
               <button
@@ -200,8 +200,8 @@ export default function DbParadigmsStudio({
               </button>
             ))}
           </div>
-          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="à¹€à¸¥à¸·à¸­à¸à¹‚à¸ˆà¸—à¸¢à¹Œà¸‡à¸²à¸™">
-            <span className="text-[11.5px] font-semibold mr-1" style={{ color: 'var(--muted)' }}>à¹‚à¸ˆà¸—à¸¢à¹Œ:</span>
+          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="เลือกโจทย์งาน">
+            <span className="text-[11.5px] font-semibold mr-1" style={{ color: 'var(--muted)' }}>โจทย์:</span>
             {WORKLOADS.map((w) => (
               <button
                 key={w.id}

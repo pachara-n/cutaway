@@ -1,4 +1,4 @@
-﻿import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { BaseStudioProps } from '@/lib/studioTypes';
 import { LabFrame } from '@/components/lab-kit/LabFrame';
 import { BranchingSimulator } from '@/components/lab-kit/BranchingSimulator';
@@ -10,11 +10,11 @@ import { simulateServerArch, type ConcurrencyArch, type WorkloadType } from './l
 
 const ARCHS: Array<{ id: ConcurrencyArch; label: string }> = [
   { id: 'event_loop', label: 'Event Loop (Node.js)' },
-  { id: 'thread_pool', label: 'Thread Pool (100 à¸„à¸™)' },
+  { id: 'thread_pool', label: 'Thread Pool (100 คน)' },
   { id: 'event_loop_worker', label: 'Event Loop + Worker' },
 ];
 
-const STEP_SHORT_LABELS = ['I/O à¹€à¸¢à¸­à¸°', 'Thread Pool', 'à¸‡à¸²à¸™ CPU à¸šà¸¥à¹‡à¸­à¸', 'à¹à¸¢à¸ Worker', 'à¸‹à¹‰à¸­à¸¡à¹à¸à¹‰à¸ˆà¸£à¸´à¸‡', 'Rubric', 'à¸ªà¸£à¸¸à¸›'];
+const STEP_SHORT_LABELS = ['I/O เยอะ', 'Thread Pool', 'งาน CPU บล็อก', 'แยก Worker', 'ซ้อมแก้จริง', 'Rubric', 'สรุป'];
 
 export default function EventLoopPoolStudio({
   slug,
@@ -66,7 +66,7 @@ export default function EventLoopPoolStudio({
     const showWorkers = arch === 'event_loop_worker';
     return {
       viewBox: [38, 30, 730, 395],
-      ariaLabel: 'à¹à¸œà¸™à¸ à¸²à¸ž 2.5 à¸¡à¸´à¸•à¸´à¹€à¸›à¸£à¸µà¸¢à¸šà¹€à¸—à¸µà¸¢à¸š Event Loop à¸à¸±à¸š Thread Pool à¹€à¸¡à¸·à¹ˆà¸­à¸£à¸±à¸šà¸„à¸³à¸‚à¸­à¸žà¸£à¹‰à¸­à¸¡à¸à¸±à¸™à¸ˆà¸³à¸™à¸§à¸™à¸¡à¸²à¸',
+      ariaLabel: 'แผนภาพ 2.5 มิติเปรียบเทียบ Event Loop กับ Thread Pool เมื่อรับคำขอพร้อมกันจำนวนมาก',
       nodes: [
         {
           id: 'clients',
@@ -74,8 +74,8 @@ export default function EventLoopPoolStudio({
           y: 230,
           kind: 'laptop',
           color: 'teal',
-          label: `à¸¥à¸¹à¸à¸„à¹‰à¸² ${reqs} à¸„à¸™à¸žà¸£à¹‰à¸­à¸¡à¸à¸±à¸™`,
-          badge: workload === 'cpu_spike' ? 'à¸¡à¸µà¹„à¸Ÿà¸¥à¹Œ JSON 40MB!' : 'à¹€à¸›à¸´à¸”à¹€à¸§à¹‡à¸š/à¸”à¸¶à¸‡ DB',
+          label: `ลูกค้า ${reqs} คนพร้อมกัน`,
+          badge: workload === 'cpu_spike' ? 'มีไฟล์ JSON 40MB!' : 'เปิดเว็บ/ดึง DB',
           badgeTone: workload === 'cpu_spike' ? 'amber' : 'teal',
           visible: true,
           scale: 0.9,
@@ -86,8 +86,8 @@ export default function EventLoopPoolStudio({
           y: 230,
           kind: arch === 'thread_pool' ? 'server' : 'queue',
           color: sim.blocked ? 'rose' : 'blue',
-          label: arch === 'thread_pool' ? 'Thread Pool (100 à¸•à¸±à¸§)' : 'Event Loop (1 à¸„à¸´à¸§à¸«à¸¥à¸±à¸)',
-          sublabel: sim.blocked ? 'à¸„à¹‰à¸²à¸‡à¸—à¸±à¹‰à¸‡à¸„à¸´à¸§!' : `P99 ${sim.p99LatencyMs} ms`,
+          label: arch === 'thread_pool' ? 'Thread Pool (100 ตัว)' : 'Event Loop (1 คิวหลัก)',
+          sublabel: sim.blocked ? 'ค้างทั้งคิว!' : `P99 ${sim.p99LatencyMs} ms`,
           badge: sim.blocked ? 'BLOCKED!' : `RAM ${sim.ramUsageMb} MB`,
           badgeTone: sim.blocked ? 'fault' : 'teal',
           metaSlots: sim.blocked ? ['CPU', 'WAIT', 'WAIT', 'WAIT'] : ['R1', 'R2', 'R3', 'R4'],
@@ -101,7 +101,7 @@ export default function EventLoopPoolStudio({
           kind: 'database',
           color: 'violet',
           label: 'OS / Database (I/O)',
-          sublabel: 'à¸—à¸³à¹€à¸šà¸·à¹‰à¸­à¸‡à¸«à¸¥à¸±à¸‡à¹„à¸¡à¹ˆà¸šà¸¥à¹‡à¸­à¸',
+          sublabel: 'ทำเบื้องหลังไม่บล็อก',
           visible: true,
           scale: 0.9,
         },
@@ -111,9 +111,9 @@ export default function EventLoopPoolStudio({
           y: 318,
           kind: 'cpu',
           color: 'emerald',
-          label: 'Worker Pool (à¹à¸¢à¸à¹à¸à¸™)',
-          sublabel: 'à¸£à¸±à¸šà¸‡à¸²à¸™ CPU à¸«à¸™à¸±à¸à¹à¸—à¸™',
-          badge: 'à¹„à¸¡à¹ˆà¸šà¸¥à¹‡à¸­à¸à¸«à¸™à¹‰à¸²à¸£à¹‰à¸²à¸™',
+          label: 'Worker Pool (แยกแกน)',
+          sublabel: 'รับงาน CPU หนักแทน',
+          badge: 'ไม่บล็อกหน้าร้าน',
           badgeTone: 'teal',
           metaSlots: ['WORKER'],
           visible: showWorkers,
@@ -138,7 +138,7 @@ export default function EventLoopPoolStudio({
           to: { x: 590, y: 172 },
           visible: true,
           color: 'violet',
-          label: 'à¸à¸²à¸ I/O à¸—à¸³à¸•à¹ˆà¸­',
+          label: 'ฝาก I/O ทำต่อ',
           labelTone: 'violet',
           dimmed: sim.blocked,
           packet: { mode: 'bounce', outboundColor: '#a78bfa', returnColor: '#2dd4bf' },
@@ -149,7 +149,7 @@ export default function EventLoopPoolStudio({
           to: { x: 588, y: 312 },
           visible: showWorkers,
           color: 'emerald',
-          label: 'à¹‚à¸¢à¸™à¸‡à¸²à¸™à¸«à¸™à¸±à¸à¹„à¸› Worker',
+          label: 'โยนงานหนักไป Worker',
           labelTone: 'teal',
           packet: { mode: 'bounce', outboundColor: '#fbbf24', returnColor: '#34d399' },
         },
@@ -160,10 +160,10 @@ export default function EventLoopPoolStudio({
   return (
     <LabFrame
       meta={{
-        breadcrumb: '01. à¸£à¸°à¸šà¸šà¸›à¸à¸´à¸šà¸±à¸•à¸´à¸à¸²à¸£à¹à¸¥à¸°à¸«à¸™à¹ˆà¸§à¸¢à¸„à¸§à¸²à¸¡à¸ˆà¸³ / à¸šà¸—à¸—à¸µà¹ˆ 5 à¸ˆà¸²à¸ 5',
-        titleTh: 'Event Loop à¸à¸±à¸š Thread Pool à¸£à¸±à¸š Request à¹€à¸¢à¸­à¸°à¹† à¸•à¹ˆà¸²à¸‡à¸à¸±à¸™à¸¢à¸±à¸‡à¹„à¸‡',
-        subtitleTh: 'à¹€à¸«à¹‡à¸™à¸Šà¸±à¸”à¸§à¹ˆà¸²à¸—à¸³à¹„à¸¡ Event Loop à¸£à¸±à¸šà¸‡à¸²à¸™ I/O à¹„à¸”à¹‰à¹€à¸›à¹‡à¸™à¸žà¸±à¸™à¹‚à¸”à¸¢à¸à¸´à¸™ RAM à¸™à¸´à¸”à¹€à¸”à¸µà¸¢à¸§ à¹à¸•à¹ˆà¸žà¸±à¸‡à¸—à¸±à¸™à¸—à¸µà¸–à¹‰à¸²à¸¡à¸µà¸‡à¸²à¸™ CPU à¸«à¸™à¸±à¸à¸¡à¸²à¸‚à¸§à¸²à¸‡',
-        durationLabel: '10 à¸™à¸²à¸—à¸µ',
+        breadcrumb: '01. ระบบปฏิบัติการและหน่วยความจำ / บทที่ 5 จาก 5',
+        titleTh: 'Event Loop กับ Thread Pool รับ Request เยอะๆ ต่างกันยังไง',
+        subtitleTh: 'เห็นชัดว่าทำไม Event Loop รับงาน I/O ได้เป็นพันโดยกิน RAM นิดเดียว แต่พังทันทีถ้ามีงาน CPU หนักมาขวาง',
+        durationLabel: '10 นาที',
         engineLabel: 'Intermediate',
       }}
       steps={steps}
@@ -174,15 +174,15 @@ export default function EventLoopPoolStudio({
       isPaused={isPaused}
       onTogglePause={() => setIsPaused((p) => !p)}
       hud={[
-        { label: 'à¸„à¸³à¸‚à¸­à¸žà¸£à¹‰à¸­à¸¡à¸à¸±à¸™', value: `${sim.concurrentRequests}`, tone: 'flow' },
-        { label: 'à¹€à¸§à¸¥à¸² P99', value: `${sim.p99LatencyMs} ms`, tone: sim.blocked ? 'fault' : 'hit' },
-        { label: 'à¹ƒà¸Šà¹‰ RAM', value: `${sim.ramUsageMb} MB`, tone: sim.ramUsageMb > 250 ? 'warn' : 'hit' },
-        { label: 'à¸„à¸´à¸§à¸«à¸™à¹‰à¸²à¸£à¹‰à¸²à¸™', value: sim.blocked ? 'à¸„à¹‰à¸²à¸‡à¸—à¸±à¹‰à¸‡à¸£à¹‰à¸²à¸™' : 'à¸¥à¸·à¹ˆà¸™à¸›à¸à¸•à¸´', tone: sim.blocked ? 'fault' : 'hit' },
+        { label: 'คำขอพร้อมกัน', value: `${sim.concurrentRequests}`, tone: 'flow' },
+        { label: 'เวลา P99', value: `${sim.p99LatencyMs} ms`, tone: sim.blocked ? 'fault' : 'hit' },
+        { label: 'ใช้ RAM', value: `${sim.ramUsageMb} MB`, tone: sim.ramUsageMb > 250 ? 'warn' : 'hit' },
+        { label: 'คิวหน้าร้าน', value: sim.blocked ? 'ค้างทั้งร้าน' : 'ลื่นปกติ', tone: sim.blocked ? 'fault' : 'hit' },
       ]}
       legend={[
-        { label: 'I/O à¹„à¸¡à¹ˆà¸šà¸¥à¹‡à¸­à¸', color: '#a78bfa' },
-        { label: 'Worker à¹à¸¢à¸à¹à¸à¸™', color: '#34d399' },
-        { label: 'Event Loop à¸„à¹‰à¸²à¸‡', color: '#fb7185' },
+        { label: 'I/O ไม่บล็อก', color: '#a78bfa' },
+        { label: 'Worker แยกแกน', color: '#34d399' },
+        { label: 'Event Loop ค้าง', color: '#fb7185' },
       ]}
       narratorCaption={sim.verdictTh}
       nextLesson={nextLesson}
@@ -209,7 +209,7 @@ export default function EventLoopPoolStudio({
               aria-pressed={workload === 'cpu_spike'}
               className="tactile-switch px-3 py-1 text-[11.5px] cursor-pointer"
             >
-              {workload === 'cpu_spike' ? 'à¸‡à¸²à¸™à¸«à¸™à¸±à¸: CPU 40MB ON' : '+ à¸¢à¸´à¸‡à¸‡à¸²à¸™ CPU à¸«à¸™à¸±à¸'}
+              {workload === 'cpu_spike' ? 'งานหนัก: CPU 40MB ON' : '+ ยิงงาน CPU หนัก'}
             </button>
             <label className="flex items-center gap-2 font-mono text-[11.5px]">
               <span style={{ color: 'var(--muted)' }}>{reqs} req</span>

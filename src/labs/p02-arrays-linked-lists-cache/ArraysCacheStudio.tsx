@@ -1,4 +1,4 @@
-﻿import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { BaseStudioProps } from '@/lib/studioTypes';
 import { LabFrame } from '@/components/lab-kit/LabFrame';
 import { BranchingSimulator } from '@/components/lab-kit/BranchingSimulator';
@@ -9,12 +9,12 @@ import type { DioramaSceneSpec } from '@/components/diorama/types';
 import { simulateSeqCache, type SeqStructure } from './logic';
 
 const MODES: Array<{ id: SeqStructure; label: string }> = [
-  { id: 'array_contiguous', label: 'Array (à¹€à¸£à¸µà¸¢à¸‡à¸•à¸´à¸”à¸à¸±à¸™)' },
-  { id: 'linked_list', label: 'Linked List (à¸à¸£à¸°à¹‚à¸”à¸” Pointer)' },
-  { id: 'array_resize', label: 'Dynamic Array à¸‚à¸¢à¸²à¸¢ 2x' },
+  { id: 'array_contiguous', label: 'Array (เรียงติดกัน)' },
+  { id: 'linked_list', label: 'Linked List (กระโดด Pointer)' },
+  { id: 'array_resize', label: 'Dynamic Array ขยาย 2x' },
 ];
 
-const STEP_SHORT_LABELS = ['à¹€à¸£à¸µà¸¢à¸‡à¸•à¸´à¸”à¸à¸±à¸™', 'Cache Line', 'Linked List', 'à¸‚à¸¢à¸²à¸¢ 2x', 'à¸‹à¹‰à¸­à¸¡à¹à¸à¹‰à¸ˆà¸£à¸´à¸‡', 'Rubric', 'à¸ªà¸£à¸¸à¸›'];
+const STEP_SHORT_LABELS = ['เรียงติดกัน', 'Cache Line', 'Linked List', 'ขยาย 2x', 'ซ้อมแก้จริง', 'Rubric', 'สรุป'];
 
 export default function ArraysCacheStudio({
   slug,
@@ -52,7 +52,7 @@ export default function ArraysCacheStudio({
     const isResize = structure === 'array_resize';
     return {
       viewBox: [38, 30, 730, 390],
-      ariaLabel: 'à¹à¸œà¸™à¸ à¸²à¸ž 2.5 à¸¡à¸´à¸•à¸´à¹€à¸›à¸£à¸µà¸¢à¸šà¹€à¸—à¸µà¸¢à¸š CPU Cache Line à¸šà¸™ Array à¸à¸±à¸š Pointer Jumping à¸šà¸™ Linked List',
+      ariaLabel: 'แผนภาพ 2.5 มิติเปรียบเทียบ CPU Cache Line บน Array กับ Pointer Jumping บน Linked List',
       nodes: [
         {
           id: 'cpu',
@@ -62,7 +62,7 @@ export default function ArraysCacheStudio({
           color: 'amber',
           label: 'CPU + L1 Cache (64B)',
           sublabel: `Cache Hit ${sim.cacheHitRatePct}%`,
-          badge: isLL ? 'Cache Miss à¸£à¸±à¸§à¹†!' : 'à¸”à¸¶à¸‡à¸—à¸µà¹€à¸”à¸µà¸¢à¸§à¹„à¸”à¹‰ 8 à¸Šà¹ˆà¸­à¸‡',
+          badge: isLL ? 'Cache Miss รัวๆ!' : 'ดึงทีเดียวได้ 8 ช่อง',
           badgeTone: isLL ? 'fault' : 'teal',
           metaSlots: ['L1 64B'],
           visible: true,
@@ -73,11 +73,11 @@ export default function ArraysCacheStudio({
           y: isLL ? 148 : 230,
           kind: isLL ? 'heap' : 'bucket',
           color: isLL ? 'rose' : 'teal',
-          label: isLL ? 'Node #1 (à¸­à¸¢à¸¹à¹ˆà¹à¸–à¸§ A à¸‚à¸­à¸‡ RAM)' : 'Array à¹€à¸£à¸µà¸¢à¸‡à¸•à¸´à¸”à¸à¸±à¸™à¹ƒà¸™ RAM',
-          sublabel: isLL ? 'à¸Šà¸µà¹‰à¸‚à¹‰à¸²à¸¡à¹„à¸›à¸—à¸µà¹ˆ 0x9F...' : 'à¸—à¸µà¹ˆà¸­à¸¢à¸¹à¹ˆ 0x10, 0x14, 0x18, 0x1C',
-          badge: `à¸”à¸¶à¸‡ RAM ${sim.ramFetches} à¸£à¸­à¸š`,
+          label: isLL ? 'Node #1 (อยู่แถว A ของ RAM)' : 'Array เรียงติดกันใน RAM',
+          sublabel: isLL ? 'ชี้ข้ามไปที่ 0x9F...' : 'ที่อยู่ 0x10, 0x14, 0x18, 0x1C',
+          badge: `ดึง RAM ${sim.ramFetches} รอบ`,
           badgeTone: isLL ? 'fault' : 'teal',
-          metaSlots: isLL ? ['val:A', 'â†’0x9F'] : ['*[0]', '*[1]', '*[2]', '*[3]'],
+          metaSlots: isLL ? ['val:A', '→0x9F'] : ['*[0]', '*[1]', '*[2]', '*[3]'],
           visible: true,
           fault: isLL,
         },
@@ -87,9 +87,9 @@ export default function ArraysCacheStudio({
           y: 312,
           kind: isResize ? 'bucket' : 'heap',
           color: isResize ? 'blue' : 'rose',
-          label: isResize ? 'Array à¹ƒà¸«à¸¡à¹ˆà¸‚à¸™à¸²à¸” 2 à¹€à¸—à¹ˆà¸²' : 'Node #2 (à¸à¸£à¸°à¹‚à¸”à¸”à¹„à¸›à¸¡à¸¸à¸¡à¸­à¸·à¹ˆà¸™)',
-          sublabel: isResize ? 'à¸à¹Šà¸­à¸›à¸‚à¸­à¸‡à¹€à¸”à¸´à¸¡à¸¡à¸²à¸§à¸²à¸‡à¸•à¹ˆà¸­à¸—à¸µà¹€à¸”à¸µà¸¢à¸§' : 'à¸•à¹‰à¸­à¸‡à¸§à¸´à¹ˆà¸‡à¹„à¸›à¸”à¸¶à¸‡ RAM à¹ƒà¸«à¸¡à¹ˆ (~100 ns)',
-          metaSlots: isResize ? ['[0..3]', 'à¸§à¹ˆà¸²à¸‡', 'à¸§à¹ˆà¸²à¸‡', 'à¸§à¹ˆà¸²à¸‡'] : ['val:B', 'â†’0x3C'],
+          label: isResize ? 'Array ใหม่ขนาด 2 เท่า' : 'Node #2 (กระโดดไปมุมอื่น)',
+          sublabel: isResize ? 'ก๊อปของเดิมมาวางต่อทีเดียว' : 'ต้องวิ่งไปดึง RAM ใหม่ (~100 ns)',
+          metaSlots: isResize ? ['[0..3]', 'ว่าง', 'ว่าง', 'ว่าง'] : ['val:B', '→0x3C'],
           visible: isLL || isResize,
           fault: isLL,
           scale: 0.9,
@@ -114,7 +114,7 @@ export default function ArraysCacheStudio({
           visible: isLL || isResize,
           color: isResize ? 'blue' : 'rose',
           dashed: isLL,
-          label: isResize ? 'à¸‚à¸¢à¸²à¸¢ 2x (Amortized O(1))' : 'à¸à¸£à¸°à¹‚à¸”à¸”à¸•à¸²à¸¡ Pointer',
+          label: isResize ? 'ขยาย 2x (Amortized O(1))' : 'กระโดดตาม Pointer',
           labelTone: isResize ? 'neutral' : 'fault',
           fault: isLL,
           packet: { mode: 'forward', outboundColor: isResize ? '#38bdf8' : '#fb7185' },
@@ -126,10 +126,10 @@ export default function ArraysCacheStudio({
   return (
     <LabFrame
       meta={{
-        breadcrumb: '02. à¹‚à¸„à¸£à¸‡à¸ªà¸£à¹‰à¸²à¸‡à¸‚à¹‰à¸­à¸¡à¸¹à¸¥à¹ƒà¸Šà¹‰à¸‡à¸²à¸™à¸ˆà¸£à¸´à¸‡ / à¸šà¸—à¸—à¸µà¹ˆ 2 à¸ˆà¸²à¸ 4',
-        titleTh: 'Array, Linked List à¹à¸¥à¸°à¸—à¸³à¹„à¸¡ CPU Cache Locality à¸–à¸¶à¸‡à¸ªà¸³à¸„à¸±à¸',
-        subtitleTh: 'à¹€à¸«à¹‡à¸™à¹€à¸«à¸•à¸¸à¸œà¸¥à¸£à¸°à¸”à¸±à¸šà¸®à¸²à¸£à¹Œà¸”à¹à¸§à¸£à¹Œà¸§à¹ˆà¸²à¸—à¸³à¹„à¸¡ Array à¸—à¸µà¹ˆà¸§à¸²à¸‡à¹€à¸£à¸µà¸¢à¸‡à¸•à¸´à¸”à¸à¸±à¸™à¸–à¸¶à¸‡à¸§à¸´à¹ˆà¸‡à¸Šà¸™à¸° Linked List à¸‚à¸²à¸”à¸¥à¸­à¸¢à¹à¸¡à¹‰ Big-O à¸ˆà¸°à¹€à¸—à¹ˆà¸²à¸à¸±à¸™',
-        durationLabel: '10 à¸™à¸²à¸—à¸µ',
+        breadcrumb: '02. โครงสร้างข้อมูลใช้งานจริง / บทที่ 2 จาก 4',
+        titleTh: 'Array, Linked List และทำไม CPU Cache Locality ถึงสำคัญ',
+        subtitleTh: 'เห็นเหตุผลระดับฮาร์ดแวร์ว่าทำไม Array ที่วางเรียงติดกันถึงวิ่งชนะ Linked List ขาดลอยแม้ Big-O จะเท่ากัน',
+        durationLabel: '10 นาที',
         engineLabel: 'Intermediate',
       }}
       steps={steps}
@@ -141,14 +141,14 @@ export default function ArraysCacheStudio({
       onTogglePause={() => setIsPaused((p) => !p)}
       hud={[
         { label: 'Cache Hit', value: `${sim.cacheHitRatePct}%`, tone: sim.cacheHitRatePct > 70 ? 'hit' : 'fault' },
-        { label: 'à¸£à¸­à¸šà¸”à¸¶à¸‡ RAM', value: `${sim.ramFetches} à¸„à¸£à¸±à¹‰à¸‡`, tone: sim.ramFetches > 100 ? 'fault' : 'hit' },
-        { label: 'à¹€à¸§à¸¥à¸²à¸£à¸§à¸¡', value: `${sim.traversalNs.toLocaleString()} ns`, tone: sim.traversalNs > 10_000 ? 'fault' : 'hit' },
-        { label: 'à¸ˆà¸³à¸™à¸§à¸™à¸‚à¹‰à¸­à¸¡à¸¹à¸¥', value: `${sim.itemCount} à¸Šà¹ˆà¸­à¸‡`, tone: 'flow' },
+        { label: 'รอบดึง RAM', value: `${sim.ramFetches} ครั้ง`, tone: sim.ramFetches > 100 ? 'fault' : 'hit' },
+        { label: 'เวลารวม', value: `${sim.traversalNs.toLocaleString()} ns`, tone: sim.traversalNs > 10_000 ? 'fault' : 'hit' },
+        { label: 'จำนวนข้อมูล', value: `${sim.itemCount} ช่อง`, tone: 'flow' },
       ]}
       legend={[
-        { label: 'Cache Hit (à¹€à¸£à¸µà¸¢à¸‡à¸•à¸´à¸”à¸à¸±à¸™)', color: '#2dd4bf' },
-        { label: 'à¸‚à¸¢à¸²à¸¢ 2x (Amortized)', color: '#38bdf8' },
-        { label: 'Cache Miss (à¸à¸£à¸°à¹‚à¸”à¸”)', color: '#fb7185' },
+        { label: 'Cache Hit (เรียงติดกัน)', color: '#2dd4bf' },
+        { label: 'ขยาย 2x (Amortized)', color: '#38bdf8' },
+        { label: 'Cache Miss (กระโดด)', color: '#fb7185' },
       ]}
       narratorCaption={sim.captionTh}
       nextLesson={nextLesson}
@@ -169,7 +169,7 @@ export default function ArraysCacheStudio({
             ))}
           </div>
           <label className="flex items-center gap-2 font-mono text-[11.5px]">
-            <span style={{ color: 'var(--muted)' }}>{count} à¸Šà¹ˆà¸­à¸‡</span>
+            <span style={{ color: 'var(--muted)' }}>{count} ช่อง</span>
             <input
               type="range"
               min={32}
