@@ -3,7 +3,8 @@ pillarId: p12
 orderInPillar: 1
 tier: v1
 phase: 4
-publishStatus: planned
+publishStatus: published
+estimatedMinutes: 10
 titleTh: "กลไก LLM: Tokens, Context Window, KV Cache และอาการหลอน"
 shortTitleTh: "LLM & KV Cache"
 titleEn: "LLM Mechanics: Tokens, Context Window, Prefix/KV Caching & Context Rot"
@@ -14,4 +15,122 @@ stageEngine: precision-2d
 prerequisites: []
 relatedLessons: []
 tracks: [ai-native]
+interviewTrap:
+  questionTh: "LLM 'จำ' บทสนทนาก่อนหน้าได้ยังไง? แล้วทำไมแค่ใส่เวลาปัจจุบันไว้ต้น System Prompt ถึงทำให้ค่า API พุ่งหลายเท่า?"
+  shallowAnswerTh: "โมเดลเก็บความจำแชทไว้ในเซิร์ฟเวอร์ AI ส่วนที่ค่า API แพงเพราะข้อความเวลาปัจจุบันยาวเกินไป"
+  whyItFailsTh: "LLM จริงๆ เป็น Stateless ที่ต้องส่งประวัติทั้งหมดกลับไปใหม่ทุกเทิร์น และข้อความเวลาแค่ไม่กี่คำทำลาย Prefix/KV Cache ตั้งแต่ Token แรก ทำให้โมเดลต้องคำนวณ Prefill ใหม่ทั้งก้อนทุกรอบ"
+cramSummaryBullets:
+  - "LLM คือ Stateless Next-Token Predictor: ไม่มีหน่วยความจำข้ามเทิร์นในตัวเอง แอปต้องส่งประวัติทั้งหมดกลับไปใน Context Window ทุกรอบ"
+  - "ข้อความถูกหั่นเป็น Tokens (ไม่ใช่ตัวอักษรหรือคำตรงๆ) โดยภาษาไทยมักแตกเป็น Token มากกว่าภาษาอังกฤษ ~2 เท่า ทำให้เต็มหน้าต่างไวกว่า"
+  - "Prefix / KV Cache เก็บผลคำนวณช่วงต้น Prompt ไว้ใช้ซ้ำ ลด TTFT และค่าใช้จ่ายได้ 70–90% แต่ถ้าเปลี่ยนแค่ 1 ตัวอักษรตรงต้น Prompt แคชจะแตกทันที!"
+  - "Context Window ใหญ่ไม่ได้แปลว่ายัดทุกอย่างแล้วจะดี: ยิ่งข้อมูลรกยิ่งเกิด Context Rot (Lost in the Middle) และอาการหลอน (Hallucination)"
+aiEraPitfall:
+  titleTh: "ทีมเผลอใส่ timestamp, user_id หรือรายชื่อไฟล์ที่เปลี่ยนตลอดไว้ต้น System Prompt จน KV Cache แตก 0%"
+  explanationTh: "ในการเขียนระบบ Agent หรือ Chatbot มักมีการแทรกวันที่/เวลาหรือสถานะปัจจุบันไว้บรรทัดแรกของ System Prompt โดยไม่รู้ว่าแค่ตัวอักษรเปลี่ยนตรงจุดเริ่มต้นจะทำให้ Prefix KV Cache ใช้ไม่ได้เลยตลอดทั้ง Session ทำให้ตอบช้าและเปลืองงบหลายเท่า"
+  reviewChecklistTh:
+    - "วางเนื้อหาคงที่ (System Instructions, Tool Schemas, เอกสารอ้างอิง) ไว้ต้น Prompt เสมอ และย้ายค่า Dynamic ไว้ท้ายสุด"
+    - "มีกลไก Compaction หรือคัดเฉพาะข้อมูลที่เกี่ยวข้องเข้า Context แทนการยัด Log ทั้งหมดจนเกิด Context Rot"
+rubricCheckpoints:
+  - id: stateless-tokens
+    labelTh: "อธิบายธรรมชาติ Stateless และหน่วย Token ของ LLM ได้ถูกต้อง"
+    detailTh: "รู้ว่าต้องส่งประวัติกลับทุกครั้ง และเข้าใจความต่างของ Tokenization ระหว่างภาษาอังกฤษกับภาษาไทย"
+  - id: prefix-kv-cache
+    labelTh: "อธิบายกลไก Prefix/KV Cache และสาเหตุที่ทำให้ Cache แตกได้ชัด"
+    detailTh: "ชี้ได้ว่าต้องวาง Static Prefix ไว้ต้น Prompt และห้ามใส่ Timestamp หรือค่าสุ่มก่อนข้อมูลคงที่"
+  - id: context-rot
+    labelTh: "แยกความจุ Context Window ออกจากคุณภาพการดึงข้อมูล (Context Rot)"
+    detailTh: "เข้าใจอาการ Lost in the Middle และรู้วิธีลด Noise ด้วยการคัดกรองหรือทำ Compaction"
+  - id: hallucination-root
+    labelTh: "อธิบายต้นตอของ Hallucination และวิธีลดความเสี่ยงเชิงระบบ"
+    detailTh: "เข้าใจว่าโมเดลทำนายคำที่น่าจะเป็น ไม่ได้ตรวจสอบความจริงเอง จึงต้องป้อนหลักฐานใน Context และตรวจสอบด้วยเครื่องมือภายนอก"
+answerComparison:
+  juniorTh: "LLM เก็บแชทไว้ใน Context Window ยิ่งหน้าต่างใหญ่ก็ยิ่งฉลาด ส่วนอาการหลอนแก้ได้ด้วยการบอกใน Prompt ว่าห้ามมั่วและตั้ง temperature เป็น 0"
+  solidMidTh: "LLM เป็น Stateless Next-Token Predictor ที่ต้องส่งประวัติทั้งหมดกลับไปทุกเทิร์นในรูป Tokens เพื่อให้ตอบไวและประหยัด เราต้องจัด Static Prefix ไว้ต้น Prompt เพื่อเลี้ยง Prefix/KV Cache ไม่ให้แตกจากการใส่ค่า Dynamic เช่น Timestamp นอกจากนี้ Context Window ใหญ่ไม่ได้แปลว่ายัดทุกอย่างแล้วจะแม่น เพราะจะเกิด Context Rot (Lost in the Middle) ต้องคัดเฉพาะข้อมูลที่จำเป็นและป้อนหลักฐานจริงเพื่อลดอาการหลอน"
+interviewPhrasing:
+  th: "LLM ทำงานแบบ Stateless โดยรับข้อความทั้งหมดมาหั่นเป็น Tokens แล้วเดา Token ถัดไปทีละคำ ดังนั้นการออกแบบ Prompt ระดับ Production ต้องวางส่วนคงที่ไว้ด้านหน้าเพื่อรักษา Prefix/KV Cache ไม่ให้พังจากค่า Dynamic อย่าง Timestamp และต้องคุมความคมของ Context เพื่อเลี่ยงอาการ Context Rot ที่ทำให้โมเดลพลาดข้อมูลตรงกลางหรือหลอนคำตอบ"
+  en: "An LLM is a stateless next-token predictor that reprocesses the conversation window every turn. In production, keeping static instructions and docs at the beginning preserves Prefix/KV Cache hits for lower TTFT and cost, while curating or compacting history prevents Context Rot (lost-in-the-middle degradation) and reduces hallucinations."
+studioSteps:
+  - id: step-1-next-token
+    eyebrowTh: "CONCEPT"
+    headingTh: "Stateless Next-Token Predictor: โมเดลไม่ได้ 'จำ' แชทไว้ในหัว"
+    bodyTh: "เบื้องหลังแชทที่ดูเหมือนจำเรื่องเก่าได้ จริงๆ แล้วแอปต้องส่งประวัติคุยทั้งหมดกลับไปให้ LLM อ่านใหม่ทุกเทิร์น! ข้อความจะถูกหั่นเป็นชิ้นย่อยที่เรียกว่า Tokens ก่อนส่งเข้าโมเดลเพื่อเดา Token ถัดไปทีละคำ"
+    predictPromptTh: "ลองกดปุ่มสลับ 'ข้อความอังกฤษ' กับ 'ข้อความไทย' ด้านล่าง จะเห็นว่าภาษาไทยกิน Token เยอะกว่า ~2 เท่า!"
+    subSteps:
+      - labelTh: "ส่งประวัติซ้ำทุกเทิร์น (Stateless)"
+        detailTh: "ยิ่งคุยยาว ยิ่งต้องส่ง Input Token สะสมเพิ่มขึ้นเรื่อยๆ"
+        metric: "Re-send All"
+      - labelTh: "ภาษาไทยแตก Token ถี่กว่าอังกฤษ"
+        detailTh: "เนื้อหาเท่ากันแต่ภาษาไทยมักกินงบ Context และค่าใช้จ่ายสูงกว่า"
+        metric: "~2.2x tok"
+    stagePreset: next_token
+  - id: step-2-kv-cache
+    eyebrowTh: "CONCEPT"
+    headingTh: "Prefix / KV Cache: จำผลคำนวณช่วงต้น Prompt ไว้ใช้ซ้ำ!"
+    bodyTh: "เพื่อไม่ต้องคำนวณข้อความเดิมซ้ำทุกรอบ ระบบจึงแคชสถานะภายใน (Key-Value Matrices) ของช่วงต้น Prompt ไว้ ถ้าเทิร์นถัดไปมีส่วนหัว (Prefix) เหมือนเดิมเป๊ะ โมเดลจะข้ามไปคำนวณเฉพาะข้อความใหม่ท้ายสุด ลดเวลาตอบแรก (TTFT) และประหยัดงบได้ถึง 85%!"
+    predictPromptTh: "ดูแถบด้านบน: KV Cache Hit 90% ทำให้ TTFT ลดฮวบและประหยัดค่าใช้จ่ายทันที"
+    subSteps:
+      - labelTh: "Static Prefix ไว้หน้าสุดเสมอ"
+        detailTh: "System Prompt, กติกา และเอกสารอ้างอิงที่นิ่งต้องเรียงไว้ต้นสุด"
+        metric: "90% HIT"
+      - labelTh: "Dynamic Content ไว้ท้ายสุด"
+        detailTh: "คำถามผู้ใช้, เวลาปัจจุบัน หรือข้อมูลที่เปลี่ยนทุกเทิร์นให้ต่อท้าย"
+        metric: "-85% Cost"
+    stagePreset: kv_cache_hit
+  - id: step-3-prefix-busted
+    eyebrowTh: "PROBLEM"
+    headingTh: "แค่ใส่ Timestamp บรรทัดแรก: Prefix KV Cache พังเป็น 0% ทันที!"
+    bodyTh: "Prefix Cache ทำงานเหมือนการเทียบตั้งแต่ Token แรกไปทีละตัว หากเผลอใส่เวลาปัจจุบันหรือค่าสุ่มไว้บรรทัดแรกของ System Prompt ทุก Request จะไม่ตรงกันตั้งแต่คำแรก ทำให้แคชแตกหมดและต้องคำนวณ Prefill ใหม่ทั้งก้อน!"
+    predictPromptTh: "กดปุ่ม Code ด้านล่างดูตัวอย่างโค้ดที่ทำลาย KV Cache — แค่ย้ายบรรทัดเดียวประหยัดงบได้หลายเท่า"
+    subSteps:
+      - labelTh: "Cache แตกแบบโดมิโนตั้งแต่ Token #1"
+        detailTh: "แม้เนื้อหา 99% ด้านล่างจะเหมือนเดิมเป๊ะก็หยิบ Cache มาใช้ไม่ได้"
+        metric: "0% MISS"
+      - labelTh: "TTFT ช้าและค่าใช้จ่ายพุ่ง"
+        detailTh: "GPU ต้องประมวลผลเอกสารหลายหมื่น Token ใหม่ซ้ำๆ ทุกครั้ง"
+        metric: "แพง 6x"
+    stagePreset: prefix_busted
+  - id: step-4-context-rot
+    eyebrowTh: "EXPERIMENT"
+    headingTh: "Context Rot & Hallucination: ยัดข้อมูลล้นหน้าต่างกลับยิ่งตอบมั่ว!"
+    bodyTh: "แม้โมเดลสมัยใหม่จะรับได้หลายแสน Tokens แต่ความแม่นยำไม่ได้คงที่ตลอดทั้งหน้าต่าง เมื่อยัดไฟล์หรือ Log รกๆ เข้าไปเยอะเกินจะเกิดอาการ 'Lost in the Middle' หรือ Context Rot โมเดลจะมองข้ามรายละเอียดตรงกลางและเริ่มแต่งคำตอบขึ้นมาอย่างมั่นใจ"
+    predictPromptTh: "ลองเลื่อนสไลเดอร์เพิ่มความยาว Context ด้านล่าง แล้วดูค่า Recall ที่ร่วงลงเมื่อ Noise กลบ Signal"
+    subSteps:
+      - labelTh: "Lost in the Middle (Context Rot)"
+        detailTh: "โมเดลโฟกัสต้นกับท้ายได้ดี แต่หลุดรายละเอียดที่จมอยู่กลางกองข้อมูล"
+        metric: "Recall ตก"
+      - labelTh: "คัดให้คมและทำ Compaction"
+        detailTh: "ส่งเฉพาะส่วนที่เกี่ยวกับงาน และสรุปประวัติเก่าเมื่อคุยยาวเกินไป"
+        metric: "Signal > Noise"
+    stagePreset: context_rot
+  - id: step-5-scenario
+    eyebrowTh: "SCENARIO"
+    headingTh: "ซ้อมแก้จริง: บิล API บวม 6 เท่า และบอทลืมกฎคืนเงิน!"
+    bodyTh: "ไล่เช็กต้นเหตุ KV Cache 0%, อาการ Context Rot และวิธีหยุดบอทไม่ให้เดาข้อมูลมั่ว"
+    stagePreset: scenario
+  - id: step-6-rubric
+    eyebrowTh: "SUMMARY"
+    headingTh: "เช็กความเข้าใจและเทียบคำตอบสัมภาษณ์"
+    bodyTh: "ทวน 4 แก่นสำคัญเรื่อง Stateless Tokens, Prefix KV Cache, Context Rot และ Hallucination"
+    stagePreset: rubric
+  - id: step-7-mastery
+    eyebrowTh: "MASTERY"
+    headingTh: "พร้อมต่อยอดสู่ Agent Loop, Tool Calling และ MCP"
+    bodyTh: "เมื่อเข้าใจกลไกข้างใน LLM แล้ว บทถัดไปมาดูว่า Coding Agent ต่อแขนขาด้วย Tool Calling, Hybrid Search และ MCP ยังไง"
+    stagePreset: mastery
+scenarioId: p12-how-llms-tokens-context-work
 ---
+
+import Studio from '../../../labs/p12-how-llms-tokens-context-work/Studio.tsx';
+import { loadScenario } from '../../../lib/loadScenario';
+
+<Studio
+  client:visible
+  slug="p12-how-llms-tokens-context-work"
+  steps={frontmatter.studioSteps}
+  scenario={loadScenario('p12-how-llms-tokens-context-work')}
+  rubrics={frontmatter.rubricCheckpoints}
+  comparison={frontmatter.answerComparison}
+  phrasing={frontmatter.interviewPhrasing}
+  aiPitfall={frontmatter.aiEraPitfall}
+  nextLesson={{ slug: 'p12-agent-loop-tool-calling-mcp', labelTh: 'ถัดไป: Agent Loop & MCP' }}
+/>

@@ -3,7 +3,8 @@ pillarId: p12
 orderInPillar: 3
 tier: v1
 phase: 4
-publishStatus: planned
+publishStatus: published
+estimatedMinutes: 10
 titleTh: "จับผิดโค้ดที่ AI เขียน: 6 จุดตายที่ AI ชอบพลาด"
 shortTitleTh: "Auditing AI Code"
 titleEn: "Auditing & Debugging AI-Generated Code: The 6 Classic Failure Modes"
@@ -14,4 +15,122 @@ stageEngine: precision-2d
 prerequisites: [p01-concurrency-race-conditions, p06-n-plus-one-and-pooling, p10-broken-access-control-idor, p12-how-llms-tokens-context-work]
 relatedLessons: [p10-injection-sql-nosql-command]
 tracks: [interview-core, ai-native]
+interviewTrap:
+  questionTh: "เวลาเพื่อนหรือ Coding Agent ส่ง PR ที่โค้ดดูสะอาดมากและ Unit Test ผ่าน 100% คุณยังต้องเช็กอะไรอีกก่อนกด Approve?"
+  shallowAnswerTh: "ถ้าชื่อตัวแปรอ่านง่าย ฟอร์แมตตรงสไตล์ และ Unit Test ผ่าน 100% แล้ว ก็น่าจะกด Approve ขึ้น Production ได้เลย"
+  whyItFailsTh: "AI เก่งเรื่องทำให้โค้ด 'ดูดีบนผิวหน้า' และเขียน Over-Mocked Tests ให้ผ่าน 100% แต่มักพลาดเรื่องระบบจริง 6 จุด: Race Condition, N+1, IDOR, Swallowed Errors, Hallucinated APIs และเทสเขียวปลอม"
+cramSummaryBullets:
+  - "Race Condition & N+1: AI ชอบเขียน Check-Then-Act แบบไม่ล็อก/ไม่ Atomic และวนลูป await ยิง DB ทีละแถว ซึ่งเทส 1 คนผ่านแต่ขึ้น Prod พังทันที"
+  - "IDOR (Broken Access Control): AI มักเช็กแค่ล็อกอินแล้ว (AuthN) แต่ลืมใส่เงื่อนไข userId === session.userId ใน Query (AuthZ)"
+  - "Swallowed Errors & Hallucinated APIs: AI ชอบเขียน catch { return null } กลืน Error เงียบเพื่อให้ดูไม่แครช และอาจเดาชื่อ method/option ที่ไม่มีในเวอร์ชันจริง"
+  - "Over-Mocked Tests: AI ชอบ Mock ทุกอย่างรวมถึงโค้ดที่จะทดสอบเพื่อให้ Coverage เขียว 100% แต่จับบั๊ก SQL หรือสัญญาข้อมูลจริงไม่ได้เลย"
+aiEraPitfall:
+  titleTh: "Review โค้ด AI แค่ระดับไวยากรณ์ (Syntax/Style) แล้วโดนหลอกด้วย Test เขียวปลอม"
+  explanationTh: "โค้ดที่ AI เจนมีลักษณะ 'Plausible-looking' คือดูสวย มีคอมเมนต์ครบ และรันผ่านบนเคสปกติ แต่ความผิดพลาดเชิงลึกอย่าง IDOR, Race Condition หรือการกลืน Exception มักซ่อนเนียนจนผ่านตาถ้าไม่ใช้ Audit Checklist"
+  reviewChecklistTh:
+    - "ตรวจ Concurrency & Data Access: มี Check-Then-Act ที่ต้องทำเป็น Atomic SQL หรือมีลูปยิง DB แบบ N+1 ซ่อนอยู่ไหม"
+    - "ตรวจ AuthZ, Error Handling และ Tests: บังคับ Ownership ฝั่ง Server หรือยัง, มี catch กลืน Error ไหม และ Test ยิงพฤติกรรมจริงหรือแค่ Mock ตัวเอง"
+rubricCheckpoints:
+  - id: concurrency-n1
+    labelTh: "จับอาการ Race Condition และ N+1 Query ในโค้ด AI ได้ไว"
+    detailTh: "เห็นจุด Check-Then-Act ที่ต้องเปลี่ยนเป็น Atomic Conditional Update และเห็นลูป await ที่ต้องรวมเป็น Batch/JOIN"
+  - id: idor-authz
+    labelTh: "ตรวจหาช่องโหว่ IDOR และบังคับ Server-Side Ownership ได้"
+    detailTh: "ไม่หลงกลแค่ middleware ล็อกอิน แต่ตรวจถึงชั้น Query ว่าผูกกับ session.userId หรือสิทธิ์บทบาทจริง"
+  - id: errors-hallucination
+    labelTh: "จับ Swallowed Errors และ Hallucinated APIs ก่อนหลุดขึ้น Prod"
+    detailTh: "ไม่ยอมรับ catch เปล่าที่คืนค่าหลอก และตรวจสอบชื่อแพ็กเกจ/เมธอดกับเวอร์ชันที่ติดตั้งจริง"
+  - id: over-mocking
+    labelTh: "แยก Over-Mocked Tests ออกจากเทสที่ให้สัญญาณจริงได้"
+    detailTh: "ชี้ได้ว่าเทสที่ Mock โค้ดเป้าหมายหรือ Mock DB ทั้งหมดไม่สามารถยืนยันการทำงานจริงบน Production ได้"
+answerComparison:
+  juniorTh: "เวลาตรวจโค้ด AI ก็อ่านว่าโค้ดสะอาดไหม ตั้งชื่อดีไหม ลองรันดูถ้าไม่ Error และ Unit Test ผ่านหมดก็ใช้งานได้แล้ว"
+  solidMidTh: "โค้ด AI มักดูสะอาดแต่ซ่อน 6 จุดตายเชิงระบบ เวลา Review ต้องไล่เช็ก: 1) Race Condition จาก Check-Then-Act 2) N+1 Query ในลูป 3) IDOR ที่ลืมเช็ก Ownership ใน Query 4) Swallowed Errors ใน catch เปล่า 5) Hallucinated API/Option ที่ไม่มีจริงในเวอร์ชันนั้น และ 6) Over-Mocked Tests ที่เขียวปลอมโดยไม่ได้ทดสอบพฤติกรรมจริง"
+interviewPhrasing:
+  th: "เวลา Audit โค้ดที่ AI เขียน เราจะไม่ดูแค่ความสวยงามหรือเลข Coverage แต่จะสแกน 6 จุดตายที่ AI พลาดบ่อยที่สุด คือ Race Condition แบบ Check-Then-Act, N+1 Query ในลูป, ช่องโหว่ IDOR ที่ลืมผูก userId จาก Session, การกลืน Error เงียบใน try/catch, การเรียก API หรือพารามิเตอร์ที่หลอนขึ้นมาเอง และ Over-Mocked Tests ที่แค่เทสค่า Mock ของตัวเอง"
+  en: "When auditing AI-generated code, I look past clean formatting and green mocks to scan six recurring failure modes: check-then-act race conditions, N+1 query loops, missing server-side ownership checks (IDOR), swallowed exceptions in catch blocks, hallucinated library APIs, and over-mocked tests that pass without exercising real behavior."
+studioSteps:
+  - id: step-1-race-n1
+    eyebrowTh: "PROBLEM"
+    headingTh: "จุดตาย #1 & #2: Race Condition และ N+1 Query ที่เทส 1 คนไม่เคยเจอ!"
+    bodyTh: "AI มักเขียนโค้ดแบบตรงไปตรงมาที่สุด: อ่านยอดเงินมาเช็ก if แล้วค่อยอัปเดต (Check-Then-Act) และวนลูป for ยิง DB ทีละแถว (N+1) พอลองกดคนเดียวบนเครื่องตัวเองผ่านฉลุย แต่พอเจอโหลดจริงพร้อมกัน เงินติดลบและฐานข้อมูลล่มทันที"
+    predictPromptTh: "ลองเลื่อนสไลเดอร์โหลดพร้อมกันด้านล่าง แล้วกดสลับเป็น 'หลัง Audit แก้แล้ว' เพื่อดูตัวเลข DB Queries ลดฮวบ!"
+    subSteps:
+      - labelTh: "Check-Then-Act -> Atomic UPDATE"
+        detailTh: "ย้ายเงื่อนไข balance >= amount ลงไปในคำสั่ง SQL เดียวหรือ Transaction"
+        metric: "0 Double-Spend"
+      - labelTh: "Loop await -> JOIN / WHERE IN"
+        detailTh: "รวบคำถามยิบย่อย N+1 รอบให้เหลือแค่ 1–2 Batch Queries"
+        metric: "51 -> 2 Queries"
+    stagePreset: race_and_n1
+  - id: step-2-idor
+    eyebrowTh: "PROBLEM"
+    headingTh: "จุดตาย #3: IDOR — ล็อกอินแล้ว แต่เปลี่ยนเลข ID ก็เห็นของคนอื่น!"
+    bodyTh: "เวลาสั่ง AI ให้สร้าง Endpoint ดึงใบสั่งซื้อ มันมักใส่ middleware ตรวจว่าล็อกอินแล้ว (AuthN) แต่ลืมกรองความเป็นเจ้าของ (AuthZ) ในคำสั่งดึงข้อมูล ผลคือ User #101 แค่แก้ URL เป็น /orders/102 ก็ดูข้อมูลของ User #102 ได้ทันที"
+    predictPromptTh: "กดปุ่ม Code ด้านล่างดูความต่างแค่ 1 บรรทัดที่ปิดช่องโหว่ระดับ Critical ได้ขาด!"
+    subSteps:
+      - labelTh: "AuthN ไม่เท่ากับ AuthZ"
+        detailTh: "รู้ว่าใครล็อกอินอยู่ ยังไม่ได้แปลว่าเขามีสิทธิ์ดูข้อมูลทุกแถว"
+        metric: "Ownership!"
+      - labelTh: "ผูก session.userId ใน Query เสมอ"
+        detailTh: "อย่าเชื่อ userId ที่ส่งมาจาก Request Body หรือ URL"
+        metric: "403 / 404"
+    stagePreset: idor_security
+  - id: step-3-swallowed-api
+    eyebrowTh: "PROBLEM"
+    headingTh: "จุดตาย #4 & #5: กลืน Error เงียบๆ และ API หลอนที่ไม่มีอยู่จริง"
+    bodyTh: "AI อยากให้โค้ด 'ไม่แครช' เลยชอบห่อ try/catch แล้ว return [] หรือ null เงียบๆ ทำให้ระบบพังแต่กราฟ Monitoring ยังเขียว 200 OK แถมบางครั้งยังแต่งชื่อ flag หรือเมธอดของไลบรารีเวอร์ชันเก่า/ไม่มีจริงขึ้นมาเนียนๆ"
+    predictPromptTh: "สังเกตบนเวที: แค่ catch เปล่าบรรทัดเดียว ทำให้ทีม Observability ตาบอดจนกว่าลูกค้าจะโทรมาแจ้ง!"
+    subSteps:
+      - labelTh: "ห้ามกลืน Exception เงียบๆ"
+        detailTh: "ทุก catch ต้อง Log บริบทให้ครบและโยนต่อหรือคืน Error ชัดเจน"
+        metric: "No Silent Fail"
+      - labelTh: "ตรวจ API กับ Docs เวอร์ชันจริง"
+        detailTh: "เช็ก Type/Signature และแพ็กเกจใน lockfile เสมอว่ามีอยู่จริง"
+        metric: "Verified SDK"
+    stagePreset: swallowed_hallucinated
+  - id: step-4-overmock
+    eyebrowTh: "EXPERIMENT"
+    headingTh: "จุดตาย #6: Over-Mocked Tests — เทสเขียว 100% แต่หลอกตา!"
+    bodyTh: "เมื่อสั่งให้ AI เขียน Unit Test ให้ผ่าน มันมักเลือกทางลัดด้วยการ Mock Database และ Service ทุกชั้น ผลคือเทสแค่ยืนยันว่า 'Mock คืนค่าที่ตัวเองตั้งไว้' ไม่ได้ตรวจ SQL, Schema หรือ Logic จริงเลย พอขึ้น Production พังตั้งแต่ Request แรก!"
+    predictPromptTh: "ลองสลับโหมดทั้ง 4 และกด 'หลัง Audit แก้แล้ว' ด้านล่างเพื่อฝึกสแกน 6 จุดตายให้ขึ้นใจ"
+    subSteps:
+      - labelTh: "อย่า Mock สิ่งที่กำลังจะทดสอบ"
+        detailTh: "Mock เฉพาะขอบนอกที่คุมไม่ได้ (เช่น Payment Gateway ภายนอก)"
+        metric: "No False Green"
+      - labelTh: "ใช้ Integration Test ยิง Test DB จริง"
+        detailTh: "ยืนยันทั้ง Query, Ownership และ Constraint จากพฤติกรรมจริง"
+        metric: "Real Signal"
+    stagePreset: over_mocked
+  - id: step-5-scenario
+    eyebrowTh: "SCENARIO"
+    headingTh: "ซ้อม Review PR จริง: สกัด 3 จุดตายในโค้ด AI ภายใน 5 นาที!"
+    bodyTh: "จับทั้ง IDOR, Race Condition + Swallowed Error และ Over-Mocked Test ก่อนกด Approve PR"
+    stagePreset: scenario
+  - id: step-6-rubric
+    eyebrowTh: "SUMMARY"
+    headingTh: "เช็กความเข้าใจและเทียบคำตอบสัมภาษณ์"
+    bodyTh: "ทวนครบ 6 จุดตายที่ต้องสแกนทุกครั้งเวลาตรวจ PR จาก AI หรือ Coding Agent"
+    stagePreset: rubric
+  - id: step-7-mastery
+    eyebrowTh: "MASTERY"
+    headingTh: "ก้าวสุดท้าย: วางรั้วตรวจอัตโนมัติ (Deterministic Guardrails)"
+    bodyTh: "จับผิดด้วยตาคนอย่างเดียวเหนื่อยและหลุดได้ บทสุดท้ายมาวางรั้ว 4 ชั้นให้ระบบจับผิด AI อัตโนมัติก่อนถึงตาเรา!"
+    stagePreset: mastery
+scenarioId: p12-auditing-ai-generated-code
 ---
+
+import Studio from '../../../labs/p12-auditing-ai-generated-code/Studio.tsx';
+import { loadScenario } from '../../../lib/loadScenario';
+
+<Studio
+  client:visible
+  slug="p12-auditing-ai-generated-code"
+  steps={frontmatter.studioSteps}
+  scenario={loadScenario('p12-auditing-ai-generated-code')}
+  rubrics={frontmatter.rubricCheckpoints}
+  comparison={frontmatter.answerComparison}
+  phrasing={frontmatter.interviewPhrasing}
+  aiPitfall={frontmatter.aiEraPitfall}
+  nextLesson={{ slug: 'p12-deterministic-guardrails', labelTh: 'ถัดไป: AI Guardrails' }}
+/>

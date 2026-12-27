@@ -3,7 +3,8 @@ pillarId: p10
 orderInPillar: 2
 tier: v1
 phase: 4
-publishStatus: planned
+publishStatus: published
+estimatedMinutes: 10
 titleTh: "SQL, NoSQL & Command Injection: ทำไมข้อมูลกลายเป็นคำสั่ง"
 shortTitleTh: "Injection Attacks"
 titleEn: "Injection Attacks: SQLi, NoSQLi, Command Injection & Parameterization"
@@ -14,4 +15,122 @@ stageEngine: precision-2d
 prerequisites: [p06-db-paradigms-storage]
 relatedLessons: [p12-auditing-ai-generated-code]
 tracks: [interview-core, ai-native]
+interviewTrap:
+  questionTh: "SQL Injection, NoSQL Injection และ Command Injection มีต้นตอเดียวกันยังไง? แล้วถ้าต้องทำ Dynamic ORDER BY ที่ใส่ $1 ไม่ได้จะกันยังไง?"
+  shallowAnswerTh: "SQL Injection กันได้ด้วยการใช้ ORM หรือเขียนฟังก์ชันลบเครื่องหมาย Quote กับคำว่า DROP ออกก่อน ส่วน MongoDB ไม่ใช่ SQL เลยไม่โดน Injection"
+  whyItFailsTh: "Blocklist ลบคำต้องห้ามหลบได้เสมอ, ORM ยังโดนได้ถ้าใช้ raw query หรือต่อสตริง ORDER BY, และ NoSQL ก็โดน Operator Injection ($ne/$gt) ได้ถ้าไม่ตรวจชนิดข้อมูลด้วย Schema"
+cramSummaryBullets:
+  - "แก่นเดียวของ Injection ทุกชนิดคือ 'Data ปะปนเข้าโครงสร้าง Code' จนตัว Parser (SQL / NoSQL / Shell) ตีความอินพุตของผู้ใช้เป็นคำสั่ง"
+  - "SQL Injection ปิดขาดด้วย Parameterized Query ($1, ?) ที่คอมไพล์โครงสร้างคำสั่งแยกจากข้อมูล ส่วนจุดที่ใส่พารามิเตอร์ไม่ได้อย่างชื่อคอลัมน์ ORDER BY ต้องใช้ Allowlist เท่านั้น"
+  - "NoSQL Injection เกิดจากการรับ JSON Object ที่แฝง Operator อย่าง {\"$ne\": \"\"} เข้า Query ตรงๆ ต้องบังคับ Strict Schema Validation (เช่น Zod) ให้เป็น primitive string เสมอ"
+  - "Command Injection เกิดจากส่งสตริงผู้ใช้เข้า Shell อย่าง exec() ให้เปลี่ยนไปใช้ execFile/spawn แบบส่งอาร์เรย์ args โดย shell: false และตรวจ Allowlist"
+aiEraPitfall:
+  titleTh: "AI มักเผลอใช้ Template Literal ต่อสตริงใน Raw SQL (โดยเฉพาะ ORDER BY / IN) และใช้ child_process.exec()"
+  explanationTh: "เวลาขอให้ AI เขียนระบบ Sort ตารางแบบเลือกคอลัมน์ได้ หรือเรียก CLI แปลงไฟล์ AI มักหยิบ ORDER BY ${sortBy} หรือ exec('cmd ' + filename) มาใช้โดยไม่สร้าง Allowlist และไม่ปิด Shell"
+  reviewChecklistTh:
+    - "สแกนหา template literal (`${...}`) หรือการบวกสตริงในทุก SQL/Raw ORM Query และทุกคำสั่ง exec/spawn"
+    - "ตรวจว่าทุกอินพุตเข้า NoSQL Query ผ่าน Schema Validation ที่บังคับ primitive type และทุก dynamic identifier ใช้ Allowlist map"
+rubricCheckpoints:
+  - id: root-cause-mixing
+    labelTh: "อธิบายต้นตอร่วมของ SQLi, NoSQLi และ Command Injection ได้ในประโยคเดียว"
+    detailTh: "เกิดจากการนำข้อมูลที่ไม่น่าไว้ใจ (Untrusted Data) ไปปนกับโครงสร้างคำสั่ง (Code/Syntax) จน Parser แปลความหมายเปลี่ยนไป"
+  - id: param-and-allowlist
+    labelTh: "เลือก Parameterized Query สำหรับค่าข้อมูล และ Allowlist สำหรับชื่อคอลัมน์/ตารางได้"
+    detailTh: "รู้ว่า $1/? ใช้กับ value เท่านั้น ส่วน ORDER BY / ชื่อคอลัมน์ต้อง map ผ่าน Allowlist คงที่ ไม่ใช้ Blocklist ลบคำ"
+  - id: nosql-schema
+    labelTh: "อธิบายวิธีเกิดและวิธีป้องกัน NoSQL Operator Injection ($ne / $gt) ได้"
+    detailTh: "ตรวจชนิดข้อมูลที่ขอบ API ด้วย Schema (เช่น Zod) บังคับให้ฟิลด์ต้องเป็น string เพื่อไม่ให้ Object Operator หลุดเข้า Query"
+  - id: safe-os-exec
+    labelTh: "แยกความต่างระหว่าง exec (ผ่าน Shell) กับ execFile/spawn (ไม่ผ่าน Shell) ได้"
+    detailTh: "หลีกเลี่ยงการเปิด Shell โดยส่งอาร์กิวเมนต์เป็น Array ด้วย shell: false ร่วมกับการตรวจชื่อไฟล์และกัน Path Traversal"
+answerComparison:
+  juniorTh: "กัน SQL Injection ด้วยการกรองเครื่องหมาย single quote กับคำว่า DROP ทิ้ง หรือใช้ ORM แทน ส่วน NoSQL ไม่ค่อยมีปัญหานี้เพราะไม่ได้เขียนเป็นสตริง SQL"
+  solidMidTh: "Injection ทุกชนิดเกิดจากข้อมูลผู้ใช้ไปเปลี่ยนโครงสร้างคำสั่ง ไม่ควรใช้ Blocklist ไล่ลบอักขระเพราะหลบได้เสมอ สำหรับ SQL ต้องใช้ Parameterized Query ที่แยกแผนคำสั่งออกจากค่าข้อมูล และใช้ Allowlist สำหรับชื่อคอลัมน์ใน ORDER BY ส่วน NoSQL ต้อง Validate Schema บังคับชนิดข้อมูลกัน Operator อย่าง $ne และสำหรับ OS Command ต้องเลี่ยง exec() ที่เปิด Shell ไปใช้ execFile/spawn แบบส่ง Array args แทน"
+interviewPhrasing:
+  th: "ต้นตอของ SQL, NoSQL และ Command Injection เหมือนกันหมดคือข้อมูลผู้ใช้หลุดไปปนกับโครงสร้างคำสั่ง ทางแก้จึงไม่ใช่การไล่ลบคำต้องห้าม แต่ต้องแยก Data ออกจาก Code ให้ขาด: SQL ใช้ Parameterized Query คู่กับ Allowlist สำหรับชื่อคอลัมน์, NoSQL ใช้ Schema Validation บังคับชนิดข้อมูลกัน Operator อย่าง $ne, และงาน OS Command ใช้ execFile แบบไม่เปิด Shell พร้อมส่งอาร์กิวเมนต์เป็น Array"
+  en: "SQL, NoSQL, and command injection share one root cause: untrusted data crossing into command syntax. Instead of brittle blocklists, I enforce separation of code and data—parameterized queries plus strict allowlists for dynamic SQL identifiers, schema validation rejecting operator objects in NoSQL, and shell-free execFile with argument arrays for OS commands."
+studioSteps:
+  - id: step-1-sqli
+    eyebrowTh: "PROBLEM"
+    headingTh: "SQL Injection: แค่เครื่องหมาย ' ตัวเดียวก็เปลี่ยนทั้งคำสั่งได้"
+    bodyTh: "เมื่อเรานำค่าที่ผู้ใช้พิมพ์มาต่อสตริงเข้ากับคำสั่ง SQL ตรงๆ ตัวฐานข้อมูลจะแยกไม่ออกว่าตรงไหนคือคำสั่งของเรา และตรงไหนคือข้อความของผู้ใช้ พอผู้โจมตีกรอก ' OR '1'='1' -- เครื่องหมาย ' จะไปปิดข้อความเดิม เติมเงื่อนไขที่เป็นจริงเสมอ และตัดเช็กรหัสผ่านด้านหลังทิ้งทันที!"
+    predictPromptTh: "ลองสลับสวิตช์ อินพุตปกติ / Payload โจมตี ด้านล่าง แล้วกดดู Code เพื่อเห็นคำสั่ง SQL ที่ถูกเปลี่ยนโครงสร้าง"
+    subSteps:
+      - labelTh: "Data กลายเป็น Code"
+        detailTh: "SQL Parser อ่าน ' OR '1'='1' เป็นไวยากรณ์จริง ไม่ใช่ชื่ออีเมล"
+        metric: "ล็อกอินทะลุ"
+      - labelTh: "Blocklist ลบคำว่า DROP เอาไม่อยู่"
+        detailTh: "ผู้โจมตีพลิกแพลงคำสั่งและอักขระหนี Regex ได้นับร้อยวิธี"
+        metric: "ห้ามใช้ Blocklist"
+    stagePreset: sqli_concat
+  - id: step-2-nosqli
+    eyebrowTh: "PROBLEM"
+    headingTh: "NoSQL Injection: ไม่ใช่ SQL ก็โดนได้ด้วย Operator ($ne)"
+    bodyTh: "หลายคนคิดว่าเปลี่ยนไปใช้ MongoDB แล้วจะรอดจาก Injection แต่ถ้า API รับ req.body เป็น JSON แล้วโยนเข้า findOne() โดยไม่ตรวจชนิดข้อมูล ผู้โจมตีสามารถส่ง {\"password\": {\"$ne\": \"\"}} (ไม่เท่ากับค่าว่าง) แทนที่จะส่ง String ทำให้ฐานข้อมูลตีความ $ne เป็นคำสั่งเปรียบเทียบและคืนบัญชี Admin ออกมา!"
+    predictPromptTh: "ดูบนเวที: แค่ส่ง JSON Object แทน String ก็หลอก MongoDB ให้เงื่อนไขเป็นจริงได้"
+    subSteps:
+      - labelTh: "JSON Object แฝง Operator"
+        detailTh: "คีย์ขึ้นต้นด้วย $ อย่าง $ne, $gt, $regex เปลี่ยนเงื่อนไขค้นหาได้ทันที"
+        metric: "$ne Bypass"
+      - labelTh: "ต้อง Validate Type ที่ขอบ API เสมอ"
+        detailTh: "บังคับผ่าน Schema (เช่น Zod) ว่าต้องเป็น string เท่านั้นก่อนส่งเข้า Query"
+        metric: "Strict Schema"
+    stagePreset: nosql_operator
+  - id: step-3-cmd
+    eyebrowTh: "PROBLEM"
+    headingTh: "Command Injection: ชื่อไฟล์ที่กลายเป็นคำสั่งยึดเซิร์ฟเวอร์"
+    bodyTh: "เวลาระบบต้องเรียกโปรแกรมภายนอกอย่างแปลง PDF หรือย่อรูป แล้วเราไปใช้ exec(\"pdftotext \" + fileName) คำสั่งนี้จะถูกส่งไปรันผ่าน OS Shell (/bin/sh) พอผู้โจมตีส่งชื่อไฟล์ที่มีเครื่องหมาย ; หรือ && เช่น a.pdf; cat /etc/passwd เครื่องเซิร์ฟเวอร์จะรันคำสั่งที่สองต่อทันทีจนโดนยึดเครื่อง (RCE)!"
+    predictPromptTh: "สังเกตว่าต้นตอเหมือน SQLi เป๊ะ: เอาอินพุตผู้ใช้ไปต่อสตริงให้ตัว Shell ตีความ"
+    subSteps:
+      - labelTh: "อักขระพิเศษของ Shell อันตรายมาก"
+        detailTh: "ทั้ง ; | && ` $(...) ล้วนสั่งรันคำสั่งเพิ่มเติมบนเครื่องเซิร์ฟเวอร์ได้"
+        metric: "RCE ยึดเครื่อง"
+      - labelTh: "ห้ามใช้ exec() กับอินพุตผู้ใช้"
+        detailTh: "เปลี่ยนไปใช้ execFile/spawn แบบไม่เปิด Shell เพื่อส่งค่าเป็นอาร์กิวเมนต์ล้วน"
+        metric: "shell: false"
+    stagePreset: cmd_shell
+  - id: step-4-defense
+    eyebrowTh: "SOLUTION"
+    headingTh: "วิธีกันขาดทั้ง 3 โลก: Parameterization, Schema และ Allowlist"
+    bodyTh: "หลักการป้องกันมีข้อเดียวที่ชัดเจนมากคือ 'ห้ามให้ข้อมูลไปแก้โครงสร้างคำสั่งได้': 1) SQL ใช้ Parameterized Query ($1) ที่คอมไพล์แผนแยกไว้ก่อน และใช้ Allowlist Map สำหรับชื่อคอลัมน์ใน ORDER BY 2) NoSQL ตรวจชนิดข้อมูลด้วย Schema 3) OS Command ใช้ execFile พร้อมส่งอาร์เรย์อาร์กิวเมนต์โดยไม่เปิด Shell"
+    predictPromptTh: "กดดู Code ด้านล่างเพื่อเทียบท่าป้องกันที่ถูกต้องครบทั้ง SQL, NoSQL และ OS Command"
+    subSteps:
+      - labelTh: "Parameterized Query ($1, ?)"
+        detailTh: "ต่อให้ผู้ใช้พิมพ์ ' OR '1'='1' ระบบก็มองเป็นแค่ตัวอักษรธรรมดา ไม่มีวันเปลี่ยนแผน SQL"
+        metric: "กัน SQLi 100%"
+      - labelTh: "Allowlist + execFile([])"
+        detailTh: "รับเฉพาะค่าที่อนุญาตไว้ล่วงหน้า และไม่เปิด Shell ตีความอักขระพิเศษ"
+        metric: "แยก Code/Data"
+    stagePreset: parameterized_safe
+  - id: step-5-scenario
+    eyebrowTh: "SCENARIO"
+    headingTh: "ซ้อมแก้จริง: ตรวจ PR ที่เจอช่องโหว่ทั้ง 3 แบบก่อนปล่อยขึ้นเว็บ!"
+    bodyTh: "เลือกวิธีปิดช่องโหว่ Dynamic ORDER BY, NoSQL $ne และ exec() ให้ขาดโดยไม่ตกหลุมพราง Blocklist"
+    stagePreset: scenario
+  - id: step-6-rubric
+    eyebrowTh: "SUMMARY"
+    headingTh: "เช็กความเข้าใจและเทียบคำตอบสัมภาษณ์"
+    bodyTh: "ติ๊กเช็ก 4 ข้อหลัก และทวนวิธีตรวจจับช่องโหว่ Injection ในโค้ดที่ AI เจนมา"
+    stagePreset: rubric
+  - id: step-7-mastery
+    eyebrowTh: "MASTERY"
+    headingTh: "บันทึกความมั่นใจและไปต่อบทถัดไป"
+    bodyTh: "ปิดประตู Injection ฝั่งเซิร์ฟเวอร์ได้แล้ว ไปต่อกันที่ช่องโหว่ฝั่งเบราว์เซอร์: XSS และ CSRF!"
+    stagePreset: mastery
+scenarioId: p10-injection-sql-nosql-command
 ---
+
+import Studio from '../../../labs/p10-injection-sql-nosql-command/Studio.tsx';
+import { loadScenario } from '../../../lib/loadScenario';
+
+<Studio
+  client:visible
+  slug="p10-injection-sql-nosql-command"
+  steps={frontmatter.studioSteps}
+  scenario={loadScenario('p10-injection-sql-nosql-command')}
+  rubrics={frontmatter.rubricCheckpoints}
+  comparison={frontmatter.answerComparison}
+  phrasing={frontmatter.interviewPhrasing}
+  aiPitfall={frontmatter.aiEraPitfall}
+  nextLesson={{ slug: 'p10-xss-and-csrf', labelTh: 'XSS & CSRF' }}
+/>

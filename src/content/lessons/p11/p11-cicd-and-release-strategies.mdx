@@ -3,15 +3,134 @@ pillarId: p11
 orderInPillar: 3
 tier: v1
 phase: 4
-publishStatus: planned
+publishStatus: published
+estimatedMinutes: 10
 titleTh: "CI/CD และ Zero-Downtime Deploy (Rolling, Blue-Green, Canary)"
 shortTitleTh: "CI/CD & Releases"
 titleEn: "CI/CD Pipelines & Zero-Downtime Deployment Strategies"
 summaryTh: "เทียบ Rolling, Blue-Green และ Canary ในแง่ Blast Radius, ต้นทุนเครื่อง และความเร็วในการ Rollback ภายใต้หลัก Build Once, Deploy Everywhere"
 keywords: [cicd, rolling-update, blue-green, canary, zero-downtime, rollback]
 labArchetypes: [B]
-stageEngine: webgl-3d
+stageEngine: precision-2d
 prerequisites: [p09-testing-strategy-pyramid, p11-vm-vs-containers-docker]
 relatedLessons: [p08-incident-response-mitigation, p12-deterministic-guardrails]
 tracks: []
+interviewTrap:
+  questionTh: "Rolling, Blue-Green และ Canary ต่างกันยังไง? แล้วทำไม Zero-Downtime Deploy ถึงยังทำเว็บล่มได้ตอนแก้ Database?"
+  shallowAnswerTh: "Blue-Green ดีกว่า Rolling เพราะใหม่กว่า ส่วนที่เว็บล่มเพราะลืมตั้งให้เซิร์ฟเวอร์รีสตาร์ทอัตโนมัติ"
+  whyItFailsTh: "ไม่รู้ Trade-off เรื่องต้นทุนเครื่อง (2x), Blast Radius และความเร็ว Rollback รวมถึงมองข้ามจุดตายว่าช่วง Zero-Downtime จะมีโค้ด v1 และ v2 ใช้ Database ร่วมกัน ถ้าเปลี่ยน Schema แบบไม่ Backward-Compatible ระบบจะพังทันที"
+cramSummaryBullets:
+  - "Build Once, Deploy Everywhere: คอมไพล์และแพ็ก Image แค่ครั้งเดียว แล้วเอา Artifact SHA เดิมไปรันทั้ง Staging และ Production โดยสลับแค่ Config/Env"
+  - "Rolling Update ประหยัดเครื่อง (~1.2x) และไม่มี Downtime แต่ระหว่างสลับจะมี v1 กับ v2 วิ่งปนกัน และ Rollback ช้ากว่า Blue-Green"
+  - "Blue-Green เตรียมสภาพแวดล้อมใหม่คู่ขนาน 100% สลับทราฟฟิกและ Rollback ได้ในไม่กี่วินาที แต่เปลืองต้นทุนเครื่องชั่วคราว 2 เท่า"
+  - "Canary ปล่อยทราฟฟิกจริงแค่ 1–10% เข้า v2 เพื่อคุม Blast Radius ให้เล็กที่สุด พร้อมตั้ง Auto-Rollback เมื่อ Error Rate หรือ p99 พุ่ง"
+aiEraPitfall:
+  titleTh: "AI ชอบเจน CI Pipeline ที่ Rebuild Image ใหม่ในทุก Environment และเขียน DB Migration แบบ DROP/RENAME คอลัมน์ทันที"
+  explanationTh: "เวลาขอไฟล์ GitHub Actions หรือ Migration Script AI มักสั่ง docker build ซ้ำในขั้น Production และสั่ง ALTER TABLE RENAME COLUMN ตรงๆ ซึ่งจะทำให้ Pod เวอร์ชันเก่าที่ยังรับลูกค้าอยู่ระหว่าง Rolling Update พังทันที"
+  reviewChecklistTh:
+    - "เช็กว่า Pipeline Build และ Test Artifact เพียงครั้งเดียวแล้ว Promote ด้วย Image Digest เดิม"
+    - "ตรวจว่า DB Migration ทุกตัวเป็นแบบ Expand-and-Contract (Backward-Compatible) และมี Readiness Probe ก่อนเปิดรับทราฟฟิก"
+rubricCheckpoints:
+  - id: build-once
+    labelTh: "อธิบายหลัก Build Once, Deploy Everywhere ได้ถูกต้อง"
+    detailTh: "แยกขั้นตอน Build Artifact ออกจาก Environment Config เพื่อการันตีว่าไบนารีที่ผ่านเทสบน Staging คือชุดเดียวกับที่ขึ้น Production"
+  - id: compare-strategies
+    labelTh: "เปรียบเทียบ Rolling, Blue-Green และ Canary ได้ครบ 3 มิติ"
+    detailTh: "ชั่งน้ำหนักได้ทั้ง Blast Radius, ต้นทุนเครื่อง (1.1x–2x) และความเร็วในการ Rollback"
+  - id: db-compatibility
+    labelTh: "รู้ทันกับดัก DB Schema ระหว่าง Zero-Downtime Deploy"
+    detailTh: "อธิบายแนวทาง Expand-and-Contract เพื่อไม่ให้โค้ด v1 กับ v2 ที่รันพร้อมกันชนกันบน Database เดียวกัน"
+  - id: health-and-rollback
+    labelTh: "ผูก Readiness Probe และ Metrics เข้ากับการตัดสินใจ Rollback"
+    detailTh: "รู้ว่าต้องเช็ก /healthz ก่อนจ่ายทราฟฟิก และตั้งเกณฑ์ 5xx/p99 เพื่อหยุดหรือย้อน Release อัตโนมัติ"
+answerComparison:
+  juniorTh: "CI/CD คือให้ระบบออโต้รันเทสแล้วอัปขึ้นเซิร์ฟเวอร์ ถ้าไม่อยากให้เว็บล่มก็ใช้ Rolling Update หรือ Blue-Green เพื่อสลับเซิร์ฟเวอร์"
+  solidMidTh: "CI/CD ที่ดีต้องยึดหลัก Build Once, Deploy Everywhere คือแพ็ก Artifact ครั้งเดียวแล้วนำ SHA เดิมขึ้นทุก Environment ส่วนการปล่อยของเลือกตามความเสี่ยงและงบ: Rolling ประหยัดเครื่องแต่มี v1/v2 ปนกัน, Blue-Green จ่ายเครื่อง 2x เพื่อแลก Rollback ในไม่กี่วินาที และ Canary ปล่อยทราฟฟิกแค่ 5–10% เพื่อคุม Blast Radius ให้เล็กที่สุด โดยทุกท่าต้องมี Readiness Probe และทำ DB Migration แบบ Expand-and-Contract เสมอ"
+interviewPhrasing:
+  th: "หัวใจของ CI/CD คือ Build Once, Deploy Everywhere เพื่อให้ของที่เทสกับของที่ขึ้นจริงเป็น Artifact เดียวกัน ส่วนกลยุทธ์ Release เราเลือกตาม Trade-off: Rolling ประหยัดเครื่องสุดแต่ Rollback ช้ากว่า, Blue-Green เปลืองเครื่อง 2 เท่าแต่สลับกลับในไม่กี่วินาที ส่วน Canary คุม Blast Radius ได้เล็กที่สุดด้วยการปล่อยทราฟฟิกแค่ 5–10% และทุกท่าต้องทำ DB Schema แบบ Backward-Compatible เพราะจะมีทั้ง v1 และ v2 ใช้งานฐานข้อมูลพร้อมกัน"
+  en: "Reliable CI/CD follows Build Once, Deploy Everywhere—promoting the exact same immutable artifact digest across environments. For zero-downtime releases: Rolling saves infra cost, Blue-Green trades 2x capacity for near-instant rollback, and Canary minimizes blast radius by routing 5–10% of live traffic first. Because v1 and v2 overlap, database migrations must always be backward-compatible via expand-and-contract."
+studioSteps:
+  - id: step-1-bigbang
+    eyebrowTh: "PROBLEM"
+    headingTh: "Big-Bang Deploy: ปิดเว็บอัปทีเดียว 100% เสี่ยงทั้ง Downtime และพังยกแผง"
+    bodyTh: "การหยุดเซิร์ฟเวอร์เก่าแล้ววางเวอร์ชันใหม่ทับทั้งหมดในทีเดียวอาจดูง่ายและใช้เครื่องเท่าเดิม (1x) แต่ลูกค้าต้องเจอหน้าเว็บล่มระหว่างอัปเดต และถ้า v2 มีบั๊ก ลูกค้า 100% จะโดนผลกระทบพร้อมกันหมด"
+    predictPromptTh: "สังเกตแถบด้านบน: Blast Radius พุ่งเต็ม 100% แถมถ้าต้องย้อนกลับก็ต้องรอ Deploy ใหม่นาน 5–15 นาที"
+    subSteps:
+      - labelTh: "Downtime หลีกเลี่ยงไม่ได้"
+        detailTh: "ต้องรอหยุดตัวเก่าและเปิดตัวใหม่ให้พร้อมก่อนรับงาน"
+        metric: "3 นาทีล่ม"
+      - labelTh: "Blast Radius เต็ม 100%"
+        detailTh: "บั๊กหลุดตัวเดียวกระทบผู้ใช้งานทั้งระบบพร้อมกัน"
+        metric: "100% กระทบ"
+    stagePreset: big_bang
+  - id: step-2-rolling
+    eyebrowTh: "CONCEPT"
+    headingTh: "Rolling Update: ทยอยสลับทีละเครื่อง ไม่มี Downtime แต่ระวัง DB!"
+    bodyTh: "Rolling Update ค่อยๆ เปิดเครื่อง v2 ทีละชุด รอจน Readiness Probe ตอบว่าพร้อมแล้วค่อยปิด v1 ประหยัดเครื่องมาก (~1.2x) แต่ช่วงกลางจะมี v1 กับ v2 วิ่งคู่กันบนฐานข้อมูลเดียวกัน ดังนั้นห้ามลบหรือเปลี่ยนชื่อคอลัมน์ DB ทันที!"
+    predictPromptTh: "ลองเลื่อนสไลเดอร์สัดส่วน v2 ดูจังหวะที่ v1 กับ v2 แชร์ฐานข้อมูลเดียวกัน — นี่คือเหตุผลที่ต้องใช้ Expand-and-Contract"
+    subSteps:
+      - labelTh: "Readiness Probe คัดกรองก่อนจ่ายงาน"
+        detailTh: "Load Balancer จะยังไม่ส่งผู้ใช้เข้า v2 จนกว่าจะผ่าน /healthz"
+        metric: "0s Down"
+      - labelTh: "v1 และ v2 ใช้ DB ร่วมกัน"
+        detailTh: "Migration ต้องเพิ่มคอลัมน์ใหม่ก่อน แล้วค่อยลบของเก่าในรอบถัดไป"
+        metric: "1.2x เครื่อง"
+    stagePreset: rolling
+  - id: step-3-bluegreen
+    eyebrowTh: "CONCEPT"
+    headingTh: "Blue-Green: เปิดอีกกองคู่ขนาน สลับปุ๊บปั๊บ Rollback ในไม่กี่วินาที"
+    bodyTh: "Blue-Green เตรียมสภาพแวดล้อม Green (v2) เต็มกำลัง 100% คู่กับ Blue (v1) เทสให้มั่นใจแล้วค่อยสับสวิตช์ Load Balancer ทีเดียว ข้อดีคือถ้าเจอบั๊กก็ดีดกลับ Blue ได้ในไม่กี่วินาที แต่ข้อเสียคือต้องจ่ายค่าเครื่องชั่วคราว 2 เท่า"
+    predictPromptTh: "ลองกดปุ่ม 'จำลองบั๊ก v2' ด้านล่าง เพื่อดู Router ดีดทราฟฟิกกลับ Blue (v1) แทบจะทันที!"
+    subSteps:
+      - labelTh: "Rollback เร็วที่สุด"
+        detailTh: "แค่สลับเส้นทางที่ Load Balancer กลับไปชุด Blue ที่ยังอุ่นเครื่องรออยู่"
+        metric: "< 5 วินาที"
+      - labelTh: "แลกกับต้นทุนโครงสร้างพื้นฐาน"
+        detailTh: "ต้องมีเครื่องพร้อมรันเต็มกำลังทั้ง 2 ชุดพร้อมกันในช่วงปล่อยของ"
+        metric: "2.0x เครื่อง"
+    stagePreset: blue_green
+  - id: step-4-canary
+    eyebrowTh: "EXPERIMENT"
+    headingTh: "Canary Release: ส่งกลุ่มเล็ก 5–10% ลองสนามก่อน คุมความเสียหายเล็กสุด"
+    bodyTh: "Canary ปล่อยทราฟฟิกจริงแค่ส่วนน้อยไปทดสอบบน v2 พร้อมจับตา Error Rate และ p99 Latency อัตโนมัติ ถ้าทุกอย่างเขียวค่อยๆ เพิ่มเป็น 20% -> 50% -> 100% แต่ถ้าแดงระบบจะดีดกลับทันทีโดยที่ผู้ใช้ส่วนใหญ่ไม่รู้ตัว"
+    predictPromptTh: "ลองปรับสไลเดอร์เป็น 5%–10% พร้อมเปิด 'จำลองบั๊ก v2' แล้วเทียบ Blast Radius กับอีก 3 ท่าด้านล่าง"
+    subSteps:
+      - labelTh: "คุม Blast Radius เล็กที่สุด"
+        detailTh: "เทสกับทราฟฟิกจริงโดยจำกัดความเสี่ยงไว้แค่ไม่กี่เปอร์เซ็นต์"
+        metric: "5–10% Risk"
+      - labelTh: "Auto-Rollback ด้วย Metrics"
+        detailTh: "ผูกเงื่อนไข 5xx และ p99 ให้ระบบหยุดและย้อนกลับเองทันที"
+        metric: "1.1x เครื่อง"
+    stagePreset: canary
+  - id: step-5-scenario
+    eyebrowTh: "SCENARIO"
+    headingTh: "ซ้อมแก้จริง: DB พังกลาง Rolling Update และวางแผน Release ถัดไป"
+    bodyTh: "วิเคราะห์สาเหตุที่ v1 พังระหว่างสลับเครื่อง เลือกกลยุทธ์ให้เหมาะกับงบ และวางกติกา CI Artifact"
+    stagePreset: scenario
+  - id: step-6-rubric
+    eyebrowTh: "SUMMARY"
+    headingTh: "เช็กความเข้าใจและเทียบคำตอบสัมภาษณ์"
+    bodyTh: "ทวน 4 แกนหลัก: Build Once, เทียบ 3 ท่า Release, DB Migration และ Auto-Rollback"
+    stagePreset: rubric
+  - id: step-7-mastery
+    eyebrowTh: "MASTERY"
+    headingTh: "จบเสาหลัก P11 พร้อมเข้าสู่ยุค Agentic AI (P12)"
+    bodyTh: "คุณเข้าใจการแพ็กและส่งมอบซอฟต์แวร์ขึ้น Production แล้ว บทต่อไปมาผ่ากลไกข้างใน LLM และ KV Cache กัน"
+    stagePreset: mastery
+scenarioId: p11-cicd-and-release-strategies
 ---
+
+import Studio from '../../../labs/p11-cicd-and-release-strategies/Studio.tsx';
+import { loadScenario } from '../../../lib/loadScenario';
+
+<Studio
+  client:visible
+  slug="p11-cicd-and-release-strategies"
+  steps={frontmatter.studioSteps}
+  scenario={loadScenario('p11-cicd-and-release-strategies')}
+  rubrics={frontmatter.rubricCheckpoints}
+  comparison={frontmatter.answerComparison}
+  phrasing={frontmatter.interviewPhrasing}
+  aiPitfall={frontmatter.aiEraPitfall}
+  nextLesson={{ slug: 'p12-how-llms-tokens-context-work', labelTh: 'ถัดไป: LLM & KV Cache' }}
+/>

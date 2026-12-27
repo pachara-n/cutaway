@@ -3,7 +3,8 @@ pillarId: p10
 orderInPillar: 3
 tier: v1
 phase: 4
-publishStatus: planned
+publishStatus: published
+estimatedMinutes: 10
 titleTh: "XSS และ CSRF: ขโมยสิทธิ์ผ่านเบราว์เซอร์ยังไงและกันยังไง"
 shortTitleTh: "XSS & CSRF"
 titleEn: "Browser-Side Attacks: XSS, CSRF & Defense-in-Depth (CSP, SameSite)"
@@ -14,4 +15,122 @@ stageEngine: precision-2d
 prerequisites: [p04-cors-cookies-sessions-tokens]
 relatedLessons: [p07-authn-authz-oauth-jwt]
 tracks: []
+interviewTrap:
+  questionTh: "XSS กับ CSRF ต่างกันยังไง? แล้วถ้าตั้งธง HttpOnly บน Session Cookie แล้ว จะกันได้ทั้งสองอย่างเลยไหม?"
+  shallowAnswerTh: "XSS กับ CSRF คือการแฮกขโมย Cookie ผ่านหน้าเว็บเหมือนกัน แค่ตั้ง HttpOnly บน Cookie ก็ปลอดภัยแล้ว"
+  whyItFailsTh: "แยกความต่างของ 'ความไว้วางใจที่ถูกหลอก' ไม่ได้ และเข้าใจผิดเรื่อง HttpOnly — HttpOnly แค่กัน JS อ่าน Cookie (ช่วยลดแผล XSS) แต่กัน CSRF ไม่ได้เลยเพราะเบราว์เซอร์ยังแนบ Cookie อัตโนมัติ"
+cramSummaryBullets:
+  - "แยกในประโยคเดียว: XSS คือ 'เหยื่อเชื่อใจเว็บเรา' (แต่เว็บเราดันรันสคริปต์แฮกเกอร์) ส่วน CSRF คือ 'เว็บเราเชื่อใจเบราว์เซอร์เหยื่อ' (เว็บอื่นแอบยิงคำขอแล้วเบราว์เซอร์แนบ Cookie ให้เอง)"
+  - "กัน XSS แบบ 3 ชั้น: Output Escaping / หลีกเลี่ยง innerHTML (หรือใช้ DOMPurify), ตั้ง Strict CSP บล็อก inline script, และเก็บ Session ใน HttpOnly Cookie แทน localStorage"
+  - "กัน CSRF แบบ 2 ชั้น: ตั้ง Cookie เป็น SameSite=Lax/Strict เพื่อหยุดส่ง Cookie ข้ามเว็บ + ใช้ Anti-CSRF Token และตรวจ Origin Header (และห้ามใช้ GET เปลี่ยนข้อมูล)"
+  - "จำไว้เสมอ: HttpOnly กัน CSRF ไม่ได้ และถ้าเว็บมีช่องโหว่ XSS สคริปต์จะอ่าน CSRF Token แล้วยิงแทนเหยื่อได้ทันที"
+aiEraPitfall:
+  titleTh: "AI ชอบแนะนำให้เก็บ JWT ใน localStorage และใช้ dangerouslySetInnerHTML แสดง Markdown/HTML ดิบ"
+  explanationTh: "เวลาขอโค้ดระบบล็อกอินหรือหน้าแสดงข้อความที่มีลิงก์ AI มักเขียน localStorage.setItem('token', jwt) ซึ่งถูกขโมยทันทีหากเกิด XSS แม้แต่จุดเดียว และมักใช้ dangerouslySetInnerHTML หรือ v-html โดยไม่ผ่าน Sanitizer"
+  reviewChecklistTh:
+    - "ตรวจหา dangerouslySetInnerHTML, innerHTML, v-html และ href='javascript:...' หากต้องรับ Rich HTML ต้องผ่าน DOMPurify เสมอ"
+    - "ตรวจการตั้งค่า Session Cookie ต้องครบ HttpOnly, Secure, SameSite=Lax/Strict และหลีกเลี่ยงการเก็บ Long-lived Token ใน localStorage"
+rubricCheckpoints:
+  - id: xss-vs-csrf
+    labelTh: "แยก XSS กับ CSRF ได้ขาดทั้งกลไกและฝั่งที่ถูกหลอก"
+    detailTh: "XSS หลอกเบราว์เซอร์เหยื่อให้รัน JS ใน Origin ของเว็บเรา ส่วน CSRF หลอกเซิร์ฟเวอร์เราด้วยคำขอข้ามเว็บที่เบราว์เซอร์แนบ Cookie ให้อัตโนมัติ"
+  - id: xss-defense-depth
+    labelTh: "วางเกราะ Defense-in-Depth กัน XSS ได้ครบทั้ง Escaping, CSP และ HttpOnly"
+    detailTh: "ไม่เรนเดอร์ HTML ดิบ (ใช้ textContent/auto-escape/DOMPurify), บล็อกสคริปต์แปลกปลอมด้วย CSP และเก็บ Session ใน HttpOnly Cookie"
+  - id: csrf-defense
+    labelTh: "เลือกวิธีกัน CSRF ได้ถูกต้องด้วย SameSite, Anti-CSRF Token และ Origin Check"
+    detailTh: "ตั้ง SameSite=Lax/Strict ป้องกันแนบ Cookie ข้ามเว็บ, แนบ Anti-CSRF Token สำหรับคำขอเปลี่ยนสถานะ และห้ามให้ GET เปลี่ยนข้อมูล"
+  - id: httponly-limit
+    labelTh: "อธิบายขอบเขตของ HttpOnly และเหตุผลที่ XSS ทำลายเกราะ CSRF ได้"
+    detailTh: "HttpOnly กันแค่ JS อ่าน Cookie แต่ไม่กันเบราว์เซอร์ส่ง Cookie (CSRF) และหากมี XSS สคริปต์จะอ่าน CSRF Token บนหน้าเว็บมาส่งแทนได้"
+answerComparison:
+  juniorTh: "XSS คือการฉีด JavaScript เข้าหน้าเว็บ ส่วน CSRF คือการปลอมคำขอ วิธีแก้คือตั้ง HttpOnly กับเปิด CORS ให้เรียบร้อยก็ปลอดภัย"
+  solidMidTh: "XSS เกิดจากเว็บเราเผลอรันสคริปต์ของแฮกเกอร์ในเบราว์เซอร์เหยื่อ ป้องกันด้วยการ Escape/Sanitize เอาต์พุต, ตั้ง Strict CSP และใช้ HttpOnly Cookie แทน localStorage ส่วน CSRF เกิดจากเว็บอื่นแอบยิงคำขอมาเว็บเราแล้วเบราว์เซอร์แนบ Cookie ให้เอง ซึ่ง HttpOnly กันไม่ได้ ต้องใช้ SameSite=Lax/Strict ร่วมกับ Anti-CSRF Token และตรวจ Origin Header ที่สำคัญถ้ายังมี XSS หลุดอยู่ มันจะข้ามเกราะ CSRF ได้ทั้งหมด"
+interviewPhrasing:
+  th: "แยกสองคำนี้สั้นๆ คือ XSS หลอกเบราว์เซอร์เหยื่อให้รันสคริปต์ในเว็บเรา ส่วน CSRF หลอกเว็บเราให้เชื่อคำขอข้ามเว็บที่เบราว์เซอร์แนบ Cookie ให้เอง ดังนั้น HttpOnly จึงช่วยลดแผล XSS แต่กัน CSRF ไม่ได้ การป้องกันต้องทำเป็นชั้น: กัน XSS ด้วย Escaping, Strict CSP และ HttpOnly Cookie ส่วนกัน CSRF ใช้ SameSite=Lax/Strict คู่กับ Anti-CSRF Token และตรวจ Origin Header"
+  en: "XSS exploits the browser's trust in our site by executing injected JavaScript, while CSRF exploits our server's trust in the user's browser by forging cross-site requests with automatic cookies. HttpOnly mitigates token theft in XSS but does not stop CSRF—we layer escaping, strict CSP, and HttpOnly for XSS, and SameSite cookies plus anti-CSRF tokens and Origin checks for CSRF."
+studioSteps:
+  - id: step-1-xss
+    eyebrowTh: "PROBLEM"
+    headingTh: "XSS: เหยื่อเชื่อใจเว็บเรา แต่เว็บเราดันรันสคริปต์แฮกเกอร์!"
+    bodyTh: "Cross-Site Scripting (XSS) เกิดขึ้นเมื่อเว็บเรารับข้อความจากผู้ใช้ (เช่น ชื่อโปรไฟล์หรือคอมเมนต์) แล้วเอาไปแสดงเป็น HTML ดิบอย่าง innerHTML พอแฮกเกอร์ใส่แท็ก <script> หรือ <img onerror=...> เบราว์เซอร์ของเหยื่อที่เปิดหน้านั้นจะนึกว่าเป็นโค้ดของเว็บเราและรันให้ทันที จนแฮกเกอร์อ่าน localStorage หรือกดสั่งงานแทนเหยื่อได้หมด!"
+    predictPromptTh: "ลองกดสวิตช์ HttpOnly+CSP ด้านล่างดูว่าช่วยลดแผลได้แค่ไหน แต่ต้นเหตุจริงๆ คือการไม่ Escape HTML"
+    subSteps:
+      - labelTh: "รันใน Origin ของเว็บเราเต็มสิทธิ์"
+        detailTh: "สคริปต์อ่าน DOM, อ่าน localStorage และยิง API ในนามของเหยื่อได้ทุกอย่าง"
+        metric: "ยึดบัญชี"
+      - labelTh: "อย่าเก็บ Session Token ใน localStorage"
+        detailTh: "localStorage ถูก JS อ่านได้เสมอ หากมี XSS แค่จุดเดียว Token จะหลุดทันที"
+        metric: "เสี่ยงสูง"
+    stagePreset: xss_attack
+  - id: step-2-csrf
+    eyebrowTh: "PROBLEM"
+    headingTh: "CSRF: แฮกเกอร์ไม่ต้องแฮกเว็บเรา แค่หลอกให้เบราว์เซอร์ยิงแทน!"
+    bodyTh: "Cross-Site Request Forgery (CSRF) ต่างจาก XSS ชัดเจน: แฮกเกอร์ไม่ได้ฝังโค้ดในเว็บเราเลย แต่สร้างเว็บปลอมอีกเว็บ (evil.com) ที่แอบซ่อนฟอร์มยิง POST มายังเว็บธนาคารของเรา จุดตายคือถ้าเหยื่อยังล็อกอินค้างอยู่ เบราว์เซอร์จะ 'แนบ Session Cookie ไปให้อัตโนมัติ' ทำให้เซิร์ฟเวอร์เราหลงเชื่อว่าเหยื่อเป็นคนกดโอนเงินเอง!"
+    predictPromptTh: "สังเกตแถบด้านบน: ต่อให้ Cookie มี HttpOnly ก็กัน CSRF ไม่ได้เพราะเบราว์เซอร์เป็นคนแนบเอง!"
+    subSteps:
+      - labelTh: "อาศัยพฤติกรรมแนบ Cookie อัตโนมัติ"
+        detailTh: "เว็บปลอมไม่ต้องอ่าน Cookie แค่สั่งให้เบราว์เซอร์ยิงคำขอข้ามเว็บก็พอ"
+        metric: "Auto Cookie"
+      - labelTh: "HttpOnly ไม่ได้กัน CSRF"
+        detailTh: "HttpOnly แค่ซ่อนจาก JS แต่ไม่ได้ห้ามเบราว์เซอร์ส่ง Cookie ไปกับคำขอข้ามเว็บ"
+        metric: "กันไม่ได้!"
+    stagePreset: csrf_attack
+  - id: step-3-xss-def
+    eyebrowTh: "SOLUTION"
+    headingTh: "เกราะ 3 ชั้นกัน XSS: Escape + Strict CSP + HttpOnly Cookie"
+    bodyTh: "การป้องกัน XSS ที่แข็งแรงต้องวางเป็นชั้น (Defense-in-Depth): ชั้นแรก ใช้การ Escape อัตโนมัติของเฟรมเวิร์ก (หรือ DOMPurify หากจำเป็นต้องแสดง HTML) เพื่อเปลี่ยน <script> เป็นข้อความธรรมดา ชั้นสอง ใส่หัวข้อ Content-Security-Policy (CSP) บล็อก inline script แปลกปลอม และชั้นสาม เก็บ Session ใน HttpOnly Cookie เพื่อไม่ให้ JS แตะต้องได้"
+    predictPromptTh: "กดปุ่ม Code ดูตัวอย่าง Header ของ CSP และ Set-Cookie ที่ปลอดภัย"
+    subSteps:
+      - labelTh: "Context-Aware Escaping / Sanitize"
+        detailTh: "ไม่ใช้ innerHTML/dangerouslySetInnerHTML ดิบๆ และระวังลิงก์ javascript:"
+        metric: "ด่านแรก"
+      - labelTh: "Strict CSP + HttpOnly"
+        detailTh: "ลดโอกาสสคริปต์เถื่อนทำงานและป้องกันการดูด Session Cookie ออกไป"
+        metric: "3 ชั้นแน่น"
+    stagePreset: xss_defense
+  - id: step-4-csrf-def
+    eyebrowTh: "EXPERIMENT"
+    headingTh: "เกราะกัน CSRF: SameSite Cookie + Anti-CSRF Token + Origin"
+    bodyTh: "วิธีหยุด CSRF คือทำให้เซิร์ฟเวอร์แยกออกว่าคำขอนี้มาจากหน้าเว็บเราจริง ไม่ใช่เว็บอื่นแอบยิง: 1) ตั้ง Cookie เป็น SameSite=Lax (หรือ Strict) เพื่อไม่ให้แนบ Cookie กับ POST ข้ามเว็บ 2) แนบ Anti-CSRF Token ที่สุ่มต่อ Session ซึ่งเว็บอื่นอ่านข้าม Origin ไม่ได้ 3) ตรวจ Origin Header และห้ามใช้ GET เปลี่ยนข้อมูลเด็ดขาด"
+    predictPromptTh: "ลองสลับทั้ง 4 ปุ่มด้านล่างเพื่อจำคู่เทียบ: XSS หลอกเบราว์เซอร์ vs CSRF หลอกเซิร์ฟเวอร์"
+    subSteps:
+      - labelTh: "SameSite=Lax / Strict"
+        detailTh: "เบราว์เซอร์สมัยใหม่จะไม่แนบ Cookie เมื่อเว็บอื่นสั่งยิง POST เข้ามา"
+        metric: "หยุด Auto-Send"
+      - labelTh: "Anti-CSRF Token + ตรวจ Origin"
+        detailTh: "พิสูจน์ว่าคำขอมาจาก UI ของเว็บเราจริง ปฏิเสธคำขอปลอมด้วย 403 ทันที"
+        metric: "403 Blocked"
+    stagePreset: csrf_defense
+  - id: step-5-scenario
+    eyebrowTh: "SCENARIO"
+    headingTh: "ซ้อมแก้จริง: โดนทั้งสคริปต์ขโมย Token และเว็บปลอมแอบโอนแต้ม!"
+    bodyTh: "ตัดสินใจวางเกราะทั้ง XSS และ CSRF ให้ถูกชั้นและเข้าใจขอบเขตของ HttpOnly"
+    stagePreset: scenario
+  - id: step-6-rubric
+    eyebrowTh: "SUMMARY"
+    headingTh: "เช็กความเข้าใจและเทียบคำตอบสัมภาษณ์"
+    bodyTh: "ติ๊กเช็ก 4 ข้อหลัก และทวนกับดัก localStorage ที่ AI ชอบเขียนให้"
+    stagePreset: rubric
+  - id: step-7-mastery
+    eyebrowTh: "MASTERY"
+    headingTh: "บันทึกความมั่นใจและไปต่อบทถัดไป"
+    bodyTh: "เข้าใจเกราะฝั่งเบราว์เซอร์ครบแล้ว ไปปิดเสาหลักความปลอดภัยด้วยบท IDOR & Broken Access Control!"
+    stagePreset: mastery
+scenarioId: p10-xss-and-csrf
 ---
+
+import Studio from '../../../labs/p10-xss-and-csrf/Studio.tsx';
+import { loadScenario } from '../../../lib/loadScenario';
+
+<Studio
+  client:visible
+  slug="p10-xss-and-csrf"
+  steps={frontmatter.studioSteps}
+  scenario={loadScenario('p10-xss-and-csrf')}
+  rubrics={frontmatter.rubricCheckpoints}
+  comparison={frontmatter.answerComparison}
+  phrasing={frontmatter.interviewPhrasing}
+  aiPitfall={frontmatter.aiEraPitfall}
+  nextLesson={{ slug: 'p10-broken-access-control-idor', labelTh: 'IDOR & Access Control' }}
+/>

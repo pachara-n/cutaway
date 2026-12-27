@@ -3,7 +3,8 @@ pillarId: p07
 orderInPillar: 2
 tier: v1
 phase: 4
-publishStatus: planned
+publishStatus: published
+estimatedMinutes: 10
 titleTh: "AuthN vs AuthZ: Session vs JWT Revocation, OAuth2 และ RBAC"
 shortTitleTh: "Auth, JWT & OAuth2"
 titleEn: "Authentication & Authorization: Sessions, JWT Revocation, OAuth2/OIDC & RBAC"
@@ -14,4 +15,122 @@ stageEngine: precision-2d
 prerequisites: [p04-cors-cookies-sessions-tokens, p10-hashing-encryption-encoding]
 relatedLessons: [p10-broken-access-control-idor, p10-xss-and-csrf]
 tracks: [web-e2e, interview-core]
+interviewTrap:
+  questionTh: "ทำไมหลายคนถึงชอบใช้ JWT แทน Session แต่พอต้องกด 'Logout ทุกเครื่อง' หรือแบนบัญชีด่วน กลับเจอปัญหาใหญ่?"
+  shallowAnswerTh: "JWT ดีกว่า Session เพราะไม่ต้องเก็บข้อมูลบน Server แค่สั่งลบ Token ออกจากฝั่งเบราว์เซอร์ก็ถือว่า Logout แล้ว"
+  whyItFailsTh: "พลาดจุดตายเรื่อง Stateless Revocation: ถ้าโจรคัดลอก JWT ไปแล้ว การลบที่เบราว์เซอร์ไม่ได้ยกเลิก Token ใบนั้น API ยังรับคำขอผ่านจนกว่าจะหมดอายุ และมักลืมแยก AuthN กับ AuthZ"
+cramSummaryBullets:
+  - "AuthN (Authentication) = ยืนยันว่า 'คุณคือใคร' (พลาดตอบ 401) ส่วน AuthZ (Authorization) = ตรวจว่า 'คุณมีสิทธิ์ทำสิ่งนี้กับข้อมูลชิ้นนี้ไหม' (พลาดตอบ 403)"
+  - "Stateful Session ใน Redis เตะผู้ใช้ออกได้ทันทีใน 0 วินาที (Instant Revocation) แลกกับการแวะเช็ก Redis ~1ms ทุกคำขอ"
+  - "Stateless JWT ยกเลิกกลางคันไม่ได้เพราะ API ตรวจแค่ลายเซ็น — ท่ามาตรฐานคือตั้ง Access JWT สั้น (5–15 นาที) คู่ Refresh Token แบบ Rotation + Reuse Detection ใน HttpOnly Cookie"
+  - "OAuth2 (+PKCE) คือการขอสิทธิ์แทนผู้ใช้ ส่วน OIDC คือชั้นยืนยันตัวตนที่ซ้อนบน OAuth2 และฝั่ง API ยังต้องตรวจ RBAC + Ownership Check ทุกครั้งกัน IDOR"
+aiEraPitfall:
+  titleTh: "AI ชอบเจนระบบ Login ด้วย JWT อายุ 30 วันเก็บใน localStorage และลืมเช็ก Ownership"
+  explanationTh: "โค้ดตัวอย่างที่ AI เขียนให้มักตั้ง expiresIn: '30d' แล้วยัดลง localStorage เพื่อให้ทดสอบง่าย ซึ่งเปิดช่องให้ทั้ง XSS ขโมย Token และไม่สามารถแบนบัญชีที่ถูกแฮกได้ทันที แถมบาง Route ตรวจแค่มี Token ไหม แต่ไม่เช็กว่า user ใน Token เป็นเจ้าของข้อมูลจริงหรือไม่"
+  reviewChecklistTh:
+    - "ห้ามตั้ง Access JWT อายุยาวหลายวันโดยไม่มีแผน Revocation — ใช้สั้น 5–15 นาทีคู่ Refresh Rotation หรือใช้ Stateful Session"
+    - "ทุก Endpoint ที่ดึง/แก้ข้อมูลส่วนตัวต้องเทียบ resource.ownerId กับ userId ที่แกะจาก Session/Token ไม่ใช่เชื่อ userId จาก request body"
+rubricCheckpoints:
+  - id: authn-vs-authz
+    labelTh: "แยก AuthN (401) กับ AuthZ (403) พร้อม RBAC และ Ownership Check ได้ชัด"
+    detailTh: "อธิบายได้ว่าล็อกอินผ่านแล้ว (AuthN) ยังต้องตรวจสิทธิ์และเจ้าของข้อมูล (AuthZ) เพื่อกันช่องโหว่ IDOR"
+  - id: session-vs-jwt
+    labelTh: "เทียบ trade-off ของ Stateful Session กับ Stateless JWT ตรงเรื่อง Revocation ได้"
+    detailTh: "ชี้ชัดว่า Session ลบ key ใน Redis แล้วเตะออกได้ทันที ส่วน Stateless JWT ยังใช้ต่อได้จนกว่า exp จะหมดอายุ"
+  - id: refresh-rotation
+    labelTh: "ออกแบบ Short-lived Access Token คู่ Refresh Token Rotation ได้ถูกต้อง"
+    detailTh: "เก็บ Refresh Token ใน HttpOnly/Secure Cookie เปลี่ยนใบใหม่ทุกครั้งที่ขอต่ออายุ และล้างทั้ง Family ทันทีถ้าพบการใช้ซ้ำ"
+  - id: oauth-oidc
+    labelTh: "แยกบทบาท OAuth2 (+PKCE) กับ OIDC ไม่จำสลับกัน"
+    detailTh: "OAuth2 จัดการการมอบอำนาจเข้าถึงทรัพยากร (Authorization) ด้วย Access Token ส่วน OIDC ต่อยอดเพื่อยืนยันตัวตนด้วย ID Token"
+answerComparison:
+  juniorTh: "JWT ดีกว่า Session เพราะเป็น Stateless ไม่เปลืองแรมเซิร์ฟเวอร์ แค่ให้ Frontend เก็บไว้ใน localStorage แล้วแนบ Header มา ถ้าจะ Logout ก็ลบออกจากเครื่องก็จบ ส่วน OAuth2 ก็คือการล็อกอินด้วย Google"
+  solidMidTh: "Stateful Session ฝั่ง Redis เตะผู้ใช้ออกได้ทันทีที่ลบ key ส่วน Stateless JWT เร็วไม่ต้องถาม DB แต่มีจุดตายเรื่อง Revocation จึงต้องตั้ง Access JWT ให้สั้น (5–15 นาที) คู่กับ Refresh Token ใน HttpOnly Cookie ที่ทำ Rotation และ Reuse Detection นอกจากนี้ยังต้องแยก OAuth2/OIDC (ยืนยันตัวตนและขอสิทธิ์) ออกจาก AuthZ ฝั่งหลังบ้านที่ต้องตรวจทั้ง Role (RBAC) และ Ownership ทุกครั้งเพื่อกัน IDOR"
+interviewPhrasing:
+  th: "การเลือก Session กับ JWT ไม่ได้ดูแค่ว่า Stateless ไหม แต่ต้องดูความต้องการเรื่อง Revocation: Session ใน Redis ยกเลิกสิทธิ์ได้ทันทีใน 0 วินาที ส่วน JWT ยกเลิกก่อนหมดอายุไม่ได้ ถ้าใช้ JWT จึงควรทำ Access Token อายุสั้น 5–15 นาทีคู่กับ Refresh Token Rotation ใน HttpOnly Cookie และไม่ว่าจะยืนยันตัวตนด้วย Session, JWT หรือ OIDC เสร็จแล้ว ทุก Endpoint ยังต้องตรวจชั้น AuthZ ทั้ง Role และ Ownership เพื่อตอบ 403 กัน IDOR เสมอ"
+  en: "Choosing between sessions and JWTs comes down to revocation semantics: Redis-backed sessions support instant revocation, whereas stateless JWTs stay valid until expiration. If we use JWTs, we keep access tokens short-lived (5–15 minutes) paired with rotating refresh tokens in HttpOnly cookies and reuse detection—and we still enforce AuthZ (RBAC plus ownership checks returning 403) on every protected endpoint."
+studioSteps:
+  - id: step-1-session
+    eyebrowTh: "STATEFUL"
+    headingTh: "Stateful Session: เตะผู้ใช้ออกได้ทันทีใน 0 วินาที"
+    bodyTh: "ระบบ Session แบบคลาสสิกส่งแค่รหัสสุ่มสั้นๆ (Session ID) ผ่าน HttpOnly Cookie แล้วเก็บข้อมูลจริงไว้ใน Redis ฝั่งหลังบ้าน แม้ทุกคำขอต้องแวะเช็ก Redis ~1 ms แต่ข้อดีมหาศาลคือเมื่อมีคนกด Logout หรือโดนแบน แค่ลบ key เดียวใน Redis คำขอถัดไปจะโดน 401 ทันที!"
+    predictPromptTh: "ดูบนเวที: เมื่อสวิตช์ 'แบน' เปิดอยู่ Redis ลบ sid ทิ้งและ API ปฏิเสธทันที 0 วินาที"
+    subSteps:
+      - labelTh: "Instant Revocation (0 วินาที)"
+        detailTh: "ลบ key ใน Redis แล้วทุกอุปกรณ์ที่ใช้ Session นั้นหลุดทันที"
+        metric: "0 วินาที"
+      - labelTh: "ต้นทุน: แวะถาม Redis ทุกคำขอ"
+        detailTh: "ใช้เวลา ~1 ms ต่อคำขอ ซึ่งเว็บส่วนใหญ่รับได้สบายมาก"
+        metric: "~1 ms"
+    stagePreset: stateful_session
+  - id: step-2-jwt-gap
+    eyebrowTh: "PROBLEM"
+    headingTh: "จุดตาย Stateless JWT: แบนใน DB แล้ว แต่ทำไมโจรยังยิงผ่าน?"
+    bodyTh: "JWT แนบข้อมูลผู้ใช้และวันหมดอายุพร้อมลายเซ็นดิจิทัลไว้ในตัว ทำให้ API ตรวจผ่านได้โดยไม่ต้องแวะถาม DB แต่จุดตายคือ 'มันยกเลิกกลางคันไม่ได้' ถ้าตั้งอายุไว้ 30 นาทีหรือ 7 วัน แม้เราจะกดแบนบัญชีใน DB แล้ว โจรที่ถือ JWT เดิมก็ยังยิง API ผ่านฉลุยจนกว่า Token จะหมดอายุ!"
+    predictPromptTh: "ลองเลื่อนสไลเดอร์ JWT TTL แล้วดูว่าช่องโหว่หลังสั่งแบนขยายกว้างตามอายุ Token ยังไง"
+    subSteps:
+      - labelTh: "API ตรวจแค่ลายเซ็น + exp"
+        detailTh: "ไม่ได้เดินไปถาม User DB จึงไม่รู้ว่าบัญชีถูกระงับแล้ว"
+        metric: "หลุด 200 OK"
+      - labelTh: "ยิ่งตั้ง TTL ยาว ช่องโหว่ยิ่งใหญ่"
+        detailTh: "JWT อายุ 7 วัน = โจรใช้สิทธิ์ต่อได้อีก 7 วันเต็มๆ"
+        metric: "รอหมดอายุ"
+    stagePreset: jwt_revocation_gap
+  - id: step-3-refresh-rotation
+    eyebrowTh: "SOLUTION"
+    headingTh: "ทางสายกลาง: Access JWT สั้น + Refresh Token Rotation"
+    bodyTh: "งานจริงที่ใช้ JWT จะแบ่งเป็น 2 ใบ: Access Token อายุสั้นมาก (5–15 นาที) ไว้ยิง API แบบเร็วๆ คู่กับ Refresh Token ที่เก็บใน HttpOnly Cookie และลงบันทึกใน DB ทุกครั้งที่ขอต่ออายุ ระบบจะเปลี่ยน Refresh Token เป็นใบใหม่ (Rotate) — ถ้ามีคนเอาใบเก่ามาใช้ซ้ำ ระบบรู้ทันทีว่าโดนขโมยและสั่งล้างทั้ง Family!"
+    predictPromptTh: "ลองกดสลับสวิตช์จำลองการเอา Refresh Token เก่ามาใช้ซ้ำ เพื่อดู Reuse Detection ทำงาน"
+    subSteps:
+      - labelTh: "Access สั้น (5–15 นาที) จำกัดแผล"
+        detailTh: "ถึงยกเลิกกลางคันไม่ได้ แต่หน้าต่างความเสียหายแคบมาก"
+        metric: "≤ 15 นาที"
+      - labelTh: "Refresh Rotation + Reuse Detection"
+        detailTh: "ใช้แล้วทิ้งทันที ถ้าใบเก่าโผล่มาซ้ำ = ยกเลิกทั้งสายบังคับล็อกอินใหม่"
+        metric: "1-Time Use"
+    stagePreset: refresh_rotation
+  - id: step-4-oauth-rbac
+    eyebrowTh: "AUTHN VS AUTHZ"
+    headingTh: "OAuth2/OIDC ตอบแค่ 'คุณคือใคร' — อย่าลืมด่าน AuthZ กัน IDOR!"
+    bodyTh: "OAuth2 (+PKCE สำหรับแอปมือถือ/SPA) ช่วยขอสิทธิ์เข้าถึงทรัพยากร ส่วน OIDC เติม ID Token เพื่อยืนยันตัวตน (AuthN) แต่ต่อให้ล็อกอินผ่านแล้ว ทุก Endpoint ยังต้องมีด่าน AuthZ ตรวจทั้ง Role (RBAC) และ Ownership (order.ownerId === req.user.id) เพื่อดีด 403 Forbidden เมื่อมีคนแอบส่องข้อมูลคนอื่น"
+    predictPromptTh: "ดูด่าน 1 (AuthN ผ่าน) vs ด่าน 2 (AuthZ บล็อก 403) — อย่าจำสลับ 401 กับ 403!"
+    subSteps:
+      - labelTh: "AuthN พลาด = 401 Unauthorized"
+        detailTh: "ระบบยังไม่รู้ว่าคุณคือใคร หรือ Token หมดอายุ/ปลอม"
+        metric: "401"
+      - labelTh: "AuthZ พลาด = 403 Forbidden"
+        detailTh: "รู้แล้วว่าคุณคือ user_42 แต่ไม่มีสิทธิ์เปิดออเดอร์ของ user_99"
+        metric: "403"
+    stagePreset: oauth_rbac_guard
+  - id: step-5-scenario
+    eyebrowTh: "SCENARIO"
+    headingTh: "ซ้อมแก้เหตุจริง: พนักงานที่ลาออกยังยิง API ด้วย JWT อายุ 7 วัน!"
+    bodyTh: "ไล่วิเคราะห์สาเหตุ วางโครง Token ระยะยาว และปิดช่องโหว่ IDOR ให้ครบทั้ง 3 ด่าน"
+    stagePreset: scenario
+  - id: step-6-rubric
+    eyebrowTh: "SUMMARY"
+    headingTh: "เช็กความเข้าใจและเทียบคำตอบสัมภาษณ์"
+    bodyTh: "ติ๊กเช็ก 4 จุดสำคัญเรื่อง Session, JWT Revocation, OAuth2/OIDC และ AuthZ"
+    stagePreset: rubric
+  - id: step-7-mastery
+    eyebrowTh: "MASTERY"
+    headingTh: "บันทึกความมั่นใจและไปต่อเรื่อง Caching"
+    bodyTh: "พร้อมแล้วไปต่อบทถัดไปเรื่อง Caching Strategies และการรับมือ Cache Stampede!"
+    stagePreset: mastery
+scenarioId: p07-authn-authz-oauth-jwt
 ---
+
+import Studio from '../../../labs/p07-authn-authz-oauth-jwt/Studio.tsx';
+import { loadScenario } from '../../../lib/loadScenario';
+
+<Studio
+  client:visible
+  slug="p07-authn-authz-oauth-jwt"
+  steps={frontmatter.studioSteps}
+  scenario={loadScenario('p07-authn-authz-oauth-jwt')}
+  rubrics={frontmatter.rubricCheckpoints}
+  comparison={frontmatter.answerComparison}
+  phrasing={frontmatter.interviewPhrasing}
+  aiPitfall={frontmatter.aiEraPitfall}
+  nextLesson={{ slug: 'p07-caching-strategies-pitfalls', labelTh: 'ไปบทถัดไป: Caching & Stampede' }}
+/>

@@ -3,7 +3,8 @@ pillarId: p10
 orderInPillar: 4
 tier: v1
 phase: 4
-publishStatus: planned
+publishStatus: published
+estimatedMinutes: 10
 titleTh: "IDOR & Broken Access Control: เปลี่ยนเลข ID ก็เห็นของคนอื่น"
 shortTitleTh: "IDOR & Access Control"
 titleEn: "Broken Access Control, IDOR, Mass Assignment & Server-Side AuthZ"
@@ -14,4 +15,122 @@ stageEngine: precision-2d
 prerequisites: [p07-authn-authz-oauth-jwt]
 relatedLessons: [p12-auditing-ai-generated-code]
 tracks: [ai-native]
+interviewTrap:
+  questionTh: "API เราเช็กล็อกอิน (JWT/Session) แล้ว และใช้ UUID แทนเลขเรียง 1, 2, 3 แถมซ่อนปุ่ม Admin บน React แล้ว แบบนี้ยังโดน IDOR หรือ Broken Access Control ได้ไหม?"
+  shallowAnswerTh: "ไม่น่าโดนแล้ว เพราะคนนอกเดา UUID ยาวๆ ไม่ถูก และผู้ใช้ทั่วไปก็ไม่เห็นปุ่ม Admin บนหน้าเว็บอยู่แล้ว"
+  whyItFailsTh: "สับสนระหว่าง AuthN (ล็อกอิน) กับ AuthZ (เช็กสิทธิ์เจ้าของ/บทบาท), พึ่ง Security by Obscurity (ซ่อนปุ่มข้ามได้ด้วย curl และ UUID รั่วจาก Log/URL ได้) และลืมเช็ก Mass Assignment"
+cramSummaryBullets:
+  - "IDOR เกิดเมื่อระบบตรวจแค่ AuthN (รู้ว่าล็อกอินแล้ว) แต่ลืมตรวจ AuthZ (ไม่ได้เช็กว่าข้อมูลชิ้นนั้นเป็นของคนนี้จริงไหม) แค่แก้เลข ID ใน URL ก็เห็นของคนอื่น"
+  - "ซ่อนปุ่มบนหน้าเว็บและเปลี่ยนเป็น UUID ไม่ใช่การควบคุมสิทธิ์ (Security by Obscurity): แฮกเกอร์ยิง API ตรงด้วย curl ได้ และ UUID อาจรั่วผ่านลิงก์แชร์หรือ Log"
+  - "Mass Assignment เกิดจากโยน req.body ทั้งก้อนเข้า ORM update() ทำให้ผู้โจมตีแอบแนบ {\"role\":\"admin\"} แล้วยกระดับสิทธิ์ได้ ต้องใช้ DTO Allowlist คัดเฉพาะฟิลด์ที่ยอมให้แก้"
+  - "ทางแก้ที่ถูกต้องคือ Server-Side AuthZ แบบ Deny by Default: ดึง userId จาก Session เสมอ, ผูก owner_id ใน Query และเขียน Negative AuthZ Test (User A ลองเข้าถึงของ User B)"
+aiEraPitfall:
+  titleTh: "AI ชอบเจน CRUD Endpoint ที่เช็กแค่ requireAuth แต่ลืมเงื่อนไข ownerId และชอบโยน req.body เข้า update() ตรงๆ"
+  explanationTh: "เวลาสั่ง AI สร้าง REST API ครบชุด CRUD สำหรับ Order หรือ Profile AI มักเขียน `findById(req.params.id)` และ `update(id, req.body)` เพื่อความสั้น ซึ่งเปิดประตูให้ทั้ง IDOR และ Mass Assignment ทันที"
+  reviewChecklistTh:
+    - "ตรวจทุก Endpoint ที่รับ :id ว่าผูกเงื่อนไข ownerId === session.userId (หรือตรวจสิทธิ์ Admin/Tenant) ฝั่งเซิร์ฟเวอร์ครบทุกเมธอด GET/PATCH/DELETE"
+    - "ตรวจทุก Endpoint เขียนข้อมูลว่าใช้ Schema Allowlist (เช่น Zod) เลือกเฉพาะฟิลด์ที่อนุญาต ไม่กระจาย ...req.body ลง DB"
+rubricCheckpoints:
+  - id: authn-vs-authz-idor
+    labelTh: "อธิบายกลไกของ IDOR และความต่างระหว่าง AuthN กับ Object-Level AuthZ ได้ชัด"
+    detailTh: "การตรวจว่าล็อกอินแล้ว (AuthN) ไม่ได้ยืนยันว่ามีสิทธิ์เข้าถึงอ็อบเจกต์เลขนั้น ต้องตรวจ Ownership/Permission ระดับข้อมูล (BOLA/IDOR) เสมอ"
+  - id: obscurity-not-security
+    labelTh: "อธิบายได้ว่าทำไมการซ่อนปุ่มหน้าบ้านและใช้ UUID ยังไม่สามารถแทน Server-Side AuthZ ได้"
+    detailTh: "ฝั่ง Client ถูกข้ามได้ง่ายด้วย curl/DevTools และ UUID เพียงลดการเดาเรียงเลขแต่ไม่ได้ป้องกันเมื่อ ID หลุดออกไปแล้ว"
+  - id: mass-assignment-allowlist
+    labelTh: "ระบุช่องโหว่ Mass Assignment และวิธีป้องกันด้วย DTO Allowlist ได้"
+    detailTh: "ไม่โยน req.body เข้า DB ตรงๆ และไม่ใช้ Blocklist ลบเฉพาะ role แต่ใช้ Allowlist คัดเฉพาะฟิลด์ที่ผู้ใช้แก้ได้จริง"
+  - id: scoped-query-and-tests
+    labelTh: "ออกแบบ Scoped Query และ Negative Authorization Test ป้องกันการหลุดซ้ำได้"
+    detailTh: "ผูก owner_id จาก Session ในระดับ Query และเขียนเทสให้ User A พยายามอ่าน/แก้/ลบข้อมูล User B แล้วต้องได้ 403 หรือ 404"
+answerComparison:
+  juniorTh: "กัน IDOR ด้วยการเปลี่ยน ID เป็น UUID จะได้เดาเลข 1, 2, 3 ไม่ได้ แล้วก็ซ่อนปุ่มจัดการบนหน้าเว็บสำหรับคนที่ไม่ใช่ Admin"
+  solidMidTh: "การซ่อนปุ่มหรือใช้ UUID เป็นแค่ความสวยงามและลดการเดา ไม่ใช่ Access Control จริง ต้องบังคับ Object-Level Authorization ฝั่งเซิร์ฟเวอร์ทุกเมธอดโดยใช้ userId จาก Session ผูกใน Scoped Query (WHERE id=$1 AND owner_id=$2) และกัน Mass Assignment ด้วย DTO Allowlist แทนการส่ง req.body ตรงเข้า ORM พร้อมเขียน Negative Integration Test ยืนยันว่า User A เข้าถึงของ User B ไม่ได้"
+interviewPhrasing:
+  th: "Broken Access Control กับ IDOR เป็นช่องโหว่อันดับหนึ่งเพราะทีมมักเช็กแค่ AuthN ว่าล็อกอินแล้ว แต่ลืมเช็ก Object-Level AuthZ ฝั่งเซิร์ฟเวอร์ การซ่อนปุ่มหน้าบ้านหรือเปลี่ยนเป็น UUID ไม่พอเพราะข้าม UI ด้วย curl ได้และ UUID รั่วได้ ทางแก้คือดึงตัวตนจาก Session มาผูกเป็น Scoped Query ทุก Endpoint, ใช้ DTO Allowlist กัน Mass Assignment อย่างการยัด role:admin, และมี Negative AuthZ Test ใน CI เสมอ"
+  en: "IDOR happens when an API checks authentication but skips object-level authorization. Hiding UI buttons or switching to UUIDs is only obscurity—attackers call the API directly or obtain leaked IDs. The real fix is server-side, deny-by-default authorization using session-derived scoped queries, strict DTO allowlists to prevent mass assignment, and negative authorization tests in CI."
+studioSteps:
+  - id: step-1-idor
+    eyebrowTh: "PROBLEM"
+    headingTh: "IDOR: ล็อกอินถูกคน แต่เปลี่ยนเลข ID ก็เปิดบิลคนอื่นได้!"
+    bodyTh: "Broken Access Control ครองอันดับ 1 ของ OWASP Top 10 และรูปแบบที่เจอบ่อยสุดคือ IDOR (Insecure Direct Object Reference): ผู้ใช้ #42 ล็อกอินเรียบร้อยแล้วเปิดดู /invoices/42 พอลองแก้เลขเป็น /invoices/43 ฝั่งเซิร์ฟเวอร์กลับเช็กแค่ 'ล็อกอินหรือยัง' แล้วดึงบิลของคนอื่นส่งให้ทันที!"
+    predictPromptTh: "ลองกดสวิตช์ เช็ก Ownership ด้านล่างดูผลต่างระหว่าง 200 OK (ข้อมูลรั่ว) กับ 403/404 (ปลอดภัย)"
+    subSteps:
+      - labelTh: "AuthN ผ่าน ไม่ได้แปลว่า AuthZ ผ่าน"
+        detailTh: "รู้ว่าใครล็อกอิน (Authentication) คนละเรื่องกับมีสิทธิ์ดูข้อมูลชิ้นนี้ไหม (Authorization)"
+        metric: "OWASP #1"
+      - labelTh: "เช็กครบทั้ง GET, PATCH และ DELETE"
+        detailTh: "หลายระบบลืมเช็ก Ownership ตรงปุ่มแก้ไขหรือลบ ทำให้แฮกเกอร์ลบข้อมูลคนอื่นได้"
+        metric: "ทุกเมธอด"
+    stagePreset: idor_leak
+  - id: step-2-obscurity
+    eyebrowTh: "PITFALL"
+    headingTh: "ทำไมซ่อนปุ่มหน้าบ้าน หรือเปลี่ยนเป็น UUID ถึงยังไม่พอ?"
+    bodyTh: "หลายคนเผลอคิดว่า 'หน้าเว็บไม่ได้แสดงปุ่ม Admin นี่นา' หรือ 'ใช้ UUID ยาว 36 ตัว เดาไม่ถูกหรอก' แต่ในความจริงแฮกเกอร์ไม่จำเป็นต้องกดผ่านหน้าเว็บ แค่เปิดเทอร์มินัลยิง curl ตรงเข้า API ก็ข้าม UI ได้หมด ส่วน UUID แม้จะเดาเรียงเลขยากขึ้น แต่ทันทีที่หลุดไปในลิงก์แชร์, Browser History หรือ Log ก็ถูกเปิดดูได้ทันทีถ้าไม่เช็กสิทธิ์ฝั่งเซิร์ฟเวอร์"
+    predictPromptTh: "กดดู Code ตัวอย่างคำสั่ง curl ที่ข้ามการซ่อนปุ่มบนหน้าเว็บได้ใน 1 บรรทัด"
+    subSteps:
+      - labelTh: "หน้าบ้าน (UI) มีไว้เพื่อ UX ไม่ใช่ Security"
+        detailTh: "ผู้โจมตีแก้โค้ด JS หรือยิง HTTP Request ตรงเข้าเซิร์ฟเวอร์ได้ตลอดเวลา"
+        metric: "ข้าม UI ได้"
+      - labelTh: "UUID เป็นตัวเสริม ไม่ใช่ตัวแทน AuthZ"
+        detailTh: "ใช้ UUID คู่กับ Server-Side Ownership Check ได้ แต่ห้ามใช้แทนกันเด็ดขาด"
+        metric: "Obscurity ≠ Safe"
+    stagePreset: ui_or_uuid
+  - id: step-3-mass-assignment
+    eyebrowTh: "PROBLEM"
+    headingTh: "Mass Assignment: แก้โปรไฟล์อยู่ดีๆ ทำไมกลายเป็น Admin?"
+    bodyTh: "อีกช่องโหว่ตระกูลเดียวกันคือ Mass Assignment: หน้าแก้ไขโปรไฟล์มีช่องให้เปลี่ยนแค่ชื่อ แต่ฝั่งหลังบ้านเขียนโค้ดสั้นๆ โยน req.body ทั้งก้อนเข้า ORM update() แฮกเกอร์เลยเปิด DevTools แอบเติมฟิลด์ \"role\": \"admin\" หรือ \"credits\": 999999 ส่งเข้าไป ฐานข้อมูลก็บันทึกทับให้ทันที!"
+    predictPromptTh: "สังเกตบนเวที: แค่กระจาย req.body ลง DB ตรงๆ ผู้ใช้ธรรมดาก็ยกระดับสิทธิ์เป็น Admin ได้"
+    subSteps:
+      - labelTh: "ห้ามส่ง req.body เข้า ORM ตรงๆ"
+        detailTh: "ตาราง Users มักมีคอลัมน์อ่อนไหวอย่าง role, isAdmin, balance ปนอยู่ด้วย"
+        metric: "ยึดสิทธิ์ Admin"
+      - labelTh: "Blocklist ลบ role ตัวเดียวไม่พอ"
+        detailTh: "ถ้าอนาคตเพิ่มคอลัมน์ลับใหม่แล้วลืมลบ ช่องโหว่จะโผล่กลับมาทันที ต้องใช้ Allowlist"
+        metric: "ห้าม Blocklist"
+    stagePreset: mass_assignment
+  - id: step-4-server-authz
+    eyebrowTh: "SOLUTION"
+    headingTh: "Server-Side AuthZ + DTO Allowlist: ปิดประตูทั้งสองช่องโหว่"
+    bodyTh: "วิธีแก้ให้ขาดมีหลักง่ายๆ 2 ข้อ: 1) ดึง userId จาก Session/JWT ที่ยืนยันฝั่งเซิร์ฟเวอร์แล้วเท่านั้น (ไม่เชื่อ userId จาก body/query) แล้วผูกเป็น Scoped Query อย่าง WHERE id = $1 AND owner_id = $2 2) สร้าง Schema Allowlist (เช่น Zod) คัดรับเฉพาะฟิลด์ที่ยอมให้แก้ไขจริง และคืน 404/403 เมื่อไม่มีสิทธิ์"
+    predictPromptTh: "กดดู Code ด้านล่างเพื่อเห็นตัวอย่าง Scoped Query + Zod Allowlist ที่สั้น ชัด และปลอดภัย 100%"
+    subSteps:
+      - labelTh: "Scoped Query (Deny by Default)"
+        detailTh: "ผูก owner_id จาก Session ในระดับ DB Query ลดโอกาสเผลอลืมเช็ก if ในโค้ด"
+        metric: "กัน IDOR 100%"
+      - labelTh: "DTO Allowlist + Negative Test"
+        detailTh: "คัดเฉพาะฟิลด์ที่อนุญาต และเขียนเทสให้ User A ลองเปิดของ User B แล้วต้องโดนปฏิเสธ"
+        metric: "กัน Mass Assign"
+    stagePreset: server_authz
+  - id: step-5-scenario
+    eyebrowTh: "SCENARIO"
+    headingTh: "ซ้อมแก้จริง: โดนแจ้ง Bug Bounty ทั้ง IDOR และ Mass Assignment!"
+    bodyTh: "เลือกวิธีแก้ทั้ง 3 ขั้นให้ถูกหลักและวาง Negative Test กันหลุดซ้ำในอนาคต"
+    stagePreset: scenario
+  - id: step-6-rubric
+    eyebrowTh: "SUMMARY"
+    headingTh: "เช็กความเข้าใจและเทียบคำตอบสัมภาษณ์"
+    bodyTh: "ติ๊กเช็ก 4 จุดสำคัญของ Access Control และทวนจุดอ่อนยอดฮิตในโค้ด CRUD ที่ AI เจนมา"
+    stagePreset: rubric
+  - id: step-7-mastery
+    eyebrowTh: "MASTERY"
+    headingTh: "บันทึกความมั่นใจและไปต่อบทถัดไป"
+    bodyTh: "จบเสาหลักความปลอดภัยครบทั้ง 4 บทแล้ว! ไปลุยเสาหลัก Linux, Containers และ Delivery ต่อเลย"
+    stagePreset: mastery
+scenarioId: p10-broken-access-control-idor
 ---
+
+import Studio from '../../../labs/p10-broken-access-control-idor/Studio.tsx';
+import { loadScenario } from '../../../lib/loadScenario';
+
+<Studio
+  client:visible
+  slug="p10-broken-access-control-idor"
+  steps={frontmatter.studioSteps}
+  scenario={loadScenario('p10-broken-access-control-idor')}
+  rubrics={frontmatter.rubricCheckpoints}
+  comparison={frontmatter.answerComparison}
+  phrasing={frontmatter.interviewPhrasing}
+  aiPitfall={frontmatter.aiEraPitfall}
+  nextLesson={{ slug: 'p11-linux-processes-signals-ports', labelTh: 'Linux & Signals' }}
+/>

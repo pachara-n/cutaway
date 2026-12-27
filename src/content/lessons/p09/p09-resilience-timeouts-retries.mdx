@@ -3,15 +3,134 @@ pillarId: p09
 orderInPillar: 3
 tier: v1
 phase: 4
-publishStatus: planned
+publishStatus: published
+estimatedMinutes: 10
 titleTh: "Resilience: Timeouts, Backoff + Jitter และ Circuit Breaker"
 shortTitleTh: "Timeouts & Retries"
 titleEn: "Building Resilient Systems: Timeouts, Exponential Backoff with Jitter & Circuit Breakers"
 summaryTh: "วางเกราะ 4 ชั้นเวลาต่อ API ภายนอก ตั้ง Timeout เสมอ, Retry เฉพาะ Transient Idempotent ด้วย Exponential Backoff + Jitter และ Circuit Breaker"
 keywords: [resilience, timeout, retry, backoff, jitter, circuit-breaker, cascading-failure]
 labArchetypes: [B]
-stageEngine: webgl-3d
+stageEngine: precision-2d
 prerequisites: [p07-api-design-idempotency, p08-three-pillars-observability]
 relatedLessons: []
 tracks: [prod-debugging]
+interviewTrap:
+  questionTh: "เวลา Service เราเรียก API ภายนอกแล้วปลายทางเกิดช้าหรือสะดุด เราควรจัดการยังไง? แค่ใส่ Retry 3 รอบพอไหม?"
+  shallowAnswerTh: "ใส่ try-catch แล้ววนลูป Retry สัก 3-5 รอบ เว้นทีละ 1 วินาที เดี๋ยวปลายทางหายเอ๋อก็ผ่านเอง"
+  whyItFailsTh: "ลืมตั้ง Timeout ทำให้ Worker ค้างจนล่มลาม, ยิง Retry คงที่พร้อมกันจนเกิด Retry Storm, ไม่แยก 4xx กับ 5xx, ลืมเช็ก Idempotency จนเสี่ยงทำรายการซ้ำ และไม่มี Circuit Breaker ไว้ตัดวงจรตอนปลายทางล่มยาว"
+cramSummaryBullets:
+  - "Timeout คือเกราะด่านแรกที่ห้ามขาด: ทุกการเรียกผ่านเครือข่ายต้องมีเวลาหมดเขต ไม่อย่างนั้นปลายทางเจ้าเดียวช้าจะยึด Worker จนล่มลามทั้งระบบ (Cascading Failure)"
+  - "Retry เฉพาะ Error ชั่วคราว (Timeout, 502/503/504, 429) และเฉพาะงานที่ Idempotent เท่านั้น ห้าม Retry 400/401/403 หรือ POST ตัดเงินที่ไม่มี Idempotency-Key"
+  - "ต้องใช้ Exponential Backoff + Jitter (สุ่มเวลาหน่วงเพิ่มทีละเท่าตัว) เพื่อกระจายคลื่นไม่ให้ทุกเครื่องยิงซ้ำพร้อมกันจนเกิด Retry Storm"
+  - "Circuit Breaker (CLOSED → OPEN → HALF-OPEN) ช่วย Fail-Fast ในไม่กี่มิลลิวินาทีเมื่อปลายทางล่มหนัก ป้องกันเว็บเราค้างและเปิดโอกาสให้ปลายทางพักฟื้น"
+aiEraPitfall:
+  titleTh: "AI มักเจนโค้ด fetch() ที่ไร้ Timeout และเขียนลูป Retry แบบไม่ใส่ Jitter หรือเช็ก Status Code"
+  explanationTh: "เวลาขอโค้ดเรียก API ภายนอกแบบทนทาน AI ชอบเขียน for-loop รอ setTimeout(1000) เท่ากันทุกครั้งและ Retry ทุก Error รวมถึง 400 Bad Request โดยไม่ตั้ง AbortSignal.timeout และไม่แนบ Idempotency-Key สำหรับคำขอเขียนข้อมูล"
+  reviewChecklistTh:
+    - "ตรวจว่าทุก HTTP/DB/RPC client มีการตั้ง Timeout ชัดเจน (ไม่พึ่งค่า default ที่อาจเป็นอนันต์)"
+    - "ตรวจว่าลูป Retry แยก 4xx กับ 5xx/429, มี Max Attempts + Backoff + Jitter และแนบ Idempotency-Key สำหรับงานเขียน"
+rubricCheckpoints:
+  - id: timeout-first
+    labelTh: "อธิบายได้ว่าทำไมการไม่ตั้ง Timeout ถึงทำให้เกิด Cascading Failure"
+    detailTh: "คำขอที่ค้างรอปลายทางจะยึด Thread/Connection Pool จนเต็ม ทำให้ Endpoint อื่นที่ไม่เกี่ยวข้องล่มตามไปด้วย"
+  - id: safe-retry-rules
+    labelTh: "ระบุเงื่อนไขการ Retry ที่ปลอดภัยได้ครบทั้ง Error Type และ Idempotency"
+    detailTh: "Retry เฉพาะ Transient Failure (5xx/429/Timeout) ไม่ Retry 4xx และงานเขียนอย่างตัดเงินต้องมี Idempotency-Key เสมอ"
+  - id: backoff-jitter
+    labelTh: "อธิบายเหตุผลที่ต้องเติม Jitter คู่กับ Exponential Backoff ได้ชัด"
+    detailTh: "Backoff เปล่าๆ ยังทำให้หลายเครื่องที่พังพร้อมกันตื่นมายิงซ้ำพร้อมกันเป็นคลื่น (Thundering Herd) Jitter ช่วยสุ่มเกลี่ยโหลดให้เรียบ"
+  - id: circuit-breaker-states
+    labelTh: "ไล่ 3 สถานะของ Circuit Breaker (CLOSED, OPEN, HALF-OPEN) ได้ถูกต้อง"
+    detailTh: "CLOSED ทำงานปกติ, OPEN ตัดวงจรตอบ Fallback ทันทีเมื่อ Error เกินเกณฑ์, HALF-OPEN ส่งคำขอชิมลางตรวจว่าปลายทางฟื้นหรือยัง"
+answerComparison:
+  juniorTh: "เวลา API ภายนอกล่ม เราควรใส่ Timeout ไว้จะได้ไม่รอนาน แล้วก็ใส่ Retry สัก 3 ครั้งเพื่อช่วยให้คำขอผ่านมากขึ้น"
+  solidMidTh: "ต้องวางเกราะเป็นชั้นๆ เริ่มจากตั้ง Connect/Request Timeout เสมอเพื่อกัน Thread Pool เต็มจนเกิด Cascading Failure จากนั้น Retry เฉพาะ Transient Error (5xx/429/Timeout) และเฉพาะงานที่ Idempotent (หรือมี Idempotency-Key) โดยใช้ Exponential Backoff + Jitter เพื่อกัน Retry Storm สุดท้ายถ้าปลายทางล่มยาวให้ใช้ Circuit Breaker สลับเป็น OPEN เพื่อ Fail-Fast คืน Fallback ทันที แล้วค่อยชิมลางตอน HALF-OPEN"
+interviewPhrasing:
+  th: "การต่อ API ภายนอกให้ทนทานต้องวางเกราะ 4 ชั้น: หนึ่ง ตั้ง Timeout เสมอเพื่อกัน Worker ค้างจนล่มลาม สอง Retry เฉพาะ Error ชั่วคราวกับงานที่ Idempotent เพื่อกันตัดเงินซ้ำ สาม ใช้ Exponential Backoff คู่กับ Jitter กระจายคลื่นไม่ให้เกิด Retry Storm และสี่ ใช้ Circuit Breaker ตัดวงจร Fail-Fast คืน Fallback ทันทีเมื่อปลายทางล่มหนัก"
+  en: "For resilient external calls, I layer four defenses: strict timeouts to stop cascading thread-pool exhaustion, bounded retries only on transient errors for idempotent operations, exponential backoff with jitter to prevent retry storms, and a circuit breaker that trips open to fail fast with a fallback while letting the upstream recover."
+studioSteps:
+  - id: step-1-no-timeout
+    eyebrowTh: "PROBLEM"
+    headingTh: "ไร้ Timeout: ปลายทางเจ้าเดียวช้า ทำไมเว็บเราล่มทุกหน้า?"
+    bodyTh: "สมมติเว็บเรามี 100 Worker และหน้าจ่ายเงินต้องเรียก Payment API ภายนอกที่จู่ๆ ค้างไม่ตอบกลับ ถ้าเราไม่ตั้ง Timeout ทุกคำขอจะเกาะ Worker รอไปเรื่อยๆ จนเต็ม 100/100 ผลคือแม้แต่หน้าแรกที่ไม่ได้เรียก Payment เลยก็โดนลากให้ล่มไปด้วย เรียกว่า Cascading Failure"
+    predictPromptTh: "ลองเลื่อนสไลเดอร์ทราฟฟิกบนเวทีดูว่าพอคำขอเพิ่ม Worker จะค้างเต็ม 100% เร็วแค่ไหน"
+    subSteps:
+      - labelTh: "คำขอช้าอันตรายกว่าคำขอพังเร็ว"
+        detailTh: "พังเร็วใน 10ms คืน Worker ทันที แต่ค้าง 30 วินาทีจะยึดทรัพยากรไว้ทั้งแถว"
+        metric: "Pool เต็ม"
+      - labelTh: "กฎเหล็ก: ทุก Network Call ต้องมี Timeout"
+        detailTh: "ตั้งทั้ง Connect Timeout และ Request Timeout ให้สั้นกว่างบเวลาของฝั่งผู้ใช้"
+        metric: "2-3 วิ"
+    stagePreset: no_timeout
+  - id: step-2-retry-storm
+    eyebrowTh: "PITFALL"
+    headingTh: "Retry ผิดวิธี: ยิงซ้ำพร้อมกันจนเกิด Retry Storm และตัดเงินซ้ำ"
+    bodyTh: "พอตั้ง Timeout 2 วินาทีแล้ว หลายคนชอบใส่ลูป Retry 3 ครั้งแบบรอ 1 วินาทีเท่ากันหมด ผลคือเครื่องทุกตัวที่พังพร้อมกันจะตื่นมายิงถล่มปลายทางพร้อมกันคูณ 4 เท่า (DDoS ตัวเอง!) แถมถ้าปิด Idempotency ไว้ การ Retry คำขอตัดเงินที่ Timeout อาจทำให้ลูกค้าโดนตัดเงินเบิ้ล"
+    predictPromptTh: "สังเกตตัวเลขโหลดปลายทางบนแถบด้านบนที่พุ่งขึ้น 4 เท่า และคำเตือนสีแดงเมื่อปิด Idempotency"
+    subSteps:
+      - labelTh: "Thundering Herd / Retry Storm"
+        detailTh: "ปลายทางที่เพิ่งรีสตาร์ทกำลังฟื้นตัว โดนคลื่น Retry ซัดจนล่มซ้ำไม่จบ"
+        metric: "โหลด x4"
+      - labelTh: "ห้าม Retry 4xx และงานที่ไม่ Idempotent"
+        detailTh: "400/401/403 ยิงกี่รอบก็ผิดเดิม ส่วน POST ตัดเงินต้องมี Idempotency-Key เสมอ"
+        metric: "เสี่ยงซ้ำ"
+    stagePreset: fixed_retry
+  - id: step-3-backoff-jitter
+    eyebrowTh: "SOLUTION"
+    headingTh: "Exponential Backoff + Jitter: ถอยห่างทีละเท่าตัวแบบสุ่ม"
+    bodyTh: "วิธี Retry ที่ดีคือยิ่งลองซ้ำยิ่งรอห่างขึ้น (เช่น 200ms → 400ms → 800ms) แล้วเติมค่าสุ่ม (Jitter) เข้าไปเพื่อให้แต่ละเครื่องยิงซ้ำคนละจังหวะกัน โหลดที่วิ่งเข้าปลายทางจึงเรียบลงอย่างมาก พร้อมจำกัดจำนวนครั้งสูงสุดและแนบ Idempotency-Key"
+    predictPromptTh: "ลองกดปุ่ม Code ด้านล่างดูสูตร Full Jitter และลองสลับสวิตช์ Idempotency ดูความต่าง"
+    subSteps:
+      - labelTh: "Full Jitter สลายคลื่นชนกัน"
+        detailTh: "สุ่มเวลารอระหว่าง 0 ถึงเพดาน Backoff ทำให้คลื่นคำขอแตกตัวออกสม่ำเสมอ"
+        metric: "โหลดเรียบ"
+      - labelTh: "จำกัด Retry Budget"
+        detailTh: "ไม่ควร Retry เกิน 2-3 ครั้ง เพื่อไม่ให้เวลารวมเกินงบเวลาของผู้ใช้"
+        metric: "สูงสุด 3 รอบ"
+    stagePreset: backoff_jitter
+  - id: step-4-circuit-breaker
+    eyebrowTh: "EXPERIMENT"
+    headingTh: "Circuit Breaker: ตัดสวิตช์ Fail-Fast เมื่อปลายทางล่มยาว"
+    bodyTh: "ถ้าปลายทางล่มสนิทเป็นสิบนาที ต่อให้มี Timeout 2 วินาที ผู้ใช้ทุกคนก็ยังต้องรอฟรี 2 วินาทีอยู่ดี Circuit Breaker จึงเข้ามาทำหน้าที่เหมือนเบรกเกอร์ไฟบ้าน: พอ Error Rate พุ่งเกินเกณฑ์ก็ตัดเป็น OPEN ตอบ Fallback กลับใน 4ms แล้วค่อยส่งคำขอชิมลางตอน HALF-OPEN เพื่อเช็กว่าฟื้นหรือยัง"
+    predictPromptTh: "เทียบ 4 ปุ่มด้านล่างสลับไปมา: เห็นชัดว่าเวลาปลายทางล่ม Circuit Breaker ช่วยให้ Worker ค้างเหลือ 0%!"
+    subSteps:
+      - labelTh: "CLOSED → OPEN (Fail-Fast)"
+        detailTh: "ตัดคำขอทิ้งทันทีแล้วคืนค่าสำรอง เช่น แคชหรือข้อความแจ้งเตือนใน <5ms"
+        metric: "4 ms"
+      - labelTh: "HALF-OPEN (ชิมลางฟื้นตัว)"
+        detailTh: "ครบเวลาพักก็ปล่อย 1-2 คำขอผ่าน ถ้าสำเร็จค่อยปิดวงจรกลับเป็น CLOSED"
+        metric: "Auto-Heal"
+    stagePreset: circuit_breaker
+  - id: step-5-scenario
+    eyebrowTh: "SCENARIO"
+    headingTh: "ซ้อมแก้จริง: พาร์ทเนอร์ขนส่งช้า 25 วิ ทำเว็บหลักล่มยกแผง!"
+    bodyTh: "ตัดสินใจเลือกเกราะทั้ง 3 ชั้นให้ถูกจังหวะเพื่อหยุด Cascading Failure และกันตัดเงินซ้ำ"
+    stagePreset: scenario
+  - id: step-6-rubric
+    eyebrowTh: "SUMMARY"
+    headingTh: "เช็กความเข้าใจและเทียบคำตอบสัมภาษณ์"
+    bodyTh: "ติ๊กเช็ก 4 จุดสำคัญของระบบที่ทนทานต่อปลายทางล่ม และทวนจุดที่ AI มักเขียนพลาด"
+    stagePreset: rubric
+  - id: step-7-mastery
+    eyebrowTh: "MASTERY"
+    headingTh: "บันทึกความมั่นใจและไปต่อบทถัดไป"
+    bodyTh: "บันทึกความคล่องของบทนี้ แล้วไปลุยเรื่องกลยุทธ์การเทสในบทถัดไปได้เลย"
+    stagePreset: mastery
+scenarioId: p09-resilience-timeouts-retries
 ---
+
+import Studio from '../../../labs/p09-resilience-timeouts-retries/Studio.tsx';
+import { loadScenario } from '../../../lib/loadScenario';
+
+<Studio
+  client:visible
+  slug="p09-resilience-timeouts-retries"
+  steps={frontmatter.studioSteps}
+  scenario={loadScenario('p09-resilience-timeouts-retries')}
+  rubrics={frontmatter.rubricCheckpoints}
+  comparison={frontmatter.answerComparison}
+  phrasing={frontmatter.interviewPhrasing}
+  aiPitfall={frontmatter.aiEraPitfall}
+  nextLesson={{ slug: 'p09-testing-strategy-pyramid', labelTh: 'Testing Strategy' }}
+/>

@@ -3,15 +3,134 @@ pillarId: p11
 orderInPillar: 2
 tier: v1
 phase: 4
-publishStatus: planned
+publishStatus: published
+estimatedMinutes: 10
 titleTh: "VM กับ Container ต่างกันยังไง และ Docker Image Layers"
 shortTitleTh: "Docker & Layers"
 titleEn: "Virtualization vs Containers, Docker Layers & Multi-Stage Builds"
 summaryTh: "เทียบ VM กับ Container ที่แชร์ Host Linux Kernel ผ่าน Namespaces/cgroups พร้อมจัดลำดับ Dockerfile Layer Cache และทำ Multi-Stage Build"
 keywords: [docker, container, vm, namespaces, cgroups, image-layers, multi-stage]
 labArchetypes: [A]
-stageEngine: webgl-3d
+stageEngine: precision-2d
 prerequisites: [p01-process-vs-thread, p11-linux-processes-signals-ports]
 relatedLessons: []
 tracks: []
+interviewTrap:
+  questionTh: "Container ต่างจาก Virtual Machine ยังไง? แล้วทำไมแก้โค้ดแค่บรรทัดเดียวแต่ Docker Build ดันช้าเป็นนาที?"
+  shallowAnswerTh: "Container ก็คือ VM ขนาดเล็กที่ตัดหน้าจอออก ส่วนที่ Build ช้าเพราะอินเทอร์เน็ตที่บริษัทโหลดแพ็กเกจช้า"
+  whyItFailsTh: "Container ไม่ใช่ VM จิ๋ว แต่มันคือ Linux Process ที่แชร์ Host Kernel เดียวกัน (แยกด้วย Namespaces/cgroups) และการ Build ช้ามักเกิดจากการวาง COPY . . ก่อนติดตั้ง Dependencies จน Layer Cache พังทุกรอบ"
+cramSummaryBullets:
+  - "VM จำลองฮาร์ดแวร์และแบก Guest OS + Kernel เต็มตัวทุกเครื่อง แยกขาดสูงแต่กิน RAM หนักและบูตช้า 30–60 วินาที"
+  - "Container คือ Process ปกติที่แชร์ Host Linux Kernel เดียวกัน แยกสายตาด้วย Namespaces และคุมเพดาน CPU/RAM ด้วย cgroups จึงบูตได้ในเสี้ยววินาที"
+  - "Docker Image ประกอบจาก Layer แบบอ่านอย่างเดียวซ้อนกัน: ถ้าชั้นบนเปลี่ยน ทุกชั้นด้านล่างจะหลุด Cache ทันที จึงต้องวาง COPY package*.json + npm ci ไว้ก่อน COPY . ."
+  - "ใช้ Multi-Stage Build คอมไพล์ใน Stage แรกแล้วคัดเฉพาะไฟล์พร้อมรันไป Image เล็ก พร้อมตั้ง USER non-root เสมอเพื่อความปลอดภัย"
+aiEraPitfall:
+  titleTh: "AI ชอบเจน Dockerfile แบบชั้นเดียวที่วาง COPY . . ก่อน npm install และลืมตั้ง USER non-root"
+  explanationTh: "เมื่อสั่งให้ AI สร้าง Dockerfile อย่างรวดเร็ว โมเดลมักใช้ Base Image ตัวใหญ่ (เช่น node:20 เต็มตัว) วาง COPY . . ก่อนลงแพ็กเกจจน Cache พังทุกครั้งที่แก้โค้ด และปล่อยให้แอปทำงานด้วยสิทธิ์ root (UID 0) บน Production"
+  reviewChecklistTh:
+    - "ตรวจว่าไฟล์ Lockfile (package*.json / requirements.txt) ถูก COPY และติดตั้งก่อน COPY โค้ดทั้งหมด"
+    - "เช็กว่าใช้ Multi-Stage Build, มี .dockerignore กันไฟล์ .git/.env หลุดเข้า Image และประกาศ USER non-root ชัดเจน"
+rubricCheckpoints:
+  - id: vm-vs-container
+    labelTh: "แยกความต่างระดับสถาปัตยกรรมระหว่าง VM กับ Container ได้ชัด"
+    detailTh: "อธิบายได้ว่า VM แยก Guest OS/Kernel ผ่าน Hypervisor ส่วน Container แชร์ Host Linux Kernel และแยกตัวด้วย Namespaces + cgroups"
+  - id: namespaces-cgroups
+    labelTh: "ระบุหน้าที่ของ Linux Namespaces และ cgroups ไม่สลับกัน"
+    detailTh: "Namespaces คุม 'สิ่งที่ Process มองเห็น' (PID, Network, Mount) ส่วน cgroups คุม 'ปริมาณทรัพยากรที่ใช้ได้' (CPU, Memory)"
+  - id: layer-cache-order
+    labelTh: "จัดลำดับ Dockerfile ให้ใช้ Layer Cache ได้คุ้มที่สุด"
+    detailTh: "วางคำสั่งที่เปลี่ยนน้อย (Base Image, Dependencies) ไว้ด้านบน และวางโค้ดที่เปลี่ยนบ่อย (COPY . .) ไว้ด้านล่างสุด"
+  - id: multistage-nonroot
+    labelTh: "ใช้ Multi-Stage Build และ Non-root USER เพื่อลดขนาดและลดพื้นที่เสี่ยง"
+    detailTh: "แยก Stage คอมไพล์ออกจาก Runtime Image เพื่อไม่ให้ build tools หลุดขึ้น Production และไม่รัน Process ด้วย UID 0"
+answerComparison:
+  juniorTh: "Container เบากว่า VM เพราะไม่ต้องลง Windows หรือ Linux ใหม่ ส่วน Dockerfile ก็เขียนคำสั่งติดตั้งแอปทีละบรรทัดแล้วสั่ง docker build"
+  solidMidTh: "VM รัน Guest OS และ Kernel แยกทุกตัวผ่าน Hypervisor จึงแยกขาดสูงแต่เปลือง RAM และบูตช้า ส่วน Container คือ Linux Process ที่แชร์ Host Kernel โดยใช้ Namespaces แยกมุมมองและ cgroups จำกัด CPU/RAM เวลาเขียน Dockerfile ต้องวางส่วนที่เปลี่ยนน้อยอย่าง package.json + npm ci ไว้ก่อน COPY โค้ดเพื่อรักษา Layer Cache และใช้ Multi-Stage Build คู่กับ USER non-root เพื่อให้ Image เล็กและปลอดภัย"
+interviewPhrasing:
+  th: "VM แยกขาดระดับฮาร์ดแวร์โดยแต่ละตัวแบก Guest OS กับ Kernel เต็มตัว ทำให้กิน RAM และบูตช้า ส่วน Container แชร์ Host Linux Kernel เดียวกัน แยกสภาพแวดล้อมด้วย Namespaces และจำกัดทรัพยากรด้วย cgroups จึงเบาและเริ่มทำงานในไม่กี่มิลลิวินาที สำหรับการแพ็ก Image เราต้องเรียง Dockerfile จากสิ่งที่เปลี่ยนน้อยไปมากเพื่อรักษา Layer Cache และใช้ Multi-Stage Build กับ Non-root user เสมอ"
+  en: "A VM runs a full guest OS and kernel via a hypervisor, giving strong isolation at high memory and boot overhead. A container shares the host Linux kernel and isolates processes with namespaces and cgroups. For fast, secure builds, order Dockerfile layers from least-frequently to most-frequently changed to preserve layer caching, use multi-stage builds to ship minimal runtime images, and run as a non-root user."
+studioSteps:
+  - id: step-1-vm
+    eyebrowTh: "PROBLEM"
+    headingTh: "VM แยกขาดดีมาก แต่ทำไมเปิดหลายตัวแล้วเครื่องอืด?"
+    bodyTh: "Virtual Machine จำลองเครื่องคอมพิวเตอร์ทั้งเครื่องผ่าน Hypervisor ทำให้แต่ละ VM ต้องแบก Guest OS และ Kernel เต็มตัวซ้ำๆ กัน แค่เปิดแอปเล็กๆ 3–4 ตัวก็กิน RAM ไปหลาย GB และรอนานเกือบนาทีกว่าจะบูตเสร็จ"
+    predictPromptTh: "ลองเลื่อนสไลเดอร์เพิ่มจำนวน App ด้านล่าง แล้วสังเกตตัวเลข RAM รวม และ Boot Time ที่พุ่งขึ้นทันที"
+    subSteps:
+      - labelTh: "Guest OS ซ้ำซ้อนทุกเครื่อง"
+        detailTh: "แอปตัวนิดเดียวแต่ต้องพก Kernel และระบบปฏิบัติการเต็มชุด"
+        metric: "~2 GB/ตัว"
+      - labelTh: "บูตช้าและย้ายยาก"
+        detailTh: "ต้องรอ OS บูตครบวงจรทุกครั้งที่เปิดเครื่องใหม่"
+        metric: "30–60 วินาที"
+    stagePreset: vm_heavy
+  - id: step-2-container
+    eyebrowTh: "CONCEPT"
+    headingTh: "Container: แชร์ Host Kernel เดียวกัน แยกด้วย Namespaces + cgroups"
+    bodyTh: "Container ไม่ใช่ VM จิ๋ว แต่คือ Linux Process ธรรมดาที่แชร์ Kernel ของเครื่อง Host ร่วมกัน โดย Linux ใช้ 'Namespaces' บังตาให้เห็นเฉพาะไฟล์และเน็ตเวิร์กของตัวเอง และใช้ 'cgroups' ตีกรอบไม่ให้กิน CPU หรือ RAM เกินโควตา"
+    predictPromptTh: "สังเกตว่าเมื่อแชร์ Kernel เดียวกัน การเปิด Container จึงใช้เวลาไม่ถึงวินาที — แต่ระวัง! เพราะแชร์ Kernel เดียวกัน การรันด้วยสิทธิ์ root จึงเสี่ยงมาก"
+    subSteps:
+      - labelTh: "Namespaces = สิ่งที่มองเห็น"
+        detailTh: "แยก PID, Network, Filesystem จนแอปนึกว่าอยู่คนเดียวในเครื่อง"
+        metric: "Isolated"
+      - labelTh: "cgroups = เพดานทรัพยากร"
+        detailTh: "ล็อกเพดาน RAM/CPU กัน Container ตัวเดียวดึงเครื่องล่มทั้งโฮสต์"
+        metric: "0.8 วินาที"
+    stagePreset: container_shared
+  - id: step-3-cache-miss
+    eyebrowTh: "PROBLEM"
+    headingTh: "Docker Image Layers: แค่สลับลำดับ 2 บรรทัด Cache ก็พังทั้งสาย!"
+    bodyTh: "Docker สร้าง Image เป็นชั้นๆ (Layers) ซ้อนกันจากบนลงล่าง ถ้าชั้นไหนมีการเปลี่ยนแปลง ทุกชั้นที่อยู่ถัดลงมาจะใช้ Cache ไม่ได้ทันที การเผลอเขียน COPY . . ก่อน RUN npm ci จึงทำให้แก้โค้ดแค่ 1 บรรทัดต้องโหลดแพ็กเกจใหม่ทั้งก้อนทุกรอบ"
+    predictPromptTh: "กดปุ่ม Code ด้านล่างดูความต่าง: ทำไม Layer ที่ 2 เปลี่ยนแล้ว Layer ที่ 3 กับ 4 ถึงแดงตามไปด้วย?"
+    subSteps:
+      - labelTh: "Cache Invalidation แบบโดมิโน"
+        detailTh: "ชั้นบนเปลี่ยนปุ๊บ ชั้นล่างทั้งหมดต้องรันคำสั่งใหม่ทันที"
+        metric: "25% Hit"
+      - labelTh: "Image อ้วนเพราะติดของไม่จำเป็น"
+        detailTh: "ทั้ง Compiler, devDependencies และไฟล์ซอร์สโค้ดหลุดขึ้น Prod หมด"
+        metric: "1.15 GB"
+    stagePreset: layer_cache_miss
+  - id: step-4-multistage
+    eyebrowTh: "EXPERIMENT"
+    headingTh: "Multi-Stage Build + Non-root: Build ไว เบาบาง และปลอดภัย"
+    bodyTh: "ท่ามาตรฐาน Production คือแยก COPY package*.json และ RUN npm ci ไว้บนสุดเพื่อให้ใช้ Cache ได้เกือบทุกรอบ จากนั้นใช้ Multi-Stage Build คัดเฉพาะผลลัพธ์ dist/ ไปใส่ Base Image เล็กๆ แล้วสลับเป็น USER non-root ก่อนเริ่มรัน"
+    predictPromptTh: "ลองสลับปุ่มทั้ง 4 โหมดและเปิด/ปิด Non-root USER เพื่อเทียบความต่างของเวลา Build, ขนาด Image และความปลอดภัย"
+    subSteps:
+      - labelTh: "แยก Stage คอมไพล์ กับ Stage รันจริง"
+        detailTh: "ทิ้ง Compiler และเครื่องมือ Dev ไว้ข้างหลัง ลดขนาด Image กว่า 90%"
+        metric: "115 MB"
+      - labelTh: "บังคับ USER non-root + .dockerignore"
+        detailTh: "กันไฟล์ลับหลุดเข้า Image และลดผลกระทบหากแอปถูกเจาะ"
+        metric: "Build 6s"
+    stagePreset: multistage_slim
+  - id: step-5-scenario
+    eyebrowTh: "SCENARIO"
+    headingTh: "ซ้อมแก้จริง: CI Build ช้า 6 นาที และ Image อ้วน 1.4 GB"
+    bodyTh: "ไล่แก้ทั้ง 3 ปม ตั้งแต่ลำดับ Layer Cache, ขนาด Image จนถึงสิทธิ์ root ก่อนปล่อยขึ้น Production"
+    stagePreset: scenario
+  - id: step-6-rubric
+    eyebrowTh: "SUMMARY"
+    headingTh: "เช็กความเข้าใจและเทียบคำตอบสัมภาษณ์"
+    bodyTh: "ทวน 4 จุดสำคัญเรื่อง VM vs Container, Namespaces/cgroups, Layer Cache และ Multi-Stage Build"
+    stagePreset: rubric
+  - id: step-7-mastery
+    eyebrowTh: "MASTERY"
+    headingTh: "บันทึกความคล่องและไปต่อเรื่อง CI/CD"
+    bodyTh: "เมื่อแพ็ก Container ให้เบาและปลอดภัยแล้ว ขั้นต่อไปคือส่งขึ้น Production แบบไม่ให้เว็บล่มด้วย CI/CD และ Release Strategies"
+    stagePreset: mastery
+scenarioId: p11-vm-vs-containers-docker
 ---
+
+import Studio from '../../../labs/p11-vm-vs-containers-docker/Studio.tsx';
+import { loadScenario } from '../../../lib/loadScenario';
+
+<Studio
+  client:visible
+  slug="p11-vm-vs-containers-docker"
+  steps={frontmatter.studioSteps}
+  scenario={loadScenario('p11-vm-vs-containers-docker')}
+  rubrics={frontmatter.rubricCheckpoints}
+  comparison={frontmatter.answerComparison}
+  phrasing={frontmatter.interviewPhrasing}
+  aiPitfall={frontmatter.aiEraPitfall}
+  nextLesson={{ slug: 'p11-cicd-and-release-strategies', labelTh: 'ถัดไป: CI/CD & Releases' }}
+/>

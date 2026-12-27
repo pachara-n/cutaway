@@ -3,15 +3,134 @@ pillarId: p07
 orderInPillar: 3
 tier: v1
 phase: 4
-publishStatus: planned
+publishStatus: published
+estimatedMinutes: 10
 titleTh: "Caching Strategies, Invalidation และกัน Cache Stampede"
 shortTitleTh: "Caching & Stampede"
 titleEn: "Caching Strategies, Invalidation, Residual Races & Cache Stampede"
 summaryTh: "เข้าใจ Cache-Aside, Write-Through/Behind พร้อมรับมือ 3 ภัยพิบัติ Cache Stampede, Penetration และ Avalanche ด้วย Singleflight และ TTL Jitter"
 keywords: [cache, redis, cache-aside, stampede, invalidation, singleflight, ttl-jitter]
 labArchetypes: [B]
-stageEngine: webgl-3d
+stageEngine: precision-2d
 prerequisites: [p02-hash-tables-collisions, p06-db-paradigms-storage]
 relatedLessons: []
 tracks: [web-e2e, db-backend, interview-core]
+interviewTrap:
+  questionTh: "ใส่ Redis แคชหน้าแรกไปแล้ว แต่พอเปิดแคมเปญใหญ่ ทุกๆ 5 นาที DB กลับพุ่ง 100% เป็นจังหวะ เกิดจากอะไรและแก้ยังไง?"
+  shallowAnswerTh: "น่าจะเป็นเพราะ Redis ทำงานช้าหรือแรมไม่พอ ให้ลองอัปเกรดสเปก Redis หรือเพิ่ม TTL ให้ยาวขึ้นเยอะๆ"
+  whyItFailsTh: "ไม่รู้จัก Cache Stampede (Thundering Herd) และ Cache Avalanche ที่เกิดจากคีย์หมดอายุพร้อมกัน ซึ่งแก้ได้ตรงจุดด้วย Singleflight (Request Coalescing) คู่กับ TTL Jitter ไม่ใช่แค่อัปเกรดแรม"
+cramSummaryBullets:
+  - "Cache-Aside (Lazy Loading) คือท่าหลักของงานหลังบ้าน: อ่าน Cache ก่อน ถ้า Miss ค่อยดึง DB แล้วเติมกลับพร้อมตั้ง TTL เสมอ"
+  - "เวลาอัปเดตข้อมูล ให้ 'เขียน DB ให้เสร็จก่อน แล้วค่อย DEL Cache' เพื่อลดข้อมูลค้าง (Stale) และยังมี TTL เป็นตาข่ายนิรภัยกัน Residual Race"
+  - "Cache Stampede (Hot Key หมดอายุจนคนนับพันแห่ลง DB) แก้ด้วย Singleflight / Per-key Mutex ให้ส่งตัวแทนลง DB แค่ 1 เส้น"
+  - "Cache Avalanche (หลายคีย์หมดอายุพร้อมกัน) แก้ด้วย Random TTL Jitter ส่วน Cache Penetration (ยิง ID มั่วไม่เจอเลย) แก้ด้วย Negative Caching หรือ Bloom Filter"
+aiEraPitfall:
+  titleTh: "AI ชอบเจนโค้ด Redis แบบตั้ง TTL คงที่เป๊ะๆ ทุกคีย์ และไม่เคยใส่ Singleflight หรือ Negative Caching"
+  explanationTh: "โค้ด Caching ที่ AI สร้างให้มักเขียนแค่ if (!cached) { data = await db(); redis.set(k, data, 'EX', 300); } ซึ่งทำงานดีในเครื่อง dev แต่พอขึ้นเว็บจริงที่มีโหลดสูง จะพังทันทีที่ Hot Key หมดอายุ หรือโดนบอทยิง ID มั่วทะลุลง DB"
+  reviewChecklistTh:
+    - "ทุกการตั้ง TTL ให้บวก Random Jitter เสมอ (เช่น baseTtl + random(0..20%)) เพื่อกัน Cache Avalanche"
+    - "คีย์ยอดนิยม (Hot Key) ต้องมี Singleflight / Mutex หรือ Background Refresh กัน Stampede และแคชผล not-found แบบสั้นๆ กัน Penetration"
+rubricCheckpoints:
+  - id: cache-aside-flow
+    labelTh: "อธิบายกลไก Cache-Aside และเทียบกับ Write-Through / Write-Behind ได้"
+    detailTh: "รู้ว่า Cache-Aside โหลดเมื่อจำเป็น (Lazy) ไม่รกแรม ส่วน Write-Through เขียนพร้อมกันช้าลงแต่ตรงกว่า และ Write-Behind ไวแต่เสี่ยงหายถ้าเครื่องดับ"
+  - id: invalidation-order
+    labelTh: "วางลำดับ Write DB -> DEL Cache และเข้าใจ Residual Race ได้"
+    detailTh: "รู้ว่าทำไม DEL ดีกว่า SET ทับ และทำไมยังต้องมี TTL เป็นตาข่ายนิรภัยกันข้อมูลเก่าค้าง"
+  - id: stampede-avalanche
+    labelTh: "แยก Cache Stampede กับ Cache Avalanche พร้อมเลือกทางแก้ได้ตรงจุด"
+    detailTh: "แก้ Stampede ด้วย Singleflight/Lock ให้ยิง DB แค่ 1 เส้น และแก้ Avalanche ด้วย Random TTL Jitter"
+  - id: penetration-fix
+    labelTh: "รับมือ Cache Penetration จากการยิง ID ที่ไม่มีอยู่จริงได้"
+    detailTh: "ใช้ Negative Caching (TTL สั้น) หรือ Bloom Filter ดักก่อนทะลุลงฐานข้อมูล"
+answerComparison:
+  juniorTh: "เวลาอยากให้เว็บเร็วก็เอา Redis มาคั่นหน้า DB ถ้าอ่านเจอก็ส่งกลับเลย ถ้าไม่เจอก็ไปดึง DB มาเก็บไว้ตั้งเวลา 5 นาที เวลาแก้ข้อมูลก็อัปเดตใน Redis ด้วยจะได้ไม่เก่า"
+  solidMidTh: "เริ่มด้วย Cache-Aside และเมื่ออัปเดตข้อมูลให้เขียน DB ก่อนแล้วค่อย DEL คีย์ใน Redis พร้อมตั้ง TTL กัน Residual Race จากนั้นต้องวางเกราะรับมือ 3 ปัญหาจริงใน Production: กัน Cache Stampede บน Hot Key ด้วย Singleflight/Mutex ให้ลง DB แค่ 1 query, กัน Cache Avalanche ด้วยการเติม Random TTL Jitter และกัน Cache Penetration จาก ID มั่วด้วย Negative Caching TTL สั้นๆ หรือ Bloom Filter"
+interviewPhrasing:
+  th: "ท่าหลักที่ใช้คือ Cache-Aside โดยเวลาอัปเดตจะเขียนลง DB ก่อนแล้วค่อย DEL Cache พร้อมตั้ง TTL เสมอเป็นตาข่ายนิรภัยกัน Residual Race และเพื่อไม่ให้ DB ล่มตอนโหลดหนัก ต้องปิด 3 ภัยพิบัติหลักให้ครบ: กัน Stampede ด้วย Singleflight ให้ส่งตัวแทนลง DB แค่เส้นเดียว, กัน Avalanche ด้วย Random TTL Jitter และกัน Penetration จาก ID ที่ไม่มีอยู่จริงด้วย Negative Caching"
+  en: "We typically start with Cache-Aside and invalidate by updating the DB first then deleting the cache key, keeping a bounded TTL as a safety net against residual races. For production resilience, we pair it with Singleflight request coalescing for stampedes, randomized TTL jitter to prevent avalanches, and short-TTL negative caching or Bloom filters against cache penetration."
+studioSteps:
+  - id: step-1-cache-aside
+    eyebrowTh: "PATTERN"
+    headingTh: "Cache-Aside: ถาม Redis ก่อน เจอตอบใน 3 ms ไม่เจอค่อยลง DB"
+    bodyTh: "Cache-Aside (Lazy Loading) คือท่าที่นิยมที่สุดในงานหลังบ้าน: ทุกครั้งที่อ่านข้อมูล แอปจะแวะถาม Redis ก่อน ถ้าเจอ (Hit) ก็ส่งกลับใน ~3 ms โดยไม่แตะ DB เลย แต่ถ้าไม่เจอ (Miss) ค่อยไปดึงจาก DB แล้วเติมลง Redis พร้อมตั้ง TTL ไว้รอบหน้า"
+    predictPromptTh: "ลองกดสวิตช์สลับ Hit / Miss เพื่อดูเส้นทางข้อมูลและเวลาตอบสนองที่ต่างกันเกือบ 30 เท่า"
+    subSteps:
+      - labelTh: "Cache Hit: ตอบจาก RAM ใน ~3 ms"
+        detailTh: "Database ไม่ต้องทำงานเลย รับโหลดได้สูงขึ้นหลายสิบเท่า"
+        metric: "0 DB Query"
+      - labelTh: "Cache Miss: ดึง DB แล้วค่อยเติม"
+        detailTh: "เก็บเฉพาะข้อมูลที่มีคนเรียกใช้จริง ไม่เปลืองแรม Redis"
+        metric: "Lazy Load"
+    stagePreset: cache_aside
+  - id: step-2-invalidation
+    eyebrowTh: "TRADE-OFF"
+    headingTh: "Cache Invalidation: ทำไมควร 'Write DB -> DEL Cache' ไม่ใช่ SET ทับ?"
+    bodyTh: "เมื่อมีการแก้ราคาสินค้า การเอาค่าใหม่ไป SET ทับใน Cache เสี่ยงเจอสองคำขอวิ่งแซงกันจนค่าเก่าทับค่าใหม่ ท่าที่ปลอดภัยกว่าคือเขียนลง DB ให้สำเร็จก่อนแล้วค่อยสั่ง DEL คีย์ทิ้ง เพื่อให้คนถัดไปดึงสดใหม่ และตั้ง TTL เสมอเผื่อเกิด Residual Race เล็กๆ"
+    predictPromptTh: "ลองปิดสวิตช์เพื่อดูอาการ Stale Data ราคาเก่าค้างใน Redis แม้ใน DB จะเปลี่ยนแล้ว!"
+    subSteps:
+      - labelTh: "Write DB ก่อน แล้วค่อย DEL"
+        detailTh: "ลดโอกาสที่คำขออ่านคั่นกลางจะยัดค่าเก่ากลับเข้า Redis"
+        metric: "DB -> DEL"
+      - labelTh: "ตั้ง TTL เป็นตาข่ายนิรภัยเสมอ"
+        detailTh: "ต่อให้เกิด Race หรือเน็ตหลุดตอน DEL ข้อมูลเก่าก็จะหายเองเมื่อครบเวลา"
+        metric: "+ TTL"
+    stagePreset: write_invalidation
+  - id: step-3-stampede
+    eyebrowTh: "PROBLEM"
+    headingTh: "Cache Stampede: หายนะเมื่อ Hot Key หมดอายุตอนคนรุม 1,000 req/s!"
+    bodyTh: "นึกภาพหน้าแรก Flash Sale ที่มีคนกดรีเฟรช 1,000 คน/วินาที ทันทีที่คีย์หน้าแรกหมดอายุในวินาทีที่ 300 คำขอทั้ง 1,000 เส้นจะเจอ Cache Miss พร้อมกันแล้วพุ่งทะลุลงไปยิง Query หนักๆ เดียวกันใส่ DB จน CPU แตะ 100% ล่มทั้งระบบ!"
+    predictPromptTh: "ลองเลื่อนสไลเดอร์โหลดขึ้นไปถึง 2,000 req/s — Query ทั้งหมดพุ่งทะลุลง DB เต็มๆ!"
+    subSteps:
+      - labelTh: "Stampede (Thundering Herd)"
+        detailTh: "คีย์ฮิตตัวเดียวหมดอายุ -> คำขอนับพันวิ่งชน DB พร้อมกัน"
+        metric: "1,000 Queries!"
+      - labelTh: "Avalanche & Penetration"
+        detailTh: "หลายคีย์หมดอายุพร้อมกัน (Avalanche) หรือโดนยิง ID มั่วไม่เจอเลย (Penetration)"
+        metric: "DB ล่ม"
+    stagePreset: stampede_storm
+  - id: step-4-singleflight
+    eyebrowTh: "SOLUTION"
+    headingTh: "Singleflight + TTL Jitter: ยุบ 1,000 Queries เหลือแค่ 1 เส้น!"
+    bodyTh: "วิธีแก้ Stampede คือใช้ Singleflight (Request Coalescing) หรือ Per-key Mutex: เมื่อคีย์หมดอายุ ให้ส่งตัวแทนแค่ 1 เส้นลงไปดึง DB ที่เหลืออีก 999 เส้นรอรับผลลัพธ์เดียวกัน และเติม Random TTL Jitter (เช่น 300 วิ + สุ่ม 0–60 วิ) เพื่อไม่ให้คีย์ทั้งระบบหมดอายุพร้อมกัน!"
+    predictPromptTh: "ดูตัวเลข Query ลง DB ด้านบน: ไม่ว่าคุณจะดันสไลเดอร์ไป 2,000 req/s DB ก็โดนแค่ 1 Query!"
+    subSteps:
+      - labelTh: "Singleflight ยุบคำขอซ้ำ"
+        detailTh: "ลดโหลดลง DB จาก 1,000 เหลือ 1 query ต่อ Hot Key"
+        metric: "1 Query"
+      - labelTh: "Random TTL Jitter + Negative Cache"
+        detailTh: "กระจายเวลาหมดอายุกัน Avalanche และแคชค่าว่างสั้นๆ กัน Penetration"
+        metric: "300 + สุ่ม"
+    stagePreset: singleflight_jitter
+  - id: step-5-scenario
+    eyebrowTh: "SCENARIO"
+    headingTh: "ซ้อมแก้เหตุจริง: Flash Sale เที่ยงคืน DB พุ่ง 100% ทุก 5 นาทีเป๊ะ!"
+    bodyTh: "สวมบทวิศวกร On-call วินิจฉัยและปิดทั้ง Stampede, Avalanche และ Penetration ให้ครบ"
+    stagePreset: scenario
+  - id: step-6-rubric
+    eyebrowTh: "SUMMARY"
+    headingTh: "เช็กความเข้าใจและเทียบคำตอบสัมภาษณ์"
+    bodyTh: "ทวน 4 จุดสำคัญของ Caching, Invalidation และ 3 ภัยพิบัติที่ออกสอบสัมภาษณ์บ่อยที่สุด"
+    stagePreset: rubric
+  - id: step-7-mastery
+    eyebrowTh: "MASTERY"
+    headingTh: "บันทึกความมั่นใจและไปต่อเรื่อง Message Queues"
+    bodyTh: "เมื่อรับมือโหลดอ่านด้วย Cache เป็นแล้ว ไปต่อบทถัดไปเรื่องรับมือโหลดเขียนด้วย Message Queue!"
+    stagePreset: mastery
+scenarioId: p07-caching-strategies-pitfalls
 ---
+
+import Studio from '../../../labs/p07-caching-strategies-pitfalls/Studio.tsx';
+import { loadScenario } from '../../../lib/loadScenario';
+
+<Studio
+  client:visible
+  slug="p07-caching-strategies-pitfalls"
+  steps={frontmatter.studioSteps}
+  scenario={loadScenario('p07-caching-strategies-pitfalls')}
+  rubrics={frontmatter.rubricCheckpoints}
+  comparison={frontmatter.answerComparison}
+  phrasing={frontmatter.interviewPhrasing}
+  aiPitfall={frontmatter.aiEraPitfall}
+  nextLesson={{ slug: 'p07-message-queues-async-workers', labelTh: 'ไปบทถัดไป: Queues & Workers' }}
+/>

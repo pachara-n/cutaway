@@ -3,15 +3,134 @@ pillarId: p07
 orderInPillar: 4
 tier: v1
 phase: 4
-publishStatus: planned
+publishStatus: published
+estimatedMinutes: 10
 titleTh: "Message Queue & Workers: At-Least-Once, Idempotency และ DLQ"
 shortTitleTh: "Queues & Workers"
 titleEn: "Asynchronous Architecture: Message Queues, Delivery Guarantees & DLQ"
 summaryTh: "ใช้คิวกันกระแทกโหลด เข้าใจ ACK, Visibility Timeout, At-Least-Once Delivery ที่บังคับให้ Consumer ต้อง Idempotent และแยก Poison Pill ลง DLQ"
 keywords: [message-queue, worker, ack, at-least-once, idempotent-consumer, dlq, backpressure]
 labArchetypes: [B]
-stageEngine: webgl-3d
+stageEngine: precision-2d
 prerequisites: [p07-api-design-idempotency]
 relatedLessons: [p09-resilience-timeouts-retries]
 tracks: [db-backend]
+interviewTrap:
+  questionTh: "ใช้ Message Queue อย่าง SQS หรือ RabbitMQ แล้ว ระบบจะการันตีไหมว่างาน 1 ชิ้นจะถูกรันแค่ครั้งเดียวเป๊ะ (Exactly-Once)?"
+  shallowAnswerTh: "ใช่ พอส่งเข้าคิวแล้ว Worker ตัวหนึ่งดึงไปทำ มันก็จะลบออกจากคิวเลย ไม่มีทางรันซ้ำแน่นอน"
+  whyItFailsTh: "ไม่เข้าใจ ACK และ Visibility Timeout: ถ้า Worker ทำงานเสร็จแต่เน็ตหลุดก่อนส่ง ACK กลับ คิวจะส่งงานเดิมซ้ำ (At-Least-Once) ดังนั้น Consumer ต้องทำ Idempotent เสมอ และต้องมี DLQ กัน Poison Pill"
+cramSummaryBullets:
+  - "Message Queue ทำ Load Leveling กันกระแทกโหลด: API รับคำขอแล้วโยนเข้าคิวตอบ 202 ใน ~20 ms ส่วน Worker ค่อยๆ ดึงงานช้า (PDF/อีเมล/วิดีโอ) ไปทำตามกำลัง"
+  - "ACK & Visibility Timeout: คิวจะซ่อนงานไว้ชั่วคราวตอน Worker ดึงไป ถ้า Worker ไม่ส่ง ACK กลับมาทันเวลา คิวจะจ่ายงานเดิมให้ตัวอื่นทำซ้ำเพื่อไม่ให้งานหาย"
+  - "คิวส่วนใหญ่เป็น At-Least-Once Delivery (อาจส่งซ้ำได้!) ดังนั้น Worker/Consumer ทุกตัวต้องออกแบบให้ Idempotent (เช่น เก็บ UNIQUE event_id ใน Transaction)"
+  - "Poison Pill (งานเสียที่พังทุกครั้งที่รัน) จะทำ Worker แครชวนลูปและตันคิว ต้องตั้ง Max Retries + Dead Letter Queue (DLQ) พร้อม Alert และคอยคุม Backpressure"
+aiEraPitfall:
+  titleTh: "AI ชอบเขียน Worker แบบกด ACK ก่อนทำงาน หรือเขียน Consumer ที่ไม่เช็ก event_id ซ้ำและไม่มี DLQ"
+  explanationTh: "โค้ด Consumer ที่ AI เจนให้มักเปิด autoAck: true (ทำให้งานหายทันทีที่ Worker แครช) หรือรันคำสั่งตัดเงิน/ส่งอีเมลตรงๆ โดยไม่เช็กว่าเคยประมวลผล eventId นี้แล้วหรือยัง แถมไม่ตั้ง Redrive Policy เข้า DLQ"
+  reviewChecklistTh:
+    - "ปิด autoAck — ให้ Worker ส่ง ACK หลังจากงานเสร็จและ Commit ลง DB สำเร็จแล้วเท่านั้น"
+    - "บังคับ Idempotent Consumer ด้วย Unique Constraint บน event_id และตั้ง Max Retries + Dead Letter Queue (DLQ) ทุกคิว"
+rubricCheckpoints:
+  - id: load-leveling
+    labelTh: "แยกงานที่ควรทำ Sync กับงานที่ควรโยนเข้า Queue + Async Worker ได้"
+    detailTh: "แยกงานช้า/พึ่งปลายทาง (อีเมล, PDF, Webhook) ออกจาก Request Path เพื่อทำ Load Leveling และลด Timeout"
+  - id: ack-visibility
+    labelTh: "อธิบายกลไก ACK, Visibility Timeout และสาเหตุที่เกิด At-Least-Once ได้"
+    detailTh: "รู้ว่าทำไมห้าม ACK ก่อนทำเสร็จ และทำไม ACK ที่หายกลางทางถึงทำให้คิวส่งงานเดิมซ้ำ"
+  - id: idempotent-consumer
+    labelTh: "ออกแบบ Idempotent Consumer กันงานซ้ำในระดับฐานข้อมูลได้"
+    detailTh: "ใช้ตาราง processed_events พร้อม UNIQUE(event_id) ใน Transaction เดียวกับการอัปเดตสถานะ"
+  - id: dlq-backpressure
+    labelTh: "วาง DLQ กัน Poison Pill และเฝ้าคุม Backpressure (Queue Depth/Age) ได้"
+    detailTh: "กำหนด Max Retries โยนงานเสียเข้า DLQ พร้อม Alert/Replay และขยาย Worker เมื่อ Queue Age พุ่ง"
+answerComparison:
+  juniorTh: "เวลา API ช้าก็เอา RabbitMQ หรือ SQS มาคั่น ให้ API ส่งงานเข้าคิวแล้ว Worker ดึงไปทำทีละอัน พอทำไม่ได้ก็ปล่อยให้คิว Retry ไปเรื่อยๆ จนกว่าจะผ่าน"
+  solidMidTh: "ใช้ Message Queue ทำ Load Leveling แยกงานช้าออกจาก API โดยให้ Worker ส่ง ACK หลังทำเสร็จจริง และเพราะระบบคิวให้ At-Least-Once Delivery จึงต้องทำ Consumer ให้ Idempotent ด้วย Unique event_id ใน Transaction เดียวกัน พร้อมตั้ง Visibility Timeout ให้เหมาะ, ผูก Max Retries กับ Dead Letter Queue (DLQ) กัน Poison Pill วนแครช และมอนิเตอร์ Queue Age เพื่อจัดการ Backpressure"
+interviewPhrasing:
+  th: "คิวช่วยทำ Load Leveling ให้ API ตอบไวโดยแยกงานช้าไปให้ Worker แต่เพราะคิวใช้กลไก ACK และ Visibility Timeout ซึ่งการันตีแบบ At-Least-Once งานเดียวกันจึงมีสิทธิ์ถูกส่งซ้ำได้เสมอ ดังนั้น Consumer ต้อง Idempotent ด้วย Unique event_id ใน DB และทุกคิวต้องมี Max Retries ส่งเข้า Dead Letter Queue (DLQ) เพื่อแยก Poison Pill ออกไม่ให้บล็อกงานดี พร้อมติดตาม Queue Age เพื่อรับมือ Backpressure"
+  en: "Message queues decouple slow work and level traffic spikes, but ACK and visibility-timeout mechanics mean we get at-least-once delivery—duplicates will happen. That requires idempotent consumers backed by a unique event_id constraint, bounded retries routed to a Dead Letter Queue (DLQ) to isolate poison pills, and queue-age monitoring to manage backpressure."
+studioSteps:
+  - id: step-1-sync-overload
+    eyebrowTh: "PROBLEM"
+    headingTh: "ทำทุกอย่างแบบ Sync: โหลดพุ่งนิดเดียว ลูกค้าเจอ 504 Timeout ยกแผง!"
+    bodyTh: "ถ้า API รอสร้าง PDF และรอส่งอีเมลให้เสร็จก่อนค่อยตอบลูกค้า เมื่อมีโหลดพุ่งเข้ามา 800 req/s แต่ระบบส่งอีเมลรับไหวแค่ 250/s คำขอส่วนเกินจะค้างจนครบเวลาแล้วล้มเป็น 504 Timeout ทั้งๆ ที่ข้อมูลออเดอร์บันทึกได้สบาย!"
+    predictPromptTh: "ลองเลื่อนสไลเดอร์โหลดกระแทกขึ้นลง เพื่อดูจำนวนคำขอที่โดนตัด Timeout เมื่อเกิน 250/s"
+    subSteps:
+      - labelTh: "ผูกชะตา API ไว้กับบริการช้า"
+        detailTh: "SMTP ช้า 2.5 วิ = Worker ฝั่ง API โดนยึดค้างไว้ 2.5 วิ"
+        metric: "504 Timeout"
+      - labelTh: "โหลดพุ่งกระแทก (Spike) ไม่มีตัวซับแรง"
+        detailTh: "คำขอเกินกำลังรับของปลายทางจะถูกทิ้งทันที"
+        metric: "งานหลุด!"
+    stagePreset: sync_overload
+  - id: step-2-queue-buffer
+    eyebrowTh: "ARCHITECTURE"
+    headingTh: "Message Queue บัฟเฟอร์กันกระแทก: ตอบ 202 ใน 20 ms แล้วค่อยๆ ระบาย"
+    bodyTh: "เมื่อคั่นด้วย Message Queue ตัว API แค่บันทึกออเดอร์ลง DB แล้วโยนข้อความเข้าคิว ตอบลูกค้า 202 Accepted ใน 20 ms! ส่วน Async Workers ค่อยๆ ดึงงานไปทำตามจังหวะที่ไหว (Load Leveling) และส่ง ACK ลบงานออกจากคิวหลังทำเสร็จจริงเท่านั้น"
+    predictPromptTh: "ดูบนเวที: ต่อให้โหลดพุ่ง 1,500 req/s คำขอที่หลุดเหลือ 0 งาน และคิวทำหน้าที่ซับแรงกระแทกไว้"
+    subSteps:
+      - labelTh: "API ไวขึ้น 100 เท่า (20 ms)"
+        detailTh: "ลูกค้าไม่ต้องรอ PDF หรืออีเมล หลุดจากปัญหา Timeout"
+        metric: "0 งานหลุด"
+      - labelTh: "ACK หลังทำเสร็จ + Visibility Timeout"
+        detailTh: "ถ้า Worker ตายกลางคัน คิวจะคืนงานให้เครื่องอื่นทำต่อเมื่อครบเวลา"
+        metric: "งานไม่หาย"
+    stagePreset: queue_buffer
+  - id: step-3-at-least-once
+    eyebrowTh: "PITFALL"
+    headingTh: "At-Least-Once Delivery: งานส่งซ้ำได้เสมอ! จึงบังคับ Idempotent Consumer"
+    bodyTh: "สมมติ Worker ตัดเงินลูกค้าเสร็จแล้วแต่เน็ตสะดุดก่อนส่ง ACK กลับ คิวจะนึกว่างานยังไม่เสร็จแล้วจ่ายงานเดิมซ้ำ (At-Least-Once) ถ้า Worker ไม่ได้เช็ก event_id ก่อน ลูกค้าจะโดนหักเงิน 2 รอบ! ทางแก้คือทำ Idempotent Consumer ด้วย UNIQUE(event_id) ใน Transaction เดียวกัน"
+    predictPromptTh: "ลองกดสวิตช์เปิด-ปิดเกราะ Idempotency เพื่อดูความต่างระหว่างตัดเงินเบิ้ล vs ข้ามงานซ้ำ"
+    subSteps:
+      - labelTh: "คิวส่งซ้ำเป็นเรื่องปกติ (At-Least-Once)"
+        detailTh: "อย่าคาดหวัง Exactly-Once จากคิวเปล่าๆ โดยไม่กันฝั่ง Consumer"
+        metric: "อาจส่ง 2 รอบ"
+      - labelTh: "Idempotent Consumer = บังคับต้องมี"
+        detailTh: "INSERT processed_events (event_id) ON CONFLICT DO NOTHING"
+        metric: "ผลลัพธ์ 1 ครั้ง"
+    stagePreset: at_least_once_dup
+  - id: step-4-dlq
+    eyebrowTh: "RESILIENCE"
+    headingTh: "Poison Pill & Dead Letter Queue (DLQ): แยกงานเสียไม่ให้ขวางงานดี"
+    bodyTh: "ถ้ามีข้อความเสียแค่ 1 ใบ (เช่น JSON พัง) ที่ Worker หยิบเมื่อไรก็แครชเมื่อนั้น โดยไม่มีโควตา Retry มันจะวนลูปขวางคิว (Poison Pill) จนงานดีหมื่นชิ้นไม่ขยับ! ต้องตั้ง Max Retries (เช่น 3 รอบ) แล้วโยนเข้า Dead Letter Queue (DLQ) พร้อมยิง Alert ให้คนมาตรวจแก้และ Replay ภายหลัง"
+    predictPromptTh: "ลองสลับสวิตช์ DLQ เพื่อดูงานดีไหลต่อได้ทันทีเมื่อคัด BAD#7 แยกออกไป"
+    subSteps:
+      - labelTh: "Max Retries + DLQ"
+        detailTh: "ลองครบ 3 รอบแล้วแยกออก ไม่ผลาญ CPU และไม่ตันคิวหลัก"
+        metric: "แยกตัวเสีย"
+      - labelTh: "Alert + Inspect + Replay"
+        detailTh: "DLQ ไม่ใช่ถังขยะ — ต้องมีแจ้งเตือนให้แก้บั๊กแล้วส่งกลับมารันใหม่"
+        metric: "กู้คืนได้"
+    stagePreset: dlq_poison_pill
+  - id: step-5-scenario
+    eyebrowTh: "SCENARIO"
+    headingTh: "ซ้อมแก้เหตุจริง: แจกคูปองเบิ้ล 2 ใบ แถมคิวค้าง 12,000 งาน!"
+    bodyTh: "แก้ทั้งปัญหา Visibility Timeout, Idempotency, Poison Pill DLQ และ Backpressure ในเหตุการณ์จริง"
+    stagePreset: scenario
+  - id: step-6-rubric
+    eyebrowTh: "SUMMARY"
+    headingTh: "เช็กความเข้าใจและเทียบคำตอบสัมภาษณ์"
+    bodyTh: "ติ๊กเช็ก 4 หลักสำคัญของระบบคิวและทวนคำตอบเรื่อง At-Least-Once กับ DLQ"
+    stagePreset: rubric
+  - id: step-7-mastery
+    eyebrowTh: "MASTERY"
+    headingTh: "บันทึกความมั่นใจและไปต่อเรื่อง Load Balancing"
+    bodyTh: "พร้อมแล้วไปปิดท้าย Pillar 7 ด้วยเรื่อง Load Balancing และการขยายระบบแบบ Stateless!"
+    stagePreset: mastery
+scenarioId: p07-message-queues-async-workers
 ---
+
+import Studio from '../../../labs/p07-message-queues-async-workers/Studio.tsx';
+import { loadScenario } from '../../../lib/loadScenario';
+
+<Studio
+  client:visible
+  slug="p07-message-queues-async-workers"
+  steps={frontmatter.studioSteps}
+  scenario={loadScenario('p07-message-queues-async-workers')}
+  rubrics={frontmatter.rubricCheckpoints}
+  comparison={frontmatter.answerComparison}
+  phrasing={frontmatter.interviewPhrasing}
+  aiPitfall={frontmatter.aiEraPitfall}
+  nextLesson={{ slug: 'p07-load-balancing-scaling', labelTh: 'ไปบทถัดไป: LB & Scaling' }}
+/>

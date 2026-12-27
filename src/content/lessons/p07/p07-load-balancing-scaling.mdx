@@ -3,15 +3,134 @@ pillarId: p07
 orderInPillar: 5
 tier: v1
 phase: 4
-publishStatus: planned
+publishStatus: published
+estimatedMinutes: 10
 titleTh: "Load Balancing, Stateless Services และขยายระบบแนวนอน"
 shortTitleTh: "LB & Scaling"
 titleEn: "Load Balancing, Stateless Design & Vertical vs Horizontal Scaling"
 summaryTh: "เทียบ Scale Up กับ Scale Out และพิสูจน์ว่าทำไมการขยายหลายเครื่องหลัง Load Balancer ถึงบังคับให้ต้องแยก Session, ไฟล์ และ Cron ให้ Stateless"
 keywords: [load-balancer, stateless, horizontal-scaling, vertical-scaling, health-check, redis]
 labArchetypes: [B]
-stageEngine: webgl-3d
+stageEngine: precision-2d
 prerequisites: [p01-event-loop-vs-thread-pool, p04-http-evolution, p07-caching-strategies-pitfalls]
 relatedLessons: []
 tracks: [web-e2e]
+interviewTrap:
+  questionTh: "ถ้าจะขยาย Backend จาก 1 เครื่องเป็น 5 เครื่องหลัง Load Balancer แค่ก๊อปปี้โค้ดไปรัน 5 เครื่องเลยได้ไหม หรือมักจะพังตรงไหนก่อน?"
+  shallowAnswerTh: "ได้เลย แค่เปิด Load Balancer แบบ Round-Robin หรือเปิด Sticky Session ก็ใช้งานได้เหมือนเดิมแล้ว"
+  whyItFailsTh: "มองข้าม State ที่ซ่อนอยู่ในเครื่อง: Session ใน RAM (หลุดล็อกอิน), ไฟล์อัปโหลดบน Local Disk (404), และ Cron ในตัวแอป (รันซ้ำ 5 รอบ) แถม Sticky Session ไม่ได้แก้ปัญหาตอนเครื่องพังหรือ Deploy"
+cramSummaryBullets:
+  - "Scale Up (Vertical) = อัปเครื่องเดิมให้แรงขึ้น (ง่ายช่วงแรกแต่ชนเพดานและเป็น SPOF) ส่วน Scale Out (Horizontal) = เพิ่มจำนวนเครื่องหลัง Load Balancer เพื่อรองรับโหลดสูงและไม่ล่มเมื่อพัง 1 เครื่อง"
+  - "ก่อนขยายแนวนอน แอปต้องเป็น Stateless แท้จริง: ย้าย Session ไป Redis, ย้ายไฟล์ไป Object Storage (S3/R2) และย้าย Cron ไป Scheduler กลางหรือ Distributed Lock"
+  - "Sticky Session เป็นแค่ทางลัดชั่วคราว — ถ่วงโหลดไม่สมดุลและเมื่อเครื่องนั้นรีบูตหรือ Deploy ใหม่ State ใน RAM ก็ยังหายอยู่ดี"
+  - "Health Check (/readyz) คู่กับ Graceful Shutdown (รับ SIGTERM แล้วหยุดรับงานใหม่ รอเคลียร์งานค้าง) คือหัวใจของ Zero-Downtime Deploy และ Auto-Failover"
+aiEraPitfall:
+  titleTh: "AI ชอบเจนโค้ดที่เก็บ Cache/Session ในตัวแปร Map, เซฟไฟล์ลง ./uploads และใส่ node-cron ในไฟล์ server.ts"
+  explanationTh: "เวลาสั่ง AI สร้าง Backend แบบเร็วๆ มันมักใช้ in-memory Map เก็บ Rate Limit หรือ Session, ใช้ multer diskStorage เซฟลงดิสก์เครื่องตัวเอง และผูก cron ไว้ในไฟล์เริ่มต้น ซึ่งพังทันทีเมื่อย้ายขึ้นระบบที่มีหลาย Instance หรือ Container"
+  reviewChecklistTh:
+    - "ห้ามเก็บ Session, Rate-Limit Counter หรือไฟล์ผู้ใช้งานไว้ใน RAM/Local Disk ของแอปที่รันหลาย Instance"
+    - "แยก Cron Job ออกจาก Web Process และต้องมี /healthz + /readyz พร้อมรับ SIGTERM เพื่อทำ Graceful Shutdown"
+rubricCheckpoints:
+  - id: scale-up-vs-out
+    labelTh: "เทียบ Scale Up (Vertical) กับ Scale Out (Horizontal) ได้ครบทั้งข้อดี-ข้อจำกัด"
+    detailTh: "เข้าใจว่า Scale Up ง่ายแต่ชนเพดานและเป็น SPOF ส่วน Scale Out ทนเครื่องพังได้แต่ต้องออกแบบให้ Stateless"
+  - id: three-stateful-traps
+    labelTh: "ชี้จุดพัง 3 อย่างเมื่อขยายหลายเครื่อง (Session, Local Disk, Cron) พร้อมที่ย้ายออกได้"
+    detailTh: "ย้าย Session -> Redis, ไฟล์ -> Object Storage (S3), และ Cron -> Central Scheduler / Distributed Lock"
+  - id: sticky-session-tradeoff
+    labelTh: "อธิบายข้อจำกัดของ Sticky Session ได้ชัด"
+    detailTh: "รู้ว่า Sticky Session ทำให้โหลดเอียงและยังทำข้อมูลหายเวลาเครื่องตายหรือ Deploy Rolling Update"
+  - id: health-check-graceful
+    labelTh: "ออกแบบ Health Check (/readyz) และ Graceful Shutdown กัน 502 ได้"
+    detailTh: "เมื่อรับ SIGTERM ให้ /readyz ตอบ 503 เพื่อให้ Load Balancer เลิกส่งงานใหม่ แล้วค่อยปิดเมื่อเคลียร์งานค้างจบ"
+answerComparison:
+  juniorTh: "Scale Out คือการเพิ่มหลายเครื่องแล้วเอา Load Balancer อย่าง Nginx มาช่วยแจกงาน ถ้ากลัว Session หายก็เปิด Sticky Session ให้ผู้ใช้คนเดิมวิ่งเข้าเครื่องเดิมตลอด"
+  solidMidTh: "การ Scale Out หลัง Load Balancer ช่วยกำจัด Single Point of Failure และขยายตามโหลดได้ แต่แอปต้อง Stateless แท้จริงก่อน โดยย้าย Session/Rate Limit ไป Redis กลาง, ย้ายไฟล์ไป S3/Object Storage และแยก Cron ออกไปรันที่ Scheduler กลางแทนที่จะพึ่ง Sticky Session จากนั้นวาง Readiness Health Check (/readyz) คู่ Graceful Shutdown ตอนรับ SIGTERM เพื่อทำ Auto-Failover และ Deploy แบบไร้ 502"
+interviewPhrasing:
+  th: "ก่อนจะ Scale Out หลายเครื่องหลัง Load Balancer ต้องทำให้แอปเป็น Stateless 100% ก่อนเสมอ เพราะถ้ายังเก็บ Session ใน RAM, เก็บไฟล์บน Local Disk หรือฝัง Cron ไว้ใน Web Process จะพังทันที — เราจึงย้าย Session ไป Redis, ไฟล์ไป Object Storage และแยก Cron ไป Scheduler กลาง แทนการพึ่ง Sticky Session แล้วปิดท้ายด้วย Readiness Health Check คู่ Graceful Shutdown เพื่อทำ Zero-Downtime Deploy และ Failover อัตโนมัติ"
+  en: "Before scaling horizontally behind a load balancer, the app tier must be truly stateless: move sessions and rate limits to Redis, user uploads to object storage like S3, and scheduled jobs to a central scheduler or distributed lock rather than relying on sticky sessions. Pair that with readiness probes and graceful SIGTERM draining for automatic failover and zero-downtime deploys."
+studioSteps:
+  - id: step-1-scale-up
+    eyebrowTh: "BASELINE"
+    headingTh: "Scale Up (ขยายแนวตั้ง): ง่ายวันแรก แต่ชนเพดานและเป็นจุดดับเดียว (SPOF)"
+    bodyTh: "วิธีขยายที่ง่ายที่สุดคืออัปเกรดเซิร์ฟเวอร์เครื่องเดิมให้ CPU/RAM ใหญ่ขึ้น (Vertical Scaling) ไม่ต้องแก้โค้ดเลย แต่มี 3 ขีดจำกัดใหญ่: ราคาพุ่งทวีคูณ, มีเพดานฮาร์ดแวร์ และเป็น Single Point of Failure — แค่เครื่องนั้นพังหรือรีบูต เว็บก็ดับ 100%!"
+    predictPromptTh: "ดูบนเวทีเมื่อสวิตช์จำลองเครื่องล่มเปิดอยู่: เครื่องเดียวพัง = ผู้ใช้ทั้งหมดเข้าเว็บไม่ได้ทันที"
+    subSteps:
+      - labelTh: "Single Point of Failure (SPOF)"
+        detailTh: "ไม่มีเครื่องสำรอง เวลารีบูตหรืออัปเกรดเกิด Downtime ทันที"
+        metric: "ล่ม 100%"
+      - labelTh: "ชนเพดานฮาร์ดแวร์และแพงเร็ว"
+        detailTh: "เครื่องใหญ่ขึ้น 2 เท่ามักแพงกว่าเครื่องเล็ก 2 ตัว"
+        metric: "Scale Up"
+    stagePreset: vertical_limit
+  - id: step-2-stateful-trap
+    eyebrowTh: "PROBLEM"
+    headingTh: "กับดัก Stateful: เพิ่มเครื่องหลัง Load Balancer ปุ๊บ พัง 3 จุดพร้อมกัน!"
+    bodyTh: "แค่ก๊อปปี้โค้ดเดิมไปรัน 2 เครื่องหลัง Load Balancer มักเจอหายนะทันที 3 เรื่อง: 1) ล็อกอินที่เครื่อง A แต่คำขอถัดไปโดนส่งมาเครื่อง B เลยหลุด 401, 2) อัปโหลดรูปลงดิสก์เครื่อง A แล้วเครื่อง B หาไม่เจอ (404), และ 3) Cron Job ในโค้ดรันซ้ำพร้อมกันทุกเครื่อง!"
+    predictPromptTh: "ดูบนเวที: Request #1 ล็อกอินบน A แต่ Load Balancer สลับส่ง Request #2 ไป B -> 401 ทันที!"
+    subSteps:
+      - labelTh: "Session ใน RAM & ไฟล์ใน Local Disk"
+        detailTh: "ข้อมูลติดอยู่ในเครื่อง A ทำให้เครื่อง B มองไม่เห็น"
+        metric: "401 / 404"
+      - labelTh: "Cron ฝังใน Web Process"
+        detailTh: "ขยายเป็น 4 เครื่อง = อีเมลหรือบิลถูกส่งซ้ำ 4 รอบ!"
+        metric: "รันซ้ำ N รอบ"
+    stagePreset: stateful_trap
+  - id: step-3-stateless
+    eyebrowTh: "ARCHITECTURE"
+    headingTh: "Stateless Scale Out: ย้าย State ออกไป Redis / S3 แล้วขยายได้ดั่งใจ"
+    bodyTh: "ทางแก้ที่แท้จริงคือทำให้ App Server เป็น 'เครื่องไร้ความจำ' (Stateless): ย้าย Session ไป Redis กลาง, ย้ายไฟล์อัปโหลดไป Object Storage (S3/R2) และแยก Cron ออกไปรันที่ Scheduler กลาง ตอนนี้ไม่ว่าผู้ใช้จะวิ่งเข้าเครื่องไหนก็เห็นข้อมูลตรงกันเป๊ะ และเลื่อนเพิ่มเป็น 8 เครื่องได้ทันที!"
+    predictPromptTh: "ลองเลื่อนสไลเดอร์จำนวนเครื่องจาก 1 ถึง 8 เครื่อง เพื่อดูกำลังรับโหลดที่โตแบบเส้นตรง!"
+    subSteps:
+      - labelTh: "แยก Shared State ออกนอก App"
+        detailTh: "Session -> Redis, Uploads -> S3, Cron -> Central Scheduler"
+        metric: "Stateless"
+      - labelTh: "ขยายและหดเครื่องตามโหลดได้ (Autoscale)"
+        detailTh: "เพิ่มเครื่องช่วงพีค และลดเครื่องตอนดึกประหยัดค่าคลาวด์"
+        metric: "Linear Scale"
+    stagePreset: stateless_scale_out
+  - id: step-4-health-check
+    eyebrowTh: "RESILIENCE"
+    headingTh: "Health Check + Graceful Shutdown: เครื่องพังหรือ Deploy ก็ 0 Downtime!"
+    bodyTh: "Load Balancer จะคอยยิง Health Check (/readyz) ทุกไม่กี่วินาที ถ้า App B พังหรือได้รับสัญญาณ SIGTERM ตอน Deploy ใหม่ มันจะตอบ 503 เพื่อบอก Load Balancer ให้หยุดส่งงานใหม่ แล้วรอเคลียร์งานค้างให้จบก่อนปิดเครื่อง ลูกค้าจึงใช้งานต่อบน App A ได้ไร้ 502!"
+    predictPromptTh: "ลองสลับสวิตช์จำลอง App B ล่ม เพื่อดู Load Balancer คัดเครื่องออกและโอนทราฟฟิกอัตโนมัติ"
+    subSteps:
+      - labelTh: "Readiness Probe (/readyz)"
+        detailTh: "เช็กว่าเครื่องพร้อมรับงานจริงไหม ก่อนและระหว่างส่งทราฟฟิก"
+        metric: "Auto-Failover"
+      - labelTh: "Graceful Shutdown (SIGTERM)"
+        detailTh: "หยุดรับงานใหม่แต่เคลียร์ Request ที่ค้างอยู่ให้จบ กัน Error 502"
+        metric: "0 Downtime"
+    stagePreset: health_check_failover
+  - id: step-5-scenario
+    eyebrowTh: "SCENARIO"
+    headingTh: "ซ้อมแก้เหตุจริง: ขยายเป็น 4 เครื่องปุ๊บ ลูกค้าเด้งออก รูปหาย อีเมลเบิ้ล!"
+    bodyTh: "รื้อจุด Stateful ทั้ง 3 อย่างและวาง Graceful Shutdown ให้ระบบ Scale Out ได้จริง"
+    stagePreset: scenario
+  - id: step-6-rubric
+    eyebrowTh: "SUMMARY"
+    headingTh: "เช็กความเข้าใจและเทียบคำตอบสัมภาษณ์"
+    bodyTh: "ติ๊กเช็ก 4 ข้อหลักของ Load Balancing, Stateless Design และ Health Checks"
+    stagePreset: rubric
+  - id: step-7-mastery
+    eyebrowTh: "MASTERY"
+    headingTh: "บันทึกความมั่นใจและก้าวสู่ Pillar 9: Software Design"
+    bodyTh: "จบ Pillar 7 แล้ว! ไปต่อ Pillar 9 เรื่องการออกแบบโครงสร้างโค้ดให้แก้ง่ายด้วย Coupling & Cohesion"
+    stagePreset: mastery
+scenarioId: p07-load-balancing-scaling
 ---
+
+import Studio from '../../../labs/p07-load-balancing-scaling/Studio.tsx';
+import { loadScenario } from '../../../lib/loadScenario';
+
+<Studio
+  client:visible
+  slug="p07-load-balancing-scaling"
+  steps={frontmatter.studioSteps}
+  scenario={loadScenario('p07-load-balancing-scaling')}
+  rubrics={frontmatter.rubricCheckpoints}
+  comparison={frontmatter.answerComparison}
+  phrasing={frontmatter.interviewPhrasing}
+  aiPitfall={frontmatter.aiEraPitfall}
+  nextLesson={{ slug: 'p09-modularity-coupling-cohesion', labelTh: 'ไปบทถัดไป: Coupling & Cohesion' }}
+/>

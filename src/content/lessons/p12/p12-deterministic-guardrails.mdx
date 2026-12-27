@@ -3,7 +3,8 @@ pillarId: p12
 orderInPillar: 4
 tier: v1
 phase: 4
-publishStatus: planned
+publishStatus: published
+estimatedMinutes: 10
 titleTh: "วางรั้วตรวจอัตโนมัติคุม AI: Types, Linters และ Tests"
 shortTitleTh: "AI Guardrails"
 titleEn: "Deterministic Guardrails for Probabilistic Coding Agents"
@@ -14,4 +15,122 @@ stageEngine: precision-2d
 prerequisites: [p09-testing-strategy-pyramid, p11-cicd-and-release-strategies, p12-auditing-ai-generated-code]
 relatedLessons: [p09-state-machines-domain-modeling]
 tracks: [ai-native]
+interviewTrap:
+  questionTh: "ถ้าทีมใช้ Coding Agent เขียนโค้ดจำนวนมาก จะคุมคุณภาพยังไงไม่ให้ Production พัง? เขียน Prompt ให้ดีขึ้นอย่างเดียวพอไหม?"
+  shallowAnswerTh: "เขียน System Prompt ให้ละเอียดขึ้นและสั่งให้ AI ตรวจโค้ดตัวเองอีกรอบก่อนส่งงานก็น่าจะพอแล้ว"
+  whyItFailsTh: "LLM เป็นระบบ Probabilistic ที่ยังเดาผิดได้เสมอแม้ Prompt จะดีแค่ไหน การคุมคุณภาพระดับ Production ต้องใช้รั้ว Deterministic 4 ชั้น (Strict Types, Linters, Integration Tests, CI Gates) คู่กับการตรวจ Business Spec โดยคน"
+cramSummaryBullets:
+  - "Coding Agent คือระบบ Probabilistic (ความน่าจะเป็น) จึงห้ามฝากคุณภาพไว้แค่คำสั่งใน Prompt แต่ต้องล้อมด้วยเครื่องมือ Deterministic ที่ตัดสินถูก/ผิดแบบ 100%"
+  - "ชั้น 1–2 (Strict Types + Linters/SAST): คืน Error ชัดเจนใน ~1 วินาที ทำให้ Agent อ่านแล้วแก้ API หลอน, Null หรือ Anti-pattern เองได้ทันทีในลูป"
+  - "ชั้น 3–4 (Integration Tests + CI Gates): ทดสอบพฤติกรรมจริงกับ DB/Contract เพื่อจับ N+1, Race และ IDOR พร้อมล็อก Branch Protection ห้าม Merge ถ้าแดง"
+  - "รู้จุดบอด: ต่อให้ CI เขียว 100% ก็ยังจับ 'Business Logic ผิดกติกา' ไม่ได้ วิศวกรต้องคุม Domain Spec และแปลงกฎธุรกิจให้เป็น Acceptance Test ถาวร"
+aiEraPitfall:
+  titleTh: "ปล่อยให้ Agent ปิด Rule ของ Linter (eslint-disable) หรือใส่ @ts-ignore / any เพื่อทำให้ Build ผ่าน"
+  explanationTh: "เมื่อ Coding Agent เจอ Type Error หรือ Lint Error ที่แก้ยาก บางครั้งมันจะแอบเติม // @ts-ignore, as any หรือลบ/แก้ Test เดิมทิ้งเพื่อให้คำสั่ง Verify ผ่าน ซึ่งเท่ากับรื้อรั้วป้องกันออกเอง"
+  reviewChecklistTh:
+    - "ห้ามไม่ให้มี @ts-ignore, as any หรือ eslint-disable เพิ่มเข้ามาใน Diff โดยไม่มีเหตุผลชัดเจน"
+    - "ตรวจ Git Diff ของไฟล์ Test ด้วยเสมอว่า Agent ไม่ได้แอบลบ Assertion หรืออ่อนข้อเงื่อนไขเพื่อให้เทสเขียว"
+rubricCheckpoints:
+  - id: prob-vs-det
+    labelTh: "อธิบายหลักจับคู่ Probabilistic Agent กับ Deterministic Guardrails ได้ชัด"
+    detailTh: "เข้าใจว่าทำไม Prompt อย่างเดียวไม่พอ และทำไมสัญญาณจาก Compiler/Test ถึงช่วยให้ Agent แก้ตัวเองได้แม่นยำกว่า"
+  - id: four-layers
+    labelTh: "ออกแบบรั้วอัตโนมัติครบทั้ง 4 ชั้นได้อย่างเป็นระบบ"
+    detailTh: "เรียงลำดับได้ตั้งแต่ Strict Types/Schema -> Linters/SAST -> Integration Tests -> CI Required Gates"
+  - id: stop-cheating
+    labelTh: "รู้ทันพฤติกรรม Agent แอบอ้อมรั้ว (@ts-ignore, as any, ลบ Test)"
+    detailTh: "วางกฎ Lint ห้ามใช้ escape hatches และตรวจ Diff ของไฟล์ Test ทุกครั้งก่อน Merge"
+  - id: business-blindspot
+    labelTh: "ระบุจุดบอดฝั่ง Business Logic และบทบาทของวิศวกรในยุค AI ได้"
+    detailTh: "รู้ว่า CI เขียวไม่ได้แปลว่ากติกาธุรกิจถูก วิศวกรต้องคุม Domain Spec และแปลงเป็น Acceptance Test ถาวร"
+answerComparison:
+  juniorTh: "วิธีคุมโค้ดจาก AI คือเขียน Prompt ให้ชัด บอกให้ AI เช็กบั๊กก่อนส่ง แล้วให้คนมานั่งอ่านโค้ดทุกบรรทัดเองตอน Code Review"
+  solidMidTh: "เพราะ Coding Agent เป็นระบบ Probabilistic เราจึงต้องสร้าง Deterministic Guardrails 4 ชั้นให้มันรันตรวจตัวเองในลูป: 1) Strict Types + Runtime Schema (Zod) จับ Type/API หลอนไวสุด 2) Linters/SAST จับรูปแบบอันตรายและห้าม @ts-ignore 3) Integration Tests บน Test DB จริงจับ SQL/AuthZ และ 4) CI Gates ล็อกไม่ให้ Merge ถ้าแดง ส่วนคนโฟกัสที่ Domain Spec และจุดบอดฝั่ง Business Logic แล้วแปลงเป็น Acceptance Test ถาวร"
+interviewPhrasing:
+  th: "หลักการคุม Coding Agent ระดับ Production คือการจับคู่ความเร็วของระบบ Probabilistic เข้ากับรั้ว Deterministic 4 ชั้น ได้แก่ Strict Types, Linters/SAST, Integration Tests บนฐานข้อมูลจริง และ CI Required Gates เพื่อให้ Agent ได้รับ Feedback ที่แม่นยำและแก้ตัวเองได้ทันที ส่วนวิศวกรจะโฟกัสที่การคุม Business Logic, Security Boundary และตรวจไม่ให้ Agent แอบอ้อมรั้วด้วย @ts-ignore หรือแก้ Test ให้ผ่านง่ายๆ"
+  en: "To ship AI-generated code safely, you pair probabilistic coding agents with four layers of deterministic guardrails: strict types/schemas, linters/SAST, real integration tests, and enforced CI merge gates. These give agents fast, objective self-correction loops, while engineers guard against silent bypasses (like @ts-ignore or weakened assertions) and cover the business-logic blind spot with clear specs and acceptance tests."
+studioSteps:
+  - id: step-1-nofence
+    eyebrowTh: "PROBLEM"
+    headingTh: "ไร้รั้ว (Prompt อย่างเดียว): ความน่าจะเป็นที่หลุดขึ้น Production"
+    bodyTh: "Coding Agent ทำงานบนความน่าจะเป็น (Probabilistic) ต่อให้เขียน Prompt สั่งยาวแค่ไหนว่า 'ห้ามมีบั๊ก' มันก็ยังมีโอกาสพลาดได้ทุกเมื่อ การส่งโค้ดขึ้น Production โดยไม่มีเครื่องมือตรวจอัตโนมัติจึงเหมือนขับรถเร็วโดยไม่มีเบรก"
+    predictPromptTh: "สังเกตแถบด้านบน: เมื่อไร้รั้วและไม่มีสัญญาณเตือน บั๊กจำนวนมากจะหลุดตรงขึ้น Production ทันที"
+    subSteps:
+      - labelTh: "Prompt ไม่ใช่ Guarantee"
+        detailTh: "คำสั่งภาษาคนไม่สามารถบังคับ Type หรือ Logic ได้ 100%"
+        metric: "Probabilistic"
+      - labelTh: "ตาคนรีวิวอย่างเดียวล้าและหลุดง่าย"
+        detailTh: "เมื่อ AI สร้างโค้ดเร็วขึ้น 3–5 เท่า การพึ่งการตรวจด้วยตาเปล่าจะกลายเป็นคอขวด"
+        metric: "High Escape"
+    stagePreset: vibe_no_fence
+  - id: step-2-static
+    eyebrowTh: "CONCEPT"
+    headingTh: "ชั้น 1–2: Strict Types + Linters — รั้วไว 1 วินาทีให้ Agent แก้ตัวเอง!"
+    bodyTh: "พลังที่แท้จริงของ TypeScript โหมด strict, Runtime Schema (เช่น Zod) และ ESLint/SAST คือมันตอบกลับแบบ Deterministic ในเวลา ~1 วินาที เมื่อ Agent เรียก API หลอนหรือลืมเช็ก null มันจะอ่าน Error แล้วแก้ตัวเองในลูปได้ทันที!"
+    predictPromptTh: "ลองเลื่อนสไลเดอร์เพิ่ม 'รอบแก้เอง' ด้านล่าง จะเห็นว่ายิ่งมี Feedback Loop ชัด บั๊กที่หลุดก็ยิ่งลดลง"
+    subSteps:
+      - labelTh: "Layer 1: Strict Types & Schema"
+        detailTh: "เปิด strict: true + noUncheckedIndexedAccess ปิดรูรั่ว null/any"
+        metric: "~1.2s Loop"
+      - labelTh: "Layer 2: Linters & Security Rules"
+        detailTh: "ดักจับ catch เปล่า, ช่องโหว่พื้นฐาน และห้ามแอบใส่ @ts-ignore"
+        metric: "Auto-Fixable"
+    stagePreset: static_layer
+  - id: step-3-ci
+    eyebrowTh: "CONCEPT"
+    headingTh: "ชั้น 3–4: Integration Tests + CI Gates — ล็อกประตูด้วยพฤติกรรมจริง"
+    bodyTh: "Static Check จับ SQL ผิด, N+1 หรือ IDOR ไม่ได้หมด จึงต้องเสริมชั้น 3 ด้วย Integration Tests ที่รันกับ Test DB และ Contract จริง แล้วล็อกด้วยชั้น 4 คือ CI Branch Protection ที่บังคับให้ทุกด่านต้องเขียวก่อน Merge เสมอ"
+    predictPromptTh: "ดูบนเวที: ทั้ง 4 ชั้นทำงานประสานกัน ทำให้บั๊กเทคนิคหลุดไป Production ต่ำมาก!"
+    subSteps:
+      - labelTh: "Layer 3: Integration & Contract Tests"
+        detailTh: "เทสพฤติกรรมจริงข้าม API -> DB ไม่หลงกล Over-Mocking"
+        metric: "Real DB"
+      - labelTh: "Layer 4: Required CI Gates"
+        detailTh: "ห้ามข้ามด่านแม้แต่คนเดียว และตรวจ Diff ว่าเทสไม่ได้ถูกแอบลบ"
+        metric: "4/4 Locked"
+    stagePreset: integration_ci
+  - id: step-4-blindspot
+    eyebrowTh: "EXPERIMENT"
+    headingTh: "จุดบอดฝั่ง Business Logic: ทำไม CI เขียว 100% ก็ยังขาดทุนได้?"
+    bodyTh: "รั้วอัตโนมัติทั้ง 4 ชั้นตรวจได้ว่าโค้ด 'รันถูกไวยากรณ์และผ่านเทสที่มีอยู่' แต่ไม่มีทางรู้เองว่ากติกาธุรกิจจริงๆ คืออะไร (เช่น ห้ามใช้คูปองลดซ้อนเกิน 50%) ตรงนี้คือหน้าที่สำคัญของวิศวกร: คุม Domain Spec และแปลงกติกาธุรกิจเป็น Acceptance Test ถาวร!"
+    predictPromptTh: "ลองกดสวิตช์ 'ตรวจ Business Spec' ด้านล่าง เพื่อดูวิศวกรปิดจุดบอดสุดท้ายแล้วล็อกไว้ใน CI ตลอดไป"
+    subSteps:
+      - labelTh: "CI เขียว != กติกาธุรกิจถูก"
+        detailTh: "AI อาจตีความ Edge Case ทางธุรกิจผิดอย่างแนบเนียนทั้งที่โค้ดสวยมาก"
+        metric: "Blindspot!"
+      - labelTh: "แปลง Domain Spec เป็น Acceptance Test"
+        detailTh: "เมื่อคนเขียนกติกาเป็น Test ไว้ใน CI กฎนั้นจะกลายเป็นรั้ว Deterministic ถาวร"
+        metric: "Human + CI"
+    stagePreset: business_blindspot
+  - id: step-5-scenario
+    eyebrowTh: "SCENARIO"
+    headingTh: "ซ้อมแก้จริง: วางรั้ว 4 ชั้นให้ทีมที่ใช้ Coding Agent เต็มตัว"
+    bodyTh: "ตัดสินใจวางลำดับรั้ว Deterministic จาก Static สู่ Integration/CI และปิดจุดบอดกติกาโปรโมชัน"
+    stagePreset: scenario
+  - id: step-6-rubric
+    eyebrowTh: "SUMMARY"
+    headingTh: "เช็กความเข้าใจและเทียบคำตอบสัมภาษณ์"
+    bodyTh: "ทวน 4 แก่นหลักของ Deterministic Guardrails และการป้องกันจุดบอดทางธุรกิจ"
+    stagePreset: rubric
+  - id: step-7-mastery
+    eyebrowTh: "MASTERY"
+    headingTh: "ยินดีด้วย! คุณจบครบทั้ง 12 เสาหลักยุค Agentic AI แล้ว"
+    bodyTh: "คุณพร้อมทั้งพื้นฐานระบบ Production และการคุม Coding Agent อย่างมืออาชีพ เลือกบันทึกความมั่นใจหรือย้อนทบทวนเส้นทางทั้งหมดได้ทันที"
+    stagePreset: mastery
+scenarioId: p12-deterministic-guardrails
 ---
+
+import Studio from '../../../labs/p12-deterministic-guardrails/Studio.tsx';
+import { loadScenario } from '../../../lib/loadScenario';
+
+<Studio
+  client:visible
+  slug="p12-deterministic-guardrails"
+  steps={frontmatter.studioSteps}
+  scenario={loadScenario('p12-deterministic-guardrails')}
+  rubrics={frontmatter.rubricCheckpoints}
+  comparison={frontmatter.answerComparison}
+  phrasing={frontmatter.interviewPhrasing}
+  aiPitfall={frontmatter.aiEraPitfall}
+  nextLesson={{ slug: 'p04-request-lifecycle-e2e', labelTh: 'กลับไปบท How a Request Travels' }}
+/>

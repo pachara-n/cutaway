@@ -3,7 +3,8 @@ pillarId: p09
 orderInPillar: 2
 tier: v1
 phase: 4
-publishStatus: planned
+publishStatus: published
+estimatedMinutes: 10
 titleTh: "Finite State Machines: ออกแบบ Model กันสถานะที่เป็นไปไม่ได้"
 shortTitleTh: "State Machines"
 titleEn: "Domain Modeling: Finite State Machines & Making Illegal States Unrepresentable"
@@ -14,4 +15,122 @@ stageEngine: precision-2d
 prerequisites: [p09-modularity-coupling-cohesion]
 relatedLessons: [p07-api-design-idempotency, p12-deterministic-guardrails]
 tracks: [ai-native]
+interviewTrap:
+  questionTh: "ทำไมการเก็บสถานะออเดอร์ด้วยคอลัมน์ isPaid, isShipped, isCancelled แยกเป็น boolean หลายตัวถึงสร้างบั๊กแปลกๆ ในระบบจริงบ่อยมาก?"
+  shallowAnswerTh: "เพราะชื่อตัวแปรมันยาวและต้องเขียน if-else เยอะ ถ้าเราเขียน unit test เยอะๆ และระวังตอนอัปเดตก็จะไม่เกิดบั๊ก"
+  whyItFailsTh: "ไม่ได้ชี้แก่นเรื่อง State Explosion (2^N ชุดค่าผสมที่เต็มไปด้วยสถานะที่เป็นไปไม่ได้) และไม่รู้จักการใช้ FSM + Discriminated Union + Atomic DB Transition (WHERE status = expected) เพื่อกัน Race Condition"
+cramSummaryBullets:
+  - "Boolean Soup สร้าง State Explosion: ธงแค่ 5 ตัวเกิดชุดค่าผสมถึง 32 แบบ ซึ่งส่วนใหญ่เป็น 'สถานะผี' (เช่น ทั้งส่งของแล้วและยกเลิกแล้วพร้อมกัน)"
+  - "Finite State Machine (FSM): แทนที่ด้วยคอลัมน์ status เดียวพร้อมตาราง Transition แบบ Whitelist อนุญาตเฉพาะเส้นทางเปลี่ยนสถานะที่ถูกต้อง"
+  - "Make Illegal States Unrepresentable: ใช้ Discriminated Union ผูกฟิลด์เฉพาะสถานะ (เช่น SHIPPED บังคับมี trackingNo) คู่ Exhaustiveness Check (never) เพื่อจับบั๊กตั้งแต่ตอนคอมไพล์"
+  - "Atomic State Transition: แค่เช็ก if ในโค้ดไม่พอกัน Race Condition! ต้องบังคับ UPDATE ... WHERE id = $1 AND status = $expected ใน DB เพื่อการันตีว่าชนะได้แค่คำขอเดียว"
+aiEraPitfall:
+  titleTh: "AI ชอบเพิ่มคอลัมน์ boolean ใหม่ต่อท้ายตารางเดิม (isRefunded, isRetried) และเขียนโค้ดเช็กสถานะแค่ในหน่วยความจำก่อน UPDATE"
+  explanationTh: "เวลาขอให้ AI เพิ่มฟีเจอร์ยกเลิกหรือคืนเงิน มันมักเติมฟิลด์ boolean ใหม่และเขียนแบบ SELECT ก่อนแล้วค่อย UPDATE SET status = 'CANCELLED' WHERE id = $1 โดยไม่ใส่เงื่อนไขสถานะเดิมใน WHERE ซึ่งพังทันทีเมื่อสองคำขอวิ่งชนกัน"
+  reviewChecklistTh:
+    - "ห้ามเพิ่ม boolean flag ที่ขัดแย้งกันเองได้ — ยุบเป็น status enum / Discriminated Union พร้อม Transition Table ชัดเจน"
+    - "ทุกการเปลี่ยนสถานะสำคัญต้องเป็น Atomic Transition (UPDATE ... WHERE id = $1 AND status = $expected) และเช็ก rowCount === 1 เสมอ"
+rubricCheckpoints:
+  - id: boolean-explosion
+    labelTh: "ชี้ปัญหา State Explosion (2^N) ของกอง Boolean Flags ได้ชัด"
+    detailTh: "อธิบายได้ว่าทำไมธงอิสระหลายตัวจึงเปิดช่องให้เกิดสถานะที่ขัดแย้งกันเองและดูแลยาก"
+  - id: explicit-fsm
+    labelTh: "ออกแบบ Finite State Machine พร้อม Whitelist Transition Table ได้ถูกต้อง"
+    detailTh: "ระบุสถานะเริ่มต้น, สถานะปลายทาง (Terminal States) และดีด 409 เมื่อมีคำขอข้ามขั้น"
+  - id: discriminated-union
+    labelTh: "ใช้ Discriminated Union + Exhaustiveness Check (never) กันสถานะผีตอนคอมไพล์ได้"
+    detailTh: "ผูกฟิลด์เฉพาะแต่ละสถานะให้ตรงความจริง (เช่น trackingNo มีเฉพาะ SHIPPED) และให้คอมไพเลอร์เตือนเมื่อเพิ่มสถานะใหม่"
+  - id: atomic-cas
+    labelTh: "บังคับ Atomic State Transition (Compare-And-Swap) ระดับฐานข้อมูลได้"
+    detailTh: "ใช้ WHERE status = $expected ใน UPDATE เพื่อกันสองคำขอ (เช่น Dispatch กับ Cancel) วิ่งชนแล้วทับกัน"
+answerComparison:
+  juniorTh: "ไม่ควรใช้ boolean หลายตัวเพราะดูรก ให้เปลี่ยนมาใช้คอลัมน์ status เป็น string ตัวเดียวแล้วก่อนอัปเดตก็ SELECT มาเช็ก if (order.status === 'PAID') ในโค้ดก่อนค่อย UPDATE"
+  solidMidTh: "กอง boolean ทำให้เกิด 2^N ชุดค่าผสมที่เต็มไปด้วยสถานะที่เป็นไปไม่ได้ จึงควรโมเดลด้วย Finite State Machine ที่มี Whitelist Transition Table คู่กับ Discriminated Union + Exhaustiveness Check (never) เพื่อให้คอมไพเลอร์บังคับฟิลด์เฉพาะสถานะตั้งแต่ต้น และฝั่งฐานข้อมูลต้องใช้ Atomic State Transition (UPDATE ... WHERE id = $1 AND status = $expected) พร้อมตรวจ rowCount แทนการ SELECT แล้วค่อย UPDATE เพื่อปิด Race Condition"
+interviewPhrasing:
+  th: "แทนที่จะเก็บสถานะด้วยกอง boolean หลายตัวที่ทำให้เกิดสถานะผีถึง 2^N แบบ เราควรออกแบบเป็น Finite State Machine ที่มี Transition Table ชัดเจน และใช้ Discriminated Union คู่ Exhaustiveness Check (never) เพื่อทำให้ Illegal States Unrepresentable ตั้งแต่ตอนคอมไพล์ จากนั้นปิดท้ายด้วย Atomic State Transition (UPDATE ... WHERE id = $1 AND status = $expected) ในฐานข้อมูลเพื่อกัน Race Condition เวลาสองเหตุการณ์วิ่งชนกันพร้อมกัน"
+  en: "Instead of independent boolean flags that create 2^N combinations full of illegal states, I model the lifecycle as a Finite State Machine with an explicit transition table and discriminated unions plus exhaustive never checks so illegal states are unrepresentable at compile time—and enforce atomic compare-and-swap transitions (UPDATE ... WHERE status = $expected) in the database to prevent concurrent races."
+studioSteps:
+  - id: step-1-boolean-soup
+    eyebrowTh: "PROBLEM"
+    headingTh: "Boolean Soup: แค่มีธง 4–5 ตัว ก็เกิด 'สถานะผี' ซ่อนอยู่นับสิบแบบ!"
+    bodyTh: "เวลาเพิ่มฟีเจอร์ใหม่ เรามักเผลอเติมฟิลด์ isPaid, isShipped, isCancelled, isRefunded ไปเรื่อยๆ ผลคือธง 4 ตัวสร้างชุดค่าผสมถึง 16 แบบ (5 ตัว = 32 แบบ) ซึ่งส่วนใหญ่เป็นสถานะที่เป็นไปไม่ได้ เช่น 'ยังไม่จ่ายแต่ส่งของแล้วแถมยกเลิกแล้ว' — และคอมไพเลอร์ช่วยจับไม่ได้เลย!"
+    predictPromptTh: "ลองเลื่อนสไลเดอร์จำนวน Boolean จาก 2 ถึง 6 ตัว เพื่อดูจำนวนสถานะที่เป็นไปไม่ได้พุ่งแบบ 2^N!"
+    subSteps:
+      - labelTh: "State Explosion (2^N ชุดค่าผสม)"
+        detailTh: "ยิ่งเติมธง 1 ตัว จำนวนชุดค่าผสมเพิ่มเป็น 2 เท่าทันที"
+        metric: "2^N แบบ"
+      - labelTh: "ข้อมูลขัดแย้งกันได้โดยไม่ Error"
+        detailTh: "isShipped=true แต่ trackingNo=null หลุดลง DB ได้เฉยๆ"
+        metric: "สถานะผี!"
+    stagePreset: boolean_soup
+  - id: step-2-fsm
+    eyebrowTh: "MODELING"
+    headingTh: "Finite State Machine (FSM): 1 สถานะใน 1 เวลา + กฎเปลี่ยนสถานะชัดเจน"
+    bodyTh: "ยุบธงทั้งหมดเหลือ status เดียว (PENDING, PAID, SHIPPED, CANCELLED) พร้อมวาง Transition Table แบบ Whitelist ระบุชัดว่าจากสถานะนี้ไปไหนได้บ้าง ถ้ามีคำขอสั่ง CANCEL ออเดอร์ที่อยู่สถานะ SHIPPED ระบบจะปฏิเสธด้วย 409 Invalid Transition ทันที!"
+    predictPromptTh: "ลองกดสลับสวิตช์จำลองคำสั่งข้ามขั้น (CANCEL หลัง SHIPPED) เพื่อดู FSM บล็อก 409!"
+    subSteps:
+      - labelTh: "อยู่ได้แค่ 1 สถานะในหนึ่งเวลา"
+        detailTh: "ไม่มีทางเป็นทั้ง SHIPPED และ CANCELLED พร้อมกันได้อีก"
+        metric: "0 สถานะซ้อน"
+      - labelTh: "Whitelist Transition Table"
+        detailTh: "เส้นทางไหนไม่อยู่ในตาราง = ไม่อนุญาต (ดีด 409)"
+        metric: "คุมเส้นทางชัด"
+    stagePreset: explicit_fsm
+  - id: step-3-union
+    eyebrowTh: "TYPE SAFETY"
+    headingTh: "Discriminated Union: ผูกข้อมูลเฉพาะสถานะ จับบั๊กตั้งแต่ตอนคอมไพล์!"
+    bodyTh: "ยกระดับขึ้นอีกขั้นด้วย Discriminated Union: ให้สถานะ PENDING มีแค่ expiresAt ส่วนสถานะ SHIPPED บังคับต้องมี trackingNo (ไม่มีทางเป็น null!) และใส่ Exhaustiveness Check ด้วย never ใน switch เพื่อให้คอมไพเลอร์ฟ้องทันทีถ้าในอนาคตเพิ่มสถานะใหม่แล้วลืมแก้บางจุด!"
+    predictPromptTh: "ดูบนเวที: กดปุ่ม Code เพื่อดูหน้าตา Discriminated Union ที่ทำให้สถานะผีเขียนขึ้นมาไม่ได้เลย"
+    subSteps:
+      - labelTh: "Illegal States Unrepresentable"
+        detailTh: "ผูกฟิลด์ที่จำเป็นเข้ากับแต่ละ Variant ไม่ต้องเดาว่าฟิลด์ไหน null"
+        metric: "Compile-time"
+      - labelTh: "Exhaustiveness Check (never)"
+        detailTh: "เพิ่มสถานะใหม่วันหน้า TypeScript จะชี้ทุก switch ที่ลืมแก้ให้เอง"
+        metric: "ไม่ลืมเคส"
+    stagePreset: discriminated_union
+  - id: step-4-atomic
+    eyebrowTh: "PRODUCTION"
+    headingTh: "Atomic State Transition: กัน Race Condition ตอนสองคำขอวิ่งชนกัน!"
+    bodyTh: "กับดักสุดท้ายใน Production: แม้โค้ด Node.js จะมี FSM ดีแค่ไหน แต่ถ้าพนักงานกด Dispatch และลูกค้ากด Cancel เข้ามาในเสี้ยววินาทีเดียวกัน ทั้งคู่จะ SELECT เห็น PAID แล้ว UPDATE ทับกัน! ต้องบังคับเงื่อนไขสถานะเดิมใน SQL ด้วย UPDATE ... WHERE id = $1 AND status = 'PAID' เพื่อให้ชนะได้แค่ 1 เส้น!"
+    predictPromptTh: "ดูบนเวที: ทั้งสองเส้นวิ่งชนพร้อมกัน แต่ Atomic CAS ใน DB ให้ชนะได้แค่ 1 เส้น อีกเส้นโดน 409!"
+    subSteps:
+      - labelTh: "Compare-And-Swap ใน SQL"
+        detailTh: "ใส่ AND status = $expected ใน WHERE และเช็ก rowCount === 1"
+        metric: "ชนะได้แค่ 1"
+      - labelTh: "ป้องกันทั้งส่งของทั้งคืนเงินพร้อมกัน"
+        detailTh: "เส้นที่แพ้ได้ rowCount = 0 และตอบ 409 Conflict กลับไปอย่างปลอดภัย"
+        metric: "Atomic 100%"
+    stagePreset: atomic_transition
+  - id: step-5-scenario
+    eyebrowTh: "SCENARIO"
+    headingTh: "ซ้อมแก้เหตุจริง: ออเดอร์ผีได้ทั้งพัสดุและเงินคืนพร้อมกัน!"
+    bodyTh: "รีโมเดลจาก Boolean Soup สู่ FSM, ปิด Race Condition ด้วย Atomic CAS และกันลืมเคสด้วย never"
+    stagePreset: scenario
+  - id: step-6-rubric
+    eyebrowTh: "SUMMARY"
+    headingTh: "เช็กความเข้าใจและเทียบคำตอบสัมภาษณ์"
+    bodyTh: "ติ๊กเช็ก 4 ข้อหลักของ Finite State Machines, Discriminated Union และ Atomic Transitions"
+    stagePreset: rubric
+  - id: step-7-mastery
+    eyebrowTh: "MASTERY"
+    headingTh: "บันทึกความมั่นใจและไปต่อเรื่อง Resilience"
+    bodyTh: "พร้อมแล้วไปต่อบทถัดไปเรื่อง Timeouts, Exponential Backoff + Jitter และ Circuit Breakers!"
+    stagePreset: mastery
+scenarioId: p09-state-machines-domain-modeling
 ---
+
+import Studio from '../../../labs/p09-state-machines-domain-modeling/Studio.tsx';
+import { loadScenario } from '../../../lib/loadScenario';
+
+<Studio
+  client:visible
+  slug="p09-state-machines-domain-modeling"
+  steps={frontmatter.studioSteps}
+  scenario={loadScenario('p09-state-machines-domain-modeling')}
+  rubrics={frontmatter.rubricCheckpoints}
+  comparison={frontmatter.answerComparison}
+  phrasing={frontmatter.interviewPhrasing}
+  aiPitfall={frontmatter.aiEraPitfall}
+  nextLesson={{ slug: 'p09-resilience-timeouts-retries', labelTh: 'ไปบทถัดไป: Timeouts & Retries' }}
+/>

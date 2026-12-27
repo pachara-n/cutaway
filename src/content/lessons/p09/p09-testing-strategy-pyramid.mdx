@@ -3,7 +3,8 @@ pillarId: p09
 orderInPillar: 4
 tier: v1
 phase: 4
-publishStatus: planned
+publishStatus: published
+estimatedMinutes: 10
 titleTh: "กลยุทธ์การเทส (Unit / Integration / E2E): เลือกให้คุ้มเวลา"
 shortTitleTh: "Testing Strategy"
 titleEn: "Testing Strategy: Unit, Integration, E2E, Contract Tests & Mutation Analysis"
@@ -14,4 +15,122 @@ stageEngine: precision-2d
 prerequisites: [p09-modularity-coupling-cohesion]
 relatedLessons: [p12-deterministic-guardrails]
 tracks: [ai-native]
+interviewTrap:
+  questionTh: "ทีมตั้งเป้า Test Coverage 100% ด้วย Unit Test แล้ว ทำไมยังเจอบั๊กบน Production บ่อย และควรแบ่งสัดส่วน Unit / Integration / E2E ยังไง?"
+  shallowAnswerTh: "ควรเขียน Unit Test ให้ครบ 100% Coverage เพราะรันเร็วที่สุด ส่วน Integration กับ E2E เอาไว้ทำทีหลังถ้ามีเวลา"
+  whyItFailsTh: "มองข้ามว่า Unit Test ที่ Mock DB/API หมดให้ Coverage 100% แต่ไม่เคยตรวจการต่อเชื่อมจริง และ Line Coverage วัดแค่ 'รันผ่าน' ไม่ได้วัดคุณภาพ Assertion (ต้องเข้าใจ Testing Trophy และ Mutation Testing)"
+cramSummaryBullets:
+  - "ชั่ง Trade-off 3 ชั้น: Unit ไวสุดเหมาะกับสูตรคำนวณล้วน, Integration คุ้มค่าสุดในการจับบั๊ก API+DB จริง, E2E แพงและ Flaky จึงคัดเฉพาะ Critical Path (เช่น Login/Checkout)"
+  - "เทสพฤติกรรม (Input → Output/State) ไม่ใช่ไส้ใน (Implementation Details): เลี่ยงการเช็กชื่อเมธอดภายในหรือ Mock ทุกบรรทัด เพื่อไม่ให้เทสพังเวลา Refactor"
+  - "100% Line Coverage ≠ ไร้บั๊ก: แค่รันโค้ดผ่านโดยไม่ Assert ค่าขอบหรือ Mock ของปลอมไว้ ก็ได้ Coverage 100% แบบหลอกตา"
+  - "Mutation Testing วัดคุณภาพชุดเทสด้วยการแกล้งใส่บั๊กเล็กๆ (เช่น >= เป็น >) ถ้าชุดเทสยังเขียว แปลว่า Assertion อ่อนเกินไป"
+aiEraPitfall:
+  titleTh: "AI ชอบเจน Unit Test แบบ Over-Mocked ที่ก๊อปคำตอบจากโค้ดเดิมมา Assert จนเทสเขียวปลอม"
+  explanationTh: "เวลาสั่ง AI ช่วยเขียนเทสให้ Coverage ถึง 90% AI มัก Mock Database, HTTP Client และ Service ทุกตัวแล้วเช็กแค่ expect(fn).toHaveBeenCalled() ทำให้เทสดูเยอะและเขียวตลอด แต่จับบั๊ก SQL ผิดหรือ Business Logic พลาดไม่ได้เลย"
+  reviewChecklistTh:
+    - "ตรวจว่าถ้าแกล้งเปลี่ยนเงื่อนไขในโค้ดจริง (เช่น > เป็น >= หรือแก้ชื่อคอลัมน์ SQL) เทสต้องแดงทันที"
+    - "ลด Mock ที่ไม่จำเป็นในจุดเชื่อมต่อสำคัญ แล้วใช้ Integration Test กับ Test DB จริงอย่างน้อย 1 เส้นทางหลัก"
+rubricCheckpoints:
+  - id: pyramid-vs-trophy
+    labelTh: "ชั่งน้ำหนัก Unit, Integration และ E2E ตามความเร็ว ความคุ้มค่า และความเสี่ยงได้"
+    detailTh: "Unit สำหรับ Pure Logic/Edge Case, Integration เป็นแกนหลักตรวจ API+DB จริง, E2E คัดเฉพาะเส้นทางทำเงินเพื่อเลี่ยง CI ช้าและ Flaky"
+  - id: behavior-not-impl
+    labelTh: "แยกการเทสพฤติกรรม (Behavior) ออกจากการเทสไส้ใน (Implementation) ได้"
+    detailTh: "ตรวจจาก Public API/ผลลัพธ์ใน DB ไม่ใช่จับผิดลำดับเรียกฟังก์ชันย่อยภายใน ทำให้ Refactor ได้โดยเทสไม่พังมั่ว"
+  - id: coverage-illusion
+    labelTh: "อธิบายได้ว่าทำไม 100% Line Coverage และ Over-Mocking ยังปล่อยบั๊กหลุดขึ้นเว็บ"
+    detailTh: "Coverage แค่นับบรรทัดที่ถูกรันผ่าน ไม่ได้ยืนยันว่า Assertion ครอบคลุมค่าขอบหรือทดสอบ SQL/Contract จริง"
+  - id: mutation-intuition
+    labelTh: "ใช้แนวคิด Mutation Testing ประเมินความแข็งแรงของ Assertion ได้"
+    detailTh: "ลองจินตนาการเปลี่ยนตัวดำเนินการหรือลบเงื่อนไขในโค้ด ถ้าเทสยังผ่านแปลว่ามีจุดบอดที่ต้องเติม Boundary Test"
+answerComparison:
+  juniorTh: "เราควรเขียน Unit Test ให้ได้ Coverage สูงๆ เพราะรันเร็ว แล้วก็เขียน E2E เยอะๆ เพื่อจำลองผู้ใช้จริง จะได้มั่นใจว่าไม่มีบั๊ก"
+  solidMidTh: "ไม่ควรไล่ตาม 100% Coverage ด้วย Unit Test ที่ Mock ทุกอย่างเพราะไม่จับบั๊กตอนต่อ DB/API จริง และไม่ควรอัด E2E เยอะจน CI ช้าและ Flaky แนวทางที่คุ้มคือ Testing Trophy: ใช้ Static Types + Unit Test สำหรับ Pure Logic, ให้น้ำหนักหลักกับ Integration Test ที่ต่อ Test DB จริง, และเขียน E2E เฉพาะ Critical Path โดยยึดหลักเทสพฤติกรรมแทนไส้ใน และเช็กคุณภาพ Assertion ด้วยแนวคิด Mutation/Boundary Testing"
+interviewPhrasing:
+  th: "กลยุทธ์การเทสที่ดีไม่ได้วัดกันที่ 100% Coverage เพราะถ้า Mock DB หมดเทสจะเขียวปลอมแต่พังบน Production เราควรจัดสมดุลแบบ Testing Trophy: ใช้ Unit Test เฉพาะสูตรคำนวณล้วน, เน้น Integration Test กับฐานข้อมูลจำลองจริงเป็นแกนหลักเพราะคุ้มเวลาและจับบั๊กเชื่อมต่อได้ดีที่สุด, คัด E2E เฉพาะเส้นทางสำคัญเพื่อกัน CI ช้าและ Flaky, และเทสจากพฤติกรรมภายนอกเพื่อให้ Refactor ได้ไม่พัง"
+  en: "100% coverage with heavy mocks gives false confidence while letting real SQL and contract bugs reach production. I favor a Testing Trophy balance: fast unit tests for pure domain logic, real-database integration tests as the core confidence layer, and a thin slice of E2E tests for critical user journeys—always asserting observable behavior rather than internal implementation details."
+studioSteps:
+  - id: step-1-ice-cream
+    eyebrowTh: "PROBLEM"
+    headingTh: "Ice-Cream Cone: อัด E2E เยอะเกินจน CI ช้าและพังสุ่ม (Flaky)"
+    bodyTh: "หลายทีมเริ่มต้นด้วยการเขียน E2E ผ่านเบราว์เซอร์ครบทุกปุ่มเพราะคิดว่าใกล้เคียงผู้ใช้จริงที่สุด แต่พอมี 200 เคส CI จะใช้เวลาเกือบครึ่งชั่วโมง แถมแค่แอนิเมชันช้าไป 0.2 วินาทีเทสก็พังสุ่ม (Flaky) จนคนในทีมเริ่มชินกับการกด Re-run หรือปิดเทสทิ้ง!"
+    predictPromptTh: "ลองเลื่อนสไลเดอร์จำนวนเคสด้านล่างดูว่าเวลารัน CI พุ่งไปกี่สิบนาทีเมื่อเน้น E2E"
+    subSteps:
+      - labelTh: "รันช้าและระบุต้นตอยาก"
+        detailTh: "พอ E2E แดง ต้องไล่ดูตั้งแต่มุม UI, API, Queue ยัน Database กว่าจะรู้จุดเสีย"
+        metric: "20-40 นาที"
+      - labelTh: "Flaky ทำลายความเชื่อมั่น"
+        detailTh: "เมื่อเทสพังโดยที่โค้ดไม่ได้ผิด ทีมจะเริ่มไม่สนใจแจ้งเตือนสีแดงอีกต่อไป"
+        metric: "Flaky สูง"
+    stagePreset: ice_cream
+  - id: step-2-over-mocked
+    eyebrowTh: "PITFALL"
+    headingTh: "กับดัก 100% Coverage: Mock ทุกอย่างจนเทสเขียวปลอม"
+    bodyTh: "อีกสุดโต่งหนึ่งคือเขียน Unit Test โดย Mock Database และ Service ทุกตัวออกหมดเพื่อให้รันจบในไม่กี่วินาทีและได้ Line Coverage 100% แต่ผลคือโค้ดไม่เคยคุยกับ SQL หรือ Schema จริงเลย พิมพ์ชื่อคอลัมน์ผิดก็ยังเขียว แถมถ้าเขียน Assert ผูกกับไส้ใน (toHaveBeenCalled) แค่ Refactor ชื่อฟังก์ชันเทสก็พังยกชุด"
+    predictPromptTh: "สังเกตบนเวที: Line Coverage ขึ้น 100% แต่ช่องว่างก่อนถึง Production DB แดงเถือก!"
+    subSteps:
+      - labelTh: "Mock ของปลอม = ไม่ได้เทสการเชื่อมต่อ"
+        detailTh: "Query ผิด Syntax, Constraint ขาด หรือ JSON Contract เปลี่ยน จะหลุดไปพังบนเว็บจริง"
+        metric: "จับบั๊ก 12%"
+      - labelTh: "เทสไส้ในทำให้กลัวการ Refactor"
+        detailTh: "เทสควรตรวจ Input → Output ไม่ใช่จับผิดว่าเรียกฟังก์ชันลูกชื่ออะไรไปกี่ครั้ง"
+        metric: "เปราะมาก"
+    stagePreset: over_mocked
+  - id: step-3-trophy
+    eyebrowTh: "SOLUTION"
+    headingTh: "Testing Trophy: สมดุล Unit + Integration จริง + E2E บางๆ"
+    bodyTh: "จุดที่คุ้มเวลาที่สุดคือวาง Static Types เป็นฐาน, ใช้ Unit Test เทสสูตรคำนวณล้วนและ Edge Case ที่รันใน 1ms, ให้น้ำหนักแกนหลักกับ Integration Test ที่ยิงผ่าน API เข้า Test DB จริง (จับบั๊ก SQL/AuthZ/Transaction ได้ครบ), แล้วปิดท้ายด้วย E2E แค่ 5-15 เส้นทางทำเงินหลักเท่านั้น"
+    predictPromptTh: "ลองกดปุ่ม Code ดูหน้าตา Integration Test ที่เทสพฤติกรรมจริง และสลับสวิตช์เทสพฤติกรรม/ไส้ในดูความต่าง"
+    subSteps:
+      - labelTh: "Integration Test = ROI สูงสุด"
+        detailTh: "รันจบในหลักสิบวินาที แต่ตรวจทั้ง Routing, Validation, AuthZ และ SQL จริงในรอบเดียว"
+        metric: "จับบั๊ก 91%"
+      - labelTh: "E2E คัดเฉพาะ Critical Journeys"
+        detailTh: "เช่น สมัครสมาชิก, ล็อกอิน, จ่ายเงิน เพื่อกัน CI ช้าและลดโอกาส Flaky เหลือต่ำสุด"
+        metric: "Flaky 2%"
+    stagePreset: trophy_balance
+  - id: step-4-mutation
+    eyebrowTh: "EXPERIMENT"
+    headingTh: "Mutation Testing: พิสูจน์ว่าชุดเทสจับบั๊กได้จริงหรือแค่รันผ่าน?"
+    bodyTh: "จะรู้ได้ยังไงว่าเทสที่เราเขียนไว้มีคุณภาพจริง? ลองคิดแบบ Mutation Testing: ถ้ามีคนแกล้งแก้โค้ดจาก >= เป็น > หรือลบเงื่อนไขเช็กสิทธิ์ออก 1 บรรทัด ชุดเทสเราต้องร้องแดงทันที! ถ้ามันยังเขียวอยู่ทั้งที่ Coverage 100% แปลว่า Assertion ของเราหลวมเกินไปและขาดเคสขอบ (Boundary Cases)"
+    predictPromptTh: "ลองสลับสวิตช์ด้านล่างในโหมด Mutation Test ดูคะแนน Mutation Score ที่ต่างกันชัดเจนทั้งที่ Coverage 100% เท่ากัน"
+    subSteps:
+      - labelTh: "Killed vs Survived Mutant"
+        detailTh: "Mutant ตาย (เทสแดง) = เทสแข็งแรง, Mutant รอด (เทสเขียว) = จุดบอดที่บั๊กจริงจะหลุด"
+        metric: "Mutation %"
+      - labelTh: "เทสค่าขอบ (Boundary) เสมอ"
+        detailTh: "เช่น เงื่อนไข >= 18 ต้องเทสทั้ง 17 และ 18 ไม่ใช่เทสแค่ 25 ตัวเดียว"
+        metric: "กัน Off-by-1"
+    stagePreset: mutation_check
+  - id: step-5-scenario
+    eyebrowTh: "SCENARIO"
+    headingTh: "ซ้อมแก้จริง: CI เขียว 100% แต่ระบบจ่ายเงินพังบน Production!"
+    bodyTh: "ช่วยทีมปรับกลยุทธ์การเทสทั้ง 3 จุดให้จับบั๊กจริงได้โดยไม่ทำให้ CI ช้าหรือเปราะ"
+    stagePreset: scenario
+  - id: step-6-rubric
+    eyebrowTh: "SUMMARY"
+    headingTh: "เช็กความเข้าใจและเทียบคำตอบสัมภาษณ์"
+    bodyTh: "ติ๊กเช็ก 4 หลักคิดสำคัญของกลยุทธ์การเทส และทวนวิธีตรวจจับเทสปลอมที่ AI ชอบสร้าง"
+    stagePreset: rubric
+  - id: step-7-mastery
+    eyebrowTh: "MASTERY"
+    headingTh: "บันทึกความมั่นใจและไปต่อบทถัดไป"
+    bodyTh: "จบเสาหลักการออกแบบและการเทสแล้ว! ไปต่อกันที่เสาหลักความปลอดภัย: Injection Attacks"
+    stagePreset: mastery
+scenarioId: p09-testing-strategy-pyramid
 ---
+
+import Studio from '../../../labs/p09-testing-strategy-pyramid/Studio.tsx';
+import { loadScenario } from '../../../lib/loadScenario';
+
+<Studio
+  client:visible
+  slug="p09-testing-strategy-pyramid"
+  steps={frontmatter.studioSteps}
+  scenario={loadScenario('p09-testing-strategy-pyramid')}
+  rubrics={frontmatter.rubricCheckpoints}
+  comparison={frontmatter.answerComparison}
+  phrasing={frontmatter.interviewPhrasing}
+  aiPitfall={frontmatter.aiEraPitfall}
+  nextLesson={{ slug: 'p10-injection-sql-nosql-command', labelTh: 'Injection Attacks' }}
+/>
