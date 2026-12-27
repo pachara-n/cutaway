@@ -510,6 +510,73 @@ html[data-theme="light"] {
   animation: dts-pulse-flow 1.4s linear infinite;
 }
 
+/* Smooth Directional Step & Telemetry Transitions */
+@keyframes cutaway-step-next {
+  0% {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+@keyframes cutaway-step-prev {
+  0% {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+@keyframes cutaway-value-in {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes cutaway-chip-flash {
+  0% {
+    box-shadow: 0 0 0 1.5px var(--green-border);
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+@keyframes cutaway-check-pop {
+  0% {
+    transform: scale(0.72);
+  }
+  65% {
+    transform: scale(1.14);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.anim-step-next {
+  animation: cutaway-step-next 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.anim-step-prev {
+  animation: cutaway-step-prev 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.anim-value-in {
+  animation: cutaway-value-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.anim-chip-flash {
+  animation: cutaway-chip-flash 650ms ease-out both;
+}
+.anim-check-pop {
+  animation: cutaway-check-pop 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .dts-card-interactive,
   .dts-btn-pop,
@@ -518,7 +585,12 @@ html[data-theme="light"] {
   .hw-radio {
     transition: none;
   }
-  .anim-signal-flow {
+  .anim-signal-flow,
+  .anim-step-next,
+  .anim-step-prev,
+  .anim-value-in,
+  .anim-chip-flash,
+  .anim-check-pop {
     animation: none;
   }
 }

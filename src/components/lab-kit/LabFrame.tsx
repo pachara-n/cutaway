@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { StudioStep } from '@/lib/studioTypes';
 import { isInteractiveTarget } from './StepController';
 
@@ -69,6 +69,12 @@ export function LabFrame({
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
 
+  const prevIdxRef = useRef(activeIndex);
+  const direction = activeIndex >= prevIdxRef.current ? 'next' : 'prev';
+  useEffect(() => {
+    prevIdxRef.current = activeIndex;
+  }, [activeIndex]);
+
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (isInteractiveTarget(e.target)) return;
@@ -131,7 +137,11 @@ export function LabFrame({
           >
             <div className="flex items-center gap-2 shrink-0">
               {hud.map((chip) => (
-                <div key={chip.label} className="dts-chip" data-tone={chip.tone}>
+                <div
+                  key={`${chip.label}-${chip.value}`}
+                  className={`dts-chip ${chip.value !== '—' ? 'anim-chip-flash' : ''}`}
+                  data-tone={chip.tone}
+                >
                   <div
                     className="font-mono text-[10px] font-semibold uppercase tracking-[0.04em] whitespace-nowrap"
                     style={{ color: 'var(--muted)' }}
@@ -139,7 +149,7 @@ export function LabFrame({
                     {chip.label}
                   </div>
                   <div
-                    className="font-mono text-[15.5px] font-bold leading-tight mt-0.5 whitespace-nowrap"
+                    className="font-mono text-[15.5px] font-bold leading-tight mt-0.5 whitespace-nowrap anim-value-in"
                     style={{ color: 'var(--ink)' }}
                   >
                     {chip.value}
@@ -317,46 +327,51 @@ export function LabFrame({
             <span className={`dts-pill ${badge.pillClass}`}>{badge.label}</span>
           </div>
 
-          <div className="flex-1 min-h-0 overflow-y-auto dts-scroll px-5 py-2 space-y-4">
-            <h2
-              className="text-[20px] font-bold leading-[1.35]"
-              style={{ color: 'var(--ink)' }}
+          <div className="flex-1 min-h-0 overflow-y-auto dts-scroll px-5 py-2">
+            <div
+              key={activeStep.id}
+              className={`space-y-4 ${direction === 'next' ? 'anim-step-next' : 'anim-step-prev'}`}
             >
-              {activeStep.headingTh}
-            </h2>
+              <h2
+                className="text-[20px] font-bold leading-[1.35]"
+                style={{ color: 'var(--ink)' }}
+              >
+                {activeStep.headingTh}
+              </h2>
 
-            <p className="text-[14.5px] leading-[1.78]" style={{ color: 'var(--ink-2)' }}>
-              {activeStep.bodyTh}
-            </p>
+              <p className="text-[14.5px] leading-[1.78]" style={{ color: 'var(--ink-2)' }}>
+                {activeStep.bodyTh}
+              </p>
 
-            {/* KEY IDEA / PREDICT Tinted Callout Box */}
-            {activeStep.predictPromptTh && (
-              <div className="dts-callout-violet p-3.5 flex items-start gap-3">
-                <span
-                  className="w-7 h-7 rounded-[8px] flex items-center justify-center shrink-0 mt-0.5"
-                  style={{ background: 'var(--tone-violet-tile)', color: 'var(--tone-violet-ink)' }}
-                  aria-hidden="true"
-                >
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z" />
-                  </svg>
-                </span>
-                <div className="space-y-1 min-w-0">
-                  <div
-                    className="font-mono text-[10.5px] font-bold uppercase tracking-[0.06em]"
-                    style={{ color: 'var(--tone-violet-ink)' }}
+              {/* KEY IDEA / PREDICT Tinted Callout Box */}
+              {activeStep.predictPromptTh && (
+                <div className="dts-callout-violet p-3.5 flex items-start gap-3">
+                  <span
+                    className="w-7 h-7 rounded-[8px] flex items-center justify-center shrink-0 mt-0.5"
+                    style={{ background: 'var(--tone-violet-tile)', color: 'var(--tone-violet-ink)' }}
+                    aria-hidden="true"
                   >
-                    KEY IDEA · PREDICT
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z" />
+                    </svg>
+                  </span>
+                  <div className="space-y-1 min-w-0">
+                    <div
+                      className="font-mono text-[10.5px] font-bold uppercase tracking-[0.06em]"
+                      style={{ color: 'var(--tone-violet-ink)' }}
+                    >
+                      KEY IDEA · PREDICT
+                    </div>
+                    <p className="text-[13.5px] leading-[1.68]" style={{ color: 'var(--ink)' }}>
+                      {activeStep.predictPromptTh}
+                    </p>
                   </div>
-                  <p className="text-[13.5px] leading-[1.68]" style={{ color: 'var(--ink)' }}>
-                    {activeStep.predictPromptTh}
-                  </p>
                 </div>
-              </div>
-            )}
+              )}
 
-            {/* Dynamic Interactive Content for Steps 5-7 (Scenario / Rubric / Mastery) */}
-            {rightExtra}
+              {/* Dynamic Interactive Content for Steps 5-7 (Scenario / Rubric / Mastery) */}
+              {rightExtra}
+            </div>
           </div>
 
           {/* Pinned Back / Next CTA Footer */}
@@ -399,7 +414,10 @@ export function LabFrame({
               return (
                 <li key={s.id} className="flex items-start gap-2.5 text-[13px] leading-snug">
                   <span
-                    className="w-4 h-4 mt-0.5 rounded-[4px] border inline-flex items-center justify-center shrink-0 font-mono text-[10px] font-bold"
+                    key={hit ? `${s.id}-hit` : s.id}
+                    className={`w-4 h-4 mt-0.5 rounded-[4px] border inline-flex items-center justify-center shrink-0 font-mono text-[10px] font-bold ${
+                      hit ? 'anim-check-pop' : ''
+                    }`}
                     style={
                       hit
                         ? {

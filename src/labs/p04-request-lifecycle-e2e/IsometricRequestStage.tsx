@@ -241,6 +241,25 @@ export function IsometricRequestStage({
   const serverBroken = fault === 'bad_gateway_502';
   const dbBroken = fault === 'db_timeout_504';
 
+  // Smooth cinematic camera framing as architecture grows Step 1 -> Step 4
+  const cameraTransform =
+    stepIdx === 0
+      ? 'translate(178px, 10px) scale(1.12)'
+      : stepIdx === 1
+        ? 'translate(76px, 24px) scale(1.06)'
+        : stepIdx === 2
+          ? 'translate(34px, 4px) scale(1.02)'
+          : 'translate(0px, 0px) scale(1)';
+
+  const revealStyle = (visible: boolean, targetOpacity = 1): React.CSSProperties => ({
+    opacity: visible ? targetOpacity : 0,
+    transform: visible ? 'translateY(0px) scale(1)' : 'translateY(-18px) scale(0.94)',
+    transformBox: 'fill-box',
+    transformOrigin: 'center',
+    pointerEvents: visible ? 'auto' : 'none',
+    transition: 'opacity 480ms cubic-bezier(0.22, 1, 0.36, 1), transform 540ms cubic-bezier(0.22, 1, 0.36, 1)',
+  });
+
   // Clean isometric routing paths
   const laptopToDns: Pt[] = [
     { x: 268, y: 242 },
@@ -352,97 +371,98 @@ export function IsometricRequestStage({
         {/* Isometric Grid Background */}
         <rect x="0" y="0" width="840" height="440" fill={`url(#iso-pat-${uid})`} mask={`url(#iso-mask-${uid})`} />
 
+        {/* Smoothly Panning & Zooming World Stage Layer */}
+        <g
+          style={{
+            transform: cameraTransform,
+            transformOrigin: '420px 230px',
+            transition: 'transform 640ms cubic-bezier(0.22, 1, 0.36, 1)',
+          }}
+        >
         {/* ==================== CONNECTIONS ==================== */}
 
         {/* 1. Laptop <-> DNS Link (Step 2+) */}
-        {showDns && (
-          <g>
-            <line
-              x1={laptopToDns[0]!.x}
-              y1={laptopToDns[0]!.y}
-              x2={laptopToDns[1]!.x}
-              y2={laptopToDns[1]!.y}
-              stroke={dnsBroken ? '#ef6a61' : stepIdx === 1 ? '#f0bd52' : 'rgba(180, 188, 204, 0.48)'}
-              strokeWidth={stepIdx === 1 || dnsBroken ? 2.4 : 1.7}
-              strokeDasharray="6 6"
-            />
-            {stepIdx === 1 && !dnsBroken && (
-              <circle cx={dnsDot.x} cy={dnsDot.y} r="5.5" fill="#ffebb0" stroke="#291b04" strokeWidth="1.6" />
-            )}
-            {/* Pill stays at 100% full crisp contrast even when DNS is cached! */}
-            <StagePill
-              x={338}
-              y={214}
-              text={dnsBroken ? 'ไม่พบชื่อเว็บ!' : stepIdx === 1 ? 'ถามหาเลข IP' : 'จำไว้ 5 นาที (cached)'}
-              tone={dnsBroken ? 'fault' : stepIdx === 1 ? 'amber' : 'neutral'}
-              icon={dnsBroken ? 'alert' : undefined}
-            />
-          </g>
-        )}
+        <g style={revealStyle(showDns)}>
+          <line
+            x1={laptopToDns[0]!.x}
+            y1={laptopToDns[0]!.y}
+            x2={laptopToDns[1]!.x}
+            y2={laptopToDns[1]!.y}
+            stroke={dnsBroken ? '#ef6a61' : stepIdx === 1 ? '#f0bd52' : 'rgba(180, 188, 204, 0.48)'}
+            strokeWidth={stepIdx === 1 || dnsBroken ? 2.4 : 1.7}
+            strokeDasharray="6 6"
+          />
+          {showDns && stepIdx === 1 && !dnsBroken && (
+            <circle cx={dnsDot.x} cy={dnsDot.y} r="5.5" fill="#ffebb0" stroke="#291b04" strokeWidth="1.6" />
+          )}
+          <StagePill
+            x={338}
+            y={214}
+            text={dnsBroken ? 'ไม่พบชื่อเว็บ!' : stepIdx === 1 ? 'ถามหาเลข IP' : 'จำไว้ 5 นาที (cached)'}
+            tone={dnsBroken ? 'fault' : stepIdx === 1 ? 'amber' : 'neutral'}
+            icon={dnsBroken ? 'alert' : undefined}
+          />
+        </g>
 
         {/* 2. Laptop <-> Web Server Link (Step 3+) */}
-        {showServer && !dnsBroken && (
-          <g>
-            <polyline
-              points={`${laptopToServer[0]!.x},${laptopToServer[0]!.y} ${laptopToServer[1]!.x},${laptopToServer[1]!.y} ${laptopToServer[2]!.x},${laptopToServer[2]!.y}`}
-              fill="none"
-              stroke={tlsBroken || serverBroken ? '#f87171' : '#e2e8f0'}
-              strokeWidth="2.3"
-              strokeLinejoin="round"
-            />
-            <polygon points="509,316 496,317 501,326" fill={tlsBroken || serverBroken ? '#f87171' : '#e2e8f0'} />
-            <polygon points="253,316 266,317 261,326" fill={tlsBroken || serverBroken ? '#f87171' : '#e2e8f0'} />
+        <g style={revealStyle(showServer && !dnsBroken)}>
+          <polyline
+            points={`${laptopToServer[0]!.x},${laptopToServer[0]!.y} ${laptopToServer[1]!.x},${laptopToServer[1]!.y} ${laptopToServer[2]!.x},${laptopToServer[2]!.y}`}
+            fill="none"
+            stroke={tlsBroken || serverBroken ? '#f87171' : '#e2e8f0'}
+            strokeWidth="2.3"
+            strokeLinejoin="round"
+          />
+          <polygon points="509,316 496,317 501,326" fill={tlsBroken || serverBroken ? '#f87171' : '#e2e8f0'} />
+          <polygon points="253,316 266,317 261,326" fill={tlsBroken || serverBroken ? '#f87171' : '#e2e8f0'} />
 
-            {!tlsBroken && !serverBroken && stepIdx === 2 && (
-              <circle cx={reqDot.x} cy={reqDot.y} r="6" fill="#f4fbef" stroke="#2f8a43" strokeWidth="2.2" />
-            )}
-            {!tlsBroken && !serverBroken && stepIdx >= 3 && (
-              <>
-                <circle cx={reqDot.x} cy={reqDot.y} r="6" fill="#f6b272" stroke="#2c1706" strokeWidth="1.6" />
-                {!dbBroken && (
-                  <circle cx={resDot.x} cy={resDot.y} r="6" fill="#8be895" stroke="#0d2613" strokeWidth="1.6" />
-                )}
-              </>
-            )}
+          {showServer && !dnsBroken && !tlsBroken && !serverBroken && stepIdx === 2 && (
+            <circle cx={reqDot.x} cy={reqDot.y} r="6" fill="#f4fbef" stroke="#2f8a43" strokeWidth="2.2" />
+          )}
+          {showServer && !dnsBroken && !tlsBroken && !serverBroken && stepIdx >= 3 && (
+            <>
+              <circle cx={reqDot.x} cy={reqDot.y} r="6" fill="#f6b272" stroke="#2c1706" strokeWidth="1.6" />
+              {!dbBroken && (
+                <circle cx={resDot.x} cy={resDot.y} r="6" fill="#8be895" stroke="#0d2613" strokeWidth="1.6" />
+              )}
+            </>
+          )}
 
-            <StagePill
-              x={426}
-              y={386}
-              text={
-                tlsBroken
-                  ? 'HTTPS หมดอายุ (ถูกบล็อก)'
-                  : serverBroken
-                    ? '502 Server ไม่ตอบสนอง'
-                    : stepIdx === 2
-                      ? 'ต่อสาย + เข้ารหัส HTTPS'
-                      : 'GET /products'
-              }
-              tone={tlsBroken || serverBroken ? 'fault' : 'neutral'}
-              icon={tlsBroken || serverBroken ? 'alert' : undefined}
-            />
-          </g>
-        )}
+          <StagePill
+            x={426}
+            y={386}
+            text={
+              tlsBroken
+                ? 'HTTPS หมดอายุ (ถูกบล็อก)'
+                : serverBroken
+                  ? '502 Server ไม่ตอบสนอง'
+                  : stepIdx === 2
+                    ? 'ต่อสาย + เข้ารหัส HTTPS'
+                    : 'GET /products'
+            }
+            tone={tlsBroken || serverBroken ? 'fault' : 'neutral'}
+            icon={tlsBroken || serverBroken ? 'alert' : undefined}
+          />
+        </g>
 
         {/* 3. Web Server <-> Database Link (Step 4+) */}
-        {showDb && !dnsBroken && !tlsBroken && !serverBroken && (
-          <g>
-            <line
-              x1={serverToDb[0]!.x}
-              y1={serverToDb[0]!.y}
-              x2={serverToDb[1]!.x}
-              y2={serverToDb[1]!.y}
-              stroke={dbBroken ? '#f87171' : '#c4b5fd'}
-              strokeWidth="2.4"
-              strokeDasharray={dbBroken ? '5 5' : undefined}
-            />
-            {!dbBroken && (
-              <>
-                <circle cx={dbReqDot.x} cy={dbReqDot.y} r="5" fill="#f6b272" stroke="#2c1706" strokeWidth="1.4" />
-                <circle cx={dbResDot.x} cy={dbResDot.y} r="5" fill="#8be895" stroke="#0d2613" strokeWidth="1.4" />
-              </>
-            )}
-          </g>
-        )}
+        <g style={revealStyle(showDb && !dnsBroken && !tlsBroken && !serverBroken)}>
+          <line
+            x1={serverToDb[0]!.x}
+            y1={serverToDb[0]!.y}
+            x2={serverToDb[1]!.x}
+            y2={serverToDb[1]!.y}
+            stroke={dbBroken ? '#f87171' : '#c4b5fd'}
+            strokeWidth="2.4"
+            strokeDasharray={dbBroken ? '5 5' : undefined}
+          />
+          {showDb && !dnsBroken && !tlsBroken && !serverBroken && !dbBroken && (
+            <>
+              <circle cx={dbReqDot.x} cy={dbReqDot.y} r="5" fill="#f6b272" stroke="#2c1706" strokeWidth="1.4" />
+              <circle cx={dbResDot.x} cy={dbResDot.y} r="5" fill="#8be895" stroke="#0d2613" strokeWidth="1.4" />
+            </>
+          )}
+        </g>
 
         {/* ==================== 2.5D SCULPTED ISOMETRIC NODES ==================== */}
 
@@ -557,7 +577,7 @@ export function IsometricRequestStage({
         <StagePill x={194} y={366} text="คุณ (Browser)" icon="user" />
 
         {/* NODE 2: Sculpted Warm Golden DNS Block (Step 2+) */}
-        {showDns && (
+        <g style={revealStyle(showDns)}>
           <SculptedIsoNode
             cx={454}
             cy={138}
@@ -566,13 +586,11 @@ export function IsometricRequestStage({
             rimHighlight={dnsBroken ? 'rgba(255,220,215,0.65)' : 'rgba(255,250,220,0.72)'}
             edgeStroke={dnsBroken ? '#7c1d18' : '#855512'}
           >
-            {/* Clean Globe Icon on Top Surface */}
             <g transform="translate(0, -19)" stroke={dnsBroken ? '#380907' : '#261703'} strokeWidth="1.9" fill="none">
               <circle r="10.5" />
               <ellipse rx="4.6" ry="10.5" />
               <line x1="-10.5" y1="0" x2="10.5" y2="0" />
             </g>
-            {/* High-Contrast Bold Title + Subtitle Sitting Cleanly Inside Top Face */}
             <text
               x="0"
               y="6"
@@ -596,133 +614,132 @@ export function IsometricRequestStage({
               สมุดโทรศัพท์
             </text>
           </SculptedIsoNode>
-        )}
+        </g>
 
         {/* NODE 3: Sculpted Sky-Blue Web Server Block (Step 3+) */}
-        {showServer && (
-          <>
-            <SculptedIsoNode
-              cx={562}
-              cy={268}
-              bodyGrad={serverBroken ? `err-body-${uid}` : `srv-body-${uid}`}
-              topGrad={serverBroken ? `err-top-${uid}` : `srv-top-${uid}`}
-              rimHighlight={serverBroken ? 'rgba(255,220,215,0.65)' : 'rgba(235,248,255,0.75)'}
-              edgeStroke={serverBroken ? '#7c1d18' : '#204570'}
-              opacity={dnsBroken || tlsBroken ? 0.28 : 1}
+        <g style={revealStyle(showServer, dnsBroken || tlsBroken ? 0.28 : 1)}>
+          <SculptedIsoNode
+            cx={562}
+            cy={268}
+            bodyGrad={serverBroken ? `err-body-${uid}` : `srv-body-${uid}`}
+            topGrad={serverBroken ? `err-top-${uid}` : `srv-top-${uid}`}
+            rimHighlight={serverBroken ? 'rgba(255,220,215,0.65)' : 'rgba(235,248,255,0.75)'}
+            edgeStroke={serverBroken ? '#7c1d18' : '#204570'}
+          >
+            <g transform="translate(0, -19)" stroke={serverBroken ? '#380907' : '#0a1f38'} strokeWidth="1.85" fill="none">
+              <rect x="-12" y="-9" width="24" height="7.5" rx="2" />
+              <rect x="-12" y="1.5" width="24" height="7.5" rx="2" />
+              <circle cx="-7.5" cy="-5.2" r="1.2" fill="currentColor" />
+              <circle cx="-7.5" cy="5.2" r="1.2" fill="currentColor" />
+            </g>
+            <text
+              x="0"
+              y="6"
+              textAnchor="middle"
+              fill={serverBroken ? '#2a0605' : '#07172b'}
+              fontSize="15"
+              fontWeight="800"
+              fontFamily="Plus Jakarta Sans, Anuphan, sans-serif"
             >
-              {/* Crisp Server Rack Icon */}
-              <g transform="translate(0, -19)" stroke={serverBroken ? '#380907' : '#0a1f38'} strokeWidth="1.85" fill="none">
-                <rect x="-12" y="-9" width="24" height="7.5" rx="2" />
-                <rect x="-12" y="1.5" width="24" height="7.5" rx="2" />
-                <circle cx="-7.5" cy="-5.2" r="1.2" fill="currentColor" />
-                <circle cx="-7.5" cy="5.2" r="1.2" fill="currentColor" />
-              </g>
-              <text
-                x="0"
-                y="6"
-                textAnchor="middle"
-                fill={serverBroken ? '#2a0605' : '#07172b'}
-                fontSize="15"
-                fontWeight="800"
-                fontFamily="Plus Jakarta Sans, Anuphan, sans-serif"
-              >
-                Web Server
-              </text>
-              <text
-                x="0"
-                y="21"
-                textAnchor="middle"
-                fill={serverBroken ? '#420d0a' : '#123154'}
-                fontSize="11.5"
-                fontWeight="700"
-                fontFamily="Anuphan, sans-serif"
-              >
-                เซิร์ฟเวอร์ร้าน
-              </text>
-            </SculptedIsoNode>
+              Web Server
+            </text>
+            <text
+              x="0"
+              y="21"
+              textAnchor="middle"
+              fill={serverBroken ? '#420d0a' : '#123154'}
+              fontSize="11.5"
+              fontWeight="700"
+              fontFamily="Anuphan, sans-serif"
+            >
+              เซิร์ฟเวอร์ร้าน
+            </text>
+          </SculptedIsoNode>
 
-            {/* Crisp Live Load Meter Pill above Web Server */}
-            {!dnsBroken && !tlsBroken && (
-              <g transform="translate(562, 198)">
-                <rect
-                  x="-58"
-                  y="-14"
-                  width="116"
-                  height="28"
-                  rx="14"
-                  fill="#11141c"
-                  stroke={serverBroken ? '#f87171' : 'rgba(255,255,255,0.34)'}
-                  strokeWidth="1.35"
-                />
-                {serverBroken ? (
-                  <text x="0" y="4.5" textAnchor="middle" fill="#fecaca" fontSize="11.5" fontWeight="700" fontFamily="JetBrains Mono, sans-serif">
-                    502 · OFFLINE
+          {!dnsBroken && !tlsBroken && (
+            <g transform="translate(562, 198)">
+              <rect
+                x="-58"
+                y="-14"
+                width="116"
+                height="28"
+                rx="14"
+                fill="#11141c"
+                stroke={serverBroken ? '#f87171' : 'rgba(255,255,255,0.34)'}
+                strokeWidth="1.35"
+              />
+              {serverBroken ? (
+                <text x="0" y="4.5" textAnchor="middle" fill="#fecaca" fontSize="11.5" fontWeight="700" fontFamily="JetBrains Mono, sans-serif">
+                  502 · OFFLINE
+                </text>
+              ) : (
+                <>
+                  <circle cx="-41" cy="0" r="4" fill="none" stroke="#94a3b8" strokeWidth="1.5" />
+                  <circle cx="-41" cy="0" r="1.4" fill="#94a3b8" />
+                  <rect x="-31" y="-4" width="46" height="8" rx="4" fill="#232836" />
+                  <rect
+                    x="-31"
+                    y="-4"
+                    width={stepIdx >= 3 ? 23 : 12}
+                    height="8"
+                    rx="4"
+                    fill="#62d26f"
+                    style={{ transition: 'width 420ms cubic-bezier(0.22, 1, 0.36, 1)' }}
+                  />
+                  <text x="34" y="4.5" textAnchor="middle" fill="#f8fafc" fontSize="11.5" fontWeight="700" fontFamily="JetBrains Mono, sans-serif">
+                    {stepIdx >= 3 ? '30%' : '14%'}
                   </text>
-                ) : (
-                  <>
-                    {/* Mini gear icon */}
-                    <circle cx="-41" cy="0" r="4" fill="none" stroke="#94a3b8" strokeWidth="1.5" />
-                    <circle cx="-41" cy="0" r="1.4" fill="#94a3b8" />
-                    <rect x="-31" y="-4" width="46" height="8" rx="4" fill="#232836" />
-                    <rect x="-31" y="-4" width={stepIdx >= 3 ? 23 : 12} height="8" rx="4" fill="#62d26f" />
-                    <text x="34" y="4.5" textAnchor="middle" fill="#f8fafc" fontSize="11.5" fontWeight="700" fontFamily="JetBrains Mono, sans-serif">
-                      {stepIdx >= 3 ? '30%' : '14%'}
-                    </text>
-                  </>
-                )}
-              </g>
-            )}
-          </>
-        )}
+                </>
+              )}
+            </g>
+          )}
+        </g>
 
         {/* NODE 4: Sculpted Soft-Violet Database Block (Step 4+) */}
-        {showDb && (
-          <>
-            <SculptedIsoNode
-              cx={714}
-              cy={178}
-              bodyGrad={dbBroken ? `err-body-${uid}` : `db-body-${uid}`}
-              topGrad={dbBroken ? `err-top-${uid}` : `db-top-${uid}`}
-              rimHighlight={dbBroken ? 'rgba(255,220,215,0.65)' : 'rgba(245,240,255,0.75)'}
-              edgeStroke={dbBroken ? '#7c1d18' : '#3a2678'}
-              opacity={dnsBroken || tlsBroken || serverBroken ? 0.28 : 1}
-              scale={0.96}
+        <g style={revealStyle(showDb, dnsBroken || tlsBroken || serverBroken ? 0.28 : 1)}>
+          <SculptedIsoNode
+            cx={714}
+            cy={178}
+            bodyGrad={dbBroken ? `err-body-${uid}` : `db-body-${uid}`}
+            topGrad={dbBroken ? `err-top-${uid}` : `db-top-${uid}`}
+            rimHighlight={dbBroken ? 'rgba(255,220,215,0.65)' : 'rgba(245,240,255,0.75)'}
+            edgeStroke={dbBroken ? '#7c1d18' : '#3a2678'}
+            scale={0.96}
+          >
+            <g transform="translate(0, -19)" stroke={dbBroken ? '#380907' : '#1b0e47'} strokeWidth="1.85" fill="none">
+              <ellipse cx="0" cy="-6.5" rx="11" ry="4" />
+              <path d="M -11 -6.5 L -11 5.5 C -11 8 11 8 11 5.5 L 11 -6.5" />
+              <path d="M -11 -0.5 C -11 2 11 2 11 -0.5" />
+            </g>
+            <text
+              x="0"
+              y="6"
+              textAnchor="middle"
+              fill={dbBroken ? '#2a0605' : '#150a38'}
+              fontSize="15"
+              fontWeight="800"
+              fontFamily="Plus Jakarta Sans, Anuphan, sans-serif"
             >
-              {/* Crisp Database Cylinder Icon */}
-              <g transform="translate(0, -19)" stroke={dbBroken ? '#380907' : '#1b0e47'} strokeWidth="1.85" fill="none">
-                <ellipse cx="0" cy="-6.5" rx="11" ry="4" />
-                <path d="M -11 -6.5 L -11 5.5 C -11 8 11 8 11 5.5 L 11 -6.5" />
-                <path d="M -11 -0.5 C -11 2 11 2 11 -0.5" />
-              </g>
-              <text
-                x="0"
-                y="6"
-                textAnchor="middle"
-                fill={dbBroken ? '#2a0605' : '#150a38'}
-                fontSize="15"
-                fontWeight="800"
-                fontFamily="Plus Jakarta Sans, Anuphan, sans-serif"
-              >
-                Database
-              </text>
-              <text
-                x="0"
-                y="21"
-                textAnchor="middle"
-                fill={dbBroken ? '#420d0a' : '#2a1863'}
-                fontSize="11.5"
-                fontWeight="700"
-                fontFamily="Anuphan, sans-serif"
-              >
-                คลังสินค้า
-              </text>
-            </SculptedIsoNode>
+              Database
+            </text>
+            <text
+              x="0"
+              y="21"
+              textAnchor="middle"
+              fill={dbBroken ? '#420d0a' : '#2a1863'}
+              fontSize="11.5"
+              fontWeight="700"
+              fontFamily="Anuphan, sans-serif"
+            >
+              คลังสินค้า
+            </text>
+          </SculptedIsoNode>
 
-            {dbBroken && (
-              <StagePill x={714} y={108} text="504 · ค้นช้าเกิน 30 วิ" tone="fault" icon="alert" />
-            )}
-          </>
-        )}
+          {dbBroken && (
+            <StagePill x={714} y={108} text="504 · ค้นช้าเกิน 30 วิ" tone="fault" icon="alert" />
+          )}
+        </g>
+        </g>
       </svg>
     </div>
   );
