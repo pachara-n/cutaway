@@ -24,16 +24,13 @@ test('Zero console/hydration errors across seeded home, curriculum, and all 3 fl
   expect(errors).toEqual([]);
 });
 
-test('Cram Mode toggles cleanly and persists across ClientRouter navigation', async ({ page }) => {
-  await page.goto('/learn/p06-indexing-deep-dive', { waitUntil: 'networkidle' });
-  await page.locator('[data-cram-toggle]').click();
-  await expect(page.locator('html')).toHaveAttribute('data-cram', 'true');
-  await expect(page.locator('[data-view="cram"]')).toBeVisible();
-  await expect(page.locator('[data-view="studio"]')).toBeHidden();
+test('Theme toggle persists cleanly across ClientRouter navigation', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.locator('[data-theme-toggle]').click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
 
-  await page.goto('/learn/p04-request-lifecycle-e2e', { waitUntil: 'networkidle' });
-  await expect(page.locator('html')).toHaveAttribute('data-cram', 'true');
-  await expect(page.locator('[data-view="cram"]')).toBeVisible();
+  await page.goto('/learn/p06-indexing-deep-dive', { waitUntil: 'networkidle' });
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
 });
 
 test('WebGL context disposes cleanly across 5 back-and-forth 3D transitions', async ({ page }) => {

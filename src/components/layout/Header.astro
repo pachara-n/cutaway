@@ -1,9 +1,8 @@
 ---
 interface Props {
   showSidebarToggle?: boolean;
-  showCramToggle?: boolean;
 }
-const { showSidebarToggle = false, showCramToggle = false } = Astro.props;
+const { showSidebarToggle = false } = Astro.props;
 const pathname = Astro.url.pathname;
 const isLearn = pathname === '/' || pathname.startsWith('/learn/');
 const isCurriculum = pathname.startsWith('/curriculum');
@@ -83,7 +82,7 @@ const isCheatsheets = pathname.startsWith('/cheatsheets');
     </nav>
   </div>
 
-  <!-- Right: Search (Ctrl K) + Cram Mode + Theme Toggle + Streak -->
+  <!-- Right: Search (Ctrl K) + Theme Toggle + Streak -->
   <div class="flex items-center gap-2.5 shrink-0">
     <button
       type="button"
@@ -106,19 +105,6 @@ const isCheatsheets = pathname.startsWith('/cheatsheets');
         Ctrl K
       </kbd>
     </button>
-
-    {showCramToggle && (
-      <button
-        type="button"
-        data-cram-toggle
-        aria-pressed="false"
-        class="dts-btn-ghost h-9 px-3 inline-flex items-center gap-2 text-[12.5px] font-semibold cursor-pointer"
-        title="สลับโหมดทวนด่วน 1 หน้าก่อนเข้าห้องสัมภาษณ์"
-      >
-        <span class="w-2 h-2 rounded-full" style="background: var(--tone-violet-border);" aria-hidden="true"></span>
-        <span data-cram-label>Cram Mode</span>
-      </button>
-    )}
 
     <button
       type="button"

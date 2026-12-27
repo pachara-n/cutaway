@@ -9,19 +9,17 @@ interface Props {
   title: string;
   description?: string;
   showSidebarToggle?: boolean;
-  showCramToggle?: boolean;
   fixedShell?: boolean;
 }
 const {
   title,
-  description = 'Cutaway: Software Engineering, Cut Open. เรียนรู้พื้นฐานวิศวกรรมซอฟต์แวร์แบบผ่าไส้ในให้เห็นภาพจริง',
+  description = 'Cutaway: Software Engineering, Cut Open. เรียนรู้พื้นฐานวิศวกรรมซอฟต์แวร์แบบเห็นภาพจริง',
   showSidebarToggle = false,
-  showCramToggle = false,
   fixedShell = false,
 } = Astro.props;
 ---
 <!doctype html>
-<html lang="th" data-theme="dark" data-cram="false">
+<html lang="th" data-theme="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -31,7 +29,7 @@ const {
     <ClientRouter />
   </head>
   <body class={fixedShell ? 'min-h-screen lg:h-screen lg:overflow-hidden flex flex-col antialiased' : 'min-h-screen flex flex-col antialiased'}>
-    <Header showSidebarToggle={showSidebarToggle} showCramToggle={showCramToggle} />
+    <Header showSidebarToggle={showSidebarToggle} />
     <slot />
     <SearchModal />
   </body>

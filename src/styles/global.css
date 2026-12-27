@@ -510,14 +510,6 @@ html[data-theme="light"] {
   animation: dts-pulse-flow 1.4s linear infinite;
 }
 
-html[data-cram="true"] [data-view="studio"] {
-  display: none !important;
-}
-html[data-cram="false"] [data-view="cram"],
-html:not([data-cram]) [data-view="cram"] {
-  display: none !important;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .dts-card-interactive,
   .dts-btn-pop,
