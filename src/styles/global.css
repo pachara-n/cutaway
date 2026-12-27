@@ -11,66 +11,68 @@
 @import "@fontsource/jetbrains-mono/600.css";
 
 /* ==========================================================================
-   Cutaway — Clean 2.5D Interactive Engineering Workspace
+   Cutaway — Playful Diorama Studio (Concept D)
    Typography: Plus Jakarta Sans + Anuphan (clean Thai) + JetBrains Mono
-   Dual Theme: Calm Obsidian Dark (default) + Warm Paper Light
+   Identity: Warm Charcoal Floating Panels + Vibrant Teal (#14B8A6) + Warm Amber
+   Dual Theme: Charcoal Diorama Dark (default) + Clean Studio Light
    ========================================================================== */
 
 :root,
 html[data-theme="dark"] {
-  --paper: #0b0c11;
-  --paper-2: #101116;
-  --sheet: #111318;
-  --card: #12141a;
-  --card-2: #0f1116;
-  --stage-bg: #0d0f14;
-  --ctrl-bg: #171921;
-  --ctrl-hover: #20232d;
+  --paper: #13151a;
+  --paper-2: #16181f;
+  --sheet: #1b1e26;
+  --card: #1b1e26;
+  --card-2: #14171e;
+  --stage-bg: #101218;
+  --ctrl-bg: #222631;
+  --ctrl-hover: #2a2f3d;
 
-  --line: #23262f;
-  --line-soft: #1b1d24;
-  --line-strong: #343844;
-  --stroke-hi: #4b5060;
+  --line: #282d3a;
+  --line-soft: #20242f;
+  --line-strong: #353b4b;
+  --stroke-hi: #4b5469;
 
-  --ink: #f2f3f6;
-  --ink-2: #d3d6df;
-  --muted: #969aa6;
-  --muted-2: #757985;
+  --ink: #f4f6fa;
+  --ink-2: #cfd5e2;
+  --muted: #8f97a8;
+  --muted-2: #687082;
 
-  /* Calm Emerald Active Accent */
-  --brand-bg: #183020;
-  --brand-border: #5cc96a;
-  --brand-solid: #2f8f46;
-  --brand-solid-2: #247337;
-  --brand-ink: #b9efbf;
-  --brand-on-solid: #f2fff4;
+  /* Cutaway Concept D Signature Teal */
+  --brand-bg: rgba(20, 184, 166, 0.16);
+  --brand-border: rgba(45, 212, 191, 0.45);
+  --brand-solid: #14b8a6;
+  --brand-solid-2: #0d9488;
+  --brand-ink: #5eead4;
+  --brand-on-solid: #04211e;
 
-  --green-bg: #183020;
-  --green-soft: #13241a;
-  --green-border: #5cc96a;
-  --green-solid: #3f9a4d;
-  --green-ink: #b9efbf;
-  --green-bright: #62d26f;
+  --green-bg: rgba(20, 184, 166, 0.16);
+  --green-soft: rgba(20, 184, 166, 0.12);
+  --green-border: rgba(45, 212, 191, 0.48);
+  --green-solid: #14b8a6;
+  --green-ink: #5eead4;
+  --green-bright: #2dd4bf;
 
-  --tone-red-bg: #27161a;
-  --tone-red-border: #ef6a61;
-  --tone-red-ink: #ffb3ac;
+  /* Warm Amber Key Idea & Streak Flame */
+  --tone-amber-bg: rgba(245, 158, 11, 0.12);
+  --tone-amber-border: rgba(245, 158, 11, 0.36);
+  --tone-amber-ink: #fcd34d;
 
-  --tone-blue-bg: #122132;
-  --tone-blue-border: #5b9fe0;
-  --tone-blue-ink: #b8d8f8;
+  --tone-red-bg: rgba(244, 63, 94, 0.13);
+  --tone-red-border: rgba(251, 113, 133, 0.48);
+  --tone-red-ink: #fda4af;
 
-  --tone-amber-bg: #27210f;
-  --tone-amber-border: #e3ae3c;
-  --tone-amber-ink: #f6d58f;
+  --tone-blue-bg: rgba(56, 189, 248, 0.12);
+  --tone-blue-border: rgba(56, 189, 248, 0.45);
+  --tone-blue-ink: #bae6fd;
 
-  --tone-violet-bg: #1b192b;
-  --tone-violet-tile: #2a2543;
-  --tone-violet-border: #9d88e2;
-  --tone-violet-ink: #d5caff;
+  --tone-violet-bg: rgba(167, 139, 250, 0.12);
+  --tone-violet-tile: rgba(167, 139, 250, 0.18);
+  --tone-violet-border: rgba(167, 139, 250, 0.45);
+  --tone-violet-ink: #ddd6fe;
 
-  --iso-stroke: rgba(168, 145, 111, 0.22);
-  --card-sheen: inset 0 1px 0 rgba(255, 255, 255, 0.035);
+  --iso-stroke: rgba(148, 163, 184, 0.08);
+  --card-sheen: inset 0 1px 0 rgba(255, 255, 255, 0.045);
 
   /* Legacy alias tokens */
   --bg-canvas: var(--paper);
@@ -82,70 +84,70 @@ html[data-theme="dark"] {
   --ink-primary: var(--ink);
   --ink-secondary: var(--muted);
   --ink-muted: var(--muted-2);
-  --brand-signal: var(--green-bright);
-  --brand-signal-hover: var(--green-ink);
-  --eng-flow: #5b9fe0;
-  --eng-hit: #62d26f;
-  --eng-warn: #e3ae3c;
-  --eng-fault: #ef6a61;
-  --eng-ai: #9d88e2;
+  --brand-signal: #2dd4bf;
+  --brand-signal-hover: #5eead4;
+  --eng-flow: #38bdf8;
+  --eng-hit: #2dd4bf;
+  --eng-warn: #f59e0b;
+  --eng-fault: #fb7185;
+  --eng-ai: #a78bfa;
 
   color-scheme: dark;
 }
 
 html[data-theme="light"] {
-  --paper: #f4eee4;
-  --paper-2: #f8f3ea;
-  --sheet: #fbf7f0;
-  --card: #faf5ec;
-  --card-2: #f5efe5;
-  --stage-bg: #fbf7f0;
-  --ctrl-bg: #ffffff;
-  --ctrl-hover: #f3ece0;
+  --paper: #f3f5f8;
+  --paper-2: #ffffff;
+  --sheet: #ffffff;
+  --card: #ffffff;
+  --card-2: #f6f8fb;
+  --stage-bg: #11141c;
+  --ctrl-bg: #f1f4f9;
+  --ctrl-hover: #e6ebf3;
 
-  --line: #dfd6c8;
-  --line-soft: #eae2d6;
-  --line-strong: #c8beae;
-  --stroke-hi: #4a453d;
+  --line: #e2e7f0;
+  --line-soft: #edf1f7;
+  --line-strong: #cbd3e1;
+  --stroke-hi: #64748b;
 
-  --ink: #1d1b18;
-  --ink-2: #38342e;
-  --muted: #6c665d;
-  --muted-2: #8c857b;
+  --ink: #121722;
+  --ink-2: #334155;
+  --muted: #5b677d;
+  --muted-2: #7e8aa0;
 
-  --brand-bg: #d4e8bf;
-  --brand-border: #2c6e37;
-  --brand-solid: #2f7d3a;
-  --brand-solid-2: #24632d;
-  --brand-ink: #1a3b1e;
+  --brand-bg: #e6faf7;
+  --brand-border: #0d9488;
+  --brand-solid: #0d9488;
+  --brand-solid-2: #0f766e;
+  --brand-ink: #0f766e;
   --brand-on-solid: #ffffff;
 
-  --green-bg: #d4e8bf;
-  --green-soft: #e6f2d8;
-  --green-border: #2c6e37;
-  --green-solid: #3a8c46;
-  --green-ink: #1a3b1e;
-  --green-bright: #2b7a36;
+  --green-bg: #e6faf7;
+  --green-soft: #f0fdfa;
+  --green-border: #0d9488;
+  --green-solid: #0d9488;
+  --green-ink: #0f766e;
+  --green-bright: #0d9488;
 
-  --tone-red-bg: #fae1dc;
-  --tone-red-border: #d96b62;
-  --tone-red-ink: #84231b;
+  --tone-amber-bg: #fffbeb;
+  --tone-amber-border: #d97706;
+  --tone-amber-ink: #92400e;
 
-  --tone-blue-bg: #dceaf9;
-  --tone-blue-border: #558ec7;
-  --tone-blue-ink: #1c4c7c;
+  --tone-red-bg: #fff1f2;
+  --tone-red-border: #e11d48;
+  --tone-red-ink: #9f1239;
 
-  --tone-amber-bg: #f7e8ca;
-  --tone-amber-border: #c5953c;
-  --tone-amber-ink: #6b490f;
+  --tone-blue-bg: #f0f9ff;
+  --tone-blue-border: #0284c7;
+  --tone-blue-ink: #075985;
 
-  --tone-violet-bg: #ece5f6;
-  --tone-violet-tile: #e0d4f2;
-  --tone-violet-border: #8b72d4;
-  --tone-violet-ink: #472f85;
+  --tone-violet-bg: #f5f3ff;
+  --tone-violet-tile: #ede9fe;
+  --tone-violet-border: #7c3aed;
+  --tone-violet-ink: #5b21b6;
 
-  --iso-stroke: rgba(154, 134, 104, 0.25);
-  --card-sheen: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  --iso-stroke: rgba(148, 163, 184, 0.12);
+  --card-sheen: inset 0 1px 0 rgba(255, 255, 255, 0.9);
 
   --bg-canvas: var(--paper);
   --bg-surface: var(--sheet);
@@ -156,13 +158,13 @@ html[data-theme="light"] {
   --ink-primary: var(--ink);
   --ink-secondary: var(--muted);
   --ink-muted: var(--muted-2);
-  --brand-signal: #2b7a36;
-  --brand-signal-hover: #1f5e28;
-  --eng-flow: #2563eb;
-  --eng-hit: #2b7a36;
-  --eng-warn: #b45309;
-  --eng-fault: #dc2626;
-  --eng-ai: #6d28d9;
+  --brand-signal: #0d9488;
+  --brand-signal-hover: #0f766e;
+  --eng-flow: #0284c7;
+  --eng-hit: #0d9488;
+  --eng-warn: #d97706;
+  --eng-fault: #e11d48;
+  --eng-ai: #7c3aed;
 
   color-scheme: light;
 }
@@ -195,45 +197,50 @@ html[data-theme="light"] {
   }
 
   :focus-visible {
-    outline: 2px solid var(--green-bright);
+    outline: 2px solid var(--brand-solid);
     outline-offset: 2px;
   }
 }
 
+/* ==========================================================================
+   Concept D Floating Panels & Tactile Pill Controls
+   ========================================================================== */
+
 .dts-sheet {
   background: var(--sheet);
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: 16px;
   box-shadow: var(--card-sheen);
 }
 
 .dts-card {
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 16px;
   box-shadow: var(--card-sheen);
 }
 
 .dts-card-interactive {
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 14px;
   box-shadow: var(--card-sheen);
   transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.16s ease, background-color 0.16s ease;
 }
 .dts-card-interactive:hover {
   background: var(--ctrl-bg);
   border-color: var(--stroke-hi);
-  transform: translateY(-1.5px);
+  transform: translateY(-2px);
 }
 
-/* Primary Calm Emerald Action Button */
+/* Vibrant Teal Primary CTA Button */
 .dts-btn-pop {
-  background: var(--green-bg);
-  border: 1.5px solid var(--green-border);
-  color: var(--green-ink);
-  border-radius: 9px;
+  background: linear-gradient(180deg, var(--brand-solid) 0%, var(--brand-solid-2) 100%);
+  border: 1px solid color-mix(in srgb, var(--brand-solid) 75%, white 25%);
+  color: var(--brand-on-solid);
+  border-radius: 10px;
   font-weight: 700;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
   transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), filter 0.15s ease;
 }
 .dts-btn-pop:hover:not(:disabled) {
@@ -243,12 +250,12 @@ html[data-theme="light"] {
   transform: translateY(1px);
 }
 
-/* Secondary Ghost Button */
+/* Rounded Secondary Ghost Button */
 .dts-btn-ghost {
   background: var(--ctrl-bg);
   border: 1px solid var(--line-strong);
   color: var(--ink-2);
-  border-radius: 9px;
+  border-radius: 10px;
   transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.12s ease;
 }
 .dts-btn-ghost:hover:not(:disabled) {
@@ -275,9 +282,9 @@ html[data-theme="light"] {
   white-space: nowrap;
 }
 .dts-pill--brand {
-  background: var(--green-soft);
-  border-color: var(--green-border);
-  color: var(--green-ink);
+  background: var(--brand-bg);
+  border-color: var(--brand-border);
+  color: var(--brand-ink);
 }
 .dts-pill--amber {
   background: var(--tone-amber-bg);
@@ -305,80 +312,79 @@ html[data-theme="light"] {
   color: var(--tone-blue-ink);
 }
 .dts-pill--neutral {
-  background: var(--ctrl-bg);
-  border-color: var(--line-strong);
-  color: var(--muted);
+  background: var(--card-2);
+  border-color: var(--line);
+  color: var(--ink-2);
 }
 
-/* Tinted Callout Boxes */
+/* Warm Amber Key Idea Callout (Concept D Signature!) */
+.dts-callout-amber {
+  background: var(--tone-amber-bg);
+  border: 1px solid var(--tone-amber-border);
+  border-radius: 12px;
+}
 .dts-callout-violet {
   background: var(--tone-violet-bg);
-  border: 1px solid color-mix(in srgb, var(--tone-violet-border) 55%, transparent);
-  border-radius: 11px;
+  border: 1px solid var(--tone-violet-border);
+  border-radius: 12px;
 }
 .dts-callout-green {
   background: var(--green-soft);
-  border: 1px solid color-mix(in srgb, var(--green-border) 50%, transparent);
-  border-radius: 11px;
+  border: 1px solid var(--green-border);
+  border-radius: 12px;
 }
 .dts-callout-red {
   background: var(--tone-red-bg);
-  border: 1px solid color-mix(in srgb, var(--tone-red-border) 55%, transparent);
-  border-radius: 11px;
+  border: 1px solid var(--tone-red-border);
+  border-radius: 12px;
 }
 
-/* Topbar Nav Pill */
+/* Topbar Segmented Pill Nav (Concept D Signature!) */
+.dts-nav-group {
+  background: var(--sheet);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 4px;
+}
 .dts-nav-link {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 7px 14px;
-  border-radius: 9px;
+  gap: 7px;
+  padding: 6px 16px;
+  border-radius: 999px;
   font-size: 13.5px;
   font-weight: 600;
   color: var(--muted);
-  border: 1.5px solid transparent;
-  transition: color 0.14s ease, background-color 0.14s ease, border-color 0.14s ease;
+  transition: color 0.14s ease, background-color 0.14s ease;
 }
 .dts-nav-link:hover {
   color: var(--ink);
-  background: var(--ctrl-bg);
 }
 .dts-nav-link[data-active="true"] {
-  background: var(--green-bg);
-  border-color: var(--green-border);
-  color: var(--green-ink);
+  background: linear-gradient(180deg, var(--brand-solid) 0%, var(--brand-solid-2) 100%);
+  color: var(--brand-on-solid);
+  font-weight: 700;
 }
 
-/* Telemetry Chip */
-.dts-chip {
-  position: relative;
+/* Compact Telemetry Dot Pill (Concept D Style!) */
+.dts-telemetry-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border-radius: 999px;
   background: var(--card-2);
   border: 1px solid var(--line);
-  border-radius: 9px;
-  padding: 6px 9px 6px 11px;
-  min-width: 82px;
-  overflow: hidden;
+  font-family: "JetBrains Mono", "Anuphan", ui-monospace, monospace;
+  font-size: 12px;
+  white-space: nowrap;
 }
-.dts-chip::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 7px;
-  bottom: 7px;
-  width: 3px;
-  border-radius: 0 3px 3px 0;
-  background: var(--line-strong);
-}
-.dts-chip[data-tone="hit"]::before { background: var(--eng-hit); }
-.dts-chip[data-tone="flow"]::before { background: var(--eng-flow); }
-.dts-chip[data-tone="warn"]::before { background: var(--eng-warn); }
-.dts-chip[data-tone="fault"]::before { background: var(--eng-fault); }
 
+/* Matte Diorama Stage Surface (No harsh grid!) */
 .dts-stage-surface {
   background-color: var(--stage-bg);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 14px;
 }
 
 .workbench-grid {
@@ -388,13 +394,13 @@ html[data-theme="light"] {
 .hw-deck {
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 11px;
+  border-radius: 12px;
 }
 
 .hw-radio {
-  background: var(--ctrl-bg);
-  border: 1px solid var(--line-strong);
-  border-radius: 8px;
+  background: var(--card-2);
+  border: 1px solid var(--line);
+  border-radius: 999px;
   color: var(--ink-2);
   font-weight: 500;
   transition: all 0.14s cubic-bezier(0.22, 1, 0.36, 1);
@@ -405,16 +411,16 @@ html[data-theme="light"] {
   color: var(--ink);
 }
 .hw-radio[aria-pressed="true"] {
-  background: var(--green-bg);
-  border-color: var(--green-border);
-  color: var(--green-ink) !important;
+  background: var(--brand-bg);
+  border-color: var(--brand-border);
+  color: var(--brand-ink) !important;
   font-weight: 700;
 }
 
 .tactile-switch {
   background: var(--ctrl-bg);
   border: 1px solid var(--line-strong);
-  border-radius: 8px;
+  border-radius: 9px;
   color: var(--ink-2);
   font-weight: 500;
   transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.15s ease, background-color 0.15s ease;
@@ -429,9 +435,9 @@ html[data-theme="light"] {
 }
 .tactile-switch[aria-pressed="true"],
 .tactile-switch-active {
-  background: var(--green-bg);
-  border-color: var(--green-border);
-  color: var(--green-ink) !important;
+  background: var(--brand-bg);
+  border-color: var(--brand-border);
+  color: var(--brand-ink) !important;
   font-weight: 700;
 }
 
@@ -452,7 +458,7 @@ html[data-theme="light"] {
   width: 15px;
   height: 15px;
   border-radius: 50%;
-  background: var(--green-bright);
+  background: var(--brand-solid);
   border: 2px solid var(--sheet);
   cursor: ew-resize;
 }
@@ -460,7 +466,7 @@ html[data-theme="light"] {
   width: 15px;
   height: 15px;
   border-radius: 50%;
-  background: var(--green-bright);
+  background: var(--brand-solid);
   border: 2px solid var(--sheet);
   cursor: ew-resize;
 }
@@ -477,30 +483,7 @@ html[data-theme="light"] {
   border-radius: 999px;
 }
 
-/* Clean Folder Tree Connector Lines (horizontal + vertical branches) */
-.dts-tree-list {
-  position: relative;
-  margin-left: 15px;
-  padding-left: 14px;
-  border-left: 1px solid var(--line-strong);
-}
-.dts-tree-item {
-  position: relative;
-}
-.dts-tree-item::before {
-  content: "";
-  position: absolute;
-  left: -14px;
-  top: 50%;
-  width: 10px;
-  height: 1px;
-  background: var(--line-strong);
-}
-
-.dts-brand-mark {
-  color: var(--green-bright);
-}
-
+/* Smooth Directional Step & Telemetry Transitions */
 @keyframes dts-pulse-flow {
   0% { stroke-dashoffset: 28; }
   100% { stroke-dashoffset: 0; }
@@ -510,7 +493,6 @@ html[data-theme="light"] {
   animation: dts-pulse-flow 1.4s linear infinite;
 }
 
-/* Smooth Directional Step & Telemetry Transitions */
 @keyframes cutaway-step-next {
   0% {
     opacity: 0;
@@ -534,7 +516,7 @@ html[data-theme="light"] {
 @keyframes cutaway-value-in {
   0% {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(5px);
   }
   100% {
     opacity: 1;
@@ -543,7 +525,7 @@ html[data-theme="light"] {
 }
 @keyframes cutaway-chip-flash {
   0% {
-    box-shadow: 0 0 0 1.5px var(--green-border);
+    box-shadow: 0 0 0 1.5px var(--brand-border);
   }
   100% {
     box-shadow: 0 0 0 0 transparent;

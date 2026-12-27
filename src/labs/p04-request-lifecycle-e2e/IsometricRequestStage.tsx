@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useState, type CSSProperties } from 'react';
 import type { FaultMode } from './logic';
 
 export interface IsometricRequestStageProps {
@@ -23,170 +23,56 @@ function samplePolyline(pts: Pt[], t: number): Pt {
   const segs = pts.length - 1;
   const scaled = clamped * segs;
   const idx = Math.min(segs - 1, Math.floor(scaled));
-  const localT = scaled - idx;
-  return lerpPt(pts[idx]!, pts[idx + 1]!, localT);
+  return lerpPt(pts[idx]!, pts[idx + 1]!, scaled - idx);
 }
 
-/**
- * Sculpted Pillow-Beveled 2.5D Isometric Block (soft curved body, thick depth,
- * glossy top rim, NO harsh seams cutting across text, crisp high-contrast ink).
- */
-function SculptedIsoNode({
-  cx,
-  cy,
-  bodyGrad,
-  topGrad,
-  rimHighlight,
-  edgeStroke,
-  opacity = 1,
-  scale = 1,
-  children,
-}: {
-  cx: number;
-  cy: number;
-  bodyGrad: string;
-  topGrad: string;
-  rimHighlight: string;
-  edgeStroke: string;
-  opacity?: number;
-  scale?: number;
-  children?: React.ReactNode;
-}) {
-  return (
-    <g
-      transform={`translate(${cx}, ${cy}) scale(${scale})`}
-      style={{
-        opacity,
-        transition: 'opacity 320ms ease, transform 320ms cubic-bezier(0.22, 1, 0.36, 1)',
-      }}
-    >
-      {/* Soft ambient ground shadow */}
-      <ellipse cx="0" cy="56" rx="74" ry="30" fill="rgba(0, 0, 0, 0.42)" />
-
-      {/* Continuous Thick Rounded 3D Extruded Body (no harsh center split seam!) */}
-      <path
-        d="M -68 -10 L -68 20 C -68 30 -62 37 -52 42 L -12 61 C -4 65 4 65 12 61 L 52 42 C 62 37 68 30 68 20 L 68 -10 Z"
-        fill={`url(#${bodyGrad})`}
-        stroke={edgeStroke}
-        strokeWidth="1.5"
-        strokeLinejoin="round"
-      />
-
-      {/* Subtle right-side ambient shade for authentic 3D volume */}
-      <path
-        d="M 2 30 L 52 7 C 62 2 68 -4 68 -10 L 68 20 C 68 30 62 37 52 42 L 12 61 C 6 64 2 64 2 60 Z"
-        fill="rgba(0, 0, 0, 0.14)"
-      />
-
-      {/* Broad, Soft-Rounded Isometric Top Cushion Face */}
-      <path
-        d="M -60 -16 L -12 -40 C -4 -44 4 -44 12 -40 L 60 -16 C 70 -11 70 -1 60 4 L 12 28 C 4 32 -4 32 -12 28 L -60 4 C -70 -1 -70 -11 -60 -16 Z"
-        fill={`url(#${topGrad})`}
-        stroke={edgeStroke}
-        strokeWidth="1.2"
-        strokeLinejoin="round"
-      />
-
-      {/* Buttery Specular Gloss Rim along Upper Bevel */}
-      <path
-        d="M -54 -14 L -10 -36 C -3 -39 3 -39 10 -36 L 54 -14"
-        fill="none"
-        stroke={rimHighlight}
-        strokeWidth="2.2"
-        strokeLinecap="round"
-      />
-
-      {/* Soft inner front lip highlight */}
-      <path
-        d="M -56 2 L -10 25 C -3 28 3 28 10 25 L 56 2"
-        fill="none"
-        stroke="rgba(255, 255, 255, 0.28)"
-        strokeWidth="1.4"
-        strokeLinecap="round"
-      />
-
-      {children}
-    </g>
-  );
-}
-
-/** Crisp High-Contrast Floating Pill Badge (always 100% legible, never washed out) */
-function StagePill({
+/** Floating dark frosted pill badge for diorama labels */
+function DioramaPill({
   x,
   y,
   text,
   tone = 'neutral',
-  icon,
 }: {
   x: number;
   y: number;
   text: string;
-  tone?: 'neutral' | 'fault' | 'hit' | 'amber';
-  icon?: 'globe' | 'user' | 'alert';
+  tone?: 'neutral' | 'fault' | 'teal' | 'amber';
 }) {
-  const width = Math.max(96, text.length * 7.8 + (icon ? 40 : 28));
+  const width = Math.max(88, text.length * 7.6 + 26);
   const bg =
     tone === 'fault'
-      ? '#2b1317'
-      : tone === 'hit'
-        ? '#12261a'
+      ? '#2d1419'
+      : tone === 'teal'
+        ? '#0f2928'
         : tone === 'amber'
-          ? '#261e0c'
-          : '#11141c';
+          ? '#2a200e'
+          : 'rgba(24, 28, 38, 0.94)';
   const border =
     tone === 'fault'
-      ? '#f87171'
-      : tone === 'hit'
-        ? '#62d26f'
+      ? '#fb7185'
+      : tone === 'teal'
+        ? '#2dd4bf'
         : tone === 'amber'
-          ? '#f0bd52'
-          : 'rgba(255, 255, 255, 0.36)';
+          ? '#f59e0b'
+          : '#384052';
   const fg =
     tone === 'fault'
-      ? '#fecaca'
-      : tone === 'hit'
-        ? '#bbf7d0'
+      ? '#fecdd3'
+      : tone === 'teal'
+        ? '#5eead4'
         : tone === 'amber'
           ? '#fde68a'
-          : '#f8fafc';
+          : '#f1f5f9';
 
   return (
     <g transform={`translate(${x}, ${y})`}>
-      <rect
-        x={-width / 2}
-        y={-16}
-        width={width}
-        height={32}
-        rx={16}
-        fill={bg}
-        stroke={border}
-        strokeWidth="1.45"
-      />
-      {icon === 'globe' && (
-        <g transform={`translate(${-width / 2 + 16}, 0)`} stroke={fg} strokeWidth="1.5" fill="none">
-          <circle r="6.5" />
-          <ellipse rx="2.9" ry="6.5" />
-          <line x1="-6.5" y1="0" x2="6.5" y2="0" />
-        </g>
-      )}
-      {icon === 'user' && (
-        <g transform={`translate(${-width / 2 + 16}, 0)`} stroke={fg} strokeWidth="1.5" fill="none">
-          <circle cy="-2.4" r="2.8" />
-          <path d="M -5.4 5.4 C -4.2 2 4.2 2 5.4 5.4" strokeLinecap="round" />
-        </g>
-      )}
-      {icon === 'alert' && (
-        <g transform={`translate(${-width / 2 + 16}, 0)`}>
-          <circle r="7" fill="#ef4444" />
-          <text x="0" y="3.8" textAnchor="middle" fill="#fff" fontSize="11" fontWeight="800" fontFamily="monospace">!</text>
-        </g>
-      )}
+      <rect x={-width / 2} y={-14} width={width} height={28} rx={9} fill={bg} stroke={border} strokeWidth="1.25" />
       <text
-        x={icon ? 9 : 0}
+        x="0"
         y="4.5"
         textAnchor="middle"
         fill={fg}
-        fontSize="12.5"
+        fontSize="12"
         fontWeight="600"
         fontFamily="JetBrains Mono, Anuphan, sans-serif"
       >
@@ -241,504 +127,484 @@ export function IsometricRequestStage({
   const serverBroken = fault === 'bad_gateway_502';
   const dbBroken = fault === 'db_timeout_504';
 
-  // Smooth cinematic camera framing as architecture grows Step 1 -> Step 4
+  // Smooth cinematic camera glide as diorama grows from Step 1 -> Step 4
   const cameraTransform =
     stepIdx === 0
-      ? 'translate(178px, 10px) scale(1.12)'
+      ? 'translate(185px, 6px) scale(1.12)'
       : stepIdx === 1
-        ? 'translate(76px, 24px) scale(1.06)'
+        ? 'translate(86px, 16px) scale(1.06)'
         : stepIdx === 2
-          ? 'translate(34px, 4px) scale(1.02)'
+          ? 'translate(36px, 4px) scale(1.02)'
           : 'translate(0px, 0px) scale(1)';
 
-  const revealStyle = (visible: boolean, targetOpacity = 1): React.CSSProperties => ({
+  const revealStyle = (visible: boolean, targetOpacity = 1): CSSProperties => ({
     opacity: visible ? targetOpacity : 0,
-    transform: visible ? 'translateY(0px) scale(1)' : 'translateY(-18px) scale(0.94)',
+    transform: visible ? 'translateY(0px) scale(1)' : 'translateY(-18px) scale(0.93)',
     transformBox: 'fill-box',
     transformOrigin: 'center',
     pointerEvents: visible ? 'auto' : 'none',
-    transition: 'opacity 480ms cubic-bezier(0.22, 1, 0.36, 1), transform 540ms cubic-bezier(0.22, 1, 0.36, 1)',
+    transition: 'opacity 480ms cubic-bezier(0.22, 1, 0.36, 1), transform 560ms cubic-bezier(0.22, 1, 0.36, 1)',
   });
 
-  // Clean isometric routing paths
+  // Flowing diorama paths
   const laptopToDns: Pt[] = [
-    { x: 268, y: 242 },
-    { x: 392, y: 178 },
+    { x: 245, y: 242 },
+    { x: 315, y: 205 },
+    { x: 382, y: 176 },
+  ];
+  const dnsToServer: Pt[] = [
+    { x: 446, y: 168 },
+    { x: 505, y: 192 },
+    { x: 540, y: 222 },
   ];
   const laptopToServer: Pt[] = [
-    { x: 256, y: 318 },
-    { x: 382, y: 382 },
-    { x: 506, y: 318 },
+    { x: 242, y: 306 },
+    { x: 342, y: 356 },
+    { x: 442, y: 326 },
+    { x: 536, y: 274 },
   ];
   const serverToDb: Pt[] = [
-    { x: 618, y: 240 },
-    { x: 662, y: 217 },
+    { x: 608, y: 278 },
+    { x: 660, y: 304 },
+    { x: 704, y: 280 },
   ];
 
-  const dnsDot = samplePolyline(laptopToDns, phase < 0.5 ? phase * 2 : (1 - phase) * 2);
-  const reqDot = samplePolyline(laptopToServer, phase);
-  const resDot = samplePolyline([...laptopToServer].reverse(), (phase + 0.5) % 1);
-  const dbReqDot = samplePolyline(serverToDb, (phase * 1.3) % 1);
-  const dbResDot = samplePolyline([...serverToDb].reverse(), (phase * 1.3 + 0.5) % 1);
+  const dnsBead = samplePolyline(laptopToDns, phase < 0.5 ? phase * 2 : (1 - phase) * 2);
+  const reqBead = samplePolyline(laptopToServer, phase);
+  const resBead = samplePolyline([...laptopToServer].reverse(), (phase + 0.5) % 1);
+  const dbReqBead = samplePolyline(serverToDb, (phase * 1.25) % 1);
+  const dbResBead = samplePolyline([...serverToDb].reverse(), (phase * 1.25 + 0.5) % 1);
 
   return (
     <div
       className="relative w-full h-full flex items-center justify-center overflow-hidden select-none"
-      style={{ background: 'var(--stage-bg)' }}
+      style={{ background: '#101218' }}
     >
       <svg
-        viewBox="42 42 758 378"
-        className="w-full h-full max-w-[900px] max-h-[470px]"
+        viewBox="46 36 760 390"
+        className="w-full h-full max-w-[920px] max-h-[480px]"
         role="img"
-        aria-label="แผนภาพ 2.5 มิติแสดงการเดินทางของคำขอจากเครื่องผู้ใช้ผ่าน DNS, Web Server และ Database"
+        aria-label="แผนภาพ Diorama 2.5 มิติแสดงการเดินทางของคำขอจากเครื่องผู้ใช้ผ่านเสาสัญญาณ DNS, ตึก Web Server และคลังข้อมูล Database"
       >
         <defs>
-          {/* Isometric Diamond Lattice */}
-          <pattern id={`iso-pat-${uid}`} patternUnits="userSpaceOnUse" x="0" y="-7" width="28" height="14">
-            <path d="M0 7 L14 0 L28 7 L14 14 Z" fill="none" stroke="var(--iso-stroke)" strokeWidth="0.85" />
-          </pattern>
-          <radialGradient id={`iso-mask-g-${uid}`} cx="50%" cy="52%" r="54%">
-            <stop offset="0%" stopColor="white" stopOpacity="1" />
-            <stop offset="52%" stopColor="white" stopOpacity="0.88" />
-            <stop offset="85%" stopColor="white" stopOpacity="0.22" />
-            <stop offset="100%" stopColor="white" stopOpacity="0" />
+          {/* Ambient Spotlight Glow Halos (Concept D plain matte stage — zero grid lines!) */}
+          <radialGradient id={`glow-teal-${uid}`} cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#14b8a6" stopOpacity="0.24" />
+            <stop offset="100%" stopColor="#14b8a6" stopOpacity="0" />
           </radialGradient>
-          <mask id={`iso-mask-${uid}`}>
-            <rect x="0" y="0" width="840" height="440" fill={`url(#iso-mask-g-${uid})`} />
-          </mask>
+          <radialGradient id={`glow-amber-${uid}`} cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#f59e0b" stopOpacity="0.32" />
+            <stop offset="100%" stopColor="#f59e0b" stopOpacity="0" />
+          </radialGradient>
+          <radialGradient id={`glow-blue-${uid}`} cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.28" />
+            <stop offset="100%" stopColor="#38bdf8" stopOpacity="0" />
+          </radialGradient>
+          <radialGradient id={`glow-violet-${uid}`} cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#a78bfa" stopOpacity="0.3" />
+            <stop offset="100%" stopColor="#a78bfa" stopOpacity="0" />
+          </radialGradient>
+          <radialGradient id={`glow-red-${uid}`} cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#fb7185" stopOpacity="0.36" />
+            <stop offset="100%" stopColor="#fb7185" stopOpacity="0" />
+          </radialGradient>
 
-          {/* Aluminum Slab Gradients */}
-          <linearGradient id={`slab-top-${uid}`} x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#b0b5c0" />
-            <stop offset="55%" stopColor="#8c919e" />
-            <stop offset="100%" stopColor="#727785" />
-          </linearGradient>
-          <linearGradient id={`slab-body-${uid}`} x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#666b78" />
-            <stop offset="55%" stopColor="#525662" />
-            <stop offset="100%" stopColor="#3d404a" />
-          </linearGradient>
-
-          {/* DNS Warm Golden Cushion Gradients */}
+          {/* Marigold DNS Tower Gradients */}
           <linearGradient id={`dns-top-${uid}`} x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#ffebb0" />
-            <stop offset="55%" stopColor="#f9cf74" />
-            <stop offset="100%" stopColor="#eab148" />
+            <stop offset="0%" stopColor="#fde68a" />
+            <stop offset="100%" stopColor="#f59e0b" />
           </linearGradient>
-          <linearGradient id={`dns-body-${uid}`} x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#dfa33c" />
-            <stop offset="60%" stopColor="#c98b26" />
-            <stop offset="100%" stopColor="#aa7119" />
+          <linearGradient id={`dns-side-${uid}`} x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#d97706" />
+            <stop offset="100%" stopColor="#92400e" />
           </linearGradient>
 
-          {/* Web Server Sky-Blue Cushion Gradients */}
+          {/* Cerulean Server Building Gradients */}
           <linearGradient id={`srv-top-${uid}`} x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#cfe8ff" />
-            <stop offset="55%" stopColor="#99c8f6" />
-            <stop offset="100%" stopColor="#72aae4" />
+            <stop offset="0%" stopColor="#bae6fd" />
+            <stop offset="100%" stopColor="#38bdf8" />
           </linearGradient>
-          <linearGradient id={`srv-body-${uid}`} x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#659dd8" />
-            <stop offset="60%" stopColor="#4c84c2" />
-            <stop offset="100%" stopColor="#396ca6" />
+          <linearGradient id={`srv-left-${uid}`} x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor="#3b82f6" />
+            <stop offset="100%" stopColor="#1d4ed8" />
+          </linearGradient>
+          <linearGradient id={`srv-right-${uid}`} x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor="#2563eb" />
+            <stop offset="100%" stopColor="#1e3a8a" />
           </linearGradient>
 
-          {/* Database Soft Violet Cushion Gradients */}
+          {/* Plum-Violet Database Vault Gradients */}
           <linearGradient id={`db-top-${uid}`} x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#e4d9ff" />
-            <stop offset="55%" stopColor="#baa6f7" />
-            <stop offset="100%" stopColor="#977ee8" />
+            <stop offset="0%" stopColor="#e9d5ff" />
+            <stop offset="100%" stopColor="#a855f7" />
           </linearGradient>
-          <linearGradient id={`db-body-${uid}`} x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#8970d9" />
-            <stop offset="60%" stopColor="#7158c2" />
-            <stop offset="100%" stopColor="#5b43a8" />
+          <linearGradient id={`db-side-${uid}`} x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#9333ea" />
+            <stop offset="100%" stopColor="#581c87" />
           </linearGradient>
 
-          {/* Fault Coral-Red Cushion Gradients */}
+          {/* Fault Red Gradients */}
           <linearGradient id={`err-top-${uid}`} x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#ffc5be" />
-            <stop offset="55%" stopColor="#f88f86" />
-            <stop offset="100%" stopColor="#e56056" />
+            <stop offset="0%" stopColor="#fecdd3" />
+            <stop offset="100%" stopColor="#f43f5e" />
           </linearGradient>
-          <linearGradient id={`err-body-${uid}`} x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#d64f46" />
-            <stop offset="60%" stopColor="#bc3c34" />
-            <stop offset="100%" stopColor="#992b24" />
+          <linearGradient id={`err-side-${uid}`} x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#e11d48" />
+            <stop offset="100%" stopColor="#881337" />
+          </linearGradient>
+
+          {/* Path Neon-Pastel Gradients */}
+          <linearGradient id={`path-teal-${uid}`} x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#2dd4bf" />
+            <stop offset="100%" stopColor="#38bdf8" />
+          </linearGradient>
+          <linearGradient id={`path-amber-${uid}`} x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#fbbf24" />
+            <stop offset="100%" stopColor="#38bdf8" />
           </linearGradient>
         </defs>
-
-        {/* Isometric Grid Background */}
-        <rect x="0" y="0" width="840" height="440" fill={`url(#iso-pat-${uid})`} mask={`url(#iso-mask-${uid})`} />
 
         {/* Smoothly Panning & Zooming World Stage Layer */}
         <g
           style={{
             transform: cameraTransform,
-            transformOrigin: '420px 230px',
+            transformOrigin: '425px 230px',
             transition: 'transform 640ms cubic-bezier(0.22, 1, 0.36, 1)',
           }}
         >
-        {/* ==================== CONNECTIONS ==================== */}
-
-        {/* 1. Laptop <-> DNS Link (Step 2+) */}
-        <g style={revealStyle(showDns)}>
-          <line
-            x1={laptopToDns[0]!.x}
-            y1={laptopToDns[0]!.y}
-            x2={laptopToDns[1]!.x}
-            y2={laptopToDns[1]!.y}
-            stroke={dnsBroken ? '#ef6a61' : stepIdx === 1 ? '#f0bd52' : 'rgba(180, 188, 204, 0.48)'}
-            strokeWidth={stepIdx === 1 || dnsBroken ? 2.4 : 1.7}
-            strokeDasharray="6 6"
+          {/* Subtle Ambient Spotlight Pools on Matte Floor */}
+          <ellipse cx="195" cy="295" rx="115" ry="62" fill={`url(#glow-teal-${uid})`} />
+          <ellipse
+            cx="408"
+            cy="168"
+            rx="105"
+            ry="62"
+            fill={dnsBroken ? `url(#glow-red-${uid})` : `url(#glow-amber-${uid})`}
+            style={{ opacity: showDns ? 1 : 0, transition: 'opacity 500ms ease' }}
           />
-          {showDns && stepIdx === 1 && !dnsBroken && (
-            <circle cx={dnsDot.x} cy={dnsDot.y} r="5.5" fill="#ffebb0" stroke="#291b04" strokeWidth="1.6" />
-          )}
-          <StagePill
-            x={338}
-            y={214}
-            text={dnsBroken ? 'ไม่พบชื่อเว็บ!' : stepIdx === 1 ? 'ถามหาเลข IP' : 'จำไว้ 5 นาที (cached)'}
-            tone={dnsBroken ? 'fault' : stepIdx === 1 ? 'amber' : 'neutral'}
-            icon={dnsBroken ? 'alert' : undefined}
+          <ellipse
+            cx="572"
+            cy="248"
+            rx="115"
+            ry="68"
+            fill={serverBroken ? `url(#glow-red-${uid})` : `url(#glow-blue-${uid})`}
+            style={{ opacity: showServer ? 1 : 0, transition: 'opacity 500ms ease' }}
           />
-        </g>
-
-        {/* 2. Laptop <-> Web Server Link (Step 3+) */}
-        <g style={revealStyle(showServer && !dnsBroken)}>
-          <polyline
-            points={`${laptopToServer[0]!.x},${laptopToServer[0]!.y} ${laptopToServer[1]!.x},${laptopToServer[1]!.y} ${laptopToServer[2]!.x},${laptopToServer[2]!.y}`}
-            fill="none"
-            stroke={tlsBroken || serverBroken ? '#f87171' : '#e2e8f0'}
-            strokeWidth="2.3"
-            strokeLinejoin="round"
-          />
-          <polygon points="509,316 496,317 501,326" fill={tlsBroken || serverBroken ? '#f87171' : '#e2e8f0'} />
-          <polygon points="253,316 266,317 261,326" fill={tlsBroken || serverBroken ? '#f87171' : '#e2e8f0'} />
-
-          {showServer && !dnsBroken && !tlsBroken && !serverBroken && stepIdx === 2 && (
-            <circle cx={reqDot.x} cy={reqDot.y} r="6" fill="#f4fbef" stroke="#2f8a43" strokeWidth="2.2" />
-          )}
-          {showServer && !dnsBroken && !tlsBroken && !serverBroken && stepIdx >= 3 && (
-            <>
-              <circle cx={reqDot.x} cy={reqDot.y} r="6" fill="#f6b272" stroke="#2c1706" strokeWidth="1.6" />
-              {!dbBroken && (
-                <circle cx={resDot.x} cy={resDot.y} r="6" fill="#8be895" stroke="#0d2613" strokeWidth="1.6" />
-              )}
-            </>
-          )}
-
-          <StagePill
-            x={426}
-            y={386}
-            text={
-              tlsBroken
-                ? 'HTTPS หมดอายุ (ถูกบล็อก)'
-                : serverBroken
-                  ? '502 Server ไม่ตอบสนอง'
-                  : stepIdx === 2
-                    ? 'ต่อสาย + เข้ารหัส HTTPS'
-                    : 'GET /products'
-            }
-            tone={tlsBroken || serverBroken ? 'fault' : 'neutral'}
-            icon={tlsBroken || serverBroken ? 'alert' : undefined}
-          />
-        </g>
-
-        {/* 3. Web Server <-> Database Link (Step 4+) */}
-        <g style={revealStyle(showDb && !dnsBroken && !tlsBroken && !serverBroken)}>
-          <line
-            x1={serverToDb[0]!.x}
-            y1={serverToDb[0]!.y}
-            x2={serverToDb[1]!.x}
-            y2={serverToDb[1]!.y}
-            stroke={dbBroken ? '#f87171' : '#c4b5fd'}
-            strokeWidth="2.4"
-            strokeDasharray={dbBroken ? '5 5' : undefined}
-          />
-          {showDb && !dnsBroken && !tlsBroken && !serverBroken && !dbBroken && (
-            <>
-              <circle cx={dbReqDot.x} cy={dbReqDot.y} r="5" fill="#f6b272" stroke="#2c1706" strokeWidth="1.4" />
-              <circle cx={dbResDot.x} cy={dbResDot.y} r="5" fill="#8be895" stroke="#0d2613" strokeWidth="1.4" />
-            </>
-          )}
-        </g>
-
-        {/* ==================== 2.5D SCULPTED ISOMETRIC NODES ==================== */}
-
-        {/* NODE 1: Sculpted Aluminum Pedestal + Detailed 2.5D Isometric Laptop */}
-        <g transform="translate(194, 272)">
-          {/* Soft floor shadow */}
-          <ellipse cx="0" cy="52" rx="92" ry="38" fill="rgba(0,0,0,0.44)" />
-
-          {/* Thick Smooth Rounded Pedestal Slab (no sharp center line!) */}
-          <path
-            d="M -78 0 L -78 18 C -78 26 -72 33 -62 38 L -12 62 C -4 66 4 66 12 62 L 62 38 C 72 33 78 26 78 18 L 78 0 Z"
-            fill={`url(#slab-body-${uid})`}
-            stroke="#272a33"
-            strokeWidth="1.5"
-          />
-          <path
-            d="M -68 -6 L -12 -34 C -4 -38 4 -38 12 -34 L 68 -6 C 78 -1 78 7 68 12 L 12 40 C 4 44 -4 44 -12 40 L -68 12 C -78 7 -78 -1 -68 -6 Z"
-            fill={`url(#slab-top-${uid})`}
-            stroke="#363b47"
-            strokeWidth="1.3"
-          />
-          <path d="M -60 -5 L -10 -30 C -3 -33 3 -33 10 -30 L 60 -5" fill="none" stroke="rgba(255,255,255,0.48)" strokeWidth="1.8" strokeLinecap="round" />
-
-          {/* Laptop Unibody Base (clean ivory-silver chassis) */}
-          <path
-            d="M -48 -2 L 4 -28 L 54 -3 L 2 23 Z"
-            fill="#eef0f5"
-            stroke="#323744"
-            strokeWidth="1.4"
-            strokeLinejoin="round"
-          />
-          {/* Front thickness of laptop base */}
-          <path d="M -48 -2 L 2 23 L 2 28 L -48 3 Z" fill="#b4bac6" stroke="#323744" strokeWidth="1.2" strokeLinejoin="round" />
-          <path d="M 54 -3 L 2 23 L 2 28 L 54 2 Z" fill="#89909e" stroke="#323744" strokeWidth="1.2" strokeLinejoin="round" />
-
-          {/* Recessed Keyboard Well + Crisp Isometric Keycap Rows */}
-          <path d="M -34 -3 L 2 -21 L 34 -5 L -2 13 Z" fill="#cfd4df" stroke="#9aa1b0" strokeWidth="0.9" />
-          {/* Row 1 keys */}
-          {[0, 1, 2, 3, 4].map((i) => {
-            const x = -27 + i * 6.8;
-            const y = -4 - i * 3.4;
-            return <path key={`r1-${i}`} d={`M ${x} ${y} L ${x + 5} ${y - 2.5} L ${x + 9.5} ${y - 0.2} L ${x + 4.5} ${y + 2.3} Z`} fill="#f8f9fc" stroke="#858c9c" strokeWidth="0.65" />;
-          })}
-          {/* Row 2 keys */}
-          {[0, 1, 2, 3, 4].map((i) => {
-            const x = -20.5 + i * 6.8;
-            const y = -0.8 - i * 3.4;
-            return <path key={`r2-${i}`} d={`M ${x} ${y} L ${x + 5} ${y - 2.5} L ${x + 9.5} ${y - 0.2} L ${x + 4.5} ${y + 2.3} Z`} fill="#f8f9fc" stroke="#858c9c" strokeWidth="0.65" />;
-          })}
-          {/* Row 3 keys */}
-          {[0, 1, 2, 3, 4].map((i) => {
-            const x = -14 + i * 6.8;
-            const y = 2.5 - i * 3.4;
-            return <path key={`r3-${i}`} d={`M ${x} ${y} L ${x + 5} ${y - 2.5} L ${x + 9.5} ${y - 0.2} L ${x + 4.5} ${y + 2.3} Z`} fill="#f8f9fc" stroke="#858c9c" strokeWidth="0.65" />;
-          })}
-          {/* Trackpad */}
-          <path d="M 6 9 L 18 3 L 26 7 L 14 13 Z" fill="#dfe3ec" stroke="#8e95a5" strokeWidth="0.8" />
-
-          {/* Wide 16:10 Open Laptop Display Lid (with brushed outer shell) */}
-          <path
-            d="M -52 -4 L -52 -59 C -52 -65 -49 -68 -43 -71 L 0 -92 C 5 -95 8 -92 8 -86 L 8 -30 Z"
-            fill="#c7ccd7"
-            stroke="#272b36"
-            strokeWidth="1.5"
-            strokeLinejoin="round"
-          />
-          <path
-            d="M -48 -2 L -48 -56 C -48 -61 -45 -64 -40 -67 L 2 -88 C 6 -90 8 -88 8 -83 L 8 -28 Z"
-            fill="#1f232c"
-            stroke="#151820"
-            strokeWidth="1.3"
-            strokeLinejoin="round"
+          <ellipse
+            cx="718"
+            cy="275"
+            rx="100"
+            ry="60"
+            fill={dbBroken ? `url(#glow-red-${uid})` : `url(#glow-violet-${uid})`}
+            style={{ opacity: showDb ? 1 : 0, transition: 'opacity 500ms ease' }}
           />
 
-          {/* Bright Crisp Display Screen */}
-          <path
-            d="M -43 -8 L -43 -56 L 3 -79 L 3 -31 Z"
-            fill={fault !== 'healthy' ? '#2c1519' : '#fbfbfe'}
-          />
-          {/* Browser Chrome Header Strip */}
-          <path d="M -43 -56 L 3 -79 L 3 -71 L -43 -48 Z" fill={fault !== 'healthy' ? '#ef4444' : '#e6e9f2'} />
-          {/* Tiny window dots */}
-          <circle cx="-38" cy="-54" r="1.4" fill="#f87171" />
-          <circle cx="-33" cy="-56.5" r="1.4" fill="#fbbf24" />
-          <circle cx="-28" cy="-59" r="1.4" fill="#4ade80" />
+          {/* ==================== FLOWING CONNECTOR PATHS ==================== */}
 
-          {/* Webshop Page Inside Screen */}
-          {fault !== 'healthy' ? (
-            <>
-              <path d="M -34 -37 L -10 -49" stroke="#f87171" strokeWidth="3" strokeLinecap="round" />
-              <path d="M -34 -28 L -18 -36" stroke="#fca5a5" strokeWidth="2.2" strokeLinecap="round" />
-            </>
-          ) : showLoadedScreen ? (
-            <>
-              {/* Hero purple banner + 2 crisp shop cards */}
-              <path d="M -38 -43 L -2 -61 L -2 -48 L -38 -30 Z" fill="#a78bfa" />
-              <path d="M -38 -25 L -22 -33 L -22 -20 L -38 -12 Z" fill="#4ade80" />
-              <path d="M -18 -35 L -2 -43 L -2 -30 L -18 -22 Z" fill="#60a5fa" />
-            </>
-          ) : (
-            <>
-              {/* Clean initial page skeleton (matching designed-to-scale laptop screen!) */}
-              <path d="M -38 -43 L -2 -61 L -2 -49 L -38 -31 Z" fill="#c4b5fd" opacity="0.85" />
-              <path d="M -38 -25 L -16 -36 L -16 -31 L -38 -20 Z" fill="#cbd5e1" />
-              <path d="M -38 -17 L -22 -25 L -22 -20 L -38 -12 Z" fill="#e2e8f0" />
-            </>
-          )}
-        </g>
+          {/* 1. Laptop <-> DNS Path */}
+          <g style={revealStyle(showDns)}>
+            <path
+              d="M 245 242 Q 305 202 375 178"
+              fill="none"
+              stroke={dnsBroken ? '#fb7185' : stepIdx === 1 ? '#fbbf24' : 'rgba(148, 163, 184, 0.35)'}
+              strokeWidth={stepIdx === 1 || dnsBroken ? 2.6 : 1.7}
+              strokeDasharray="6 6"
+            />
+            {showDns && stepIdx === 1 && !dnsBroken && (
+              <circle cx={dnsBead.x} cy={dnsBead.y} r="5.5" fill="#fde68a" stroke="#451a03" strokeWidth="1.5" />
+            )}
+            <DioramaPill
+              x={318}
+              y={236}
+              text={dnsBroken ? 'ไม่พบชื่อเว็บ!' : stepIdx === 1 ? 'ถามหาเลข IP' : 'จำไว้ 5 นาที'}
+              tone={dnsBroken ? 'fault' : stepIdx === 1 ? 'amber' : 'neutral'}
+            />
+          </g>
 
-        {/* User Floating Pills */}
-        <StagePill x={182} y={134} text="https://shop.example" icon="globe" />
-        <StagePill x={194} y={366} text="คุณ (Browser)" icon="user" />
+          {/* 2. Subtle DNS -> Server Arc (Step 3+) */}
+          <g style={revealStyle(showServer && !dnsBroken, 0.72)}>
+            <path
+              d="M 448 168 Q 498 184 534 218"
+              fill="none"
+              stroke={`url(#path-amber-${uid})`}
+              strokeWidth="2.2"
+            />
+            <circle cx={dnsToServer[1]!.x} cy={dnsToServer[1]!.y - 2} r="3.8" fill="#fbbf24" />
+          </g>
 
-        {/* NODE 2: Sculpted Warm Golden DNS Block (Step 2+) */}
-        <g style={revealStyle(showDns)}>
-          <SculptedIsoNode
-            cx={454}
-            cy={138}
-            bodyGrad={dnsBroken ? `err-body-${uid}` : `dns-body-${uid}`}
-            topGrad={dnsBroken ? `err-top-${uid}` : `dns-top-${uid}`}
-            rimHighlight={dnsBroken ? 'rgba(255,220,215,0.65)' : 'rgba(255,250,220,0.72)'}
-            edgeStroke={dnsBroken ? '#7c1d18' : '#855512'}
-          >
-            <g transform="translate(0, -19)" stroke={dnsBroken ? '#380907' : '#261703'} strokeWidth="1.9" fill="none">
-              <circle r="10.5" />
-              <ellipse rx="4.6" ry="10.5" />
-              <line x1="-10.5" y1="0" x2="10.5" y2="0" />
-            </g>
-            <text
-              x="0"
-              y="6"
-              textAnchor="middle"
-              fill={dnsBroken ? '#2a0605' : '#1e1202'}
-              fontSize="16"
-              fontWeight="800"
-              fontFamily="Plus Jakarta Sans, Anuphan, sans-serif"
-            >
-              DNS
-            </text>
-            <text
-              x="0"
-              y="21"
-              textAnchor="middle"
-              fill={dnsBroken ? '#420d0a' : '#3d2506'}
-              fontSize="11.5"
-              fontWeight="700"
-              fontFamily="Anuphan, sans-serif"
-            >
-              สมุดโทรศัพท์
-            </text>
-          </SculptedIsoNode>
-        </g>
+          {/* 3. Main Laptop <-> Web Server Glowing Path (Step 3+) */}
+          <g style={revealStyle(showServer && !dnsBroken)}>
+            <path
+              d="M 242 306 Q 342 362 438 326 L 536 274"
+              fill="none"
+              stroke={tlsBroken || serverBroken ? '#fb7185' : `url(#path-teal-${uid})`}
+              strokeWidth="2.8"
+              strokeLinecap="round"
+            />
+            {/* Arrowheads */}
+            <polygon points="539,272 526,272 531,282" fill={tlsBroken || serverBroken ? '#fb7185' : '#38bdf8'} />
 
-        {/* NODE 3: Sculpted Sky-Blue Web Server Block (Step 3+) */}
-        <g style={revealStyle(showServer, dnsBroken || tlsBroken ? 0.28 : 1)}>
-          <SculptedIsoNode
-            cx={562}
-            cy={268}
-            bodyGrad={serverBroken ? `err-body-${uid}` : `srv-body-${uid}`}
-            topGrad={serverBroken ? `err-top-${uid}` : `srv-top-${uid}`}
-            rimHighlight={serverBroken ? 'rgba(255,220,215,0.65)' : 'rgba(235,248,255,0.75)'}
-            edgeStroke={serverBroken ? '#7c1d18' : '#204570'}
-          >
-            <g transform="translate(0, -19)" stroke={serverBroken ? '#380907' : '#0a1f38'} strokeWidth="1.85" fill="none">
-              <rect x="-12" y="-9" width="24" height="7.5" rx="2" />
-              <rect x="-12" y="1.5" width="24" height="7.5" rx="2" />
-              <circle cx="-7.5" cy="-5.2" r="1.2" fill="currentColor" />
-              <circle cx="-7.5" cy="5.2" r="1.2" fill="currentColor" />
-            </g>
-            <text
-              x="0"
-              y="6"
-              textAnchor="middle"
-              fill={serverBroken ? '#2a0605' : '#07172b'}
-              fontSize="15"
-              fontWeight="800"
-              fontFamily="Plus Jakarta Sans, Anuphan, sans-serif"
-            >
-              Web Server
-            </text>
-            <text
-              x="0"
-              y="21"
-              textAnchor="middle"
-              fill={serverBroken ? '#420d0a' : '#123154'}
-              fontSize="11.5"
-              fontWeight="700"
-              fontFamily="Anuphan, sans-serif"
-            >
-              เซิร์ฟเวอร์ร้าน
-            </text>
-          </SculptedIsoNode>
+            {showServer && !dnsBroken && !tlsBroken && !serverBroken && stepIdx === 2 && (
+              <circle cx={reqBead.x} cy={reqBead.y} r="6" fill="#f0fdfa" stroke="#0d9488" strokeWidth="2.2" />
+            )}
+            {showServer && !dnsBroken && !tlsBroken && !serverBroken && stepIdx >= 3 && (
+              <>
+                <circle cx={reqBead.x} cy={reqBead.y} r="6" fill="#fbbf24" stroke="#451a03" strokeWidth="1.5" />
+                {!dbBroken && (
+                  <circle cx={resBead.x} cy={resBead.y} r="6" fill="#2dd4bf" stroke="#042f2e" strokeWidth="1.5" />
+                )}
+              </>
+            )}
 
-          {!dnsBroken && !tlsBroken && (
-            <g transform="translate(562, 198)">
-              <rect
-                x="-58"
-                y="-14"
-                width="116"
-                height="28"
-                rx="14"
-                fill="#11141c"
-                stroke={serverBroken ? '#f87171' : 'rgba(255,255,255,0.34)'}
-                strokeWidth="1.35"
+            <DioramaPill
+              x={424}
+              y={354}
+              text={
+                tlsBroken
+                  ? 'HTTPS หมดอายุ!'
+                  : serverBroken
+                    ? '502 Server ตาย'
+                    : stepIdx === 2
+                      ? 'ต่อสาย + เข้ารหัส HTTPS'
+                      : 'GET /products'
+              }
+              tone={tlsBroken || serverBroken ? 'fault' : 'neutral'}
+            />
+          </g>
+
+          {/* 4. Web Server <-> Database Vault Path (Step 4+) */}
+          <g style={revealStyle(showDb && !dnsBroken && !tlsBroken && !serverBroken)}>
+            <path
+              d="M 608 278 Q 658 310 704 280"
+              fill="none"
+              stroke={dbBroken ? '#fb7185' : '#a78bfa'}
+              strokeWidth="2.6"
+              strokeDasharray={dbBroken ? '5 5' : undefined}
+            />
+            {showDb && !dnsBroken && !tlsBroken && !serverBroken && !dbBroken && (
+              <>
+                <circle cx={dbReqBead.x} cy={dbReqBead.y} r="5" fill="#fbbf24" stroke="#451a03" strokeWidth="1.3" />
+                <circle cx={dbResBead.x} cy={dbResBead.y} r="5" fill="#2dd4bf" stroke="#042f2e" strokeWidth="1.3" />
+              </>
+            )}
+          </g>
+
+          {/* ==================== 2.5D PLAYFUL DIORAMA TILES ==================== */}
+
+          {/* TILE 1: Sleek Illustrated Laptop (Always Visible from Step 1) */}
+          <g transform="translate(186, 286)">
+            <ellipse cx="0" cy="40" rx="80" ry="30" fill="rgba(0,0,0,0.48)" />
+            {/* Sleek dark-teal glow plinth */}
+            <path d="M -64 4 L -64 14 C -64 20 -58 26 -50 30 L -8 50 C -2 53 2 53 8 50 L 50 30 C 58 26 64 20 64 14 L 64 4 Z" fill="#1e2430" stroke="#2dd4bf" strokeOpacity="0.4" strokeWidth="1.2" />
+            <path d="M -56 -2 L -8 -26 C -2 -29 2 -29 8 -26 L 56 -2 C 64 2 64 8 56 12 L 8 36 C 2 39 -2 39 -8 36 L -56 12 C -64 8 -64 2 -56 -2 Z" fill="#283040" stroke="#3b4559" strokeWidth="1.1" />
+
+            {/* Crisp Silver Laptop Base */}
+            <path d="M -46 -4 L 4 -29 L 52 -5 L 2 20 Z" fill="#e2e8f0" stroke="#334155" strokeWidth="1.3" strokeLinejoin="round" />
+            <path d="M -46 -4 L 2 20 L 2 25 L -46 1 Z" fill="#94a3b8" stroke="#334155" strokeWidth="1.1" />
+            <path d="M 52 -5 L 2 20 L 2 25 L 52 0 Z" fill="#64748b" stroke="#334155" strokeWidth="1.1" />
+            {/* Keyboard keys */}
+            <path d="M -32 -5 L 2 -22 L 32 -7 L -2 10 Z" fill="#cbd5e1" />
+            {[0, 1, 2, 3, 4].map((i) => {
+              const x = -25 + i * 6.4;
+              const y = -6 - i * 3.2;
+              return (
+                <g key={i}>
+                  <path d={`M ${x} ${y} L ${x + 4.8} ${y - 2.4} L ${x + 9} ${y - 0.3} L ${x + 4.2} ${y + 2.1} Z`} fill="#475569" />
+                  <path d={`M ${x + 6} ${y + 3} L ${x + 10.8} ${y + 0.6} L ${x + 15} ${y + 2.7} L ${x + 10.2} ${y + 5.1} Z`} fill="#475569" />
+                  <path d={`M ${x + 12} ${y + 6} L ${x + 16.8} ${y + 3.6} L ${x + 21} ${y + 5.7} L ${x + 16.2} ${y + 8.1} Z`} fill="#475569" />
+                </g>
+              );
+            })}
+            <path d="M 5 7 L 16 1.5 L 24 5.5 L 13 11 Z" fill="#cbd5e1" stroke="#64748b" strokeWidth="0.7" />
+
+            {/* Open Wide Laptop Display */}
+            <path d="M -50 -6 L -50 -62 C -50 -67 -47 -70 -41 -73 L 1 -94 C 6 -96 9 -93 9 -88 L 9 -32 Z" fill="#cbd5e1" stroke="#1e293b" strokeWidth="1.4" />
+            <path d="M -46 -4 L -46 -59 C -46 -64 -43 -67 -38 -69 L 3 -90 C 6 -91 8 -89 8 -85 L 8 -30 Z" fill="#181c24" />
+            <path d="M -41 -10 L -41 -58 L 3 -80 L 3 -32 Z" fill={fault !== 'healthy' ? '#2c1519' : '#ffffff'} />
+            <path d="M -41 -58 L 3 -80 L 3 -72 L -41 -50 Z" fill={fault !== 'healthy' ? '#f43f5e' : '#14b8a6'} />
+            {/* Mini Webshop Cards on Screen */}
+            {fault !== 'healthy' ? (
+              <path d="M -32 -39 L -10 -50 M -32 -30 L -18 -37" stroke="#fb7185" strokeWidth="2.8" strokeLinecap="round" />
+            ) : showLoadedScreen ? (
+              <>
+                <path d="M -36 -44 L -2 -61 L -2 -49 L -36 -32 Z" fill="#ccfbf1" />
+                <path d="M -36 -27 L -26 -32 L -26 -20 L -36 -15 Z" fill="#fb923c" />
+                <path d="M -23 -33 L -13 -38 L -13 -26 L -23 -21 Z" fill="#38bdf8" />
+                <path d="M -10 -40 L 0 -45 L 0 -33 L -10 -28 Z" fill="#a78bfa" />
+              </>
+            ) : (
+              <>
+                <path d="M -36 -44 L -2 -61 L -2 -50 L -36 -33 Z" fill="#e2e8f0" />
+                <path d="M -36 -27 L -16 -37 L -16 -31 L -36 -21 Z" fill="#cbd5e1" />
+              </>
+            )}
+          </g>
+          <DioramaPill x={244} y={248} text="shop.example" />
+
+          {/* TILE 2: Marigold DNS Radio Tower Diorama (Step 2+) */}
+          <g style={revealStyle(showDns)}>
+            <g transform="translate(408, 162)">
+              <ellipse cx="0" cy="40" rx="64" ry="26" fill="rgba(0,0,0,0.42)" />
+              {/* Marigold Isometric Base Tile */}
+              <path
+                d="M -54 0 L -54 14 C -54 20 -49 25 -42 29 L -8 45 C -2 48 2 48 8 45 L 42 29 C 49 25 54 20 54 14 L 54 0 Z"
+                fill={dnsBroken ? `url(#err-side-${uid})` : `url(#dns-side-${uid})`}
+                stroke={dnsBroken ? '#881337' : '#78350f'}
+                strokeWidth="1.3"
               />
-              {serverBroken ? (
-                <text x="0" y="4.5" textAnchor="middle" fill="#fecaca" fontSize="11.5" fontWeight="700" fontFamily="JetBrains Mono, sans-serif">
-                  502 · OFFLINE
-                </text>
-              ) : (
+              <path
+                d="M -46 -6 L -8 -25 C -2 -28 2 -28 8 -25 L 46 -6 C 54 -2 54 4 46 8 L 8 27 C 2 30 -2 30 -8 27 L -46 8 C -54 4 -54 -2 -46 -6 Z"
+                fill={dnsBroken ? `url(#err-top-${uid})` : `url(#dns-top-${uid})`}
+                stroke={dnsBroken ? '#9f1239' : '#92400e'}
+                strokeWidth="1.2"
+              />
+              {/* Miniature Base Building Block */}
+              <path d="M -22 -4 L -22 10 L 0 21 L 22 10 L 22 -4 L 0 7 Z" fill={dnsBroken ? '#e11d48' : '#d97706'} stroke="#451a03" strokeWidth="1" />
+              <path d="M -22 -4 L 0 -15 L 22 -4 L 0 7 Z" fill={dnsBroken ? '#fda4af' : '#fef3c7'} stroke="#78350f" strokeWidth="1" />
+
+              {/* Iconic Radio Lattice Tower Spire + Glowing Beacon Waves */}
+              <path
+                d="M -12 -6 L 0 -64 L 12 -6 M -8 -24 L 8 -24 M -5 -42 L 5 -42 M -10 -12 L 6 -32 M 10 -12 L -6 -32"
+                fill="none"
+                stroke={dnsBroken ? '#fecdd3' : '#fef08a'}
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              {/* Glowing Signal Beacon + Concentric Wave Arcs */}
+              <circle cx="0" cy="-66" r="4.5" fill={dnsBroken ? '#f43f5e' : '#fef08a'} />
+              {!dnsBroken && (
                 <>
-                  <circle cx="-41" cy="0" r="4" fill="none" stroke="#94a3b8" strokeWidth="1.5" />
-                  <circle cx="-41" cy="0" r="1.4" fill="#94a3b8" />
-                  <rect x="-31" y="-4" width="46" height="8" rx="4" fill="#232836" />
-                  <rect
-                    x="-31"
-                    y="-4"
-                    width={stepIdx >= 3 ? 23 : 12}
-                    height="8"
-                    rx="4"
-                    fill="#62d26f"
-                    style={{ transition: 'width 420ms cubic-bezier(0.22, 1, 0.36, 1)' }}
-                  />
-                  <text x="34" y="4.5" textAnchor="middle" fill="#f8fafc" fontSize="11.5" fontWeight="700" fontFamily="JetBrains Mono, sans-serif">
-                    {stepIdx >= 3 ? '30%' : '14%'}
-                  </text>
+                  <path d="M -12 -74 A 14 14 0 0 0 -12 -58 M 12 -74 A 14 14 0 0 1 12 -58" fill="none" stroke="#fde68a" strokeWidth="1.8" strokeLinecap="round" opacity="0.85" />
+                  <path d="M -20 -80 A 22 22 0 0 0 -20 -52 M 20 -80 A 22 22 0 0 1 20 -52" fill="none" stroke="#fbbf24" strokeWidth="1.5" strokeLinecap="round" opacity="0.55" />
                 </>
               )}
+              {/* Label cleanly below tile */}
+              <text x="0" y="64" textAnchor="middle" fill={dnsBroken ? '#fda4af' : '#fde68a'} fontSize="13" fontWeight="800" fontFamily="Plus Jakarta Sans, Anuphan, sans-serif">
+                DNS · สมุดโทรศัพท์
+              </text>
             </g>
-          )}
-        </g>
+          </g>
 
-        {/* NODE 4: Sculpted Soft-Violet Database Block (Step 4+) */}
-        <g style={revealStyle(showDb, dnsBroken || tlsBroken || serverBroken ? 0.28 : 1)}>
-          <SculptedIsoNode
-            cx={714}
-            cy={178}
-            bodyGrad={dbBroken ? `err-body-${uid}` : `db-body-${uid}`}
-            topGrad={dbBroken ? `err-top-${uid}` : `db-top-${uid}`}
-            rimHighlight={dbBroken ? 'rgba(255,220,215,0.65)' : 'rgba(245,240,255,0.75)'}
-            edgeStroke={dbBroken ? '#7c1d18' : '#3a2678'}
-            scale={0.96}
-          >
-            <g transform="translate(0, -19)" stroke={dbBroken ? '#380907' : '#1b0e47'} strokeWidth="1.85" fill="none">
-              <ellipse cx="0" cy="-6.5" rx="11" ry="4" />
-              <path d="M -11 -6.5 L -11 5.5 C -11 8 11 8 11 5.5 L 11 -6.5" />
-              <path d="M -11 -0.5 C -11 2 11 2 11 -0.5" />
+          {/* TILE 3: Cerulean Web Server Tower Diorama (Step 3+) */}
+          <g style={revealStyle(showServer, dnsBroken || tlsBroken ? 0.28 : 1)}>
+            <g transform="translate(570, 248)">
+              <ellipse cx="0" cy="48" rx="68" ry="28" fill="rgba(0,0,0,0.46)" />
+              {/* Cerulean Isometric Plinth */}
+              <path
+                d="M -58 6 L -58 18 C -58 24 -53 29 -45 33 L -8 51 C -2 54 2 54 8 51 L 45 33 C 53 29 58 24 58 18 L 58 6 Z"
+                fill={serverBroken ? '#9f1239' : '#1e40af'}
+                stroke={serverBroken ? '#4c0519' : '#172554'}
+                strokeWidth="1.2"
+              />
+              <path
+                d="M -50 0 L -8 -21 C -2 -24 2 -24 8 -21 L 50 0 C 58 4 58 10 50 14 L 8 35 C 2 38 -2 38 -8 35 L -50 14 C -58 10 -58 4 -50 0 Z"
+                fill={serverBroken ? '#fb7185' : '#38bdf8'}
+                stroke={serverBroken ? '#881337' : '#0369a1'}
+                strokeWidth="1.2"
+              />
+
+              {/* Tall Sculpted Server Rack Building */}
+              <path d="M -30 -54 L 0 -39 L 0 22 L -30 7 Z" fill={serverBroken ? `url(#err-side-${uid})` : `url(#srv-left-${uid})`} stroke="#0f172a" strokeWidth="1.3" strokeLinejoin="round" />
+              <path d="M 30 -54 L 0 -39 L 0 22 L 30 7 Z" fill={serverBroken ? '#881337' : `url(#srv-right-${uid})`} stroke="#0f172a" strokeWidth="1.3" strokeLinejoin="round" />
+              <path d="M -30 -54 L 0 -69 L 30 -54 L 0 -39 Z" fill={serverBroken ? `url(#err-top-${uid})` : `url(#srv-top-${uid})`} stroke="#0f172a" strokeWidth="1.3" strokeLinejoin="round" />
+
+              {/* Glowing Server Blade Slots on Left Face */}
+              {[-40, -27, -14, -1].map((y, idx) => (
+                <g key={y}>
+                  <path d={`M -24 ${y} L -6 ${y + 9}`} stroke="#0f172a" strokeWidth="4.5" strokeLinecap="round" />
+                  <path d={`M -23 ${y + 0.5} L -14 ${y + 5}`} stroke={serverBroken ? '#fda4af' : idx === 0 ? '#2dd4bf' : '#7dd3fc'} strokeWidth="2" strokeLinecap="round" />
+                  <circle cx="-9" cy={y + 7.5} r="1.4" fill={serverBroken ? '#fb7185' : '#2dd4bf'} />
+                </g>
+              ))}
+              {/* Vertical Vent Lines on Right Face */}
+              {[8, 15, 22].map((x) => (
+                <line key={x} x1={x} y1={-36 - (24 - x) * 0.45} x2={x} y2={8 - (24 - x) * 0.45} stroke="rgba(186,230,253,0.35)" strokeWidth="1.5" strokeLinecap="round" />
+              ))}
+
+              {/* Floating Green/Teal 30% Gauge Pill above Server Tower */}
+              {!dnsBroken && !tlsBroken && (
+                <g transform="translate(0, -92)">
+                  <rect
+                    x="-40"
+                    y="-14"
+                    width="80"
+                    height="28"
+                    rx="14"
+                    fill={serverBroken ? '#2d1419' : '#0f2928'}
+                    stroke={serverBroken ? '#fb7185' : '#2dd4bf'}
+                    strokeWidth="1.4"
+                  />
+                  <text
+                    x="0"
+                    y="4.5"
+                    textAnchor="middle"
+                    fill={serverBroken ? '#fecdd3' : '#5eead4'}
+                    fontSize="12"
+                    fontWeight="700"
+                    fontFamily="JetBrains Mono, sans-serif"
+                  >
+                    {serverBroken ? '502 DOWN' : stepIdx >= 3 ? '⚡ 30%' : '⚡ 14%'}
+                  </text>
+                </g>
+              )}
+
+              <text x="0" y="72" textAnchor="middle" fill={serverBroken ? '#fda4af' : '#bae6fd'} fontSize="13" fontWeight="800" fontFamily="Plus Jakarta Sans, Anuphan, sans-serif">
+                Web Server
+              </text>
             </g>
-            <text
-              x="0"
-              y="6"
-              textAnchor="middle"
-              fill={dbBroken ? '#2a0605' : '#150a38'}
-              fontSize="15"
-              fontWeight="800"
-              fontFamily="Plus Jakarta Sans, Anuphan, sans-serif"
-            >
-              Database
-            </text>
-            <text
-              x="0"
-              y="21"
-              textAnchor="middle"
-              fill={dbBroken ? '#420d0a' : '#2a1863'}
-              fontSize="11.5"
-              fontWeight="700"
-              fontFamily="Anuphan, sans-serif"
-            >
-              คลังสินค้า
-            </text>
-          </SculptedIsoNode>
+          </g>
 
-          {dbBroken && (
-            <StagePill x={714} y={108} text="504 · ค้นช้าเกิน 30 วิ" tone="fault" icon="alert" />
-          )}
-        </g>
+          {/* TILE 4: Plum-Violet Database Cylinder Vault Diorama (Step 4+) */}
+          <g style={revealStyle(showDb, dnsBroken || tlsBroken || serverBroken ? 0.28 : 1)}>
+            <g transform="translate(718, 274)">
+              <ellipse cx="0" cy="40" rx="60" ry="24" fill="rgba(0,0,0,0.45)" />
+              {/* Vault Isometric Base Plinth */}
+              <path
+                d="M -52 2 L -52 14 C -52 20 -47 25 -40 28 L -8 44 C -2 47 2 47 8 44 L 40 28 C 47 25 52 20 52 14 L 52 2 Z"
+                fill={dbBroken ? '#881337' : '#4c1d95'}
+                stroke="#2e1065"
+                strokeWidth="1.2"
+              />
+              <path
+                d="M -44 -4 L -8 -22 C -2 -25 2 -25 8 -22 L 44 -4 C 52 0 52 6 44 10 L 8 28 C 2 31 -2 31 -8 28 L -44 10 C -52 6 -52 0 -44 -4 Z"
+                fill={dbBroken ? '#fb7185' : '#a855f7'}
+                stroke="#581c87"
+                strokeWidth="1.2"
+              />
+
+              {/* Stacked Glossy Database Cylinder Vault */}
+              <path
+                d="M -30 -44 L -30 4 C -30 14 30 14 30 4 L 30 -44 Z"
+                fill={dbBroken ? `url(#err-side-${uid})` : `url(#db-side-${uid})`}
+                stroke="#2e1065"
+                strokeWidth="1.3"
+              />
+              {/* Cylinder Ring Grooves + Glowing Status Dots */}
+              <path d="M -30 -28 C -30 -18 30 -18 30 -28" fill="none" stroke="rgba(233,213,255,0.55)" strokeWidth="1.6" />
+              <path d="M -30 -12 C -30 -2 30 -2 30 -12" fill="none" stroke="rgba(233,213,255,0.55)" strokeWidth="1.6" />
+              <circle cx="-18" cy="-19" r="2" fill={dbBroken ? '#fecdd3' : '#5eead4'} />
+              <circle cx="-18" cy="-3" r="2" fill={dbBroken ? '#fecdd3' : '#5eead4'} />
+              {/* Glossy Top Ellipse */}
+              <ellipse
+                cx="0"
+                cy="-44"
+                rx="30"
+                ry="12.5"
+                fill={dbBroken ? `url(#err-top-${uid})` : `url(#db-top-${uid})`}
+                stroke="#3b0764"
+                strokeWidth="1.3"
+              />
+
+              {dbBroken && (
+                <DioramaPill x={0} y={-76} text="504 · ค้าง 30 วิ" tone="fault" />
+              )}
+
+              <text x="0" y="64" textAnchor="middle" fill={dbBroken ? '#fda4af' : '#ddd6fe'} fontSize="13" fontWeight="800" fontFamily="Plus Jakarta Sans, Anuphan, sans-serif">
+                Database · คลังสินค้า
+              </text>
+            </g>
+          </g>
         </g>
       </svg>
     </div>

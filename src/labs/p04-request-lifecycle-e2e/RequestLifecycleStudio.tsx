@@ -93,7 +93,6 @@ export default function RequestLifecycleStudio({
         : fault === 'db_timeout_504'
           ? '30,000 ms'
           : '46 ms';
-  const renderVal = stepIdx < 3 || fault !== 'healthy' ? '—' : '28 ms';
   const totalVal =
     stepIdx === 0
       ? '—'
@@ -135,11 +134,10 @@ export default function RequestLifecycleStudio({
       isPaused={isPaused}
       onTogglePause={handleTogglePause}
       hud={[
-        { label: 'หาที่อยู่ (DNS)', value: dnsVal, tone: fault === 'dns_fail' ? 'fault' : stepIdx >= 1 ? 'warn' : 'flow' },
-        { label: 'ต่อสาย + HTTPS', value: connectVal, tone: fault === 'tls_expired' ? 'fault' : stepIdx >= 2 ? 'flow' : 'flow' },
-        { label: 'SERVER + DB', value: serverDbVal, tone: fault === 'bad_gateway_502' || fault === 'db_timeout_504' ? 'fault' : stepIdx >= 3 ? 'hit' : 'flow' },
-        { label: 'วาดหน้าจอ', value: renderVal, tone: stepIdx >= 3 && fault === 'healthy' ? 'hit' : 'flow' },
-        { label: 'เวลารวม', value: totalVal, tone: fault !== 'healthy' ? 'fault' : stepIdx >= 3 ? 'hit' : 'flow' },
+        { label: 'DNS', value: dnsVal, tone: fault === 'dns_fail' ? 'fault' : stepIdx >= 1 ? 'flow' : 'flow' },
+        { label: 'ต่อสาย', value: connectVal, tone: fault === 'tls_expired' ? 'fault' : stepIdx >= 2 ? 'warn' : 'warn' },
+        { label: 'Server+DB', value: serverDbVal, tone: fault === 'bad_gateway_502' || fault === 'db_timeout_504' ? 'fault' : 'hit' },
+        { label: 'รวม', value: totalVal, tone: fault !== 'healthy' ? 'fault' : 'flow' },
       ]}
       legend={[
         { label: 'คำขอ (request)', color: '#f3b47f' },
