@@ -4,29 +4,45 @@ import type { DioramaSceneSpec } from '@/components/diorama/types';
 
 type PreviewMode = 'healthy' | 'db_timeout' | 'indexed';
 
-const MODE_META: Record<
-  PreviewMode,
-  { label: string; latency: string; tone: 'hit' | 'fault' | 'flow'; noteTh: string }
-> = {
-  healthy: {
-    label: '1. วิ่งปกติ',
+interface ModeSpec {
+  id: PreviewMode;
+  questionTh: string;
+  latency: string;
+  tone: 'flow' | 'fault' | 'hit';
+  noteTh: string;
+  lessonHref: string;
+  lessonLabel: string;
+}
+
+const MODES: ModeSpec[] = [
+  {
+    id: 'healthy',
+    questionTh: 'เวลาเปิดหน้าเว็บ ข้อมูลวิ่งผ่านอะไรบ้าง?',
     latency: '128 ms',
     tone: 'flow',
-    noteTh: 'คำขอวิ่งจากเบราว์เซอร์ ผ่านเซิร์ฟเวอร์ ไปหยิบข้อมูลจากฐานข้อมูลแล้วส่งหน้าเว็บกลับ',
+    noteTh: 'คำขอเดินทางจากเบราว์เซอร์ไปที่ Web Server แล้วดึงข้อมูลจาก Database กลับมาแสดงบนหน้าจอ',
+    lessonHref: '/learn/p04-request-lifecycle-e2e',
+    lessonLabel: 'เปิดบท Request Lifecycle',
   },
-  db_timeout: {
-    label: '2. ลองทำพัง (504)',
-    latency: '4,200 ms!',
+  {
+    id: 'db_timeout',
+    questionTh: 'ทำไมไม่มี Index แล้วเว็บหมุนค้างจนขึ้น 504?',
+    latency: '4,200 ms',
     tone: 'fault',
-    noteTh: 'ไม่มี Index: ฐานข้อมูลต้องไล่อ่านครบ 100,000 แถวจนค้าง เซิร์ฟเวอร์รอไม่ไหวจึงส่ง 504 กลับ!',
+    noteTh: 'ฐานข้อมูลต้องไล่อ่านครบ 100,000 แถวทีละบรรทัด จน Web Server รอไม่ไหวและตัดสายเป็น 504',
+    lessonHref: '/learn/p06-indexing-deep-dive',
+    lessonLabel: 'เปิดบท Database Indexing',
   },
-  indexed: {
-    label: '3. ใส่ B+Tree Index',
+  {
+    id: 'indexed',
+    questionTh: 'พอใส่ B+Tree Index แล้วเร็วขึ้น 300 เท่ายังไง?',
     latency: '14 ms',
     tone: 'hit',
-    noteTh: 'พอมีสารบัญ B+Tree: เปิดข้ามไปหาแถวเป้าหมายเจอใน 3 ก้าว เร็วขึ้นกว่า 300 เท่า!',
+    noteTh: 'ฐานข้อมูลเปิดข้ามตามสารบัญ B+Tree แค่ 3 ก้าวก็เจอแถวเป้าหมายทันที ไม่ต้องอ่านทั้งตาราง',
+    lessonHref: '/learn/p06-indexing-deep-dive',
+    lessonLabel: 'ทดลองเทียบ Index แบบละเอียด',
   },
-};
+];
 
 export default function HeroDioramaPreview() {
   const [mode, setMode] = useState<PreviewMode>('healthy');
@@ -37,7 +53,7 @@ export default function HeroDioramaPreview() {
 
     return {
       viewBox: [35, 38, 730, 355],
-      ariaLabel: 'ตัวอย่างเวทีจำลอง 2.5D Diorama ของ Cutaway',
+      ariaLabel: 'เวทีจำลองการทำงานของระบบแบบ 2.5 มิติ',
       nodes: [
         {
           id: 'client',
@@ -46,7 +62,7 @@ export default function HeroDioramaPreview() {
           kind: 'laptop',
           color: isFault ? 'rose' : 'blue',
           label: 'เบราว์เซอร์ผู้ใช้',
-          sublabel: isFault ? 'หมุนค้างรอคำตอบ' : 'GET /orders',
+          sublabel: isFault ? 'รอคำตอบเกินเวลา' : 'GET /orders',
           badge: isFault ? '504 Timeout' : '200 OK',
           badgeTone: isFault ? 'fault' : 'teal',
           visible: true,
@@ -59,7 +75,7 @@ export default function HeroDioramaPreview() {
           kind: 'server',
           color: isFault ? 'amber' : 'teal',
           label: 'Web Server',
-          sublabel: isFault ? 'รอ DB จนหมดเวลา' : 'รับคำขอและดึงข้อมูล',
+          sublabel: isFault ? 'รอ DB จนตัดสาย' : 'รับคำขอและดึงข้อมูล',
           badge: isFault ? 'Waiting...' : isIndexed ? '14 ms' : '128 ms',
           badgeTone: isFault ? 'amber' : 'teal',
           visible: true,
@@ -71,8 +87,8 @@ export default function HeroDioramaPreview() {
           kind: isIndexed ? 'tree' : 'database',
           color: isFault ? 'rose' : isIndexed ? 'emerald' : 'violet',
           label: isIndexed ? 'DB + B+Tree Index' : 'Database',
-          sublabel: isFault ? 'Seq Scan 100,000 แถว!' : isIndexed ? 'หาเจอใน 3 ก้าว!' : 'ดึงรายการออเดอร์',
-          badge: isFault ? 'CPU 100%!' : isIndexed ? '2 ms Seek' : '32 ms',
+          sublabel: isFault ? 'Seq Scan 100,000 แถว' : isIndexed ? 'หาเจอใน 3 ก้าว' : 'ดึงรายการออเดอร์',
+          badge: isFault ? 'CPU 100%' : isIndexed ? '2 ms Seek' : '32 ms',
           badgeTone: isFault ? 'fault' : isIndexed ? 'teal' : 'violet',
           metaSlots: isIndexed ? ['1..30', '31..70', '71..99'] : undefined,
           visible: true,
@@ -88,7 +104,7 @@ export default function HeroDioramaPreview() {
           control: { x: 274, y: 185 },
           visible: true,
           color: isFault ? 'rose' : 'blue',
-          label: isFault ? 'รอเกินเวลา (504)' : 'HTTPS Request',
+          label: isFault ? 'หมดเวลารอ (504)' : 'HTTPS Request',
           labelTone: isFault ? 'fault' : 'neutral',
           fault: isFault,
           packet: { mode: 'bounce', outboundColor: '#38bdf8', returnColor: '#2dd4bf' },
@@ -100,7 +116,7 @@ export default function HeroDioramaPreview() {
           control: { x: 526, y: 185 },
           visible: true,
           color: isFault ? 'rose' : isIndexed ? 'emerald' : 'violet',
-          label: isFault ? 'Full Scan ช้ามาก!' : isIndexed ? 'Index Seek (3 hops)' : 'SQL Query',
+          label: isFault ? 'Full Scan 100k แถว' : isIndexed ? 'Index Seek (3 hops)' : 'SQL Query',
           labelTone: isFault ? 'fault' : isIndexed ? 'teal' : 'violet',
           fault: isFault,
           packet: { mode: 'bounce', outboundColor: '#fbbf24', returnColor: '#2dd4bf' },
@@ -109,67 +125,91 @@ export default function HeroDioramaPreview() {
     };
   }, [mode]);
 
-  const info = MODE_META[mode];
+  const activeSpec = MODES.find((m) => m.id === mode) ?? MODES[0]!;
 
   return (
     <div
-      className="rounded-[18px] border overflow-hidden flex flex-col"
+      className="rounded-[14px] border overflow-hidden grid grid-cols-1 lg:grid-cols-[minmax(0,1.45fr)_340px]"
       style={{
         background: 'var(--sheet)',
         borderColor: 'var(--line-strong)',
-        boxShadow: '0 24px 60px rgba(0, 0, 0, 0.34)',
       }}
     >
-      {/* Top interactive status bar */}
-      <div
-        className="px-4 py-3 border-b flex items-center justify-between gap-3"
-        style={{ borderColor: 'var(--line)', background: 'var(--paper)' }}
-      >
-        <div className="flex items-center gap-2 min-w-0">
-          <span
-            className="w-2.5 h-2.5 rounded-full shrink-0"
-            style={{
-              background:
-                info.tone === 'fault' ? '#fb7185' : info.tone === 'hit' ? '#2dd4bf' : '#38bdf8',
-            }}
-            aria-hidden="true"
-          />
-          <span className="text-[12.5px] font-semibold truncate" style={{ color: 'var(--ink-2)' }}>
-            ลองกดสลับสถานะดูเวที 2.5D ขยับจริง
-          </span>
+      {/* Left: Wide Cinematic 2.5D Stage */}
+      <div className="flex flex-col min-w-0" style={{ background: '#0b0d12' }}>
+        <div className="h-[300px] sm:h-[360px] w-full">
+          <DioramaCanvas scene={scene} />
         </div>
-        <span
-          className={`dts-pill font-mono ${
-            info.tone === 'fault' ? 'dts-pill--red' : info.tone === 'hit' ? 'dts-pill--brand' : 'dts-pill--blue'
-          }`}
+        <div
+          className="px-5 py-3 border-t flex items-center justify-between gap-4 text-[13px]"
+          style={{ borderColor: 'var(--line)', background: 'var(--paper)' }}
         >
-          {info.latency}
-        </span>
-      </div>
-
-      {/* Live 2.5D Isometric Stage */}
-      <div className="h-[290px] sm:h-[320px] w-full" style={{ background: '#0b0d12' }}>
-        <DioramaCanvas scene={scene} />
-      </div>
-
-      {/* Tactile Mode Switcher + 1-line explanation */}
-      <div className="p-4 border-t space-y-3" style={{ borderColor: 'var(--line)', background: 'var(--sheet)' }}>
-        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="ลองเปลี่ยนสถานะจำลอง">
-          {(Object.keys(MODE_META) as PreviewMode[]).map((m) => (
-            <button
-              key={m}
-              type="button"
-              onClick={() => setMode(m)}
-              aria-pressed={mode === m}
-              className="hw-radio px-3 py-1.5 text-[12.5px] cursor-pointer"
-            >
-              {MODE_META[m].label}
-            </button>
-          ))}
+          <p className="truncate" style={{ color: 'var(--ink-2)' }}>
+            {activeSpec.noteTh}
+          </p>
+          <a
+            href={activeSpec.lessonHref}
+            className="shrink-0 font-semibold hover:underline"
+            style={{ color: 'var(--brand-ink)' }}
+          >
+            {activeSpec.lessonLabel} →
+          </a>
         </div>
-        <p className="text-[13px] leading-[1.6]" style={{ color: 'var(--ink-2)' }}>
-          {info.noteTh}
-        </p>
+      </div>
+
+      {/* Right: Clean Interactive Scenario Selector List */}
+      <div
+        className="border-t lg:border-t-0 lg:border-l flex flex-col justify-between"
+        style={{ borderColor: 'var(--line)', background: 'var(--sheet)' }}
+      >
+        <div className="divide-y" style={{ borderColor: 'var(--line-soft)' }} role="group" aria-label="เลือกสถานการณ์จำลองบนหน้าแรก">
+          {MODES.map((item) => {
+            const isActive = item.id === mode;
+            const latencyColor =
+              item.tone === 'fault'
+                ? 'var(--tone-red-ink)'
+                : item.tone === 'hit'
+                  ? 'var(--brand-ink)'
+                  : 'var(--tone-blue-ink)';
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setMode(item.id)}
+                aria-pressed={isActive}
+                className="w-full text-left px-5 py-4.5 transition-colors cursor-pointer space-y-1.5"
+                style={{
+                  borderColor: 'var(--line-soft)',
+                  background: isActive ? 'var(--tint-brand)' : 'transparent',
+                }}
+              >
+                <div className="flex items-center justify-between gap-3">
+                  <span
+                    className="font-mono text-[12px] font-semibold"
+                    style={{ color: latencyColor }}
+                  >
+                    {item.latency}
+                  </span>
+                  {isActive && (
+                    <span className="text-[11.5px] font-semibold" style={{ color: 'var(--brand-ink)' }}>
+                      กำลังแสดง
+                    </span>
+                  )}
+                </div>
+                <div
+                  className="text-[14.5px] font-semibold leading-snug"
+                  style={{ color: isActive ? 'var(--ink)' : 'var(--ink-2)' }}
+                >
+                  {item.questionTh}
+                </div>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="px-5 py-3.5 border-t text-[12.5px]" style={{ borderColor: 'var(--line)', color: 'var(--muted)' }}>
+          กดสลับแต่ละหัวข้อด้านบนเพื่อดูการเปลี่ยนแปลงของระบบแบบเรียลไทม์
+        </div>
       </div>
     </div>
   );
