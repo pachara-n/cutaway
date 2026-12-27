@@ -92,7 +92,7 @@ export const COLOR_PALETTE: Record<DioramaColor, TilePalette> = {
   },
 };
 
-function measurePillWidth(text: string): number {
+export function measurePillWidth(text: string): number {
   let units = 0;
   for (const ch of text) {
     // Thai combining vowels/tone marks take 0 advance width
