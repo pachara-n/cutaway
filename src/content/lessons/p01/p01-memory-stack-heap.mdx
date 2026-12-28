@@ -50,73 +50,131 @@ interviewPhrasing:
   th: "Stack ทำหน้าที่เก็บเฟรมการทำงานของฟังก์ชันแบบซ้อนจาน (LIFO) จองและคืนไวมากแต่พื้นที่จำกัด ส่วน Heap คือพื้นที่เก็บ Object ที่ขนาดยืดหยุ่นและอยู่ข้ามฟังก์ชันได้ โดยตัวแปรบน Stack จะถือแค่ป้ายชี้ไปยัง Heap เพราะฉะนั้นเวลาส่ง Object เข้าฟังก์ชันแบบ Call by Sharing การแก้ property จะกระทบตัวนอกเพราะชี้ก้อนเดียวกัน แต่การ reassign แค่สลับป้ายชี้ในฟังก์ชันไม่กระทบตัวนอก"
   en: "The stack holds function call frames and local bindings in LIFO order—super fast and automatically freed when a function returns—while the heap stores dynamically sized objects that outlive a call. Most modern languages pass objects via call-by-sharing (copying the reference): mutating a property changes the shared heap object, whereas reassigning the parameter only rebinds the local reference."
 studioSteps:
-  - id: step-1-push
+  - id: step-1-mystery
     eyebrowTh: "PROBLEM"
-    headingTh: "ทำไมแก้ตัวแปรในฟังก์ชันแล้ว บางทีค่าข้างนอกเปลี่ยนตาม บางทีไม่เปลี่ยน?"
-    bodyTh: "คนที่เขียน JavaScript, Python หรือ Java มักเจอบั๊กชวนงง: ส่งตัวเลขราคาเข้าไปในฟังก์ชันแล้วค่าข้างนอกไม่เปลี่ยน แต่พอส่ง Object ตะกร้าสินค้าเข้าไปแก้ข้างใน ค่าข้างนอกดันเปลี่ยนตามเฉยเลย! คำตอบอยู่ที่วิธีที่คอมพิวเตอร์แบ่งหน่วยความจำเป็น 2 โซน คือ Stack (กองจานชั่วคราว) และ Heap (โกดังเก็บของก้อนใหญ่)"
-    predictPromptTh: "ดูบนเวที 2.5 มิติ: Stack ซ้อนเรียงเป็นชั้นๆ เก็บแค่ตัวแปรสั้นๆ กับ 'ป้ายชี้ที่อยู่ (0x4A)' ส่วนของก้อนใหญ่อย่าง Object ถูกวางไว้ในโกดัง Heap (กดที่คำมีเส้นประเพื่อดูคำแปลภาษาคนได้ทันที)"
-    subSteps:
-      - labelTh: "Stack เหมือนกองจานซ้อน (LIFO)"
-        detailTh: "เรียกฟังก์ชันก็วางจานเพิ่ม จบฟังก์ชันก็หยิบออกทันที ไม่ต้องรอรอบเก็บขยะ (GC)"
-        metric: "ไวมาก"
-      - labelTh: "Heap เหมือนโกดังเก็บ Object"
-        detailTh: "เก็บข้อมูลก้อนใหญ่ที่ต้องอยู่ต่อ แม้ฟังก์ชันที่สร้างมันจะจบไปแล้ว"
-        metric: "ป้ายชี้ 0x4A"
-    stagePreset: call_push
-  - id: step-2-mutate
-    eyebrowTh: "DEEP DIVE"
-    headingTh: "ทำไมแก้ค่าในฟังก์ชันแล้วข้อมูลข้างนอกเปลี่ยนตาม?"
-    bodyTh: "เมื่อเราส่งตะกร้า cart เข้าไปในฟังก์ชัน discount(cart) โปรแกรมไม่ได้ก็อปปี้ของในโกดังเพิ่ม แต่มันยื่น 'สำเนาป้ายชี้ 0x4A' ให้ฟังก์ชัน ทีนี้พอข้างในสั่ง cart.total = 400 มันก็วิ่งตามป้ายไปแก้ของก้อนเดียวกันบน Heap ตัวแปรข้างนอกเลยเห็น 400 บาทไปด้วย!"
-    predictPromptTh: "ดูตัวเลขด้านบน: ทั้ง 'ยอดตัวนอก' และ 'ยอดในฟังก์ชัน' เปลี่ยนเป็น 400 ฿ พร้อมกันเพราะชี้ก้อน 0x4A เดียวกัน"
-    subSteps:
-      - labelTh: "ส่งสำเนาป้ายชี้ (Call by Sharing)"
-        detailTh: "ทั้ง main() และ discount() ถือป้าย 0x4A ชี้ไปที่จุดเดียวกัน"
-        metric: "Shared Ref"
-      - labelTh: "แก้ property = แก้ก้อนจริงบน Heap"
-        detailTh: "จึงเกิดผลข้างเคียง (Side Effect) กับทุกจุดที่ถือป้ายเดียวกัน"
-        metric: "500 → 400฿"
+    headingTh: "ส่งตัวแปรเข้าฟังก์ชัน ทำไมบางทีค่าข้างนอกเปลี่ยนตาม?"
+    bodyTh: "ใน JavaScript, Python หรือ Java มักเจออาการชวนงง: ส่งตัวเลขราคาเข้าไปแก้ในฟังก์ชันแล้วตัวข้างนอกไม่เปลี่ยน แต่พอส่ง Object ตะกร้าสินค้าเข้าไปแก้ ค่าข้างนอกดันเปลี่ยนตามเฉยเลย\n\nคำตอบอยู่ที่วิธีที่คอมพิวเตอร์แบ่งหน่วยความจำ RAM ออกเป็น 2 โซน"
+    callout:
+      tone: warn
+      labelTh: "ระวัง"
+      textTh: "ถ้าไม่เข้าใจว่าตัวแปรเก็บ 'ค่าจริง' หรือเก็บ 'ป้ายชี้' จะแก้ State พังแบบหาสาเหตุไม่เจอ"
+    stagePreset: mystery
+  - id: step-2-two-zones
+    eyebrowTh: "INSIGHT"
+    headingTh: "RAM แบ่งเป็น 2 โซน: Stack และ Heap"
+    bodyTh: "Stack เหมือนกองจานชั่วคราว ไว้เก็บตัวแปรสั้นๆ กับตำแหน่งของฟังก์ชัน ส่วน Heap เหมือนโกดังกว้าง ไว้เก็บ Object และ Array ก้อนใหญ่\n\nตัวแปรบน Stack จะไม่แบกของก้อนใหญ่ไว้เอง แต่ถือแค่ 'ป้ายชี้ที่อยู่' (เช่น 0x4A) ที่ชี้ไปหาของในโกดัง Heap"
+    callout:
+      tone: info
+      labelTh: "แก่นสำคัญ"
+      textTh: "จำง่ายๆ: ของเล็กและชั่วคราวอยู่ที่ Stack ส่วน Object ก้อนใหญ่ไปวางไว้ที่ Heap"
+    stagePreset: two_zones
+  - id: step-3-stack-lifo
+    eyebrowTh: "TECHNIQUE"
+    headingTh: "Stack: กองจานซ้อน เข้าทีหลังออกก่อน (LIFO)"
+    bodyTh: "ทุกครั้งที่เรียกฟังก์ชันใหม่ โปรแกรมจะวางเฟรมเพิ่มบนยอด Stack พอฟังก์ชันทำงานจบ ก็หยิบเฟรมนั้นออกทันทีไม่ต้องรอรอบเก็บขยะ\n\nเพราะแค่ขยับตำแหน่งตัวชี้ไปมา Stack จึงทำงานเร็วมาก แต่มีพื้นที่จำกัดราว 1–8 MB"
+    callout:
+      tone: good
+      labelTh: "เกร็ดน่ารู้"
+      textTh: "main() เข้าก่อน → checkout() → applyTax() เข้าทีหลังสุด แต่ตอนจบ applyTax() จะเด้งออกก่อนเสมอ"
+    changes:
+      - kind: add
+        textTh: "Stack Frame เรียงซ้อน 3 ชั้น (LIFO)"
+      - kind: update
+        textTh: "คืนพื้นที่ทันทีที่ฟังก์ชันจบ ไม่ต้องรอ GC"
+    stagePreset: stack_lifo
+  - id: step-4-heap-warehouse
+    eyebrowTh: "TECHNIQUE"
+    headingTh: "Heap: โกดังเก็บ Object ที่อยู่ข้ามฟังก์ชันได้"
+    bodyTh: "ข้อมูลอย่าง Array หรือ Object มักโต-หดได้ และต้องใช้งานต่อแม้ฟังก์ชันที่สร้างมันจะจบไปแล้ว จึงต้องเก็บไว้บน Heap\n\nเมื่อไม่มีป้ายชี้ใดๆ เหลือชี้มาที่ก้อนนั้นแล้ว ตัวเก็บขยะ (Garbage Collector) จะค่อยมาเก็บกวาดให้"
+    callout:
+      tone: info
+      labelTh: "แก่นสำคัญ"
+      textTh: "บน Heap ยืดหยุ่นกว่า Stack มาก แต่แลกกับการจอง/คืนพื้นที่ที่ช้ากว่าและต้องพึ่ง GC"
+    stagePreset: heap_warehouse
+  - id: step-5-call-sharing
+    eyebrowTh: "INSIGHT"
+    headingTh: "Call by Sharing: ฟังก์ชันรับ 'สำเนาป้ายชี้' ไม่ใช่ของใหม่"
+    bodyTh: "เวลาเราส่งตะกร้า cart เข้าฟังก์ชัน discount(cart) ภาษาสมัยใหม่อย่าง JS/Python/Java จะไม่ก๊อปปี้ของทั้งโกดังให้เปลือง RAM\n\nแต่มันก๊อปปี้แค่ 'ป้ายชี้ 0x4A' ส่งเข้าไปให้ ทำให้ทั้ง main() และ discount() ถือป้ายชี้ไปที่ Object ก้อนเดียวกัน"
+    callout:
+      tone: info
+      labelTh: "แก่นสำคัญ"
+      textTh: "นี่ไม่ใช่ Pass by Reference แท้ๆ แต่เรียกว่า Call by Sharing — ดูความต่างใน 2 สเต็ปถัดไป"
+    changes:
+      - kind: add
+        textTh: "discount() ได้สำเนาป้ายชี้ 0x4A เพิ่มอีกใบ"
+    stagePreset: call_sharing
+  - id: step-6-mutate-prop
+    eyebrowTh: "PROBLEM"
+    headingTh: "แก้ property ข้างใน = วิ่งตามป้ายไปแก้ก้อนเดียวกัน"
+    bodyTh: "พอข้างในฟังก์ชันสั่ง cart.total = 400 โปรแกรมจะวิ่งตามป้าย 0x4A ไปแก้ของจริงบนโกดัง Heap จาก 500 ฿ เป็น 400 ฿\n\nตัวแปร myCart ด้านนอกที่ถือป้าย 0x4A ใบเดียวกันเลยเห็นยอดเปลี่ยนเป็น 400 ฿ ตามไปด้วย"
+    callout:
+      tone: warn
+      labelTh: "ระวัง"
+      textTh: "การแอบแก้ Object ที่รับเข้ามาตรงๆ (In-place Mutation) คือสาเหตุบั๊กที่ AI เขียนเผลอใส่มาให้บ่อยที่สุด"
+    changes:
+      - kind: update
+        textTh: "ยอดใน Heap #0x4A เปลี่ยน 500 → 400 ฿"
+      - kind: update
+        textTh: "ตัวแปรข้างนอกเห็น 400 ฿ ไปด้วย"
     stagePreset: mutate_prop
-  - id: step-3-reassign
-    eyebrowTh: "CONCEPT"
-    headingTh: "แล้วทำไมสั่ง cart = { total: 0 } ข้างในกลับไม่กระทบข้างนอก?"
-    bodyTh: "เพราะการสั่งเครื่องหมายเท่ากับ (=) สร้าง Object ก้อนใหม่ (#0x9F) บน Heap แล้วเปลี่ยนป้ายชี้ในเฟรมของฟังก์ชัน reset() ให้ชี้ไปที่ 0x9F แทน ส่วนป้ายของ main() ข้างนอกยังคงชี้ไปที่ 0x4A (500฿) เหมือนเดิมไม่เปลี่ยนแปลง"
-    predictPromptTh: "สังเกตก้อน Heap สีฟ้า (#0x9F) ที่โผล่ขึ้นมาใหม่ ยอดตัวนอกยังคงอยู่ที่ 500 ฿!"
-    subSteps:
-      - labelTh: "สร้างก้อนใหม่บน Heap (#0x9F)"
-        detailTh: "ก้อนเก่า #0x4A ไม่ได้ถูกแตะต้องเลย"
-        metric: "2 ก้อน"
-      - labelTh: "สลับป้ายชี้เฉพาะในเฟรมปัจจุบัน"
-        detailTh: "ตัวแปรภายนอกจึงปลอดภัยจากคำสั่ง reassign"
-        metric: "ตัวนอก 500฿"
+  - id: step-7-reassign-ref
+    eyebrowTh: "SOLUTION"
+    headingTh: "สั่ง = ก้อนใหม่ แค่สลับป้ายตัวเอง ไม่กระทบข้างนอก"
+    bodyTh: "ถ้าข้างในฟังก์ชันสั่ง cart = { total: 0 } จะเป็นการสร้าง Object ก้อนใหม่ (#0x9F) บน Heap แล้วเปลี่ยนป้ายชี้ในเฟรมของ reset() เท่านั้น\n\nป้ายชี้ของ main() ด้านนอกยังเกาะก้อนเดิม (#0x4A) อยู่ จึงยังคงเห็นยอด 500 ฿ ปลอดภัยเหมือนเดิม"
+    callout:
+      tone: good
+      labelTh: "เกร็ดน่ารู้"
+      textTh: "นี่คือเหตุผลที่พิสูจน์ว่า JS/Python/Java ใช้ Call by Sharing ไม่ใช่ Pass by Reference แท้ๆ"
+    changes:
+      - kind: add
+        textTh: "สร้างก้อนใหม่ Heap #0x9F (0 ฿)"
+      - kind: update
+        textTh: "reset() สลับป้ายไป 0x9F · main() ยังอยู่ 0x4A"
     stagePreset: reassign_ref
-  - id: step-4-overflow
-    eyebrowTh: "EXPERIMENT"
-    headingTh: "Stack Overflow เกิดขึ้นตอนไหน?"
-    bodyTh: "Stack มีพื้นที่จำกัด (มักแค่ 1–8 MB) ถ้าเราเขียนฟังก์ชันเรียกตัวเองซ้ำๆ (Recursion) แล้วลืมเงื่อนไขหยุด กล่องเฟรมจะซ้อนสูงขึ้นเรื่อยๆ จนชนเพดานและโปรแกรมเด้งพังทันที"
-    predictPromptTh: "ลองกดปุ่มทดลองด้านล่างสลับดูทั้ง 4 กรณี เพื่อจับความต่างระหว่าง Stack กับ Heap ให้ขึ้นใจ"
-    subSteps:
-      - labelTh: "เรียกฟังก์ชันซ้อนไม่ยอมคืนเฟรม"
-        detailTh: "ทุกครั้งที่เรียกตัวเองต้องจอง Stack Frame เพิ่ม 1 ชั้น"
-        metric: "Overflow"
-      - labelTh: "ทางแก้: มี Base Case หรือเปลี่ยนเป็น Loop"
-        detailTh: "การใช้ลูปธรรมดาไม่เพิ่มชั้นบน Stack จึงไม่เต็มง่ายๆ"
-        metric: "O(1) Stack"
+  - id: step-8-shallow-copy
+    eyebrowTh: "TECHNIQUE"
+    headingTh: "ระวัง { ...obj } ก๊อปปี้แค่เปลือกนอก ชั้นในยังแชร์!"
+    bodyTh: "หลายคนแก้ปัญหาด้วยการเขียน const copy = { ...cart } แต่ท่า Spread เป็นแค่ Shallow Copy — สร้างก้อนใหม่แค่เปลือกนอก\n\nถ้าข้างในมี Array เช่น cart.items ตัวป้ายชี้ของ items จะยังชี้ไปที่ก้อน 0x7C เดิม ถ้าสั่ง push() ก็กระทบตัวเก่าอยู่ดี"
+    callout:
+      tone: warn
+      labelTh: "ระวัง"
+      textTh: "ถ้ามี Object หรือ Array ซ้อนกันหลายชั้น ให้ใช้ Deep Copy อย่าง structuredClone(obj) แทน"
+    changes:
+      - kind: add
+        textTh: "เปลือกนอกใหม่ #0x9F"
+      - kind: remove
+        textTh: "items[] #0x7C ยังแชร์ก้อนเดิม!"
+    stagePreset: shallow_copy
+  - id: step-9-stack-overflow
+    eyebrowTh: "PROBLEM"
+    headingTh: "เรียกฟังก์ชันซ้อนไม่หยุด จน Stack เต็ม!"
+    bodyTh: "เพราะ Stack มีพื้นที่จำกัด (~1–8 MB) ถ้าเขียนฟังก์ชันเรียกตัวเองซ้ำๆ (Recursion) แล้วลืมเงื่อนไขหยุด (Base Case)\n\nเฟรมจะถูกวางซ้อนสูงขึ้นเรื่อยๆ จนล้นเพดานและโปรแกรมเด้ง Stack Overflow ทันที"
+    callout:
+      tone: warn
+      labelTh: "ระวัง"
+      textTh: "ทุกครั้งที่เขียน Recursion ต้องเช็ก Base Case เสมอ หรือเปลี่ยนเป็น Loop เพื่อใช้ Stack คงที่ O(1)"
+    changes:
+      - kind: add
+        textTh: "Stack Frame ซ้อนจนล้นเพดาน ~1–8 MB"
+      - kind: remove
+        textTh: "โปรแกรมหยุดทำงาน (Stack Overflow)"
     stagePreset: stack_overflow
-  - id: step-5-scenario
-    eyebrowTh: "SCENARIO"
-    headingTh: "ซ้อมแก้เหตุจริง: ฟังก์ชันโชว์ส่วนลดแอบแก้ราคาในตะกร้า!"
-    bodyTh: "ลองไล่จับบั๊กแอบแก้ค่าบน Heap และแยกให้ออกระหว่าง Shallow Copy กับ Deep Copy"
-    stagePreset: scenario
-  - id: step-6-rubric
-    eyebrowTh: "SUMMARY"
-    headingTh: "เช็กความเข้าใจและเทียบคำตอบสัมภาษณ์"
-    bodyTh: "ติ๊กเช็ก 4 ข้อหลัก ดูจุดที่ AI มักพลาด และทวนคำตอบระดับ Solid Mid"
-    stagePreset: rubric
-  - id: step-7-mastery
-    eyebrowTh: "MASTERY"
-    headingTh: "บันทึกความมั่นใจและไปบทถัดไป"
-    bodyTh: "เลือกสถานะความคล่องของคุณ หรือกดไปต่อบทเรื่องบิตและตัวเลข"
-    stagePreset: mastery
+  - id: step-10-recap
+    eyebrowTh: "RECAP"
+    headingTh: "สรุป Stack vs Heap ใน 1 หน้า"
+    bodyTh: "จำหลัก 6 ข้อนี้ไว้ใช้งานจริงและตอบคำถามสัมภาษณ์ได้ครบ:"
+    recapBullets:
+      - "Stack เก็บเฟรมฟังก์ชันและตัวแปรสั้นๆ แบบ LIFO เร็วมาก คืนพื้นที่อัตโนมัติ แต่เล็ก (1–8 MB)"
+      - "Heap เก็บ Object/Array ขนาดยืดหยุ่นที่อยู่ข้ามฟังก์ชันได้ โดยมี GC คอยเก็บกวาด"
+      - "Call by Sharing: ส่งสำเนาป้ายชี้เข้าฟังก์ชัน ไม่ได้ก๊อปปี้ Object ก้อนใหญ่"
+      - "แก้ property (cart.total = 400) วิ่งตามป้ายไปแก้ก้อนเดิม กระทบตัวนอก"
+      - "สั่ง reassign (cart = {...}) แค่สลับป้ายในเฟรมตัวเอง ไม่กระทบตัวนอก"
+      - "ระวัง { ...obj } เป็น Shallow Copy และกัน Stack Overflow ด้วย Base Case หรือ Loop"
+    callout:
+      tone: next
+      labelTh: "บทถัดไป"
+      textTh: "Floats, UTF-8 & 64-bit ID — มาดู 3 กับดักระดับบิตที่ทำระบบการเงินและภาษาไทยพังบ่อย"
+    stagePreset: recap
 scenarioId: p01-memory-stack-heap
 ---
 

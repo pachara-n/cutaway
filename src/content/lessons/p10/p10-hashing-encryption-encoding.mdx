@@ -50,73 +50,125 @@ interviewPhrasing:
   th: "3 คำนี้ต่างกันชัดเจนที่เป้าหมาย: Encoding อย่าง Base64 แค่เปลี่ยนหน้าตาข้อมูลให้ส่งง่าย ไม่มีกุญแจและไม่ใช่ความปลอดภัย, Encryption อย่าง AES ใช้กุญแจลับล็อกข้อมูลที่ระบบยังต้องถอดกลับมาอ่านได้ ส่วน Hashing เป็นฟังก์ชันทางเดียว แต่สำหรับการเก็บรหัสผ่านจะไม่ใช้ SHA-256 เปล่าเพราะมันเร็วเกินไปจนโดน GPU เดาได้ง่าย ต้องใช้ Argon2id หรือ bcrypt ที่ใส่ Unique Salt แยกแต่ละคนและตั้งใจหน่วงเวลาแทน"
   en: "Encoding like Base64 is for data transport with zero secrecy, encryption like AES uses a secret key when you need to decrypt data back later, and hashing is one-way. For passwords, fast hashes like raw SHA-256 are unsafe against GPU brute-forcing and rainbow tables—always use a salted, memory-hard password hash like Argon2id or bcrypt."
 studioSteps:
-  - id: step-1-encode
-    eyebrowTh: "CONCEPT"
-    headingTh: "Encoding (Base64): แค่เปลี่ยนหน้าตา ไม่ใช่ความปลอดภัย!"
-    bodyTh: "มือใหม่หลายคนเห็นสตริงอย่าง 'cGFzc3dvcmQxMjM=' แล้วนึกว่ามันถูกเข้ารหัสแล้ว แต่ความจริง Base64 เป็นแค่ Encoding เพื่อส่งข้อมูลไบนารีผ่านข้อความได้โดยไม่เพี้ยน ไม่มีกุญแจลับใดๆ ใครก็กดถอดกลับเป็น 'password123' ได้ใน 0 วินาที!"
-    predictPromptTh: "ดูบนเวที: ย้อนกลับได้ 2 ทางโดยไม่ใช้กุญแจ และทนการแกะได้ '0 วินาที' — ห้ามใช้กับรหัสผ่านเด็ดขาด"
-    subSteps:
-      - labelTh: "เป้าหมาย: ขนส่งข้อมูลให้ไม่เพี้ยน"
-        detailTh: "เช่น แนบรูปใน Data URL หรือส่งหัวข้อ JWT"
-        metric: "0 วินาที"
-      - labelTh: "ไม่มี Secret Key"
-        detailTh: "ทุกเบราว์เซอร์มีคำสั่ง atob() ถอดกลับได้ทันที"
-        metric: "ไม่ลับ"
-    stagePreset: base64_encode
-  - id: step-2-encrypt
-    eyebrowTh: "CONCEPT"
-    headingTh: "Encryption (AES-256): ล็อกกุญแจไว้เพื่อเปิดอ่านกลับได้"
-    bodyTh: "เมื่อเรามีข้อมูลลับที่ระบบยังต้อง 'เปิดกลับมาอ่าน' เช่น เลขบัตรประชาชนหรือข้อมูลบัตรเครดิต เราจะใช้ Encryption (เช่น AES-256) ล็อกไว้ด้วย Secret Key ที่เก็บแยกอย่างปลอดภัยใน KMS แต่สำหรับรหัสผ่านเราไม่ควรเปิดอ่านกลับได้ จึงไม่ใช้ Encryption เก็บรหัสผ่าน"
-    predictPromptTh: "สังเกตลูกศร 2 ทางและไอคอนกุญแจสีฟ้า — เหมาะกับข้อมูลลับที่ต้องถอดกลับมาใช้งาน"
-    subSteps:
-      - labelTh: "ล็อกและเปิดกลับด้วย Secret Key"
-        detailTh: "ปลอดภัยตราบเท่าที่เก็บรักษา Key แยกจาก Database"
-        metric: "2 ทาง (Key)"
-      - labelTh: "ใช้กับข้อมูลส่วนตัว (PII) และ HTTPS"
-        detailTh: "ไม่เหมาะกับรหัสผ่าน เพราะถ้า Key รั่วรหัสทุกคนจะถูกถอดออกหมด"
-        metric: "AES-256"
-    stagePreset: aes_encrypt
-  - id: step-3-sha256
+  - id: step-1-plain
     eyebrowTh: "PROBLEM"
-    headingTh: "Hashing ด้วย SHA-256 เปล่า: ทางเดียวจริง แต่ทำไมยังอันตราย?"
-    bodyTh: "Hashing บดข้อมูลเป็นลายนิ้วมือทางเดียว ย้อนกลับไม่ได้ แต่ SHA-256 ถูกออกแบบให้ 'เร็วมาก' (เพื่องานตรวจไฟล์) แฮกเกอร์ที่มีการ์ดจอ GPU จึงเดาคำศัพท์มาแฮชเทียบได้หลายพันล้านครั้งต่อวินาที แถมไม่ใส่ Salt ทำให้คนตั้งรหัสเหมือนกันได้ค่า Hash ซ้ำกันเป๊ะ!"
-    predictPromptTh: "ดูแถบด้านบน: ถ้ารหัสผ่านรั่ว การ์ดจอ GPU เดา SHA-256 เปล่าแตกได้ภายใน ~2 นาที!"
-    subSteps:
-      - labelTh: "เร็วเกินไปสำหรับรหัสผ่าน"
-        detailTh: "GPU 1 ตัวคำนวณ SHA-256 ได้นับหมื่นล้านครั้งต่อวินาที"
-        metric: "~2 นาทีแตก"
-      - labelTh: "ไม่มี Salt = โดน Rainbow Table"
-        detailTh: "คน 100 คนที่ใช้ 'password123' จะมี Hash เหมือนกันหมด"
-        metric: "ซ้ำกันเป๊ะ"
-    stagePreset: sha256_unsalted
-  - id: step-4-argon2
-    eyebrowTh: "EXPERIMENT"
-    headingTh: "Argon2id + Unique Salt: มาตรฐานทองคำสำหรับเก็บรหัสผ่าน"
-    bodyTh: "ทางแก้ที่ถูกต้องคือใช้ Slow Password Hash อย่าง Argon2id หรือ bcrypt ที่ทำ 2 อย่างพร้อมกัน: 1) เติม 'เกลือสุ่ม' (Unique Salt) เฉพาะแต่ละผู้ใช้ทำให้รหัสซ้ำกันได้ Hash ต่างกัน และ 2) ตั้งใจทำให้ช้าและกิน RAM จน GPU เดาไม่ไหว!"
-    predictPromptTh: "ลองกดสลับทั้ง 4 ปุ่มด้านล่างเพื่อเทียบความต่างของ 3 คำนี้ให้จำได้ขึ้นใจตลอดชีวิต"
-    subSteps:
-      - labelTh: "Unique Random Salt เฉพาะแต่ละบัญชี"
-        detailTh: "ทำลายตาราง Rainbow Table และซ่อนรหัสผ่านที่ซ้ำกัน"
-        metric: "+ Salt"
-      - labelTh: "Memory-Hard Work Factor (Argon2id)"
-        detailTh: "คนล็อกอินรอแค่ 0.2 วินาที แต่แฮกเกอร์ต้องใช้เวลานับร้อยปี"
-        metric: "ปลอดภัย 100%"
-    stagePreset: argon2_salted
-  - id: step-5-scenario
-    eyebrowTh: "SCENARIO"
-    headingTh: "ซ้อมตรวจโค้ดจริง: เจอ Base64 และ SHA-256 เปล่าก่อนขึ้นเว็บ!"
-    bodyTh: "ตัดสินใจแก้ทั้ง 3 จุดให้ถูกหลักความปลอดภัยก่อนปล่อยระบบ Login ขึ้น Production"
-    stagePreset: scenario
-  - id: step-6-rubric
-    eyebrowTh: "SUMMARY"
-    headingTh: "เช็กความเข้าใจและเทียบคำตอบสัมภาษณ์"
-    bodyTh: "ติ๊กเช็ก 4 ข้อหลัก และทวนความต่างระหว่าง Encoding, Encryption และ Hashing"
-    stagePreset: rubric
-  - id: step-7-mastery
-    eyebrowTh: "MASTERY"
-    headingTh: "บันทึกความมั่นใจและกลับไปสำรวจหลักสูตร"
-    bodyTh: "ยินดีด้วย! คุณผ่าน Foundation Pack ครบแล้ว เลือกสถานะความคล่องหรือกลับไปดูภาพรวมหลักสูตรทั้งหมด"
-    stagePreset: mastery
+    headingTh: "ห้ามเก็บรหัสผ่านเป็นตัวอักษรตรงๆ เด็ดขาด"
+    bodyTh: "ถ้าเซฟคำว่า password123 ลง Database ตรงๆ วันไหนข้อมูลหลุด แฮกเกอร์จะเปิดอ่านรหัสผ่านของลูกค้าได้ทันที\n\nแถมหลายคนใช้รหัสเดิมกับอีเมลหรือธนาคาร ความเสียหายจะลามออกไปนอกเว็บเราด้วย"
+    callout:
+      tone: warn
+      labelTh: "ระวัง"
+      textTh: "แม้แต่คนในทีมหรือแอดมินระบบก็ไม่ควรเปิดดูรหัสผ่านจริงของผู้ใช้ได้"
+    stagePreset: plain_pw
+  - id: step-2-base64
+    eyebrowTh: "INSIGHT"
+    headingTh: "Base64 คือ Encoding แค่เปลี่ยนหน้าตาข้อมูล"
+    bodyTh: "หลายคนเห็นสตริงอย่าง cGFzc3dvcmQxMjM= แล้วนึกว่าถูกเข้ารหัสแล้ว แต่จริงๆ นี่คือ Encoding ที่แปลงรูปข้อมูลเพื่อให้ส่งผ่านข้อความได้โดยไม่เพี้ยน\n\nตัวอย่างที่เจอบ่อยคือการแนบรูปใน Data URL หรือส่วน Header ของ JWT"
+    callout:
+      tone: info
+      labelTh: "แก่นสำคัญ"
+      textTh: "Encoding ไม่มีกุญแจลับเลย จุดประสงค์คือการขนส่งข้อมูล ไม่ใช่การซ่อนความลับ"
+    stagePreset: base64_encode
+  - id: step-3-decode
+    eyebrowTh: "PROBLEM"
+    headingTh: "ใครก็ถอด Base64 กลับได้ใน 0 วินาที"
+    bodyTh: "ทุกเบราว์เซอร์มีคำสั่ง atob() มาให้ในตัว แฮกเกอร์ไม่ต้องเดา ไม่ต้องใช้กุญแจ แค่แปะข้อความก็ได้คำว่า password123 กลับมาทันที\n\nจึงห้ามใช้ Base64 หรือ URL Encode ปกป้องข้อมูลลับเด็ดขาด"
+    callout:
+      tone: warn
+      labelTh: "ระวัง"
+      textTh: "เห็นข้อความอ่านไม่ออกไม่ได้แปลว่าปลอดภัย ถ้ายังไม่มี Secret Key หรือ Hash ทางเดียว"
+    changes:
+      - kind: remove
+        textTh: "Base64 กันการอ่านรหัสผ่านไม่ได้ (0 วินาที)"
+    stagePreset: not_secret
+  - id: step-4-aes
+    eyebrowTh: "TECHNIQUE"
+    headingTh: "Encryption (AES): ล็อกด้วยกุญแจเพื่อเปิดอ่านกลับได้"
+    bodyTh: "ถ้าเป็นข้อมูลลับที่ระบบยังต้องเปิดกลับมาใช้ เช่น เลขบัตรประชาชนหรือข้อมูลบัตรเครดิต เราใช้ Encryption อย่าง AES-256 ล็อกด้วย Secret Key\n\nตราบเท่าที่เก็บกุญแจแยกอย่างปลอดภัยใน KMS ข้อมูลใน DB ก็อ่านไม่ออก แต่ถ้า Key รั่วเมื่อไรทุกแถวก็ถูกถอดออกหมด"
+    callout:
+      tone: info
+      labelTh: "แก่นสำคัญ"
+      textTh: "Encryption เหมาะกับข้อมูลที่ต้องดึงกลับไปใช้งาน (2 ทาง) แต่ไม่เหมาะกับรหัสผ่าน"
+    changes:
+      - kind: add
+        textTh: "Secret Key เก็บแยกใน KMS"
+    stagePreset: aes_encrypt
+  - id: step-5-hash
+    eyebrowTh: "INSIGHT"
+    headingTh: "Hashing: บดเป็นลายนิ้วมือทางเดียว ย้อนกลับไม่ได้"
+    bodyTh: "สำหรับรหัสผ่าน เราไม่จำเป็นต้องเปิดอ่านกลับได้ แค่รู้ว่าตอนล็อกอินพิมพ์ตรงกับตอนสมัครก็พอ Hashing จึงตอบโจทย์ที่สุด\n\nข้อมูลจะถูกบดเป็นสตริงคงที่ทางเดียว ย้อนกลับเป็นข้อความเดิมไม่ได้"
+    callout:
+      tone: good
+      labelTh: "เกร็ดน่ารู้"
+      textTh: "ตอนล็อกอิน ระบบจะเอารหัสที่พิมพ์ใหม่ไป Hash แล้วเทียบกับลายนิ้วมือที่เก็บไว้ใน DB"
+    changes:
+      - kind: update
+        textTh: "เปลี่ยนจากการล็อก 2 ทาง → Hash ทางเดียว"
+    stagePreset: hash_oneway
+  - id: step-6-sha-fast
+    eyebrowTh: "PROBLEM"
+    headingTh: "แต่ SHA-256 เปล่าคำนวณไวเกินจน GPU แกะได้"
+    bodyTh: "SHA-256 ถูกออกแบบมาให้ตรวจความถูกต้องของไฟล์ได้ไวสุดๆ การ์ดจอ GPU 1 ตัวจึงเดาคำศัพท์มาแฮชเทียบได้นับพันล้านครั้งต่อวินาที\n\nถ้ารหัสไม่ยาวพอและ DB หลุด แฮกเกอร์จะแกะ SHA-256 เปล่าแตกได้ในไม่กี่นาที"
+    callout:
+      tone: warn
+      labelTh: "ระวัง"
+      textTh: "โค้ดที่ AI เจนมาเร็วๆ ชอบใช้ createHash('sha256') เก็บรหัสผ่าน ซึ่งอันตรายมากในงานจริง"
+    changes:
+      - kind: remove
+        textTh: "Fast Hash (SHA-256) ทน GPU Brute-Force ไม่ไหว"
+    stagePreset: sha256_fast
+  - id: step-7-same-hash
+    eyebrowTh: "PROBLEM"
+    headingTh: "ไม่ใส่ Salt คนใช้รหัสซ้ำจะได้ Hash เหมือนกันเป๊ะ"
+    bodyTh: "ถ้าคน 100 คนตั้งรหัสว่า password123 แล้วเราไม่เติมค่าสุ่ม ทุกคนจะได้ค่า Hash ตัวเดียวกันทั้งหมด\n\nแฮกเกอร์แค่เปิดตารางที่คำนวณรอไว้ (Rainbow Table) เทียบทีเดียวก็หลุดยกแผง"
+    callout:
+      tone: warn
+      labelTh: "ระวัง"
+      textTh: "อย่าปล่อยให้รหัสผ่านเหมือนกันหน้าตาเหมือนกันในฐานข้อมูล"
+    changes:
+      - kind: update
+        textTh: "Hash เดียวกันซ้ำทั้งตาราง → โดน Rainbow Table"
+    stagePreset: same_hash
+  - id: step-8-salt
+    eyebrowTh: "SOLUTION"
+    headingTh: "เติม Unique Salt แยกให้ทุกบัญชี"
+    bodyTh: "Salt คือสตริงสุ่มที่ไม่ซ้ำกันซึ่งเติมต่อรหัสผ่านของแต่ละคนก่อนนำไป Hash\n\nต่อให้ A กับ B ตั้งรหัสเหมือนกันเป๊ะ ค่า Hash ที่เก็บใน DB ก็จะต่างกันโดยสิ้นเชิง ทำลาย Rainbow Table ได้ขาด"
+    callout:
+      tone: good
+      labelTh: "เกร็ดน่ารู้"
+      textTh: "Salt ไม่ใช่ความลับ เก็บคู่กับค่า Hash ใน DB ได้เลย เพื่อหยิบมาเติมตอนตรวจล็อกอิน"
+    changes:
+      - kind: add
+        textTh: "Unique Random Salt เฉพาะแต่ละผู้ใช้"
+    stagePreset: add_salt
+  - id: step-9-argon2
+    eyebrowTh: "SOLUTION"
+    headingTh: "ใช้ Argon2id หรือ bcrypt ที่ตั้งใจหน่วงเวลา"
+    bodyTh: "มาตรฐานปัจจุบันสำหรับเก็บรหัสผ่านคือ Argon2id (หรือ bcrypt) ซึ่งสร้าง Unique Salt ให้อัตโนมัติและปรับ Work Factor ให้แฮช 1 ครั้งกินเวลา ~100–300 ms\n\nคนล็อกอินแทบไม่รู้สึกช้า แต่แฮกเกอร์ที่ใช้ GPU ต้องใช้เวลานับร้อยปีกว่าจะเดาไหว"
+    callout:
+      tone: good
+      labelTh: "เกร็ดน่ารู้"
+      textTh: "Argon2id กิน RAM เพิ่มด้วย (Memory-Hard) ทำให้ใช้การ์ดจอมาขนานเดาจำนวนมากได้ยากขึ้นอีกขั้น"
+    changes:
+      - kind: add
+        textTh: "Argon2id / bcrypt + Auto Salt"
+      - kind: update
+        textTh: "เวลาแกะ GPU: ~2 นาที → หลายร้อยปี"
+    stagePreset: argon2_slow
+  - id: step-10-recap
+    eyebrowTh: "RECAP"
+    headingTh: "สรุป 3 คำที่ห้ามจำสลับกันใน 1 หน้า"
+    bodyTh: "จำหลัก 5 ข้อนี้ไว้ใช้จริงและตอบสัมภาษณ์ได้แม่น:"
+    recapBullets:
+      - "Encoding (Base64): แปลงรูปเพื่อขนส่งข้อมูล ไม่มีกุญแจ ไม่ใช่ความปลอดภัย"
+      - "Encryption (AES-256): ล็อก 2 ทางด้วย Secret Key ใช้กับข้อมูลที่ต้องเปิดอ่านกลับ"
+      - "Hashing: บดเป็นลายนิ้วมือทางเดียว ย้อนกลับเป็นข้อความเดิมไม่ได้"
+      - "SHA-256 เปล่าไวเกินไปและไร้ Salt จึงโดน GPU Brute-Force กับ Rainbow Table"
+      - "เก็บรหัสผ่านให้ใช้ Argon2id หรือ bcrypt ที่มี Unique Salt และ Work Factor เสมอ"
+    callout:
+      tone: next
+      labelTh: "บทถัดไป"
+      textTh: "Injection Attacks — ดูว่าข้อมูลผู้ใช้กลายร่างเป็นคำสั่ง SQL, NoSQL และ Shell ได้ยังไง"
+    stagePreset: recap
 scenarioId: p10-hashing-encryption-encoding
 ---
 

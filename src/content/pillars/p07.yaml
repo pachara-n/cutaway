@@ -1,6 +1,6 @@
 id: p07
 slug: backend-scaling
-order: 7
+order: 2
 layer: production
 titleTh: สถาปัตยกรรมหลังบ้าน Cache และ Scaling
 titleEn: Backend Architecture, Caching & Scaling

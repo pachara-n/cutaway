@@ -7,7 +7,7 @@ import { renderCachingStoryStep } from './story';
 
 const CONFIG: GuidedStoryConfig = {
   meta: {
-    breadcrumb: '7. สถาปัตยกรรมหลังบ้าน Cache และ Scaling / บทที่ 3 จาก 5',
+    breadcrumb: '02. Backend & Scaling / บทที่ 3 จาก 5',
     titleTh: 'Caching Strategies, Invalidation และกัน Cache Stampede',
     subtitleTh: 'เก็บคำตอบที่คนถามบ่อยไว้ใน RAM เพื่อไม่ให้ Database รับโหลดเกินจำเป็น',
     durationLabel: '10 นาที',

@@ -52,78 +52,131 @@ interviewPhrasing:
 studioSteps:
   - id: step-1-bigbang
     eyebrowTh: "PROBLEM"
-    headingTh: "Big-Bang Deploy: ปิดเว็บอัปทีเดียว 100% เสี่ยงทั้ง Downtime และพังยกแผง"
-    bodyTh: "การหยุดเซิร์ฟเวอร์เก่าแล้ววางเวอร์ชันใหม่ทับทั้งหมดในทีเดียวอาจดูง่ายและใช้เครื่องเท่าเดิม (1x) แต่ลูกค้าต้องเจอหน้าเว็บล่มระหว่างอัปเดต และถ้า v2 มีบั๊ก ลูกค้า 100% จะโดนผลกระทบพร้อมกันหมด"
-    predictPromptTh: "สังเกตแถบด้านบน: Blast Radius พุ่งเต็ม 100% แถมถ้าต้องย้อนกลับก็ต้องรอ Deploy ใหม่นาน 5–15 นาที"
-    subSteps:
-      - labelTh: "Downtime หลีกเลี่ยงไม่ได้"
-        detailTh: "ต้องรอหยุดตัวเก่าและเปิดตัวใหม่ให้พร้อมก่อนรับงาน"
-        metric: "3 นาทีล่ม"
-      - labelTh: "Blast Radius เต็ม 100%"
-        detailTh: "บั๊กหลุดตัวเดียวกระทบผู้ใช้งานทั้งระบบพร้อมกัน"
-        metric: "100% กระทบ"
+    headingTh: "Big-Bang Deploy: ปิดเว็บอัปทีเดียว 100% ล่มและเสี่ยงมาก"
+    bodyTh: "การหยุดเซิร์ฟเวอร์เก่าแล้ววางเวอร์ชันใหม่ทับทั้งหมดในทีเดียวใช้เครื่องเท่าเดิม (1x) ก็จริง แต่ลูกค้าต้องเจอหน้าเว็บล่มระหว่างอัปเดต\n\nแถมถ้า v2 มีบั๊กหลุดขึ้นมา ลูกค้าทั้ง 100% จะโดนผลกระทบพร้อมกันหมด และต้องรอ Deploy กลับนาน 5–15 นาที"
+    callout:
+      tone: warn
+      labelTh: "ระวัง"
+      textTh: "Blast Radius เต็ม 100% แปลว่าความผิดพลาดเล็กๆ กลายเป็นเว็บล่มทั้งระบบ"
     stagePreset: big_bang
-  - id: step-2-rolling
-    eyebrowTh: "CONCEPT"
-    headingTh: "Rolling Update: ทยอยสลับทีละเครื่อง ไม่มี Downtime แต่ระวัง DB!"
-    bodyTh: "Rolling Update ค่อยๆ เปิดเครื่อง v2 ทีละชุด รอจน Readiness Probe ตอบว่าพร้อมแล้วค่อยปิด v1 ประหยัดเครื่องมาก (~1.2x) แต่ช่วงกลางจะมี v1 กับ v2 วิ่งคู่กันบนฐานข้อมูลเดียวกัน ดังนั้นห้ามลบหรือเปลี่ยนชื่อคอลัมน์ DB ทันที!"
-    predictPromptTh: "ลองเลื่อนสไลเดอร์สัดส่วน v2 ดูจังหวะที่ v1 กับ v2 แชร์ฐานข้อมูลเดียวกัน — นี่คือเหตุผลที่ต้องใช้ Expand-and-Contract"
-    subSteps:
-      - labelTh: "Readiness Probe คัดกรองก่อนจ่ายงาน"
-        detailTh: "Load Balancer จะยังไม่ส่งผู้ใช้เข้า v2 จนกว่าจะผ่าน /healthz"
-        metric: "0s Down"
-      - labelTh: "v1 และ v2 ใช้ DB ร่วมกัน"
-        detailTh: "Migration ต้องเพิ่มคอลัมน์ใหม่ก่อน แล้วค่อยลบของเก่าในรอบถัดไป"
-        metric: "1.2x เครื่อง"
+  - id: step-2-build-once
+    eyebrowTh: "INSIGHT"
+    headingTh: "Build Once, Deploy Everywhere: แพ็กแค่ครั้งเดียว"
+    bodyTh: "ก่อนเลือกท่า Deploy ให้ยึดหลักเหล็กของ CI/CD ก่อน: คอมไพล์และแพ็ก Docker Image แค่ครั้งเดียว แล้วนำ Image SHA เดิมเป๊ะๆ ไปรันทั้ง Staging และ Production\n\nสิ่งที่ต่างกันระหว่างสภาพแวดล้อมควรมีแค่ Config/Env เท่านั้น ไม่ใช่สั่ง docker build ใหม่บน Production"
+    callout:
+      tone: info
+      labelTh: "แก่นสำคัญ"
+      textTh: "ทำให้มั่นใจได้ว่าโค้ดที่ผ่านเทสบน Staging คือของชิ้นเดียวกับที่ลูกค้าใช้งานจริง"
+    changes:
+      - kind: add
+        textTh: "Promote Image Digest เดิมข้าม Environment"
+    stagePreset: build_once
+  - id: step-3-rolling
+    eyebrowTh: "SOLUTION"
+    headingTh: "Rolling Update: ทยอยสลับทีละเครื่อง ไม่มีล่ม"
+    bodyTh: "Rolling Update ค่อยๆ เปิดเครื่อง v2 ทีละชุดแล้วค่อยปิดเครื่อง v1 เมื่อตัวใหม่พร้อมใช้งาน จึงไม่มี Downtime เลย\n\nข้อดีคือประหยัดเครื่องมาก (~1.2x) แต่ช่วงกลางจะมี v1 กับ v2 วิ่งปนกัน และ Rollback ช้ากว่า Blue-Green"
+    callout:
+      tone: good
+      labelTh: "เกร็ดน่ารู้"
+      textTh: "เป็นกลยุทธ์ค่าเริ่มต้นยอดนิยมของ Kubernetes Deployment"
+    changes:
+      - kind: update
+        textTh: "Downtime ลด 3 นาที → 0 วินาที"
     stagePreset: rolling
-  - id: step-3-bluegreen
-    eyebrowTh: "CONCEPT"
-    headingTh: "Blue-Green: เปิดอีกกองคู่ขนาน สลับปุ๊บปั๊บ Rollback ในไม่กี่วินาที"
-    bodyTh: "Blue-Green เตรียมสภาพแวดล้อม Green (v2) เต็มกำลัง 100% คู่กับ Blue (v1) เทสให้มั่นใจแล้วค่อยสับสวิตช์ Load Balancer ทีเดียว ข้อดีคือถ้าเจอบั๊กก็ดีดกลับ Blue ได้ในไม่กี่วินาที แต่ข้อเสียคือต้องจ่ายค่าเครื่องชั่วคราว 2 เท่า"
-    predictPromptTh: "ลองกดปุ่ม 'จำลองบั๊ก v2' ด้านล่าง เพื่อดู Router ดีดทราฟฟิกกลับ Blue (v1) แทบจะทันที!"
-    subSteps:
-      - labelTh: "Rollback เร็วที่สุด"
-        detailTh: "แค่สลับเส้นทางที่ Load Balancer กลับไปชุด Blue ที่ยังอุ่นเครื่องรออยู่"
-        metric: "< 5 วินาที"
-      - labelTh: "แลกกับต้นทุนโครงสร้างพื้นฐาน"
-        detailTh: "ต้องมีเครื่องพร้อมรันเต็มกำลังทั้ง 2 ชุดพร้อมกันในช่วงปล่อยของ"
-        metric: "2.0x เครื่อง"
+  - id: step-4-readiness
+    eyebrowTh: "TECHNIQUE"
+    headingTh: "Readiness Probe (/healthz): พร้อมจริงค่อยจ่ายงาน"
+    bodyTh: "Load Balancer จะยังไม่ส่งทราฟฟิกเข้า Pod v2 จนกว่า Endpoint /healthz จะตอบ 200 OK ยืนยันว่าแอปบูตเสร็จและต่อ Database ได้แล้ว\n\nเมื่อใช้คู่กับ Graceful Shutdown (SIGTERM) ตอนปิด v1 ลูกค้าจะไม่เจอ 502 เลย"
+    callout:
+      tone: good
+      labelTh: "เกร็ดน่ารู้"
+      textTh: "อย่าลืมแยก Liveness (ยังมีชีวิตไหม) ออกจาก Readiness (พร้อมรับทราฟฟิกไหม)"
+    changes:
+      - kind: add
+        textTh: "Readiness Probe ก่อนเปิดรับผู้ใช้"
+    stagePreset: readiness
+  - id: step-5-db-trap
+    eyebrowTh: "PROBLEM"
+    headingTh: "Zero-Downtime แต่เว็บล่มเพราะแก้ Database!"
+    bodyTh: "จุดตายที่ทำให้ Rolling Update ล่มบ่อยสุดคือช่วงที่ v1 กับ v2 รันคู่กันและใช้ Database ตัวเดียวกัน\n\nถ้า Migration ไปสั่ง RENAME หรือ DROP คอลัมน์ name เป็น full_name ทันที โค้ด v1 ที่ยังรับลูกค้าอยู่จะหาคอลัมน์ไม่เจอและพัง 500 ทันที"
+    callout:
+      tone: warn
+      labelTh: "ระวัง"
+      textTh: "ตรวจสอบไฟล์ Migration ที่ AI สร้างให้เสมอ เพราะมักสั่ง DROP/RENAME ตรงๆ"
+    changes:
+      - kind: remove
+        textTh: "RENAME คอลัมน์ทันทีทำ Pod v1 พัง 500"
+    stagePreset: db_trap
+  - id: step-6-expand
+    eyebrowTh: "SOLUTION"
+    headingTh: "แก้ด้วย Expand-and-Contract (Backward-Compatible)"
+    bodyTh: "แบ่งการแก้ Schema ออกเป็น 3 จังหวะ: 1) Expand เพิ่มคอลัมน์ full_name แบบ nullable ก่อน ให้ v1 ทำงานต่อได้\n\n2) Deploy v2 ให้เขียนทั้งสองคอลัมน์พร้อม Backfill ข้อมูลเก่า 3) Contract ค่อยลบคอลัมน์ name ทิ้งในรอบ Deploy ถัดไปเมื่อไม่มี v1 เหลือแล้ว"
+    callout:
+      tone: good
+      labelTh: "เกร็ดน่ารู้"
+      textTh: "กฎทองคือ 'Schema ใหม่ต้องทำงานร่วมกับโค้ดทั้งเวอร์ชันเก่าและใหม่ได้พร้อมกัน'"
+    changes:
+      - kind: add
+        textTh: "Migration แบบ Expand → Dual-write → Contract"
+    stagePreset: expand_contract
+  - id: step-7-blue-green
+    eyebrowTh: "TECHNIQUE"
+    headingTh: "Blue-Green: เปิดอีกชุดคู่ขนาน Rollback ใน < 5 วิ"
+    bodyTh: "Blue-Green เตรียมเซิร์ฟเวอร์ชุด Green (v2) เต็มกำลัง 100% คู่กับ Blue (v1) เทสจนชัวร์แล้วค่อยสับสวิตช์ที่ Load Balancer ทีเดียว\n\nจุดแข็งคือถ้าเจอบั๊กก็ดีดกลับไปชุด Blue ได้ในไม่กี่วินาที แต่แลกกับการจ่ายค่าเครื่องชั่วคราว 2 เท่า"
+    callout:
+      tone: info
+      labelTh: "แก่นสำคัญ"
+      textTh: "เหมาะกับระบบที่ต้องการสลับกลับฉับไว และยอมจ่ายค่าเครื่อง 2x ช่วงสั้นๆ ได้"
+    changes:
+      - kind: update
+        textTh: "Rollback ไวขึ้นเป็น < 5 วินาที (แลก 2x เครื่อง)"
     stagePreset: blue_green
-  - id: step-4-canary
-    eyebrowTh: "EXPERIMENT"
-    headingTh: "Canary Release: ส่งกลุ่มเล็ก 5–10% ลองสนามก่อน คุมความเสียหายเล็กสุด"
-    bodyTh: "Canary ปล่อยทราฟฟิกจริงแค่ส่วนน้อยไปทดสอบบน v2 พร้อมจับตา Error Rate และ p99 Latency อัตโนมัติ ถ้าทุกอย่างเขียวค่อยๆ เพิ่มเป็น 20% -> 50% -> 100% แต่ถ้าแดงระบบจะดีดกลับทันทีโดยที่ผู้ใช้ส่วนใหญ่ไม่รู้ตัว"
-    predictPromptTh: "ลองปรับสไลเดอร์เป็น 5%–10% พร้อมเปิด 'จำลองบั๊ก v2' แล้วเทียบ Blast Radius กับอีก 3 ท่าด้านล่าง"
-    subSteps:
-      - labelTh: "คุม Blast Radius เล็กที่สุด"
-        detailTh: "เทสกับทราฟฟิกจริงโดยจำกัดความเสี่ยงไว้แค่ไม่กี่เปอร์เซ็นต์"
-        metric: "5–10% Risk"
-      - labelTh: "Auto-Rollback ด้วย Metrics"
-        detailTh: "ผูกเงื่อนไข 5xx และ p99 ให้ระบบหยุดและย้อนกลับเองทันที"
-        metric: "1.1x เครื่อง"
+  - id: step-8-canary
+    eyebrowTh: "SOLUTION"
+    headingTh: "Canary Release: ปล่อย 5–10% ลองสนามก่อน"
+    bodyTh: "Canary ส่งทราฟฟิกจริงแค่ 5–10% ไปที่ v2 ก่อน เพื่อดูอาการจริงโดยคุม Blast Radius ให้เล็กที่สุด\n\nถ้าทุกอย่างปกติดีค่อยๆ ขยับเป็น 20% → 50% → 100% ทำให้แทบไม่ต้องจ่ายเครื่องเผื่อเลย (~1.1x)"
+    callout:
+      tone: good
+      labelTh: "เกร็ดน่ารู้"
+      textTh: "ได้ผลจริงจากผู้ใช้จริง แต่จำกัดความเสียหายไว้แค่กลุ่มเล็กมากๆ"
+    changes:
+      - kind: update
+        textTh: "Blast Radius ลดจาก 100% → 5%"
     stagePreset: canary
-  - id: step-5-scenario
-    eyebrowTh: "SCENARIO"
-    headingTh: "ซ้อมแก้จริง: DB พังกลาง Rolling Update และวางแผน Release ถัดไป"
-    bodyTh: "วิเคราะห์สาเหตุที่ v1 พังระหว่างสลับเครื่อง เลือกกลยุทธ์ให้เหมาะกับงบ และวางกติกา CI Artifact"
-    stagePreset: scenario
-  - id: step-6-rubric
-    eyebrowTh: "SUMMARY"
-    headingTh: "เช็กความเข้าใจและเทียบคำตอบสัมภาษณ์"
-    bodyTh: "ทวน 4 แกนหลัก: Build Once, เทียบ 3 ท่า Release, DB Migration และ Auto-Rollback"
-    stagePreset: rubric
-  - id: step-7-mastery
-    eyebrowTh: "MASTERY"
-    headingTh: "จบเสาหลัก P11 พร้อมเข้าสู่ยุค Agentic AI (P12)"
-    bodyTh: "คุณเข้าใจการแพ็กและส่งมอบซอฟต์แวร์ขึ้น Production แล้ว บทต่อไปมาผ่ากลไกข้างใน LLM และ KV Cache กัน"
-    stagePreset: mastery
+  - id: step-9-rollback
+    eyebrowTh: "TECHNIQUE"
+    headingTh: "Auto-Rollback ด้วย 5xx และ p99 Metrics"
+    bodyTh: "หัวใจของ Canary ที่ดีคือไม่ปล่อยให้คนมานั่งเฝ้ากราฟเอง เราตั้งเงื่อนไขอัตโนมัติ เช่น ถ้า Error Rate 5xx เกิน 1% หรือ p99 พุ่งเกินเกณฑ์\n\nระบบจะหยุดขยายและดีดทราฟฟิกกลับ v1 ทันที โดยที่ผู้ใช้ 95% ไม่รู้ตัวเลยว่าเคยมีบั๊ก"
+    callout:
+      tone: good
+      labelTh: "เกร็ดน่ารู้"
+      textTh: "ตอบสัมภาษณ์ให้ครบ 3 มิติเสมอ: Blast Radius, ต้นทุนเครื่อง และความเร็ว Rollback"
+    changes:
+      - kind: add
+        textTh: "Auto-Rollback Gate (5xx / p99)"
+    stagePreset: auto_rollback
+  - id: step-10-recap
+    eyebrowTh: "RECAP"
+    headingTh: "สรุป CI/CD และ Release Strategies ใน 1 หน้า"
+    bodyTh: "จำหลัก 5 ข้อนี้ไว้ใช้จริงและเทียบ 3 กลยุทธ์ได้ขาด:"
+    recapBullets:
+      - "Build Once, Deploy Everywhere: แพ็กครั้งเดียวแล้ว Promote SHA เดิมข้ามทุก Env"
+      - "Rolling Update: ประหยัดเครื่อง (~1.2x) ไม่มี Downtime แต่ v1/v2 รันปนกัน"
+      - "Blue-Green: จ่ายเครื่อง 2x เพื่อแลกกับการสลับกลับ (Rollback) ใน < 5 วินาที"
+      - "Canary: ปล่อย 5–10% เพื่อคุม Blast Radius เล็กสุด คู่กับ Auto-Rollback ด้วย 5xx/p99"
+      - "ใช้ Readiness Probe (/healthz) และทำ DB Migration แบบ Expand-and-Contract เสมอ"
+    callout:
+      tone: next
+      labelTh: "บทถัดไป"
+      textTh: "LLM & KV Cache — จบเสาหลัก Delivery แล้ว ไปผ่ากลไกข้างในยุค Agentic AI กัน"
+    stagePreset: recap
 scenarioId: p11-cicd-and-release-strategies
 ---
 
-import Studio from '../../../labs/p11-cicd-and-release-strategies/Studio.tsx';
+import CiCdReleaseStudio from '../../../labs/p11-cicd-and-release-strategies/Studio.tsx';
 import { loadScenario } from '../../../lib/loadScenario';
 
-<Studio
+<CiCdReleaseStudio
   client:visible
   slug="p11-cicd-and-release-strategies"
   steps={frontmatter.studioSteps}

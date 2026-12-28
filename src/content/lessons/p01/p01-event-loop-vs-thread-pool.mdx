@@ -50,73 +50,127 @@ interviewPhrasing:
   th: "Event Loop รับลูกค้าพร้อมกันได้เป็นพันบนเธรดเดียวเพราะมันไม่ได้ยืนรอ I/O เอง แต่ส่งคำขอเน็ตหรือฐานข้อมูลไปให้ OS จัดการเบื้องหลังแล้ววนมารับงานถัดไปทันที ทำให้กิน RAM น้อยกว่า Thread Pool มาก แต่ข้อแลกเปลี่ยนคือห้ามมีงานคำนวณ CPU หนักมาขวางเธรดหลักเด็ดขาด ไม่งั้นลูกค้าทุกคนจะค้างตามกันหมด ถ้าเจอเคสนี้ต้องแยกงานหนักออกไปทำใน Worker Thread หรือ Background Queue"
   en: "An event loop handles thousands of concurrent I/O requests on one thread by delegating network and disk waits to OS-level I/O multiplexing rather than blocking a thread per connection, keeping memory tiny compared to a thread pool. Its Achilles' heel is CPU-bound work—even one heavy synchronous task stalls every other user—so CPU-heavy jobs must be offloaded to worker threads or background queues."
 studioSteps:
-  - id: step-1-ev-io
-    eyebrowTh: "CONCEPT"
-    headingTh: "Event Loop: พนักงานคนเดียวที่รับลูกค้าได้ 500 คนพร้อมกัน!"
-    bodyTh: "คิดภาพร้านอาหารที่พนักงาน 1 คนรับออเดอร์แล้วส่งใบเข้าครัว (OS / Database) จากนั้นรีบเดินไปรับโต๊ะถัดไปทันทีโดยไม่ยืนรอหน้าครัว นี่คือเหตุผลที่ Node.js หรือ Nginx รับคนรอ I/O ได้เป็นพันโดยใช้ RAM แค่นิดเดียว"
-    predictPromptTh: "ดูแถบด้านบน: ลูกค้า 500 คนพร้อมกัน แต่ P99 แค่ ~65 ms และกิน RAM แค่ ~75 MB"
-    subSteps:
-      - labelTh: "รับคำขอแล้วฝาก I/O ให้ OS ทำเบื้องหลัง"
-        detailTh: "ไม่เปลืองเธรดมายืนรอ Database ตอบ"
-        metric: "Non-blocking"
-      - labelTh: "ประหยัด RAM มากเมื่อลูกค้าเยอะ"
-        detailTh: "ไม่ต้องจอง Stack หลาย MB ต่อ 1 การเชื่อมต่อ"
-        metric: "~75 MB"
+  - id: step-1-one-thread
+    eyebrowTh: "INSIGHT"
+    headingTh: "เธรดเดียวรับลูกค้าได้ 500 คนพร้อมกันได้ยังไง?"
+    bodyTh: "Node.js หรือ Nginx มีเธรดหลักสำหรับรับคำขอแค่ 1 ตัว แต่กลับรองรับลูกค้าที่เปิดเว็บพร้อมกัน 500 คนได้ด้วยเวลา P99 แค่ ~65 ms และกิน RAM แค่ ~75 MB\n\nคำตอบไม่ได้อยู่ที่การทำงานเร็วเวอร์ แต่อยู่ที่ 'ไม่ยืนรอเฉยๆ'"
+    callout:
+      tone: info
+      labelTh: "แก่นสำคัญ"
+      textTh: "นี่คือคำถามสัมภาษณ์ยอดฮิต: ต้องตอบได้ทั้งว่าทำไมมันรับไหว และจุดตายของมันคืออะไร"
+    stagePreset: one_thread
+  - id: step-2-ev-io
+    eyebrowTh: "SOLUTION"
+    headingTh: "Event Loop: รับออเดอร์แล้วฝาก I/O ให้ OS ทำเบื้องหลัง"
+    bodyTh: "คิดภาพพนักงานเสิร์ฟ 1 คนที่รับออเดอร์แล้วรีบส่งใบสั่งให้ครัว (OS / Database) จากนั้นเดินไปรับโต๊ะถัดไปทันที\n\nในระบบจริง Event Loop ส่งงานรอเน็ตหรือดิสก์ให้ OS จัดการเบื้องหลัง (epoll / kqueue) เมื่อเสร็จค่อยกลับมาหยิบผลไปตอบลูกค้า"
+    callout:
+      tone: good
+      labelTh: "เกร็ดน่ารู้"
+      textTh: "เพราะไม่ยืนรอ I/O จึงไม่ต้องจอง Stack หลาย MB ต่อ 1 การเชื่อมต่อ กิน RAM ต่ำมาก"
+    changes:
+      - kind: add
+        textTh: "Non-blocking I/O ผ่าน OS (epoll/kqueue)"
     stagePreset: ev_io
-  - id: step-2-tp-io
-    eyebrowTh: "CONCEPT"
-    headingTh: "Thread Pool: พนักงาน 100 คน ดูแลโต๊ะละ 1 คน"
-    bodyTh: "โมเดล Thread Pool แบบดั้งเดิมจะแจก 1 Thread ต่อ 1 คำขอ เขียนโค้ดอ่านง่ายตรงไปตรงมา แต่ถ้ามีลูกค้า 500 คนเข้าพร้อมกันขณะที่ Pool มี 100 คน อีก 400 คนจะต้องรอคิวด้านนอก แถมแต่ละ Thread ยังกิน RAM สะสมสูงกว่ามาก"
-    predictPromptTh: "สังเกตค่า RAM พุ่งขึ้นเป็น ~460 MB และเวลา P99 กระโดดเป็น 500 ms เมื่อลูกค้าเกินขนาด Pool!"
-    subSteps:
-      - labelTh: "1 Thread ยืนรอจนกว่า Database จะตอบ"
-        detailTh: "ระหว่างรอ I/O พนักงานคนนั้นรับโต๊ะอื่นไม่ได้"
-        metric: "100 Pool"
-      - labelTh: "ลูกค้าเกินขนาด Pool ต้องต่อแถวรอ"
-        detailTh: "RAM สูงขึ้นและเวลาคอย P99 พุ่งเมื่อคนพร้อมกันเยอะ"
-        metric: "~460 MB"
+  - id: step-3-tp-io
+    eyebrowTh: "TECHNIQUE"
+    headingTh: "Thread Pool: พนักงาน 100 คน ดูแลโต๊ะละ 1 งาน"
+    bodyTh: "โมเดล Thread Pool แบบดั้งเดิมจะแจก 1 Thread ต่อ 1 คำขอ ข้อดีคือเขียนโค้ดอ่านง่ายตรงไปตรงมา\n\nแต่ระหว่างรอ Database ตอบ พนักงานคนนั้นจะรับโต๊ะอื่นไม่ได้ ถ้ามี 500 คนเข้าพร้อมกัน อีก 400 คนจึงต้องรอคิวด้านนอก"
+    callout:
+      tone: info
+      labelTh: "แก่นสำคัญ"
+      textTh: "Thread Pool แยกงานหนักได้ดีไม่ลากทั้งร้านค้าง แต่ต้องแลกกับ RAM และคิวเมื่อคนรอ I/O ล้น Pool"
     stagePreset: tp_io
-  - id: step-3-cpu-block
+  - id: step-4-io-compare
+    eyebrowTh: "INSIGHT"
+    headingTh: "เทียบ RAM และ P99 เมื่อลูกค้ารอ I/O 500 คน"
+    bodyTh: "ในงานที่ส่วนใหญ่รอเน็ตหรือฐานข้อมูล (I/O-bound) Event Loop ทำได้ P99 แค่ ~65 ms และใช้ RAM ~75 MB\n\nส่วน Thread Pool (100 คน) เวลา P99 กระโดดเป็น 500 ms และกิน RAM ถึง 460 MB — มากกว่ากัน 6 เท่า!"
+    callout:
+      tone: good
+      labelTh: "เกร็ดน่ารู้"
+      textTh: "ถ้างานของคุณคือ CRUD API ทั่วไปที่คุยกับ DB/Redis เป็นหลัก Event Loop ประหยัดเครื่องมาก"
+    changes:
+      - kind: update
+        textTh: "RAM: Event Loop 75 MB vs Thread Pool 460 MB"
+      - kind: update
+        textTh: "P99: 65 ms vs 500 ms"
+    stagePreset: io_compare
+  - id: step-5-cpu-block
     eyebrowTh: "PROBLEM"
-    headingTh: "จุดตาย Event Loop: งาน CPU หนักแค่ 1 ชิ้น ทำค้างทั้งร้าน!"
-    bodyTh: "ลองจินตนาการว่ามีลูกค้าแค่ 1 คนสั่งงานคำนวณหนักมาก (เช่น JSON.parse ไฟล์ 40MB หรือบีบอัดรูป) พนักงานหน้าร้านคนเดียวของเราต้องหยุดรับโต๊ะอื่นทั้งหมดมานั่งคิดเลขจนกว่าจะเสร็จ ลูกค้าอีก 299 คนเลยค้างยาวเกือบ 2 วินาที!"
-    predictPromptTh: "ดูบนเวที: คิว Event Loop เปลี่ยนเป็นสีแดง BLOCKED! และเวลา P99 พุ่งทะลุ 2,000 ms ทันที"
-    subSteps:
-      - labelTh: "เธรดหลักติดแหง็กอยู่กับงานคำนวณ"
-        detailTh: "I/O ที่เสร็จแล้วก็ยังส่งผลกลับให้ลูกค้าไม่ได้เพราะคิวหลักไม่ว่าง"
-        metric: "Lag > 2s"
-      - labelTh: "ใส่ async/await ก็ไม่ช่วย"
-        detailTh: "โค้ดคำนวณยังคงรันบนเธรดเดียวกันเหมือนเดิม"
-        metric: "BLOCKED"
-    stagePreset: ev_cpu_block
-  - id: step-4-worker
-    eyebrowTh: "EXPERIMENT"
-    headingTh: "ท่าไม้ตาย: Event Loop รับหน้าร้าน + Worker Pool รับงานหนัก"
-    bodyTh: "ทางออกที่ลงตัวที่สุดคือเก็บ Event Loop ไว้รับลูกค้า I/O หน้าร้านเหมือนเดิม แต่ทันทีที่เจองาน CPU หนัก ให้โยนไปให้ Worker Thread แยกแกนประมวลผลทำแทน ทีนี้หน้าร้านก็ลื่นเหมือนเดิมแถมงานหนักก็เสร็จไว!"
-    predictPromptTh: "สังเกตชิป Worker สีเขียวที่โผล่ขึ้นมามุมขวาล่าง — คิวหน้าร้านกลับมาลื่นทันทีที่ ~160 ms!"
-    subSteps:
-      - labelTh: "หน้าร้านว่างรับ I/O ตลอดเวลา"
-        detailTh: "ลูกค้าเปิดดูหน้าเว็บไม่สะดุดแม้กำลัง Export ไฟล์ใหญ่"
-        metric: "P99 164 ms"
-      - labelTh: "Worker แยกแกนจัดการงานคำนวณ"
-        detailTh: "ได้ข้อดีของทั้ง Event Loop และ Multi-core พร้อมกัน"
-        metric: "RAM ~106 MB"
-    stagePreset: ev_worker_fix
-  - id: step-5-scenario
-    eyebrowTh: "SCENARIO"
-    headingTh: "ซ้อมแก้เหตุจริง: แอดมินกด Export ไฟล์แล้วเว็บค้างทั้งระบบ!"
-    bodyTh: "ลองจับจุดตาย Event Loop Lag และเลือกวิธีแก้ที่ไม่หลงกล async/await"
-    stagePreset: scenario
-  - id: step-6-rubric
-    eyebrowTh: "SUMMARY"
-    headingTh: "เช็กความเข้าใจและเทียบคำตอบสัมภาษณ์"
-    bodyTh: "ติ๊กเช็ก 4 ข้อหลัก และทวนวิธีอธิบาย Event Loop vs Thread Pool ให้คมชัด"
-    stagePreset: rubric
-  - id: step-7-mastery
-    eyebrowTh: "MASTERY"
-    headingTh: "บันทึกความมั่นใจและไปบทถัดไป"
-    bodyTh: "เลือกสถานะความคล่องของคุณ หรือกดไปต่อเสา Data Structures บท Big-O"
-    stagePreset: mastery
+    headingTh: "จุดตาย Event Loop: งาน CPU หนักแค่ 1 ชิ้น ค้างทั้งร้าน!"
+    bodyTh: "ถ้ามีลูกค้าแค่ 1 คนส่งงานคำนวณหนัก (เช่น JSON.parse ไฟล์ 40MB หรือบีบอัดรูป) พนักงานคนเดียวของเราต้องหยุดรับโต๊ะอื่นมานั่งคิดเลข\n\nลูกค้าอีก 299 คนเลยค้างตามหมด เวลา P99 พุ่งทะลุ 2,220 ms ทันที!"
+    callout:
+      tone: warn
+      labelTh: "ระวัง"
+      textTh: "แม้งาน I/O ของคนอื่นจะเสร็จแล้ว ก็ยังส่งผลกลับไม่ได้เพราะคิว Event Loop หลักติดแหง็กอยู่"
+    changes:
+      - kind: add
+        textTh: "งาน CPU หนัก 40MB เข้ายึดเธรดหลัก"
+      - kind: update
+        textTh: "P99 พุ่ง 65 → 2,220 ms (BLOCKED!)"
+    stagePreset: cpu_block
+  - id: step-6-async-myth
+    eyebrowTh: "PROBLEM"
+    headingTh: "กับดักที่ AI พลาดบ่อย: ใส่ async/await ไม่ช่วยงาน CPU!"
+    bodyTh: "หลายคน (รวมถึงโค้ดที่ AI เจนให้) ชอบเติมคำว่า async นำหน้าฟังก์ชันคำนวณหนักแล้วนึกว่าจะไม่บล็อก\n\nความจริง async/await ช่วยเฉพาะตอนรอ I/O เท่านั้น โค้ดวนลูปหรือ JSON.parse ข้างในยังคงรันบนเธรดหลักและบล็อกทั้งร้านเหมือนเดิม!"
+    callout:
+      tone: warn
+      labelTh: "ระวัง"
+      textTh: "เจอ async function ที่มีลูปคำนวณหนักหรือ parse ไฟล์ใหญ่เมื่อไร ให้สงสัยไว้ก่อนว่าบล็อกแน่นอน"
+    stagePreset: async_myth
+  - id: step-7-worker-fix
+    eyebrowTh: "SOLUTION"
+    headingTh: "ทางออกลงตัว: Event Loop หน้าร้าน + Worker Pool"
+    bodyTh: "เก็บ Event Loop ไว้รับลูกค้า I/O หน้าร้านเหมือนเดิม แต่ทันทีที่เจองาน CPU หนัก ให้โยนไปให้ Worker Thread แยกแกนประมวลผลทำแทน\n\nทีนี้หน้าร้านก็กลับมาลื่นที่ P99 ~164 ms และกิน RAM แค่ ~106 MB แม้มีไฟล์ 40MB เข้ามา!"
+    callout:
+      tone: good
+      labelTh: "เกร็ดน่ารู้"
+      textTh: "ได้ข้อดีของทั้ง Event Loop (RAM ต่ำ รับ I/O เยอะ) และ Multi-core (งานหนักไม่ค้าง) พร้อมกัน"
+    changes:
+      - kind: add
+        textTh: "Worker Pool แยกแกนรับงาน CPU หนัก"
+      - kind: update
+        textTh: "P99 ลดจาก 2,220 → 164 ms"
+    stagePreset: worker_fix
+  - id: step-8-bg-queue
+    eyebrowTh: "TECHNIQUE"
+    headingTh: "งานใหญ่เกินวิ เช่น Export PDF ให้โยนเข้า Queue"
+    bodyTh: "ถ้างานหนักนั้นใช้เวลานานหลายวินาที (เช่น Export รายงาน PDF หรือส่งอีเมลหมื่นฉบับ) ให้ API โยนเข้า Background Queue แล้วตอบ 202 Accepted พร้อม jobId ทันที\n\nปล่อยให้ Worker อีกเครื่องค่อยๆ หยิบไปทำเบื้องหลัง ไม่รบกวนหน้าร้านเลย"
+    callout:
+      tone: info
+      labelTh: "แก่นสำคัญ"
+      textTh: "หลักสิบ ms → Worker Thread ในเครื่อง | หลายวินาที → Background Queue แยกเครื่อง"
+    changes:
+      - kind: add
+        textTh: "Background Queue รับงานยาวแล้วคืน 202 ไว"
+    stagePreset: bg_queue
+  - id: step-9-el-lag
+    eyebrowTh: "TECHNIQUE"
+    headingTh: "เฝ้าระวังด้วย Event Loop Lag ก่อนเว็บค้างไม่รู้ตัว"
+    bodyTh: "บนเครื่อง 4 แกน ถ้า Event Loop หลักตันอยู่แกนเดียว กราฟ CPU รวมอาจโชว์แค่ 25% จนคุณนึกว่าระบบยังสบายดี\n\nให้ติดตามค่า Event Loop Lag (เช่น monitorEventLoopDelay ใน Node.js) แทน ถ้าพุ่งเกิน 100 ms แปลว่ามีโค้ดมาบล็อกเธรดหลักอยู่"
+    callout:
+      tone: good
+      labelTh: "เกร็ดน่ารู้"
+      textTh: "Lag ปกติควรต่ำกว่า 20 ms — การมีกราฟนี้ช่วยให้จับต้นตอเว็บค้างได้ไวขึ้นมาก"
+    changes:
+      - kind: add
+        textTh: "Alert เฝ้าค่า Event Loop Lag > 100 ms"
+    stagePreset: el_lag
+  - id: step-10-recap
+    eyebrowTh: "RECAP"
+    headingTh: "สรุป Event Loop vs Thread Pool ใน 1 หน้า"
+    bodyTh: "จำหลัก 6 ข้อนี้ไว้ใช้งานจริงและตอบสัมภาษณ์:"
+    recapBullets:
+      - "Event Loop รับ I/O นับพันบนเธรดเดียวได้ เพราะฝากงานรอเน็ต/ดิสก์ให้ OS (epoll/kqueue) ทำเบื้องหลัง"
+      - "งาน I/O-bound: Event Loop กิน RAM ต่ำกว่า Thread Pool หลายเท่า (75 MB vs 460 MB ในตัวอย่าง)"
+      - "Thread Pool เข้าใจง่ายและกันงาน CPU หนักไม่ให้ลากทุกคำขอค้างพร้อมกันได้ดีกว่า"
+      - "จุดตาย Event Loop คือ CPU-bound task แค่ชิ้นเดียว และ async/await ไม่ช่วยย้ายงานคำนวณออก"
+      - "แก้ด้วยการโยนงาน CPU ไป Worker Threads หรือโยนงานยาวหลายวินาทีเข้า Background Queue"
+      - "บนเครื่องหลายแกน CPU รวมอาจดูต่ำ ต้องเฝ้าดูค่า Event Loop Lag (< 20 ms) เสมอ"
+    callout:
+      tone: next
+      labelTh: "บทถัดไป"
+      textTh: "Big-O แบบเห็นภาพ — ก้าวเข้าสู่เสาที่ 2 (Data Structures) เพื่อเข้าใจว่าทำไมโค้ดถึงช้าลงเมื่อข้อมูลโต"
+    stagePreset: recap
 scenarioId: p01-event-loop-vs-thread-pool
 ---
 

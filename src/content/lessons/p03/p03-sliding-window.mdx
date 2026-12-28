@@ -52,71 +52,105 @@ interviewPhrasing:
 studioSteps:
   - id: step-1-naive
     eyebrowTh: "PROBLEM"
-    headingTh: "นับใหม่ทุกรอบ O(n·k): บวกเลขช่องเดิมซ้ำไปซ้ำมา!"
-    bodyTh: "สมมติต้องหายอดขายรวมสูงสุดของ 20 วันติดกัน ถ้าเลื่อนไปทีละวันแล้วเริ่มบวกใหม่ตั้งแต่วันแรกของกรอบทั้ง 20 วัน ทั้งที่ 19 วันตรงกลางมันซ้ำกับรอบที่แล้วเป๊ะๆ! ลองเลื่อนแถบขนาดกรอบ k ดูจำนวนการบวกที่บวมขึ้นทันที"
-    predictPromptTh: "ลองเลื่อน k ไปที่ 40 แล้วเทียบจำนวนการบวกในโหมด 'นับใหม่ทุกรอบ' กับ 'กรอบคงที่'"
-    subSteps:
-      - labelTh: "งานตรงกลางซ้ำกันถึง k-1 ช่อง"
-        detailTh: "ข้อมูลช่วงที่ทับซ้อนถูกอ่านและบวกใหม่ทุกก้าวอย่างไร้ประโยชน์"
-        metric: "O(n·k)"
-      - labelTh: "กรอบยิ่งใหญ่ ยิ่งช้าลง"
-        detailTh: "ถ้า k = n/2 ความเร็วจะตกลงไปเกือบเท่า O(n²)"
-        metric: "คอขวดหนัก"
+    headingTh: "นับใหม่ทุกรอบ O(n·k): บวกช่องเดิมซ้ำไปซ้ำมา"
+    bodyTh: "สมมติต้องหายอดขายรวมสูงสุดของ 40 วันติดกัน ถ้าเลื่อนไปทีละวันแล้วเริ่มบวกใหม่ทั้ง 40 ช่อง ทั้งที่ 39 ช่องตรงกลางเหมือนเดิมเป๊ะ!\n\nถ้าข้อมูลมี 1,000 วัน ต้องบวกถึง 40,000 ครั้ง และถ้า k ใหญ่ใกล้ n/2 ความเร็วจะตกไปเกือบเท่า O(n²)"
+    callout:
+      tone: warn
+      labelTh: "ระวัง"
+      textTh: "การอ่านช่วงที่ทับซ้อนซ้ำๆ คือจุดเสียเวลาหลักที่ Sliding Window เข้ามาแก้ตรงจุด"
     stagePreset: naive_rescan
   - id: step-2-fixed
-    eyebrowTh: "CONCEPT"
-    headingTh: "กรอบคงที่ (Fixed Window): บวกตัวเข้าขวา ลบตัวออกซ้าย"
-    bodyTh: "แทนที่จะบวกใหม่ทั้ง k ตัว เราแค่จำ sum ของกรอบเก่าไว้ พอเลื่อนกรอบไป 1 ช่อง ก็แค่บวกตัวใหม่ที่โผล่เข้าทางขวา (+nums[R]) แล้วลบตัวเก่าที่หลุดออกไปทางซ้าย (-nums[L]) เสร็จใน 2 คำสั่ง! ไม่ว่า k จะใหญ่แค่ไหนก็ใช้เวลา O(n) เท่าเดิม"
-    predictPromptTh: "สังเกตบนเวที: แค่บวกเข้าขวาและหักออกซ้าย การบวกลบคงที่อยู่ที่ 2,000 ครั้งแม้ปรับ k ให้ใหญ่ขึ้น"
-    subSteps:
-      - labelTh: "อัปเดตสถานะใน O(1) ต่อก้าว"
-        detailTh: "ใช้ผลรวมเดิมให้คุ้ม ไม่กลับไปอ่านช่องกลางซ้ำ"
-        metric: "O(1) / ก้าว"
-      - labelTh: "เวลาไม่ขึ้นกับขนาดกรอบ k"
-        detailTh: "k=5 หรือ k=500 ก็วิ่งเร็วเท่ากัน"
-        metric: "O(n) คงที่"
+    eyebrowTh: "SOLUTION"
+    headingTh: "Fixed Window: บวกเข้าขวา (+R) ลบออกซ้าย (−L)"
+    bodyTh: "แทนที่จะบวกใหม่ทั้ง k ช่อง เราแค่จำ sum ของรอบเดิมไว้ พอเลื่อนกรอบไป 1 ช่องก็บวกตัวใหม่ที่เข้าขวา (+nums[r]) และลบตัวที่หลุดซ้าย (−nums[r-k])\n\nเหลือแค่วันละ 2 คำสั่ง! ไม่ว่า k จะเป็น 5 หรือ 500 ก็ยังเร็ว O(n) เท่าเดิม"
+    callout:
+      tone: good
+      labelTh: "เกร็ดน่ารู้"
+      textTh: "กดดูโค้ดตัวอย่างด้านล่างเพื่อดูเทมเพลต Fixed Window 6 บรรทัดที่ใช้ได้กับทุกโจทย์ความยาวคงที่"
+    changes:
+      - kind: add
+        textTh: "อัปเดตสถานะกรอบเดิมใน O(1)"
+      - kind: update
+        textTh: "การบวกลบลด 40,000 → 2,000 ครั้ง"
     stagePreset: fixed_window
   - id: step-3-variable
-    eyebrowTh: "DEEP DIVE"
-    headingTh: "กรอบยืด-หด (Variable Window) + HashMap"
-    bodyTh: "ถ้าโจทย์ไม่ได้ล็อกความยาว k เช่น 'หาข้อความยาวที่สุดที่ไม่มีตัวอักษรซ้ำ' เราจะขยายขอบขวา R ไปเรื่อยๆ พร้อมจดตัวอักษรลง HashMap พอเจอตัวซ้ำเมื่อไร ค่อยสั่งลูป while หดขอบซ้าย L ไล่ลบออกจนกว่ากรอบจะกลับมาถูกต้อง ถึงจะมี while ซ้อนใน for แต่ทั้ง L และ R เดินหน้าอย่างเดียวไม่ถอยหลัง จึงยังเร็วเป็น O(n)!"
-    predictPromptTh: "ดูกล่อง HashMap ฝั่งขวาที่ช่วยเช็กตัวซ้ำใน O(1) ทำให้ยืดขวา-หดซ้ายได้ลื่นไหล"
-    subSteps:
-      - labelTh: "ขยาย R เพื่อหาคำตอบ · หด L เพื่อซ่อมเงื่อนไข"
-        detailTh: "จำแพตเทิร์น 2 จังหวะนี้ไว้ใช้ได้แทบทุกโจทย์ช่วงข้อมูล"
-        metric: "Expand / Shrink"
-      - labelTh: "Amortized O(n) ไม่ใช่ O(n²)"
-        detailTh: "แต่ละตัวอักษรเข้ากรอบ 1 ครั้งและออกกรอบไม่เกิน 1 ครั้ง รวมไม่เกิน 2n"
-        metric: "≤ 2n ก้าว"
-    stagePreset: variable_window
-  - id: step-4-negative
-    eyebrowTh: "EXPERIMENT"
-    headingTh: "กับดักเลขติดลบ: เมื่อการหดกรอบไม่ได้ทำให้ผลรวมลดลง!"
-    bodyTh: "Sliding Window แบบยืดหดมีข้อแม้เหล็กอยู่ข้อเดียวคือ 'เงื่อนไขต้องเปลี่ยนไปทางเดียว (Monotonic)' เช่น ตัวเลขเป็นบวกล้วน ขยายขวาผลรวมเพิ่ม หดซ้ายผลรวมลด แต่ถ้ามีเลขติดลบปนมา การตัดเลขลบฝั่งซ้ายออกกลับทำให้ผลรวมพุ่งขึ้น! ลองกดโหมด 'กับดัก: เลขติดลบ' แล้วเปิดปุ่ม Code ดูวิธีแก้ด้วย Prefix Sum + HashMap"
-    predictPromptTh: "กดดูโหมดสีแดง 'กับดัก: เลขติดลบ' แล้วคลิกปุ่ม Code เพื่อดู Prefix Sum + HashMap ที่รับมือค่าลบได้"
-    subSteps:
-      - labelTh: "เลขติดลบทำลายเกณฑ์ตัดสินใจหด L"
-        detailTh: "ไม่รู้ว่าถ้าเดิน R ต่อจะมีเลขลบมาลดผลรวมให้พอดีเป้าไหม"
-        metric: "ไม่ Monotonic"
-      - labelTh: "ทางรอดคือ Prefix Sum + HashMap"
-        detailTh: "จดผลรวมสะสมที่เคยเจอไว้ใน Map หาช่วงที่ sum - k ได้ทันทีใน O(n)"
-        metric: "Prefix + Map"
+    eyebrowTh: "TECHNIQUE"
+    headingTh: "Variable Window: ขยาย R เมื่อไหว หด L เมื่อผิดกฎ"
+    bodyTh: "ถ้าโจทย์ไม่ได้ล็อกความยาว k (เช่น หาช่วงสั้นสุดหรือยาวสุดที่ผ่านเงื่อนไข) ให้ขยายขอบขวา R ไปเรื่อยๆ\n\nพอกรอบเริ่มผิดเงื่อนไขเมื่อไร ค่อยสั่ง while หดขอบซ้าย L ไล่เอาของออกจนกว่าจะกลับมาถูกต้อง"
+    callout:
+      tone: info
+      labelTh: "แก่นสำคัญ"
+      textTh: "โจทย์หาช่วงยาวสุดให้อัปเดต best หลัง while เสร็จ ส่วนโจทย์หาช่วงสั้นสุดให้อัปเดต best ข้างใน while"
+    stagePreset: variable_intro
+  - id: step-4-map
+    eyebrowTh: "TECHNIQUE"
+    headingTh: "จับคู่กับ HashMap เพื่อเช็กตัวซ้ำใน O(1)"
+    bodyTh: "โจทย์ยอดฮิตอย่าง 'หาข้อความยาวสุดที่ไม่มีตัวอักษรซ้ำ' จะใช้ HashMap คอยจดว่าในกรอบปัจจุบันมีตัวอักษรอะไรอยู่บ้าง\n\nเมื่อ R รับตัวใหม่ก็เพิ่มใน Map พอเจอตัวซ้ำก็หด L พร้อมลดตัวนับออกจาก Map ทั้งหมดเช็กได้ใน O(1)"
+    callout:
+      tone: good
+      labelTh: "เกร็ดน่ารู้"
+      textTh: "พอตัวนับของตัวไหนลดเหลือ 0 อย่าลืมสั่งลบคีย์ออกจาก Map เพื่อให้ map.size() บอกจำนวนตัวไม่ซ้ำได้ตรง"
+    changes:
+      - kind: add
+        textTh: "HashMap จดความถี่ของในกรอบ"
+    stagePreset: variable_map
+  - id: step-5-amortized
+    eyebrowTh: "INSIGHT"
+    headingTh: "ทำไม while ซ้อนใน for ถึงยังเป็น O(n)?"
+    bodyTh: "คำถามสัมภาษณ์ยอดฮิต: มีลูป while ซ้อนใน for แบบนี้ ทำไมไม่เป็น O(n²)?\n\nคำตอบคือเพราะ L และ R เดินหน้าอย่างเดียวไม่เคยถอยหลัง! R เดินได้ไม่เกิน n ก้าว และ L เดินได้ไม่เกิน n ก้าว รวมกันทั้งโปรแกรม ≤ 2n ซึ่งก็คือ O(n)"
+    callout:
+      tone: good
+      labelTh: "เกร็ดน่ารู้"
+      textTh: "แต่ละข้อมูลเข้ากรอบได้แค่ 1 ครั้ง และออกจากกรอบได้ไม่เกิน 1 ครั้ง งานจึงบวกกันไม่ใช่คูณกัน"
+    stagePreset: amortized_proof
+  - id: step-6-negative
+    eyebrowTh: "PROBLEM"
+    headingTh: "กับดักเลขติดลบ: หด L แล้วผลรวมกลับพุ่ง!"
+    bodyTh: "Variable Sliding Window ใช้ได้เฉพาะเมื่อเงื่อนไขเปลี่ยนไปทางเดียว (Monotonic) เช่น เลขบวกล้วนที่ขยายแล้วเพิ่ม หดแล้วลด\n\nถ้าข้อมูลมีเลขติดลบ (เช่น −5) การตัด −5 ออกจากฝั่งซ้ายกลับทำให้ผลรวม 'เพิ่มขึ้น' ทำให้ตัดสินใจหดกรอบไม่ได้และพลาดคำตอบเงียบๆ!"
+    callout:
+      tone: warn
+      labelTh: "ระวัง"
+      textTh: "เช็ก Constraints เสมอว่ามีเลขติดลบได้ไหม — AI มักเผลอเขียน Sliding Window กับโจทย์เลขลบโดยไม่เตือน"
+    changes:
+      - kind: remove
+        textTh: "เลขติดลบทำลายความ Monotonic"
     stagePreset: negative_pitfall
-  - id: step-5-scenario
-    eyebrowTh: "SCENARIO"
-    headingTh: "ซ้อมแก้เหตุจริง: ระบบวิเคราะห์ธุรกรรมช้า + เจอรายการคืนเงินติดลบ"
-    bodyTh: "เลือกวิธีเร่งสปีด Rolling Window และรับมือกับยอด Refund ติดลบไม่ให้ตัวเลขเพี้ยน"
-    stagePreset: scenario
-  - id: step-6-rubric
-    eyebrowTh: "SUMMARY"
-    headingTh: "เช็กความเข้าใจและเทียบคำตอบสัมภาษณ์"
-    bodyTh: "ติ๊กเช็ก 4 ข้อหลัก และทวนจุดตายเรื่องเลขติดลบกับ Amortized O(n)"
-    stagePreset: rubric
-  - id: step-7-mastery
-    eyebrowTh: "MASTERY"
-    headingTh: "บันทึกความมั่นใจและไปบทถัดไป"
-    bodyTh: "เลือกสถานะความคล่องของคุณ แล้วไปต่อบทสุดท้ายของเสานี้: Binary Search"
-    stagePreset: mastery
+  - id: step-7-prefix
+    eyebrowTh: "SOLUTION"
+    headingTh: "ทางรอดเมื่อมีเลขติดลบ: Prefix Sum + HashMap"
+    bodyTh: "เมื่อข้อมูลมีเลขติดลบ ให้เปลี่ยนไปใช้ Prefix Sum สะสมค่าจากซ้ายไปขวา แล้วจำจำนวนครั้งของแต่ละผลรวมสะสมไว้ใน HashMap\n\nถ้าเคยเจอค่า (sum − K) มาก่อน แปลว่ามีช่วงย่อยที่บวกกันได้ K พอดี จบใน O(n) เวลาและรองรับค่าลบได้ 100%"
+    callout:
+      tone: good
+      labelTh: "เกร็ดน่ารู้"
+      textTh: "กดดูโค้ดตัวอย่างด้านล่าง — อย่าลืมใส่ค่าตั้งต้น map.set(0, 1) สำหรับช่วงที่เริ่มตั้งแต่ช่อง [0]"
+    changes:
+      - kind: add
+        textTh: "Prefix Sum + HashMap รองรับเลขลบ"
+    stagePreset: prefix_sum_fix
+  - id: step-8-guide
+    eyebrowTh: "INSIGHT"
+    headingTh: "เช็ก 2 ข้อก่อนเลือกท่าแก้โจทย์ช่วงข้อมูล"
+    bodyTh: "เวลาเจอโจทย์ Subarray หรือ Substring ให้ถามตัวเองแค่ 2 คำถาม:\n\n1) ความยาวคงที่ k ไหม? → Fixed Window | 2) มีเลขติดลบไหม? → ไม่มีใช้ Variable Window, มีใช้ Prefix Sum + HashMap"
+    callout:
+      tone: info
+      labelTh: "แก่นสำคัญ"
+      textTh: "แค่เช็ก 2 ข้อนี้ก่อนเริ่มเขียนโค้ด ก็หลบกับดักใหญ่ที่สุดของโจทย์แนวนี้ได้หมด"
+    stagePreset: decision_guide
+  - id: step-9-recap
+    eyebrowTh: "RECAP"
+    headingTh: "สรุป Sliding Window ใน 1 หน้า"
+    bodyTh: "จำหลัก 5 ข้อนี้ไว้ใช้จริงและตอบสัมภาษณ์:"
+    recapBullets:
+      - "Fixed Window ลด O(n·k) เหลือ O(n) ด้วยการบวกตัวเข้าขวา (+R) ลบตัวออกซ้าย (−L)"
+      - "Variable Window (ขยาย R, หด L) มักจับคู่กับ HashMap เช็กเงื่อนไขใน O(1)"
+      - "while ใน for ยังเป็น O(n) เพราะ L และ R เดินหน้าอย่างเดียวรวมไม่เกิน 2n ก้าว"
+      - "ถ้า Subarray Sum มีเลขติดลบ ความ Monotonic จะพัง ห้ามใช้ Sliding Window"
+      - "ทางแก้เมื่อมีเลขติดลบคือ Prefix Sum + HashMap (อย่าลืม map.set(0, 1))"
+    callout:
+      tone: next
+      labelTh: "บทถัดไป"
+      textTh: "Binary Search — มาดูเทคนิคตัดครึ่งพื้นที่คำตอบ O(log n) ที่ใช้ได้แม้ไม่มี Array"
+    stagePreset: recap
 scenarioId: p03-sliding-window
 ---
 

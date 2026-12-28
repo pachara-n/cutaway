@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import yaml from 'js-yaml';
 import {
   rectOverlapArea,
   resolveDioramaLayout,
@@ -84,46 +85,51 @@ function findSceneOverlaps(scene: DioramaSceneSpec): string[] {
   return issues;
 }
 
-describe('Diorama Layout Solver — zero text/badge/pill overlaps across all labs', () => {
-  it('resolves zero overlaps across every InteractiveDioramaStudio mode and toggle', async () => {
+describe('Diorama Layout Solver — zero text/badge/pill overlaps across all Guided Stories', () => {
+  it('resolves zero overlaps across every step of all 52 Guided Story lessons', async () => {
+    const lessonsRoot = path.resolve('src/content/lessons');
     const labsDir = path.resolve('src/labs');
-    const entries = fs.readdirSync(labsDir, { withFileTypes: true }).filter((d) => d.isDirectory());
 
     let checkedScenes = 0;
     const allFailures: string[] = [];
 
-    for (const dir of entries) {
-      const studioPath = path.join(labsDir, dir.name, 'Studio.tsx');
-      const logicPath = path.join(labsDir, dir.name, 'logic.ts');
-      if (!fs.existsSync(studioPath) || !fs.existsSync(logicPath)) continue;
+    for (const pillar of fs.readdirSync(lessonsRoot).sort()) {
+      const pDir = path.join(lessonsRoot, pillar);
+      if (!fs.statSync(pDir).isDirectory()) continue;
+      for (const file of fs.readdirSync(pDir).filter((f) => f.endsWith('.mdx')).sort()) {
+        const slug = file.replace(/\.mdx$/, '');
+        const storyPath = path.join(labsDir, slug, 'story.ts');
+        if (!fs.existsSync(storyPath)) continue;
 
-      const studioSrc = fs.readFileSync(studioPath, 'utf8');
-      const modeMatches = [...studioSrc.matchAll(/\{\s*id:\s*'([^']+)'/g)].map((m) => m[1]!);
-      if (modeMatches.length === 0) continue;
+        const raw = fs.readFileSync(path.join(pDir, file), 'utf8');
+        const m = raw.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+        if (!m) continue;
+        const fm = yaml.load(m[1]!) as { studioSteps?: Array<{ stagePreset: string }> };
+        const steps = fm.studioSteps ?? [];
 
-      const mod = (await import(pathToFileURL(logicPath).href)) as Record<string, unknown>;
-      const simEntry = Object.entries(mod).find(
-        ([k, v]) => typeof v === 'function' && /^simulate/i.test(k)
-      );
-      const simFn = simEntry?.[1] as
-        | ((params: { mode: string; sliderValue: number; toggleOn: boolean; stepIdx: number }) => { scene?: DioramaSceneSpec })
-        | undefined;
-      if (!simFn) continue;
+        const mod = (await import(pathToFileURL(storyPath).href)) as Record<string, unknown>;
+        const renderEntry = Object.entries(mod).find(
+          ([k, v]) => typeof v === 'function' && /^render/i.test(k)
+        );
+        const renderFn = renderEntry?.[1] as
+          | ((preset: string, stepIdx: number) => { scene?: DioramaSceneSpec })
+          | undefined;
+        if (!renderFn) continue;
 
-      for (const mode of modeMatches) {
-        for (const toggleOn of [false, true]) {
-          const out = simFn({ mode, sliderValue: 50, toggleOn, stepIdx: 0 });
+        for (let i = 0; i < steps.length; i++) {
+          const preset = steps[i]!.stagePreset;
+          const out = renderFn(preset, i);
           if (!out?.scene?.nodes) continue;
           checkedScenes += 1;
           const issues = findSceneOverlaps(out.scene);
           if (issues.length > 0) {
-            allFailures.push(`${dir.name} [mode=${mode}, toggle=${toggleOn}]: ${issues.join('; ')}`);
+            allFailures.push(`${slug} [step=${i + 1}:${preset}]: ${issues.join('; ')}`);
           }
         }
       }
     }
 
     expect(allFailures).toEqual([]);
-    expect(checkedScenes).toBeGreaterThan(240);
-  });
+    expect(checkedScenes).toBeGreaterThan(450);
+  }, 15_000);
 });

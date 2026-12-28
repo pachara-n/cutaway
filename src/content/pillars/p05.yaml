@@ -1,6 +1,6 @@
 id: p05
 slug: frontend-browser
-order: 5
+order: 4
 layer: web-storage
 titleTh: กลไกเบราว์เซอร์และวิศวกรรมฝั่งหน้าบ้าน
 titleEn: Frontend & Browser Engineering Internals

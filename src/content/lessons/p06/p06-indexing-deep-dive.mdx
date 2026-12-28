@@ -53,71 +53,119 @@ interviewPhrasing:
 studioSteps:
   - id: step-1-full-scan
     eyebrowTh: "PROBLEM"
-    headingTh: "ทำไมหน้าออเดอร์ถึงหมุน 4 วินาทีพอข้อมูลทะลุแสนแถว?"
-    bodyTh: "ลองจินตนาการว่าคุณเปิดหนังสือหนาแสนหน้าโดยไม่มีสารบัญ อยากหาออเดอร์ของลูกค้าหมายเลข 42 ก็ต้องเปิดไล่ทีละหน้าตั้งแต่หน้าแรกจนหน้าสุดท้าย (Full Table Scan) นั่นคือเหตุผลที่เว็บเคยเร็วตอนมี 100 แถว แต่พังทันทีพอมีลูกค้าจริง"
-    predictPromptTh: "ลองกดสลับปุ่มด้านล่างระหว่าง 'ไม่มี Index' กับ 'ESR Index' แล้วดูเวลาค้นหาด้านบนที่ลดจากเกือบ 400 ms เหลือไม่ถึง 2 ms!"
-    subSteps:
-      - labelTh: "ไม่มี Index = เปิดอ่านครบทั้ง 100,000 แถว"
-        detailTh: "ฐานข้อมูลต้องกวาดทุกบล็อกบนจานดิสก์จนจบตาราง"
-        metric: "~350 ms"
-      - labelTh: "มี Index = เปิดสารบัญโดดตรงจุด"
-        detailTh: "ข้ามข้อมูลที่ไม่เกี่ยวทิ้ง 99.9% ในไม่กี่ก้าว"
-        metric: "< 2 ms"
-    stagePreset: overview
+    headingTh: "ทำไมเว็บเคยเร็วตอน 100 แถว แต่ค้างพอแตะแสนแถว?"
+    bodyTh: "เมื่อตารางไม่มี Index ฐานข้อมูลจะเหมือนหนังสือหนาแสนหน้าที่ไม่มีสารบัญ อยากหาออเดอร์ของลูกค้าหมายเลข 42 ก็ต้องเปิดไล่ทีละแถวตั้งแต่ต้นจนจบ\n\nวิธีนี้เรียกว่า Full Table Scan ซึ่งยิ่งข้อมูลโต คิวรีก็ยิ่งช้าลงเรื่อยๆ"
+    callout:
+      tone: warn
+      labelTh: "ระวัง"
+      textTh: "ตอนทดสอบในเครื่องมีข้อมูลแค่ไม่กี่สิบแถว จึงมองไม่เห็นปัญหานี้เลยจนกว่าจะขึ้นของจริง"
+    stagePreset: full_scan
   - id: step-2-btree
-    eyebrowTh: "CONCEPT"
-    headingTh: "สารบัญแบบ B+Tree ย่อแสนแถวเหลือแค่ 3 ก้าว"
-    bodyTh: "Index ในฐานข้อมูลส่วนใหญ่จัดเก็บเป็นต้นไม้ที่เรียกว่า B+Tree ชั้นบนเก็บแค่ป้ายบอกทางว่าเลขไหนอยู่กิ่งซ้ายหรือกิ่งขวา จึงยัดได้หลายร้อยกิ่งในหน้าเดียว ข้อมูลแสนแถวจึงสูงแค่ 3 ชั้น แถมโหนดใบด้านล่างยังเชื่อมกันเป็นแถวให้กวาดข้อมูลต่อเนื่องได้ทันที"
-    predictPromptTh: "ดูเส้นแสงสีทองที่วิ่งจาก Root → กิ่งขวา → โหนดใบเป้าหมาย จบใน 3 ก้าวโดยไม่แตะกิ่งซ้ายเลย"
-    subSteps:
-      - labelTh: "ชั้น Root & Internal เก็บแค่ป้ายบอกทาง"
-        detailTh: "จุตัวชี้ได้หลายร้อยรายการต่อหน้า ทำให้ต้นไม้กว้างและเตี้ยมาก"
-        metric: "3 hops"
-      - labelTh: "ชั้นใบด้านล่างเชื่อมกันเป็นแถว (Linked List)"
-        detailTh: "พอลงถึงใบแรกก็กวาดดูรายการถัดไปต่อเนื่องได้เลย"
-        metric: "Range Scan"
+    eyebrowTh: "INSIGHT"
+    headingTh: "B+Tree ย่อแสนแถวให้เหลือแค่ 3 ก้าว"
+    bodyTh: "Index ส่วนใหญ่จัดเก็บเป็นต้นไม้ที่เรียกว่า B+Tree ชั้นบนเก็บแค่ป้ายบอกทางว่าเลขไหนอยู่กิ่งซ้ายหรือกิ่งขวา จึงยัดได้หลายร้อยกิ่งในหน้าเดียว\n\nข้อมูลแสนถึงล้านแถวจึงเตี้ยแค่ 3–4 ชั้น ข้ามข้อมูลที่ไม่เกี่ยวทิ้งได้เกือบทั้งหมดทันที"
+    callout:
+      tone: good
+      labelTh: "เกร็ดน่ารู้"
+      textTh: "นี่คือเหตุผลที่ใส่ Index แล้วเวลาค้นหาลดจาก 350 ms เหลือไม่ถึง 2 ms ได้จริง"
+    changes:
+      - kind: add
+        textTh: "สารบัญ B+Tree (สูงแค่ 3–4 ชั้น)"
+      - kind: update
+        textTh: "เวลาค้นหาลดจาก 350 ms → < 2 ms"
     stagePreset: btree_hops
-  - id: step-3-esr-ers
-    eyebrowTh: "DEEP DIVE"
-    headingTh: "ESR ไม่ได้ชนะเสมอไป: ดูจุดตัดช่วงเวลาแคบ vs กว้าง"
-    bodyTh: "เวลาคิวรีมีทั้งเงื่อนไขเท่ากับ (user_id), ช่วงเวลา (created_at) และเรียงลำดับ (ORDER BY total LIMIT 20) หลายคนท่องว่าต้องเรียงแบบ ESR เสมอ แต่ความจริงขึ้นกับขนาดข้อมูล: ถ้าช่วงเวลาแคบมาก (เช่น 2–4%) แบบ ERS จะกรองเหลือนิดเดียวแล้วเรียงใน RAM จบไวกว่า!"
-    predictPromptTh: "ลองลากแถบ 'ช่วงเวลา' ด้านล่างจาก 4% ไป 60% แล้วกดสลับ ESR กับ ERS ดูจำนวนแถวที่อ่านสลับข้างกันจริง"
-    subSteps:
-      - labelTh: "ช่วงข้อมูลแคบมาก (2–5%)"
-        detailTh: "ERS บีบแถวเหลือนิดเดียวก่อน แล้ว Sort ใน RAM จบไวกว่า"
-        metric: "ERS ชนะ"
-      - labelTh: "ช่วงข้อมูลกว้าง (50%+) พร้อม LIMIT เล็ก"
-        detailTh: "ESR เรียงตามคอลัมน์ Sort รอไว้แล้ว หยิบครบ 20 แถวก็หยุดเลย"
-        metric: "ESR ชนะ"
-    stagePreset: esr_vs_ers
-  - id: step-4-covering-write
-    eyebrowTh: "EXPERIMENT"
-    headingTh: "ข้ามการเปิดดิสก์ด้วย Covering Index และราคาที่ต้องจ่ายตอนเขียน"
-    bodyTh: "ปกติพอเจอแถวในสารบัญแล้ว ฐานข้อมูลยังต้องวิ่งลงไปเปิดแถวเต็มบนดิสก์ (Heap Fetch) แต่ถ้าเราใส่ช่องที่ SELECT ครบไว้ในสารบัญ (Covering Index) ก็ตอบจบได้โดยไม่แตะดิสก์เลย แต่ต้องแลกกับต้นทุนตอนเขียนข้อมูล: ยิ่งมี Index เยอะ ทุกครั้งที่เพิ่มออเดอร์ใหม่ก็ต้องคอยอัปเดตสารบัญตามทุกต้น"
-    predictPromptTh: "สังเกตจานดิสก์ด้านล่างที่จางลงเป็น '0 อ่านดิสก์' ในโหมด Covering และดูป้ายเตือนสีแดงเมื่อเปิด 'จำลอง 6 Index'"
-    subSteps:
-      - labelTh: "Covering Index ตอบจบในสารบัญ"
-        detailTh: "ไม่ต้องวิ่งลงไปเปิดตารางจริงบนดิสก์เลย"
-        metric: "0 Fetches"
-      - labelTh: "ราคาที่ต้องจ่าย: Write Penalty"
-        detailTh: "ทุกครั้งที่ INSERT/UPDATE ต้องแก้ B+Tree ทุกต้นที่ผูกกับตาราง"
-        metric: "Write 6x"
-    stagePreset: covering_write
-  - id: step-5-scenario
-    eyebrowTh: "SCENARIO"
-    headingTh: "ซ้อมแก้เหตุจริง: หน้าออเดอร์ช้า 4 วินาทีบน Production"
-    bodyTh: "ลองตัดสินใจแก้คิวรีช้าจากข้อมูลจริงในหน้างาน เลือกวิธีวาง Index ที่เร็วโดยไม่ทำให้ระบบบันทึกออเดอร์พัง"
-    stagePreset: scenario
-  - id: step-6-rubric
-    eyebrowTh: "SUMMARY"
-    headingTh: "เช็กความเข้าใจและเทียบคำตอบสัมภาษณ์"
-    bodyTh: "ติ๊กเช็ก 4 ประเด็นสำคัญด้านล่าง ลองเทียบคำตอบทั่วไปกับคำตอบระดับ Solid Mid และดูจุดที่ AI มักพลาด"
-    stagePreset: rubric
-  - id: step-7-mastery
-    eyebrowTh: "MASTERY"
-    headingTh: "บันทึกความมั่นใจและไปบทถัดไป"
-    bodyTh: "เลือกสถานะความคล่องของคุณเพื่อเก็บไว้ในประวัติการเรียน หรือข้ามไปบทถัดไปได้ทันที"
-    stagePreset: mastery
+  - id: step-3-linked-leaves
+    eyebrowTh: "INSIGHT"
+    headingTh: "โหนดใบเชื่อมกันเป็นแถว กวาดช่วงข้อมูลได้เลย"
+    bodyTh: "นอกจากจะเตี้ยแล้ว โหนดใบด้านล่างสุดของ B+Tree ยังเรียงข้อมูลรอไว้และเชื่อมต่อไปใบถัดไปเป็นแถว (Linked List)\n\nพอลงถึงใบแรกก็เดินไล่ข้างเก็บข้อมูลช่วง BETWEEN หรือ ORDER BY ต่อได้ทันทีโดยไม่ต้องไต่กลับขึ้นบน"
+    callout:
+      tone: info
+      labelTh: "แก่นสำคัญ"
+      textTh: "การที่ใบเชื่อมกันทำให้ B+Tree เก่งทั้งค้นจุดเดียว (=) และกวาดช่วงข้อมูล (>=, <)"
+    stagePreset: linked_leaves
+  - id: step-4-heap-fetch
+    eyebrowTh: "INSIGHT"
+    headingTh: "เจอในสารบัญแล้ว ยังต้องลงไปเปิดแถวเต็ม (Heap)"
+    bodyTh: "ในใบของ B+Tree ปกติจะเก็บแค่คีย์ที่สร้าง Index กับที่อยู่ของแถวจริงบนดิสก์เท่านั้น\n\nถ้าคิวรี SELECT ขอคอลัมน์อื่นด้วย ฐานข้อมูลจึงต้องกระโดดลงไปเปิดแถวเต็มบนตารางจริง (Heap Fetch) ซึ่งเสียเวลา I/O เพิ่ม"
+    callout:
+      tone: info
+      labelTh: "แก่นสำคัญ"
+      textTh: "ถ้ากระโดดเปิด Heap เป็นพันแถว คิวรีที่มี Index ก็ยังหน่วงได้"
+    stagePreset: heap_fetch
+  - id: step-5-covering
+    eyebrowTh: "SOLUTION"
+    headingTh: "Covering Index: ตอบจบในสารบัญ 0 Heap Fetches"
+    bodyTh: "ถ้าเราแนบคอลัมน์ที่ต้อง SELECT เพิ่มเข้าไปในสารบัญด้วย (เช่น INCLUDE (total, status)) ฐานข้อมูลก็หยิบทุกอย่างที่ต้องการจบได้ทันทีจากใบ B+Tree\n\nวิธีนี้เรียกว่า Index-Only Scan ไม่ต้องแตะตารางจริงบนดิสก์เลย"
+    callout:
+      tone: good
+      labelTh: "เกร็ดน่ารู้"
+      textTh: "ข้อแลกเปลี่ยนคือไฟล์ Index จะใหญ่ขึ้นนิดหน่อย จึงควรแนบเฉพาะคอลัมน์ที่จำเป็นจริง"
+    changes:
+      - kind: add
+        textTh: "INCLUDE (total, status) ใน Covering Index"
+      - kind: update
+        textTh: "Heap Fetch ลดเหลือ 0 ครั้ง"
+    stagePreset: covering_index
+  - id: step-6-esr
+    eyebrowTh: "TECHNIQUE"
+    headingTh: "จัดคอลัมน์แบบ ESR เมื่อช่วงข้อมูลกว้างและมี LIMIT"
+    bodyTh: "ถ้าคิวรีมีทั้งเงื่อนไขเท่ากับ (=), เรียงลำดับ (ORDER BY) และช่วงข้อมูล (>=, <) การเรียง Index แบบ E → S → R จะช่วยให้ข้อมูลถูกเรียงรอไว้ในกลุ่มนั้นแล้ว\n\nพอมี LIMIT 20 ก็หยิบ 20 แถวแรกแล้วหยุดทันทีโดยไม่ต้อง Sort ใหม่"
+    callout:
+      tone: good
+      labelTh: "เกร็ดน่ารู้"
+      textTh: "E = Equality · S = Sort · R = Range คือลำดับยอดฮิตเวลาทำหน้า Feed ที่มี Pagination"
+    changes:
+      - kind: add
+        textTh: "Compound Index ลำดับ (user_id, total, created_at)"
+    stagePreset: esr_rule
+  - id: step-7-ers
+    eyebrowTh: "TECHNIQUE"
+    headingTh: "แต่ถ้าช่วงข้อมูลแคบมาก ERS จะชนะ!"
+    bodyTh: "ESR ไม่ได้ชนะเสมอไปนะ ถ้าเงื่อนไขช่วงเวลาบีบข้อมูลเหลือแคบมาก (เช่นแค่ 2–4% ของตาราง) การวาง Range ไว้ก่อนแบบ E → R → S จะกรองแถวเหลือนิดเดียว\n\nแล้วเอาไม่กี่สิบแถวนั้นมาเรียงใน RAM เสร็จไวกว่าการสแกนผ่านช่วงกว้างของ ESR"
+    callout:
+      tone: info
+      labelTh: "แก่นสำคัญ"
+      textTh: "อย่าท่องสูตรตายตัว ให้รัน EXPLAIN ANALYZE วัดกับข้อมูลจริงเสมอ"
+    stagePreset: ers_wins
+  - id: step-8-breakers
+    eyebrowTh: "PROBLEM"
+    headingTh: "3 ท่ายอดฮิตที่ทำให้ Index พังไม่ถูกเรียก"
+    bodyTh: "ต่อให้สร้าง Index ไว้แล้ว ถ้าเขียนครอบฟังก์ชันอย่าง WHERE YEAR(created_at) = 2026 หรือ LIKE '%คำค้น' ฐานข้อมูลจะเทียบค่ากับสารบัญไม่ได้\n\nมันจึงเมิน Index ทิ้งแล้วกลับไป Full Table Scan เหมือนเดิม (รวมถึงการข้ามคอลัมน์แรกของ Compound Index)"
+    callout:
+      tone: warn
+      labelTh: "ระวัง"
+      textTh: "เปลี่ยนจากการครอบฟังก์ชัน เป็นช่วง >= และ < เสมอเพื่อให้ Index ทำงานได้"
+    changes:
+      - kind: remove
+        textTh: "Index ถูกข้ามเมื่อครอบฟังก์ชันใน WHERE"
+    stagePreset: index_breakers
+  - id: step-9-write-penalty
+    eyebrowTh: "PROBLEM"
+    headingTh: "ราคาที่ต้องจ่าย: สร้าง Index เยอะเกิน ทำให้เขียนช้า"
+    bodyTh: "ทุกครั้งที่มีการ INSERT, UPDATE หรือ DELETE ฐานข้อมูลไม่ได้แก้แค่ตารางจริง แต่ต้องคอยอัปเดต B+Tree ทุกต้นที่ผูกกับตารางนั้นด้วย\n\nถ้าหว่าน Index แยกไว้ 6 ต้น งานเขียนก็หนักขึ้นและกิน RAM เพิ่มขึ้นมาก"
+    callout:
+      tone: warn
+      labelTh: "ระวัง"
+      textTh: "AI ชอบแนะนำให้หว่าน Single Index แยกทุกช่อง ให้ยุบรวมเป็น Compound Index ที่ตรงงานจริงแทน"
+    changes:
+      - kind: update
+        textTh: "Write Cost พุ่งขึ้นเป็น 6 เท่าเมื่อมี 6 Index"
+    stagePreset: write_penalty
+  - id: step-10-recap
+    eyebrowTh: "RECAP"
+    headingTh: "สรุป Indexing & B+Tree ใน 1 หน้า"
+    bodyTh: "จำหลัก 5 ข้อนี้ไว้ออกแบบ Index ให้เร็วทั้งอ่านและเขียน:"
+    recapBullets:
+      - "B+Tree เตี้ยแค่ 3–4 ชั้น และชั้นใบเชื่อมกันเป็นแถวจึงกวาดช่วงข้อมูลได้ไว"
+      - "Covering Index เก็บช่อง SELECT ครบในสารบัญ ตอบจบได้โดย 0 Heap Fetches"
+      - "ESR ชนะเมื่อช่วงข้อมูลกว้าง + LIMIT เล็ก ส่วน ERS ชนะเมื่อช่วงข้อมูลแคบมาก"
+      - "ห้ามครอบฟังก์ชันใน WHERE หรือใช้ LIKE '%...' ถ้าอยากให้ Index ทำงาน"
+      - "Index ไม่ใช่ของฟรี — ยิ่งเยอะยิ่งกิน RAM และทำให้ INSERT/UPDATE ช้าลง"
+    callout:
+      tone: next
+      labelTh: "บทถัดไป"
+      textTh: "Reading EXPLAIN — มาฝึกอ่านแผนรันจริงเพื่อพิสูจน์ว่า Index ถูกใช้จริงหรือไม่"
+    stagePreset: recap
 scenarioId: p06-indexing-deep-dive
 ---
 

@@ -1,42 +1,46 @@
-import { InteractiveDioramaStudio, type InteractiveDioramaConfig } from '@/components/diorama/InteractiveDioramaStudio';
 import type { BaseStudioProps } from '@/lib/studioTypes';
-import { simulateXssCsrf, type XssCsrfMode } from './logic';
+import {
+  GuidedStoryStudio,
+  type GuidedStoryConfig,
+} from '@/components/diorama/GuidedStoryStudio';
+import { renderXssCsrfStoryStep } from './story';
 
-const CONFIG: InteractiveDioramaConfig<XssCsrfMode> = {
+const CONFIG: GuidedStoryConfig = {
   meta: {
-    breadcrumb: '10. ความปลอดภัยพื้นฐาน / บทที่ 3 จาก 4',
+    breadcrumb: '05. Security / บทที่ 3 จาก 4',
     titleTh: 'XSS และ CSRF: ขโมยสิทธิ์ผ่านเบราว์เซอร์ยังไงและกันยังไง',
-    subtitleTh: 'แยก XSS กับ CSRF ให้ขาดในประโยคเดียว พร้อมวางเกราะ Escape, CSP, HttpOnly, SameSite และ CSRF Token',
+    subtitleTh: 'แยก XSS กับ CSRF ให้ขาด พร้อมวางเกราะ Escape, CSP, HttpOnly, SameSite และ CSRF Token',
     durationLabel: '10 นาที',
-    engineLabel: 'Beginner',
+    engineLabel: 'Guided Story',
   },
-  stepShortLabels: ['XSS โจมตี', 'CSRF โจมตี', 'เกราะกัน XSS', 'เกราะกัน CSRF', 'ซ้อมแก้จริง', 'Rubric', 'สรุป'],
+  stepShortLabels: [
+    'XSS',
+    'JWT รั่ว',
+    'Escape',
+    'CSP',
+    'HttpOnly',
+    'CSRF',
+    'ขอบเขต',
+    'SameSite',
+    'Token',
+    'สรุป',
+  ],
   legend: [
-    { label: 'เกราะป้องกันครบ', color: '#2dd4bf' },
-    { label: 'แจ้งเตือน / ลดแผล', color: '#f59e0b' },
-    { label: 'ถูกโจมตีสำเร็จ', color: '#fb7185' },
+    { label: 'เกราะกัน XSS', color: '#2dd4bf' },
+    { label: 'เกราะกัน CSRF', color: '#8b5cf6' },
+    { label: 'ลดแผล / ข้อจำกัด', color: '#f59e0b' },
+    { label: 'โจมตีสำเร็จ!', color: '#fb7185' },
   ],
-  modes: [
-    { id: 'xss_attack', label: '1. XSS โจมตี' },
-    { id: 'csrf_attack', label: '2. CSRF โจมตี' },
-    { id: 'xss_defense', label: '3. กัน XSS' },
-    { id: 'csrf_defense', label: '4. กัน CSRF' },
+  objectives: [
+    { id: 'xss-core', labelTh: 'เข้าใจว่า XSS หลอกเบราว์เซอร์เหยื่อให้รันสคริปต์ในเว็บเรา', unlockStep: 1 },
+    { id: 'xss-layers', labelTh: 'วางเกราะกัน XSS 3 ชั้น: Escape, CSP และ HttpOnly Cookie', unlockStep: 4 },
+    { id: 'csrf-core', labelTh: 'เข้าใจว่า CSRF อาศัยเบราว์เซอร์แนบ Cookie ให้อัตโนมัติ', unlockStep: 5 },
+    { id: 'httponly-limit', labelTh: 'รู้ว่า HttpOnly ช่วยลดแผล XSS แต่กัน CSRF ไม่ได้', unlockStep: 6 },
+    { id: 'csrf-layers', labelTh: 'กัน CSRF ด้วย SameSite, Anti-CSRF Token และ Origin Check', unlockStep: 8 },
   ],
-  defaultMode: 'xss_attack',
-  presetToMode: {
-    xss_attack: { mode: 'xss_attack', toggle: false },
-    csrf_attack: { mode: 'csrf_attack', toggle: false },
-    xss_defense: { mode: 'xss_defense', toggle: true },
-    csrf_defense: { mode: 'csrf_defense', toggle: true },
-  },
-  toggle: {
-    labelOff: 'HttpOnly + CSP: ปิด',
-    labelOn: 'HttpOnly + CSP: เปิด',
-    defaultOn: false,
-  },
-  simulate: simulateXssCsrf,
+  renderStep: renderXssCsrfStoryStep,
 };
 
 export default function Studio(props: BaseStudioProps) {
-  return <InteractiveDioramaStudio {...props} config={CONFIG} />;
+  return <GuidedStoryStudio {...props} config={CONFIG} />;
 }

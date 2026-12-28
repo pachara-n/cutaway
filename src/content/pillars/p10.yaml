@@ -1,6 +1,6 @@
 id: p10
 slug: security
-order: 10
+order: 5
 layer: production
 titleTh: ความปลอดภัยพื้นฐานสำหรับวิศวกรซอฟต์แวร์
 titleEn: Security Fundamentals

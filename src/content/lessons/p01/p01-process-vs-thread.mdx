@@ -50,73 +50,123 @@ interviewPhrasing:
   th: "ความต่างหลักคือขอบเขตหน่วยความจำ: Process แยก RAM และ Heap ขาดจากกัน แครชหนึ่งตัวไม่กระทบตัวอื่นแต่กินทรัพยากรมากกว่า ส่วน Thread อยู่ใน Process เดียวกัน แชร์ Heap ร่วมกันแต่แยก Stack ของใครของมัน จึงสร้างไวและสื่อสารกันเร็วแต่ต้องระวัง Race Condition และสำหรับงานคำนวณหนัก (CPU-bound) เราจะไม่เปิด Thread ล้นเกินจำนวน CPU Cores เพราะจะเสียเวลาไปกับการสลับงาน (Context Switch) จนระบบช้าลงแทน"
   en: "The key difference is memory isolation: processes have separate address spaces—so a crash is contained at higher memory cost—whereas threads share the same heap with private stacks, making them lighter but requiring synchronization. For CPU-bound work, spawning far more threads than CPU cores causes context-switching thrashing and hurts throughput."
 studioSteps:
-  - id: step-1-process
-    eyebrowTh: "CONCEPT"
-    headingTh: "Process = บ้านคนละหลัง (แยก RAM ขาดจากกัน)"
-    bodyTh: "เวลาคุณเปิด Chrome หลายแท็บหรือรันเว็บหลายตัว แต่ละ Process จะได้พื้นที่หน่วยความจำ (RAM) เป็นของตัวเอง ข้อดีคือถ้าตัวหนึ่งแครช อีกตัวไม่ดับตามไปด้วย ข้อเสียคือเปิดบ้านแต่ละหลังกิน RAM เยอะกว่า"
-    predictPromptTh: "ดูบนเวที: Process A และ Process B แยกบ้านกันชัดเจน ไม่มี Heap กลางร่วมกัน"
-    subSteps:
-      - labelTh: "แยกหน่วยความจำขาดจากกัน"
-        detailTh: "ตัวหนึ่งแครชไม่ลากอีกตัวพังตาม (Fault Isolation)"
-        metric: "ปลอดภัยสูง"
-      - labelTh: "ใช้ RAM สูงกว่า"
-        detailTh: "แต่ละ Process ต้องมีพื้นที่พื้นฐานของตัวเอง"
-        metric: "~48 MB/ตัว"
-    stagePreset: multi_process
-  - id: step-2-thread
-    eyebrowTh: "CONCEPT"
-    headingTh: "Thread = หลายคนอยู่ในบ้านเดียวกัน (แชร์ Heap)"
-    bodyTh: "Thread หลายตัวใน Process เดียวกันจะแชร์โกดัง Heap ร่วมกัน แต่มี Stack ส่วนตัวของใครของมัน ทำให้สร้างไว กิน RAM น้อยมาก และส่งข้อมูลถึงกันได้ทันที แต่ต้องระวังอย่าให้สองคนแย่งแก้ของชิ้นเดียวกันพร้อมกัน (Race Condition)"
-    predictPromptTh: "สังเกต Heap สีม่วงตรงกลางที่โผล่ขึ้นมาเชื่อม Thread 1 และ Thread 2 พร้อมค่า RAM ที่ลดฮวบ!"
-    subSteps:
-      - labelTh: "แชร์ Heap กลาง แต่แยก Stack ส่วนตัว"
-        detailTh: "สร้างงานเพิ่มได้ไวและประหยัด RAM มาก"
-        metric: "~4 MB/ตัว"
-      - labelTh: "พังหนึ่งตัว = พังทั้งบ้าน"
-        detailTh: "ต้องระวัง Race Condition และ Memory Crash"
-        metric: "Shared Risk"
-    stagePreset: multi_thread
-  - id: step-3-switch
-    eyebrowTh: "DEEP DIVE"
-    headingTh: "OS สลับงานยังไงเมื่อ Thread เยอะกว่าแกน CPU?"
-    bodyTh: "เมื่อเรามี 12 Threads แต่ CPU มีแค่ 4 แกน OS จะใช้เทคนิคสลับงานความเร็วสูง (Context Switch) แบ่งเวลาให้แต่ละ Thread รันทีละเสี้ยววินาที ทำให้ดูเหมือนทุกงานเดินไปพร้อมกัน แต่ทุกครั้งที่สลับจะมีต้นทุนเวลาเซฟและโหลดสถานะงานเก่า"
-    predictPromptTh: "ดูแถบ 'เวลาสลับงานทิ้ง' ด้านบนที่เริ่มขยับขึ้นเมื่อจำนวนงานมากกว่าแกน CPU"
-    subSteps:
-      - labelTh: "พักงานเก่าและจดจำตำแหน่งค้างไว้"
-        detailTh: "OS เซฟ Register และ Stack Pointer ของ Thread เดิม"
-        metric: "Save State"
-      - labelTh: "โหลดงานใหม่ขึ้นรันบนแกน CPU"
-        detailTh: "ข้อมูลเก่าใน CPU Cache โดนไล่ออก (Cache Miss)"
-        metric: "Overhead"
-    stagePreset: context_switch
-  - id: step-4-thrash
-    eyebrowTh: "EXPERIMENT"
-    headingTh: "กับดัก Thrashing: ยิ่งเปิด Thread ล้น งานยิ่งเสร็จช้าลง!"
-    bodyTh: "หลายคนคิดว่าเปิด 48 หรือ 200 Threads บนเครื่อง 4 แกนจะยิ่งเร็ว แต่ความจริง OS จะหมดเวลาส่วนใหญ่ไปกับการสลับงานไปมาจนแทบไม่ได้ทำงานจริง! ลองลากแถบ 'จำนวนงาน' ด้านล่างเพื่อเห็นจุดที่งานที่ได้จริงร่วงลง"
-    predictPromptTh: "สังเกต CPU เปลี่ยนเป็นสีแดง: เวลาสลับงานทิ้งพุ่งเกิน 70% จนความเร็วทำงานจริงตกลงอย่างชัดเจน!"
-    subSteps:
-      - labelTh: "งานคำนวณหนัก (CPU-bound)"
-        detailTh: "ตั้งจำนวน Thread ≈ จำนวนแกน CPU (เช่น 4 ตัวสำหรับ 4 Cores)"
-        metric: "1x Cores"
-      - labelTh: "งานรอเน็ต/ดิสก์ (I/O-bound)"
-        detailTh: "ตั้งมากกว่า Cores ได้ เพราะระหว่างรอ I/O แกน CPU ว่าง"
-        metric: "ตั้งสูงได้"
+  - id: step-1-slow-200
+    eyebrowTh: "PROBLEM"
+    headingTh: "มี CPU 4 แกน เปิด 200 Threads ทำไมช้ากว่าเดิม?"
+    bodyTh: "หลายคนคิดว่ายิ่งเปิด Thread เยอะ งานก็ยิ่งเสร็จเร็วขึ้น แต่บนเครื่อง 4 แกน รันงานคำนวณพร้อมกันได้จริงสูงสุดแค่ 4 งานเท่านั้น\n\nอีก 196 งานที่เหลือต้องแย่งคิวสลับไปมาจนระบบช้ากว่าเดิมหลายเท่า"
+    callout:
+      tone: warn
+      labelTh: "ระวัง"
+      textTh: "การยัดเลข concurrency สูงๆ ตายตัว (เช่น 200) คือข้อผิดพลาดคลาสสิกทั้งจากคนและ AI"
+    stagePreset: slow_200
+  - id: step-2-process-house
+    eyebrowTh: "INSIGHT"
+    headingTh: "Process = บ้านคนละหลัง แยก RAM ขาดจากกัน"
+    bodyTh: "เวลาเปิด Chrome หลายแท็บหรือรันโปรแกรมหลายตัว แต่ละ Process จะได้พื้นที่ RAM และ Heap เป็นของตัวเอง\n\nบ้านแต่ละหลังมีรั้วกั้นชัดเจน ตัวหนึ่งแอบไปแก้ RAM ของอีกตัวไม่ได้"
+    callout:
+      tone: info
+      labelTh: "แก่นสำคัญ"
+      textTh: "Process คุยกันข้ามบ้าน (IPC) ต้องผ่าน OS จึงช้ากว่า Thread ที่คุยกันในบ้านเดียว"
+    stagePreset: process_house
+  - id: step-3-process-tradeoff
+    eyebrowTh: "TECHNIQUE"
+    headingTh: "Process ปลอดภัยเมื่อแครช แต่กิน RAM เยอะกว่า"
+    bodyTh: "ถ้า Process A พัง (เช่น native C++ addon แครช) Process B จะยังทำงานต่อได้ปกติไม่ดับตาม\n\nข้อแลกเปลี่ยนคือต้องใช้ RAM สูงกว่า (~48 MB ต่อตัว) เพราะต่างคนต่างต้องมีพื้นที่พื้นฐานของตัวเอง"
+    callout:
+      tone: good
+      labelTh: "เกร็ดน่ารู้"
+      textTh: "งานไหนเสี่ยงแครชสูง ควรแยกออกมาเป็น Process ย่อยเพื่อจำกัดความเสียหาย (Blast Radius)"
+    changes:
+      - kind: remove
+        textTh: "Process A แครช แต่ไม่ลากตัวอื่นดับ"
+      - kind: update
+        textTh: "Process B ยังออนไลน์ 100%"
+    stagePreset: process_tradeoff
+  - id: step-4-thread-room
+    eyebrowTh: "INSIGHT"
+    headingTh: "Thread = หลายคนในบ้านเดียว แชร์ Heap แยก Stack"
+    bodyTh: "Thread หลายตัวใน Process เดียวกันจะแชร์โกดัง Heap และไฟล์ที่เปิดร่วมกัน แต่มี Stack กับตำแหน่งทำงานแยกของใครของมัน\n\nทำให้เปิดเพิ่มได้ไวและกิน RAM น้อยมาก (แค่ราว ~4 MB ต่อตัว)"
+    callout:
+      tone: good
+      labelTh: "เกร็ดน่ารู้"
+      textTh: "4 Threads บน Process เดียวกิน RAM ~64 MB เทียบกับแยก 4 Processes ที่กินถึง ~192 MB"
+    changes:
+      - kind: add
+        textTh: "Heap กลางแชร์ร่วมกันระหว่าง Threads"
+      - kind: update
+        textTh: "ใช้ RAM ลดจาก ~192 MB → 64 MB"
+    stagePreset: thread_room
+  - id: step-5-thread-risk
+    eyebrowTh: "PROBLEM"
+    headingTh: "Thread เร็วและเบา แต่เสี่ยง Race Condition และล่มยกบ้าน"
+    bodyTh: "เพราะอยู่บ้านเดียวกัน ถ้า 2 Threads แย่งเขียนตัวแปรเดียวกันบน Heap พร้อมกัน ข้อมูลจะเพี้ยน (Race Condition)\n\nและถ้า Thread ไหนทำหน่วยความจำพัง ทั้ง Process ก็จะดับพร้อมกันหมด"
+    callout:
+      tone: warn
+      labelTh: "ระวัง"
+      textTh: "ทุกจุดที่หลาย Thread แตะข้อมูลร่วมกันบน Heap ต้องป้องกันด้วย Lock หรือ Atomic เสมอ"
+    stagePreset: thread_risk
+  - id: step-6-os-switch
+    eyebrowTh: "TECHNIQUE"
+    headingTh: "เมื่อ Thread มากกว่าแกน CPU OS ต้องสลับงาน"
+    bodyTh: "สมมติมี 12 Threads บน CPU 4 แกน OS จะใช้เทคนิค Context Switch แบ่งเสี้ยววินาทีสลับแต่ละ Thread ขึ้นมารัน\n\nจึงดูเหมือนทั้ง 12 งานเดินไปพร้อมกัน แต่จริงๆ CPU กำลังสลับคิวให้ไวมากๆ"
+    callout:
+      tone: info
+      labelTh: "แก่นสำคัญ"
+      textTh: "12 Threads บน 4 แกนเริ่มมีเวลาสลับงานทิ้งราว 11% แต่งานโดยรวมยังไปได้ดีอยู่"
+    stagePreset: os_switch
+  - id: step-7-switch-cost
+    eyebrowTh: "INSIGHT"
+    headingTh: "ทุกครั้งที่สลับงาน ต้องเซฟสถานะและเสีย CPU Cache"
+    bodyTh: "ตอนสลับงาน OS ต้องจดค่า Register และ Stack Pointer ของตัวเก่าไว้ แล้วโหลดของตัวใหม่ขึ้นมาแทน\n\nแถมข้อมูลเก่าที่อุ่นอยู่ใน CPU Cache (L1/L2) ยังโดนไล่ออก (Cache Miss) ทำให้ต้องเสียเวลาดึงจาก RAM ใหม่ช้าลงเป็นร้อยเท่า"
+    callout:
+      tone: warn
+      labelTh: "ระวัง"
+      textTh: "ดึงจาก L1 Cache ใช้ ~1 ns แต่ถ้า Cache Miss ต้องไปดึงจาก RAM ใช้ ~100 ns"
+    stagePreset: switch_cost
+  - id: step-8-thrashing
+    eyebrowTh: "PROBLEM"
+    headingTh: "Thrashing: เปิด Thread ล้นจน OS มัวแต่สลับงาน"
+    bodyTh: "พอเปิด 48 Threads (หรือ 200) บนเครื่อง 4 แกน OS จะหมดเวลาไปกับการสลับบริบทถึง 76%\n\nงานที่ได้จริงจึงร่วงจาก 412 ops/s เหลือแค่ 96 ops/s — ช้าลงกว่า 4 เท่าทั้งที่เป็นเครื่องเดิม!"
+    callout:
+      tone: warn
+      labelTh: "ระวัง"
+      textTh: "อาการ CPU พุ่ง 100% แต่งานเสร็จช้าลงมาก มักเกิดจาก Context Switch Thrashing"
+    changes:
+      - kind: update
+        textTh: "เวลาสลับงานทิ้งพุ่ง 2% → 76%"
+      - kind: remove
+        textTh: "งานจริงร่วงจาก 412 → 96 ops/s"
     stagePreset: thrashing
-  - id: step-5-scenario
-    eyebrowTh: "SCENARIO"
-    headingTh: "ซ้อมแก้เหตุจริง: เพิ่ม Thread เป็น 200 แล้วเครื่องช้าลง 3 เท่า!"
-    bodyTh: "ลองตัดสินใจแก้ระบบแปลงรูป 4-Core ให้เร็วสูงสุดโดยไม่ลากเว็บหลักดับตาม"
-    stagePreset: scenario
-  - id: step-6-rubric
-    eyebrowTh: "SUMMARY"
-    headingTh: "เช็กความเข้าใจและเทียบคำตอบสัมภาษณ์"
-    bodyTh: "ติ๊กเช็ก 4 ข้อหลัก และเทียบคำตอบระดับ Junior กับ Solid Mid"
-    stagePreset: rubric
-  - id: step-7-mastery
-    eyebrowTh: "MASTERY"
-    headingTh: "บันทึกความมั่นใจและไปบทถัดไป"
-    bodyTh: "เลือกสถานะความคล่องของคุณ หรือกดไปต่อบท Event Loop vs Thread Pool"
-    stagePreset: mastery
+  - id: step-9-sizing-rule
+    eyebrowTh: "SOLUTION"
+    headingTh: "กฎตั้งจำนวน Thread: แยก CPU-bound กับ I/O-bound"
+    bodyTh: "ถ้าเป็นงานคำนวณหนัก (CPU-bound เช่น แปลงรูป บีบอัดไฟล์) ให้ตั้งจำนวน Thread ใกล้เคียงจำนวนแกน CPU (เช่น 4 ตัวบน 4 แกน)\n\nแต่ถ้าเป็นงานรอเน็ตหรือรอ DB (I/O-bound) ตั้งสูงกว่าจำนวนแกนได้ เพราะระหว่างรอ แกน CPU ว่างอยู่"
+    callout:
+      tone: good
+      labelTh: "เกร็ดน่ารู้"
+      textTh: "ใช้ os.cpus().length เพื่อตั้งค่า Worker ตามเครื่องจริง แทนการเขียนเลขตายตัว"
+    changes:
+      - kind: update
+        textTh: "CPU-bound ตั้ง ≈ CPU Cores"
+      - kind: update
+        textTh: "I/O-bound ตั้งสูงกว่า Cores ได้"
+    stagePreset: sizing_rule
+  - id: step-10-recap
+    eyebrowTh: "RECAP"
+    headingTh: "สรุป Process vs Thread ใน 1 หน้า"
+    bodyTh: "จำหลัก 6 ข้อนี้ไว้ตัดสินใจเรื่องสถาปัตยกรรมและตอบสัมภาษณ์:"
+    recapBullets:
+      - "Process = บ้านคนละหลัง แยก RAM/Heap ขาดกัน พังตัวเดียวไม่ลาม แต่กิน RAM เยอะ (~48 MB)"
+      - "Thread = หลายคนในบ้านเดียว แชร์ Heap แต่แยก Stack เบาและไว (~4 MB) แต่ต้องระวัง Race"
+      - "Context Switching คือการที่ OS สลับงานบน CPU โดยต้องเซฟ/โหลดสถานะ"
+      - "ทุกครั้งที่สลับงาน จะเสียต้นทุนทั้งเวลา OS และ CPU Cache Miss (L1/L2 เย็นลง)"
+      - "เปิด Thread ล้นบนงาน CPU-bound จะเกิด Thrashing จนงานจริงช้ากว่าเดิมหลายเท่า"
+      - "กฎเหล็ก: งาน CPU-bound ตั้ง ≈ จำนวนแกน CPU · งาน I/O-bound ตั้งสูงกว่าได้"
+    callout:
+      tone: next
+      labelTh: "บทถัดไป"
+      textTh: "Concurrency & Race Conditions — ไปดูจังหวะแทรกคิวที่ทำให้เงิน 1,000 ถูกถอนออก 1,600 บาท"
+    stagePreset: recap
 scenarioId: p01-process-vs-thread
 ---
 

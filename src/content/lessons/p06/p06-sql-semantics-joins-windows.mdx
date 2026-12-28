@@ -51,73 +51,123 @@ interviewPhrasing:
   th: "จุดที่ทำให้ SQL พังเงียบๆ บ่อยที่สุดคือลำดับการรันและค่า NULL เพราะฐานข้อมูลรัน FROM/JOIN ก่อน WHERE ถ้าเอาเงื่อนไขตารางขวาของ LEFT JOIN ไปใส่ใน WHERE แถวที่ไม่มีคู่ซึ่งเป็น NULL จะโดนตัดทิ้งจนกลายเป็น INNER JOIN ส่วน NOT IN จะคืน 0 แถวทันทีถ้า Subquery มี NULL ปนอยู่ 1 ค่าเพราะหลัก 3-Valued Logic จึงนิยมใช้ NOT EXISTS แทน และใช้ Window Function เวลาอยากคำนวณต่อกลุ่มโดยไม่ยุบแถวเดิมทิ้ง"
   en: "Most silent SQL bugs stem from execution order and NULL's three-valued logic. Because FROM/JOIN runs before WHERE, filtering a right-table column in WHERE drops unmatched NULL rows and silently turns a LEFT JOIN into an INNER JOIN—it belongs in ON. Similarly, a single NULL in a NOT IN subquery evaluates to UNKNOWN and yields zero rows, so NOT EXISTS is safer. Finally, window functions let us compute ranks or running totals per partition without collapsing row granularity like GROUP BY."
 studioSteps:
-  - id: step-1-exec-order
+  - id: step-1-alias-error
     eyebrowTh: "PROBLEM"
-    headingTh: "ทำไมเขียน Alias ใน SELECT แล้วเอาไปใช้ใน WHERE ถึง Error?"
-    bodyTh: "แม้เราเขียนคำว่า SELECT ไว้บรรทัดบนสุด แต่ฐานข้อมูลไม่ได้เริ่มอ่านจากบรรทัดนั้น! ลำดับรันจริงเริ่มที่ FROM/JOIN → WHERE → GROUP BY → HAVING → SELECT → ORDER BY ดังนั้นตอนที่ WHERE ทำงาน ตัวแปร Alias ใน SELECT ยังไม่ถูกสร้างเลย"
-    predictPromptTh: "กดปุ่ม 'ท่าถูก (Safe SQL)' และปุ่ม 'Code' เพื่อดูลำดับรันทั้ง 6 ขั้นและเหตุผลที่ HAVING ใช้กรองผลหลัง GROUP BY ได้"
-    subSteps:
-      - labelTh: "WHERE รันก่อน SELECT เสมอ"
-        detailTh: "คัดแถวทิ้งให้เร็วที่สุดก่อนจะเสียแรงรวมกลุ่มหรือคำนวณคอลัมน์"
-        metric: "Step 2 vs 5"
-      - labelTh: "ORDER BY รันหลัง SELECT"
-        detailTh: "จึงอ้างชื่อ Alias ที่ตั้งไว้ใน SELECT ได้อย่างไม่มีปัญหา"
-        metric: "Step 6"
-    stagePreset: overview
-  - id: step-2-left-join
-    eyebrowTh: "CONCEPT"
-    headingTh: "กับดัก LEFT JOIN: วางเงื่อนไขตารางขวาใน WHERE vs ON"
-    bodyTh: "สมมติอยากได้ 'ลูกค้าทุกคนพร้อมออเดอร์ที่จ่ายเงินแล้ว' ถ้าคุณ LEFT JOIN แล้วใส่ WHERE o.status = 'paid' ฐานข้อมูลจะจับคู่ลูกค้าก่อน (คนที่ไม่มีออเดอร์จะได้ o.status = NULL) แล้วค่อยให้ WHERE คัดแถวที่เป็น NULL ทิ้งหมดจนลูกค้าหายไปครึ่งตาราง!"
-    predictPromptTh: "ลองสลับปุ่ม 'ท่าพลาด (Pitfall)' กับ 'ท่าถูก (Safe SQL)' ในโหมด LEFT JOIN แล้วสังเกตจำนวนแถวผลลัพธ์ที่หายไปและกลับมาครบ"
-    subSteps:
-      - labelTh: "กรองใน WHERE = ตัด NULL ทิ้ง"
-        detailTh: "เปลี่ยน LEFT JOIN ให้กลายเป็น INNER JOIN เงียบๆ โดยไม่มี Error"
-        metric: "แถวหาย 35%"
-      - labelTh: "กรองใน ON = คงลูกค้าไว้ครบ"
-        detailTh: "กรองเฉพาะฝั่งออเดอร์ตอนจับคู่ ลูกค้าที่ยังไม่สั่งซื้อยังอยู่ครบ"
-        metric: "ครบ 100%"
-    stagePreset: left_join_lab
-  - id: step-3-null-not-in
-    eyebrowTh: "DEEP DIVE"
-    headingTh: "3-Valued Logic ของ NULL: แค่ 1 NULL ใน NOT IN ทำผลลัพธ์เหลือ 0!"
-    bodyTh: "ใน SQL ค่า NULL ไม่ได้แปลว่าเท่ากับหรือต่างกับอะไร แต่แปลว่า 'ไม่รู้ค่า' (UNKNOWN) เมื่อคุณเขียน id NOT IN (1, 2, NULL) มันถูกแปลเป็น id != 1 AND id != 2 AND id != NULL ซึ่งส่วนท้ายได้ UNKNOWN เสมอ ทำให้ทั้งประโยคไม่เคยเป็น TRUE และคืน 0 แถวเงียบๆ"
-    predictPromptTh: "สังเกตตัวเลข 'ผลลัพธ์จริง' ที่กลายเป็น 0 แถวในโหมด NOT IN แล้วลองสลับเป็น 'ท่าถูก (Safe SQL)' เพื่อใช้ NOT EXISTS แทน"
-    subSteps:
-      - labelTh: "NULL + NOT IN = UNKNOWN ทุกแถว"
-        detailTh: "ไม่มี Error แจ้งเตือน แต่รายงานคืนข้อมูลว่างเปล่าทันที"
-        metric: "0 rows!"
-      - labelTh: "NOT EXISTS ปลอดภัยจาก NULL 100%"
-        detailTh: "เช็กการมีอยู่ของคู่ที่ตรงกันโดยตรง ไม่พังเมื่อตารางลูกมี NULL"
-        metric: "Safe SQL"
-    stagePreset: null_trap_lab
-  - id: step-4-windows
-    eyebrowTh: "EXPERIMENT"
-    headingTh: "พลังของ Window Functions: คำนวณข้ามกลุ่มโดยไม่ยุบแถวเดิม"
-    bodyTh: "เมื่อใช้ GROUP BY ฐานข้อมูลจะยุบออเดอร์หลายใบของลูกค้าคนเดียวให้เหลือ 1 แถว ทำให้ดูรายละเอียดรายใบไม่ได้ แต่ Window Function (OVER PARTITION BY) แบ่งหน้าต่างคำนวณยอดรวม ค่าเฉลี่ย หรือจัดอันดับ ROW_NUMBER() แปะไว้ข้างทุกแถวโดยคงข้อมูลเดิมครบ"
-    predictPromptTh: "สลับปุ่ม 'ท่าพลาด (Pitfall)' (GROUP BY) กับ 'ท่าถูก (Safe SQL)' (Window) แล้วดูจำนวนแถวผลลัพธ์ที่คงครบทุกออเดอร์"
-    subSteps:
-      - labelTh: "GROUP BY ยุบหลายแถวเหลือกลุ่มละ 1"
-        detailTh: "เหมาะกับสรุปยอดรวม แต่หยิบรายละเอียดรายแถวคู่กันไม่ได้"
-        metric: "Collapsed"
-      - labelTh: "OVER (PARTITION BY ...) คงทุกแถว"
-        detailTh: "เหมาะมากกับโจทย์ Top-N per group, ยอดสะสม และเทียบกับค่าเฉลี่ยกลุ่ม"
-        metric: "Keep Rows"
-    stagePreset: window_lab
-  - id: step-5-scenario
-    eyebrowTh: "SCENARIO"
-    headingTh: "ซ้อมแก้เหตุจริง: คิวรีแจกคูปองคืนค่า 0 คนและลูกค้าหาย"
-    bodyTh: "ลองสวมบทบาทไล่แก้ 3 บั๊ก SQL สุดคลาสสิกในระบบแคมเปญการตลาด ตั้งแต่ NOT IN, LEFT JOIN จนถึงดึงออเดอร์ล่าสุดต่อคน"
-    stagePreset: scenario
-  - id: step-6-rubric
-    eyebrowTh: "SUMMARY"
-    headingTh: "เช็กความเข้าใจและเทียบคำตอบสัมภาษณ์"
-    bodyTh: "เช็ก 4 หัวใจของ SQL Semantics เทียบคำตอบ Junior กับ Solid Mid และทวนรายการตรวจโค้ด SQL จาก AI"
-    stagePreset: rubric
-  - id: step-7-mastery
-    eyebrowTh: "MASTERY"
-    headingTh: "บันทึกความมั่นใจและไปบทถัดไป"
-    bodyTh: "บันทึกความคล่องของคุณแล้วไปต่อเรื่องการอ่าน Query Plan ด้วย EXPLAIN ANALYZE กันเลย"
-    stagePreset: mastery
+    headingTh: "ตั้งชื่อ Alias ใน SELECT แล้วใช้ใน WHERE ทำไมพัง?"
+    bodyTh: "มือใหม่ SQL หลายคนชอบตั้งชื่อเล่นให้คอลัมน์บนบรรทัดแรก เช่น SELECT price * qty AS total แล้วเอาคำว่า total ไปกรองใน WHERE\n\nพอกดรันฐานข้อมูลกลับขึ้น Error ทันทีว่า 'ไม่รู้จักคอลัมน์ total' ทั้งที่มันก็เขียนอยู่ข้างบนแท้ๆ"
+    callout:
+      tone: warn
+      labelTh: "ระวัง"
+      textTh: "SQL ไม่ได้อ่านจากบรรทัดบนลงล่างตามลำดับที่เราพิมพ์"
+    stagePreset: alias_error
+  - id: step-2-exec-order
+    eyebrowTh: "INSIGHT"
+    headingTh: "ลำดับรันจริงของ SQL เริ่มที่ FROM/JOIN"
+    bodyTh: "ฐานข้อมูลเริ่มจากดึงตารางด้วย FROM/JOIN → คัดแถวด้วย WHERE → รวมกลุ่มด้วย GROUP BY → กรองกลุ่มด้วย HAVING → เลือกช่องด้วย SELECT → แล้วค่อยเรียงด้วย ORDER BY\n\nตอน WHERE ทำงาน ตัวแปร Alias ใน SELECT จึงยังไม่เกิดเลย แต่ ORDER BY รันทีหลังสุดจึงเรียกใช้ได้สบาย"
+    callout:
+      tone: info
+      labelTh: "แก่นสำคัญ"
+      textTh: "จำลำดับนี้ไว้ให้ขึ้นใจ แล้วบั๊ก SQL กว่าครึ่งจะอธิบายได้ทันที"
+    stagePreset: exec_order
+  - id: step-3-left-join-intro
+    eyebrowTh: "INSIGHT"
+    headingTh: "LEFT JOIN จับคู่ก่อน เติม NULL ให้คนไม่มีคู่"
+    bodyTh: "สมมติอยากดู 'ลูกค้าทั้ง 500 คนพร้อมออเดอร์ที่จ่ายเงินแล้ว' เราเลยใช้ LEFT JOIN โดยเอาตารางลูกค้าไว้ฝั่งซ้าย\n\nคนที่ยังไม่เคยซื้อจะไม่ถูกลบออก แต่ช่องของตาราง orders ฝั่งขวาจะถูกเติมค่า NULL ไว้แทน"
+    callout:
+      tone: info
+      labelTh: "แก่นสำคัญ"
+      textTh: "จำไว้ว่าหลังจบขั้น JOIN แถวที่ฝั่งขวาเป็น NULL ยังอยู่ครบดี"
+    stagePreset: left_join_intro
+  - id: step-4-left-join-where
+    eyebrowTh: "PROBLEM"
+    headingTh: "ใส่เงื่อนไขตารางขวาใน WHERE จนลูกค้าหายเงียบ"
+    bodyTh: "พอเราเผลอเขียน WHERE o.status = 'paid' ขั้น WHERE ที่รันหลัง JOIN จะมาตรวจทุกแถวรวมถึงคนที่ยังไม่มีออเดอร์\n\nเพราะ NULL ไม่เท่ากับ 'paid' ลูกค้า 175 คนจึงโดนคัดทิ้งเงียบๆ เหมือนเราเขียน INNER JOIN โดยไม่มี Error เตือนเลย"
+    callout:
+      tone: warn
+      labelTh: "ระวัง"
+      textTh: "กับดักนี้ทำให้รายงานลูกค้าหายไป 35% แบบไม่มีใครรู้ตัว"
+    changes:
+      - kind: remove
+        textTh: "ลูกค้าที่ยังไม่สั่งซื้อ 175 คนโดนตัดทิ้ง"
+      - kind: update
+        textTh: "LEFT JOIN กลายเป็น INNER JOIN เงียบๆ"
+    stagePreset: left_join_where
+  - id: step-5-left-join-on
+    eyebrowTh: "SOLUTION"
+    headingTh: "ย้ายเงื่อนไขตารางขวาไปไว้ใน ON"
+    bodyTh: "ทางแก้มีบรรทัดเดียว: ย้ายเงื่อนไข o.status = 'paid' จาก WHERE ขึ้นไปวางใน ON ของ LEFT JOIN แทน\n\nแบบนี้ฐานข้อมูลจะกรองเฉพาะฝั่งออเดอร์ตอนจับคู่ ลูกค้าทั้ง 500 คนจึงยังอยู่ครบถ้วน 100%"
+    callout:
+      tone: good
+      labelTh: "เกร็ดน่ารู้"
+      textTh: "ข้อยกเว้นเดียวที่ใส่ใน WHERE คือตอนตั้งใจหาคนไม่มีคู่ เช่น WHERE o.id IS NULL"
+    changes:
+      - kind: update
+        textTh: "ย้าย o.status = 'paid' → ไว้ใน ON"
+      - kind: add
+        textTh: "ลูกค้ากลับมาครบ 500 แถว"
+    stagePreset: left_join_on
+  - id: step-6-null-3vl
+    eyebrowTh: "INSIGHT"
+    headingTh: "NULL ไม่ใช่ค่าปกติ แต่เป็นตรรกะ 3 ค่า"
+    bodyTh: "ใน SQL ค่า NULL แปลว่า 'ไม่รู้ค่า' ดังนั้นเวลาเทียบอะไรกับ NULL เช่น 5 != NULL จะไม่ได้ TRUE แต่จะได้ UNKNOWN\n\nและเงื่อนไข WHERE จะยอมปล่อยผ่านเฉพาะแถวที่เป็น TRUE เท่านั้น ส่วน TRUE AND UNKNOWN จะกลายเป็น UNKNOWN แล้วตกทิ้งหมด"
+    callout:
+      tone: info
+      labelTh: "แก่นสำคัญ"
+      textTh: "อยากเช็กว่าว่างไหม ให้ใช้ IS NULL หรือ IS NOT NULL เสมอ"
+    stagePreset: null_3vl
+  - id: step-7-not-in
+    eyebrowTh: "PROBLEM"
+    headingTh: "แค่มี NULL ตัวเดียวใน NOT IN คืน 0 แถวทันที"
+    bodyTh: "ลองนึกภาพเขียน id NOT IN (SELECT user_id FROM blocked_users) ถ้าข้อมูลทดสอบในเครื่องไม่มี NULL มันจะทำงานผ่านฉลุย\n\nแต่พอขึ้น Production แล้วมีแถวที่เป็น NULL หลุดมาแค่ 1 แถว ประโยคทั้งหมดจะถูกแปลเป็น ... AND id != NULL ซึ่งได้ UNKNOWN และคืนผล 0 แถวเงียบๆ!"
+    callout:
+      tone: warn
+      labelTh: "ระวัง"
+      textTh: "โค้ดที่ AI เจนให้ชอบเขียน NOT IN (SELECT ...) ต้องรีบเช็กทุกครั้ง"
+    changes:
+      - kind: remove
+        textTh: "ผลลัพธ์ทั้งหมดกลายเป็น 0 แถวเงียบๆ"
+    stagePreset: not_in_zero
+  - id: step-8-not-exists
+    eyebrowTh: "SOLUTION"
+    headingTh: "เปลี่ยนมาใช้ NOT EXISTS ปลอดภัยจาก NULL 100%"
+    bodyTh: "วิธีแก้ที่ดีที่สุดคือใช้ NOT EXISTS แทน NOT IN เพราะมันเช็กแค่ว่ามีแถวที่เชื่อมตรงกันหรือไม่ ไม่โดนตรรกะ NULL มาทำให้เงื่อนไขทั้งหมดล่ม\n\nแถมฐานข้อมูลยังปรับแผนรันเป็น Anti-Join ที่เร็วและสะอาดกว่าด้วย"
+    callout:
+      tone: good
+      labelTh: "เกร็ดน่ารู้"
+      textTh: "กดปุ่ม 'ดูโค้ดตัวอย่าง' ด้านล่างเพื่อเทียบโค้ด NOT IN กับ NOT EXISTS ชัดๆ"
+    changes:
+      - kind: update
+        textTh: "เปลี่ยน NOT IN → NOT EXISTS"
+      - kind: add
+        textTh: "ปลอดภัยแม้ตารางลูกจะมี NULL"
+    stagePreset: not_exists_fix
+  - id: step-9-window
+    eyebrowTh: "TECHNIQUE"
+    headingTh: "Window Function: คำนวณข้ามกลุ่มโดยไม่ยุบแถว"
+    bodyTh: "ถ้าใช้ GROUP BY ฐานข้อมูลจะยุบออเดอร์ 100 ใบของลูกค้าให้เหลือกลุ่มละ 1 แถว ทำให้ดูรายละเอียดรายใบพร้อมกันไม่ได้\n\nแต่ Window Function อย่าง ROW_NUMBER() OVER (PARTITION BY user_id ...) จะแปะอันดับหรือยอดรวมไว้ข้างทุกแถวโดยคงข้อมูลเดิมครบ 100%"
+    callout:
+      tone: good
+      labelTh: "เกร็ดน่ารู้"
+      textTh: "ใช้บ่อยมากกับโจทย์หาออเดอร์ล่าสุดต่อคน (Top-N per group) และยอดสะสมรายวัน"
+    changes:
+      - kind: add
+        textTh: "OVER (PARTITION BY ...) คงครบทุกแถว"
+    stagePreset: window_fn
+  - id: step-10-recap
+    eyebrowTh: "RECAP"
+    headingTh: "สรุป SQL Semantics ใน 1 หน้า"
+    bodyTh: "จำหลัก 5 ข้อนี้ไว้จับบั๊ก SQL ที่พังเงียบๆ:"
+    recapBullets:
+      - "ลำดับรันจริง: FROM/JOIN → WHERE → GROUP BY → HAVING → SELECT → ORDER BY"
+      - "WHERE อ้าง Alias ใน SELECT ไม่ได้ แต่ ORDER BY ทำได้"
+      - "เงื่อนไขตารางขวาใน LEFT JOIN ต้องไว้ใน ON ไม่ใช่ WHERE (ไม่งั้นแถว NULL หาย)"
+      - "NULL ใช้ 3-Valued Logic — แค่ 1 NULL ใน NOT IN คืน 0 แถว ให้ใช้ NOT EXISTS แทน"
+      - "Window Function คำนวณอันดับ/ยอดรวมต่อกลุ่มได้โดยไม่ยุบแถวเหมือน GROUP BY"
+    callout:
+      tone: next
+      labelTh: "บทถัดไป"
+      textTh: "Indexing & B+Tree — มาดูว่าทำไมใส่สารบัญ Index แล้วคิวรีเร็วขึ้นเป็นร้อยเท่า"
+    stagePreset: recap
 scenarioId: p06-sql-semantics-joins-windows
 ---
 

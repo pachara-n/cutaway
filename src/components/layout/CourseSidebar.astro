@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import { getPillarFolderStyle } from '../../data/pillarVisuals';
+import { getLessonImportance, IMPORTANCE_BADGE } from '../../data/lessonImportance';
 
 interface Props {
   activeSlug: string;
@@ -156,12 +157,15 @@ const activePillarId = activeLesson?.data.pillarId ?? pillars[0]?.id ?? '';
             {pLessons.map((lesson) => {
               const isActive = lesson.id === activeSlug;
               const isPublished = lesson.data.publishStatus === 'published';
+              const imp = getLessonImportance(lesson.id);
+              const impMeta = IMPORTANCE_BADGE[imp.level];
               return (
                 <a
                   href={`/learn/${lesson.id}`}
                   data-sidebar-lesson={lesson.id}
                   data-active-lesson={isActive ? 'true' : 'false'}
                   aria-current={isActive ? 'page' : undefined}
+                  title={imp.whyTh}
                   class="flex items-center justify-between gap-2 px-3 py-2 rounded-[9px] text-[13.5px] border transition-colors hover:bg-[var(--ctrl-bg)]"
                   style={
                     isActive
@@ -180,6 +184,14 @@ const activePillarId = activeLesson?.data.pillarId ?? pillars[0]?.id ?? '';
                     />
                     <span class="truncate">{lesson.data.shortTitleTh}</span>
                   </span>
+                  {imp.level === 'core' && (
+                    <span
+                      class="text-[9.5px] font-semibold px-1.5 py-0.5 rounded shrink-0"
+                      style={`color: ${impMeta.color}; background: ${impMeta.bg};`}
+                    >
+                      {impMeta.shortTh}
+                    </span>
+                  )}
                   {!isPublished && !isActive && (
                     <span class="font-mono text-[10px] shrink-0" style="color: var(--muted-2);">plan</span>
                   )}

@@ -1,6 +1,6 @@
 id: p11
 slug: linux-containers-delivery
-order: 11
+order: 8
 layer: delivery-ai
 titleTh: Linux, Containers และการส่งมอบระบบ
 titleEn: Linux, Containers & Delivery

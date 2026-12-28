@@ -1,42 +1,45 @@
-import { InteractiveDioramaStudio, type InteractiveDioramaConfig } from '@/components/diorama/InteractiveDioramaStudio';
 import type { BaseStudioProps } from '@/lib/studioTypes';
-import { simulateIdor, type IdorMode } from './logic';
+import {
+  GuidedStoryStudio,
+  type GuidedStoryConfig,
+} from '@/components/diorama/GuidedStoryStudio';
+import { renderIdorStoryStep } from './story';
 
-const CONFIG: InteractiveDioramaConfig<IdorMode> = {
+const CONFIG: GuidedStoryConfig = {
   meta: {
-    breadcrumb: '10. ความปลอดภัยพื้นฐาน / บทที่ 4 จาก 4',
+    breadcrumb: '05. Security / บทที่ 4 จาก 4',
     titleTh: 'IDOR & Broken Access Control: เปลี่ยนเลข ID ก็เห็นของคนอื่น',
-    subtitleTh: 'ทำไมซ่อนปุ่มหน้าบ้านหรือเปลี่ยนเป็น UUID ยังไม่พอ ต้องบังคับเช็ก Ownership ฝั่งเซิร์ฟเวอร์และ Allowlist ฟิลด์เสมอ',
+    subtitleTh: 'ทำไมซ่อนปุ่มหน้าบ้านหรือใช้ UUID ยังไม่พอ ต้องเช็ก Ownership ฝั่งเซิร์ฟเวอร์และ Allowlist ฟิลด์เสมอ',
     durationLabel: '10 นาที',
-    engineLabel: 'Beginner',
+    engineLabel: 'Guided Story',
   },
-  stepShortLabels: ['IDOR ข้อมูลรั่ว', 'UUID ไม่พอ', 'Mass Assign', 'AuthZ ฝั่งเซิร์ฟ', 'ซ้อมแก้จริง', 'Rubric', 'สรุป'],
+  stepShortLabels: [
+    'แก้ ID',
+    'AuthN/Z',
+    'ซ่อนปุ่ม',
+    'UUID',
+    'Scoped',
+    'MassAssg',
+    'Allowlst',
+    'Neg Test',
+    'สรุป',
+  ],
   legend: [
-    { label: 'AuthZ ฝั่งเซิร์ฟเวอร์ครบ', color: '#2dd4bf' },
-    { label: 'ผ่านแค่ AuthN / ไม่พอ', color: '#f59e0b' },
+    { label: 'AuthZ ฝั่งเซิร์ฟเวอร์', color: '#2dd4bf' },
+    { label: 'DTO Allowlist', color: '#8b5cf6' },
+    { label: 'ไม่พอ (Obscurity)', color: '#f59e0b' },
     { label: 'ข้อมูลรั่ว / ยกระดับสิทธิ์', color: '#fb7185' },
   ],
-  modes: [
-    { id: 'idor_leak', label: '1. IDOR เปลี่ยน ID' },
-    { id: 'ui_or_uuid', label: '2. ซ่อนปุ่ม / UUID' },
-    { id: 'mass_assignment', label: '3. Mass Assignment' },
-    { id: 'server_authz', label: '4. Server AuthZ' },
+  objectives: [
+    { id: 'authz', labelTh: 'แยก AuthN (ตัวตน) กับ AuthZ (สิทธิ์เจ้าของข้อมูล) ได้ขาด', unlockStep: 1 },
+    { id: 'obscurity', labelTh: 'รู้ว่าทำไมซ่อนปุ่มหน้าบ้านและ UUID ถึงแทน AuthZ ไม่ได้', unlockStep: 3 },
+    { id: 'scoped', labelTh: 'ผูก ownerId จาก Session เป็น Scoped Query กัน IDOR', unlockStep: 4 },
+    { id: 'mass-assign', labelTh: 'กัน Mass Assignment ด้วย DTO Allowlist แทน ...req.body', unlockStep: 6 },
+    { id: 'neg-test', labelTh: 'เขียน Negative AuthZ Test ดักหลุดใน CI ทุก PR', unlockStep: 7 },
   ],
-  defaultMode: 'idor_leak',
-  presetToMode: {
-    idor_leak: { mode: 'idor_leak', toggle: false },
-    ui_or_uuid: { mode: 'ui_or_uuid', toggle: false },
-    mass_assignment: { mode: 'mass_assignment', toggle: false },
-    server_authz: { mode: 'server_authz', toggle: true },
-  },
-  toggle: {
-    labelOff: 'เช็ก Ownership: ปิด',
-    labelOn: 'เช็ก Ownership: เปิด',
-    defaultOn: false,
-  },
-  simulate: simulateIdor,
+  renderStep: renderIdorStoryStep,
 };
 
 export default function Studio(props: BaseStudioProps) {
-  return <InteractiveDioramaStudio {...props} config={CONFIG} />;
+  return <GuidedStoryStudio {...props} config={CONFIG} />;
 }

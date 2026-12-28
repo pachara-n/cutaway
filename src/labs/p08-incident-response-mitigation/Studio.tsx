@@ -1,61 +1,46 @@
 import type { BaseStudioProps } from '@/lib/studioTypes';
 import {
-  InteractiveDioramaStudio,
-  type InteractiveDioramaConfig,
-} from '@/components/diorama/InteractiveDioramaStudio';
-import { simulateIncident, type IncidentMode } from './logic';
+  GuidedStoryStudio,
+  type GuidedStoryConfig,
+} from '@/components/diorama/GuidedStoryStudio';
+import { renderIncidentStoryStep } from './story';
 
-const CONFIG: InteractiveDioramaConfig<IncidentMode> = {
+const CONFIG: GuidedStoryConfig = {
   meta: {
-    breadcrumb: '08. การไล่บั๊ก Observability และ Production / บทที่ 4 จาก 4',
+    breadcrumb: '06. Debugging & Traces / บทที่ 4 จาก 4',
     titleTh: 'ดับไฟก่อนหาสาเหตุ: Rollback และลำดับรับมือ Incident',
-    subtitleTh: 'ยึดหลัก Mitigate First, RCA Later จัดลำดับดับไฟตั้งแต่ Kill Switch ถึง Rollback พร้อมเก็บหลักฐานก่อนกู้ระบบ',
+    subtitleTh: 'หยุดผลกระทบให้ไวด้วย Kill Switch หรือ Rollback ก่อนค่อยสืบต้นตอและทำ Postmortem',
     durationLabel: '10 นาที',
-    engineLabel: 'Incident Playbook',
+    engineLabel: 'Guided Story',
   },
   stepShortLabels: [
-    'เกิดเหตุพัง',
-    'Kill Switch',
+    'ล่ม 38%',
+    'แก้สด',
+    'ดับก่อน',
+    'ปิด Flag',
     'Rollback',
-    'เก็บหลักฐาน RCA',
-    'ซ้อมแก้จริง',
-    'Rubric',
+    'เช็ก DB',
+    'Snapshot',
+    'ยืนยัน',
+    'บทเรียน',
     'สรุป',
   ],
   legend: [
     { label: 'ระบบฟื้น / ปลอดภัย', color: '#2dd4bf' },
-    { label: 'จุดเช็ก DB / Flag', color: '#f59e0b' },
-    { label: 'เหตุล่ม / หลักฐานหาย', color: '#fb7185' },
+    { label: 'Kill Switch / จุดเช็ก', color: '#f59e0b' },
+    { label: 'Snapshot / Postmortem', color: '#8b5cf6' },
+    { label: 'เหตุล่ม / เสี่ยงพังซ้ำ', color: '#fb7185' },
   ],
-  modes: [
-    { id: 'live_outage', label: '1. เกิดเหตุพัง' },
-    { id: 'kill_switch', label: '2. Kill Switch' },
-    { id: 'rollback', label: '3. Rollback' },
-    { id: 'rca_postmortem', label: '4. RCA + Postmortem' },
+  objectives: [
+    { id: 'mitigate', labelTh: 'ยึดหลัก Mitigate First แทนการเขียน Hotfix สด', unlockStep: 2 },
+    { id: 'flag', labelTh: 'เลือกปิด Kill Switch ก่อนเป็นท่าดับไฟที่ไวสุด', unlockStep: 3 },
+    { id: 'rollback', labelTh: 'Rollback กลับเวอร์ชันเดิมพร้อมเช็ก DB Schema', unlockStep: 5 },
+    { id: 'snapshot', labelTh: 'เก็บ Snapshot หลักฐานสั้นๆ ก่อนกู้ระบบ', unlockStep: 6 },
+    { id: 'postmortem', labelTh: 'ยืนยันระบบฟื้นและทำ Blameless Postmortem', unlockStep: 8 },
   ],
-  defaultMode: 'live_outage',
-  presetToMode: {
-    live_outage: { mode: 'live_outage', slider: 20, toggle: true },
-    kill_switch: { mode: 'kill_switch', slider: 20, toggle: true },
-    rollback: { mode: 'rollback', slider: 20, toggle: true },
-    rca_postmortem: { mode: 'rca_postmortem', slider: 20, toggle: true },
-  },
-  slider: {
-    labelPrefix: 'เวลาดับไฟ',
-    unit: 'นาที',
-    min: 2,
-    max: 45,
-    step: 1,
-    defaultValue: 20,
-  },
-  toggle: {
-    labelOff: 'เก็บหลักฐานก่อน: ปิด',
-    labelOn: 'เก็บหลักฐานก่อน: เปิด',
-    defaultOn: true,
-  },
-  simulate: simulateIncident,
+  renderStep: renderIncidentStoryStep,
 };
 
 export default function Studio(props: BaseStudioProps) {
-  return <InteractiveDioramaStudio {...props} config={CONFIG} />;
+  return <GuidedStoryStudio {...props} config={CONFIG} />;
 }

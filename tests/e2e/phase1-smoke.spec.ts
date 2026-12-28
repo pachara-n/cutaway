@@ -45,16 +45,21 @@ test('WebGL context disposes cleanly across 5 back-and-forth 3D transitions', as
   expect(warnings).toEqual([]);
 });
 
-test('Branching Scenario and Rubric checkboxes persist across reload', async ({ page }) => {
+test('Branching Scenario, Rubric checkboxes, and Story Completion persist across reload', async ({ page }) => {
   await page.goto('/learn/p06-indexing-deep-dive', { waitUntil: 'networkidle' });
   await expect(page.locator('[data-studio-ready="true"]')).toBeVisible();
-  await page.getByRole('button', { name: /Step 6|Rubric/i }).first().click();
+  await page.locator('[role="tablist"] button').last().click();
+  await page.locator('[data-story-complete-btn]').click();
+  await expect(page.locator('[data-story-complete-btn]')).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'เช็กคำตอบสัมภาษณ์' }).click();
   const checkboxes = page.locator('input[type="checkbox"]');
   await checkboxes.nth(0).check();
   await checkboxes.nth(1).check();
   await page.reload({ waitUntil: 'networkidle' });
   await expect(page.locator('[data-studio-ready="true"]')).toBeVisible();
-  await page.getByRole('button', { name: /Step 6|Rubric/i }).first().click();
+  await page.locator('[role="tablist"] button').last().click();
+  await expect(page.locator('[data-story-complete-btn]')).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'เช็กคำตอบสัมภาษณ์' }).click();
   await expect(page.locator('input[type="checkbox"]').nth(0)).toBeChecked();
   await expect(page.locator('input[type="checkbox"]').nth(1)).toBeChecked();
 });

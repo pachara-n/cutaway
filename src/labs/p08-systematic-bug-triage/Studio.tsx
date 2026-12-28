@@ -1,61 +1,46 @@
 import type { BaseStudioProps } from '@/lib/studioTypes';
 import {
-  InteractiveDioramaStudio,
-  type InteractiveDioramaConfig,
-} from '@/components/diorama/InteractiveDioramaStudio';
-import { simulateTriage, type TriageMode } from './logic';
+  GuidedStoryStudio,
+  type GuidedStoryConfig,
+} from '@/components/diorama/GuidedStoryStudio';
+import { renderTriageStoryStep } from './story';
 
-const CONFIG: InteractiveDioramaConfig<TriageMode> = {
+const CONFIG: GuidedStoryConfig = {
   meta: {
-    breadcrumb: '08. การไล่บั๊ก Observability และ Production / บทที่ 1 จาก 4',
+    breadcrumb: '06. Debugging & Traces / บทที่ 1 จาก 4',
     titleTh: 'ระบบพังขึ้นมา เช็กอะไรก่อน? กรอบไล่บั๊กแบบมีระบบ',
-    subtitleTh: 'ใช้กรอบไล่บั๊ก 5 ขั้น ตั้งแต่ประเมิน Blast Radius, เช็ก Deploy ล่าสุด, ตัดชั้นแบบ Binary Search และเก็บหลักฐานก่อนแก้',
+    subtitleTh: 'หยุดเดาสุ่ม แล้วใช้กรอบไล่บั๊ก 4 ขั้นจนชี้ต้นตอได้ไวและไม่ทำหลักฐานหาย',
     durationLabel: '10 นาที',
-    engineLabel: 'Core Production',
+    engineLabel: 'Guided Story',
   },
   stepShortLabels: [
-    'Blast Radius',
-    'เช็ก Deploy',
-    'ตัดชั้นครึ่ง',
-    'เก็บหลักฐาน',
-    'ซ้อมแก้จริง',
-    'Rubric',
+    'เว็บพัง',
+    'ขอบเขต',
+    'จัดด่วน',
+    'ของใหม่',
+    'จับเวลา',
+    'ไล่สุ่ม',
+    'ผ่าครึ่ง',
+    'แยก DB',
+    'หลักฐาน',
     'สรุป',
   ],
   legend: [
-    { label: 'ชั้นที่ตัดออกแล้ว (ปกติ)', color: '#2dd4bf' },
-    { label: 'กำลังตรวจ / หลักฐาน', color: '#f59e0b' },
-    { label: 'ชั้นที่เป็นต้นตอปัญหา', color: '#fb7185' },
+    { label: 'ปกติ / ตัดออกแล้ว', color: '#2dd4bf' },
+    { label: 'กำลังเช็ก / หลักฐาน', color: '#f59e0b' },
+    { label: 'การเปลี่ยนแปลงล่าสุด', color: '#8b5cf6' },
+    { label: 'จุดพัง / ต้นตอ', color: '#fb7185' },
   ],
-  modes: [
-    { id: 'blast_radius', label: '1. Blast Radius' },
-    { id: 'recent_deploy', label: '2. เช็ก Deploy' },
-    { id: 'reverse_isolation', label: '3. ตัดชั้นครึ่ง' },
-    { id: 'repro_evidence', label: '4. เก็บหลักฐาน' },
+  objectives: [
+    { id: 'blast', labelTh: 'แยกพังรายคนกับวงกว้างด้วย Blast Radius', unlockStep: 2 },
+    { id: 'changes', labelTh: 'เช็ก What Changed และเทียบเวลา Deploy ล่าสุด', unlockStep: 4 },
+    { id: 'binary', labelTh: 'ตัดชั้นระบบทีละครึ่งด้วย Binary Search', unlockStep: 6 },
+    { id: 'isolate', labelTh: 'แยกปัญหา API ออกจาก Database ได้แม่นยำ', unlockStep: 7 },
+    { id: 'evidence', labelTh: 'เก็บหลักฐาน 3 ชิ้นให้ครบก่อนสั่ง Restart', unlockStep: 8 },
   ],
-  defaultMode: 'blast_radius',
-  presetToMode: {
-    blast_radius: { mode: 'blast_radius', slider: 15, toggle: true },
-    recent_deploy: { mode: 'recent_deploy', slider: 15, toggle: true },
-    reverse_isolation: { mode: 'reverse_isolation', slider: 15, toggle: true },
-    repro_evidence: { mode: 'repro_evidence', slider: 15, toggle: true },
-  },
-  slider: {
-    labelPrefix: 'นาทีหลัง Deploy',
-    unit: 'น.',
-    min: 0,
-    max: 60,
-    step: 5,
-    defaultValue: 15,
-  },
-  toggle: {
-    labelOff: 'ตัดชั้นแบบสุ่ม',
-    labelOn: 'Binary Search',
-    defaultOn: true,
-  },
-  simulate: simulateTriage,
+  renderStep: renderTriageStoryStep,
 };
 
 export default function Studio(props: BaseStudioProps) {
-  return <InteractiveDioramaStudio {...props} config={CONFIG} />;
+  return <GuidedStoryStudio {...props} config={CONFIG} />;
 }

@@ -1,6 +1,6 @@
 id: p06
 slug: databases-storage
-order: 6
+order: 3
 layer: web-storage
 titleTh: ฐานข้อมูลและกลไกเก็บข้อมูล
 titleEn: Databases & Storage Engine Internals

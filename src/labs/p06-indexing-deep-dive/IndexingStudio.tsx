@@ -1,378 +1,45 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { BaseStudioProps } from '@/lib/studioTypes';
-import { LabFrame } from '@/components/lab-kit/LabFrame';
-import { BranchingSimulator } from '@/components/lab-kit/BranchingSimulator';
-import { MasteryReviewSection } from '@/components/lab-kit/MasteryReviewSection';
-import { StudioMasteryStep } from '@/components/lab-kit/StudioMasteryStep';
-import { CodeSnippet } from '@/components/lab-kit/CodeSnippet';
-import { DioramaCanvas } from '@/components/diorama/DioramaCanvas';
-import type { DioramaSceneSpec } from '@/components/diorama/types';
-import { simulateIndexQuery, type IndexStrategy } from './logic';
+import {
+  GuidedStoryStudio,
+  type GuidedStoryConfig,
+} from '@/components/diorama/GuidedStoryStudio';
+import { renderIndexingStoryStep } from './story';
 
-const STRATEGY_LABELS: Array<{ id: IndexStrategy; label: string }> = [
-  { id: 'none', label: 'ไม่มี Index' },
-  { id: 'esr', label: 'ESR Index' },
-  { id: 'ers', label: 'ERS Index' },
-  { id: 'covering', label: 'Covering' },
-];
+const CONFIG: GuidedStoryConfig = {
+  meta: {
+    breadcrumb: '03. Databases & Storage / บทที่ 3 จาก 6',
+    titleTh: 'Database Indexing: ทำไมใส่ Index แล้วค้นไวขึ้นเป็นร้อยเท่า?',
+    subtitleTh: 'เข้าใจสารบัญ B+Tree จุดตัด ESR vs ERS, Covering Index และต้นทุนตอนเขียนข้อมูล',
+    durationLabel: '12 นาที',
+    engineLabel: 'Guided Story',
+  },
+  stepShortLabels: [
+    'ช้าลง',
+    'B+Tree',
+    'ใบเชื่อม',
+    'Heap',
+    'Covering',
+    'ESR',
+    'ERS',
+    'Indexพัง',
+    'Write',
+    'สรุป',
+  ],
+  legend: [
+    { label: 'เส้นทาง B+Tree', color: '#f59e0b' },
+    { label: 'Covering / เร็ว', color: '#2dd4bf' },
+    { label: 'Heap / ช่วงข้อมูล', color: '#8b5cf6' },
+    { label: 'Index พัง / ช้า', color: '#fb7185' },
+  ],
+  objectives: [
+    { id: 'btree-hops', labelTh: 'อธิบายได้ว่าทำไม B+Tree แสนแถวจึงค้นเจอในแค่ 3 ก้าว', unlockStep: 1 },
+    { id: 'covering', labelTh: 'แยกการเปิด Heap บนดิสก์ออกจาก Covering Index ได้', unlockStep: 4 },
+    { id: 'esr-ers', labelTh: 'รู้จุดตัดการเลือก ESR vs ERS ตามความกว้างช่วงข้อมูล', unlockStep: 6 },
+    { id: 'breakers-write', labelTh: 'จับท่าที่ทำ Index พังและคำนึงถึงต้นทุนตอนเขียน (Write Cost)', unlockStep: 8 },
+  ],
+  renderStep: renderIndexingStoryStep,
+};
 
-const STEP_SHORT_LABELS = ['ปัญหา', 'สารบัญ B+Tree', 'ESR vs ERS', 'Covering', 'ซ้อมแก้จริง', 'Rubric', 'สรุป'];
-
-export default function IndexingStudio({
-  slug,
-  steps,
-  scenario,
-  rubrics,
-  comparison,
-  phrasing,
-  aiPitfall,
-  nextLesson,
-}: BaseStudioProps) {
-  const [stepIdx, setStepIdx] = useState(0);
-  const [strategy, setStrategy] = useState<IndexStrategy>('esr');
-  const [rangeWidthPct, setRangeWidthPct] = useState(60);
-  const [tableRows, setTableRows] = useState(100_000);
-  const [writeStress, setWriteStress] = useState(false);
-  const [showSql, setShowSql] = useState(false);
-  const [isPaused, setIsPaused] = useState(false);
-  const [replayNonce, setReplayNonce] = useState(0);
-
-  const metrics = useMemo(
-    () =>
-      simulateIndexQuery({
-        tableRows,
-        userSelectivityPct: 4,
-        rangeWidthPct,
-        limit: 20,
-        strategy,
-        indexCountForWrites: writeStress ? 6 : 1,
-      }),
-    [tableRows, rangeWidthPct, strategy, writeStress]
-  );
-
-  const activeStep = steps[stepIdx] ?? steps[0]!;
-
-  useEffect(() => {
-    const preset = activeStep.stagePreset;
-    if (preset === 'overview') {
-      setStrategy('none');
-      setRangeWidthPct(60);
-      setWriteStress(false);
-    } else if (preset === 'btree_hops') {
-      setStrategy('esr');
-      setRangeWidthPct(60);
-      setWriteStress(false);
-    } else if (preset === 'esr_vs_ers') {
-      setStrategy('ers');
-      setRangeWidthPct(4);
-      setWriteStress(false);
-    } else if (preset === 'covering_write') {
-      setStrategy('covering');
-      setWriteStress(true);
-    }
-  }, [activeStep.stagePreset]);
-
-  const handleReplay = useCallback(() => {
-    setIsPaused(false);
-    setReplayNonce((n) => n + 1);
-  }, []);
-
-  const scene = useMemo<DioramaSceneSpec>(() => {
-    const isScan = strategy === 'none';
-    const isCovering = strategy === 'covering';
-    const isErs = strategy === 'ers';
-    const showTree = stepIdx >= 1 || !isScan;
-    const showLeaves = stepIdx >= 1 || !isScan;
-    const showDisk = true;
-
-    const viewBox: [number, number, number, number] =
-      stepIdx === 0 && isScan
-        ? [50, 210, 420, 240]
-        : [20, -10, 770, 465];
-
-    const diskSlots = Array.from(
-      { length: isScan ? 8 : isCovering ? 1 : Math.max(2, Math.min(6, Math.ceil(metrics.heapFetches / 20))) },
-      (_, i) => String(i)
-    );
-
-    return {
-      viewBox,
-      ariaLabel: 'แผนภาพ 2.5 มิติแสดงต้นไม้ B+Tree 3 ชั้นและจานดิสก์ของฐานข้อมูล',
-      nodes: [
-        {
-          id: 'root',
-          x: 410,
-          y: 78,
-          kind: 'tree',
-          color: isScan ? 'slate' : 'amber',
-          label: 'Root · หน้าแรกสารบัญ',
-          badge: isScan ? 'ไม่ใช้ Index' : `${metrics.treeHops} ก้าว`,
-          badgeTone: isScan ? 'fault' : 'amber',
-          metaSlots: ['10', '42', '80'],
-          visible: showTree,
-          dimmed: isScan,
-          highlight: !isScan,
-        },
-        {
-          id: 'int-left',
-          x: 205,
-          y: 192,
-          kind: 'tree',
-          color: 'slate',
-          label: 'กิ่งซ้าย (1–40)',
-          metaSlots: ['1..20', '21..40'],
-          visible: showTree,
-          dimmed: true,
-          scale: 0.84,
-        },
-        {
-          id: 'int-right',
-          x: 590,
-          y: 192,
-          kind: 'tree',
-          color: isScan ? 'slate' : 'amber',
-          label: 'กิ่งขวา (41–99)',
-          metaSlots: ['42..60', '61..99'],
-          visible: showTree,
-          dimmed: isScan,
-          highlight: !isScan,
-          scale: 0.88,
-        },
-        {
-          id: 'leaf-hit',
-          x: 475,
-          y: 345,
-          kind: 'bucket',
-          color: isScan ? 'slate' : 'teal',
-          label: isCovering ? 'ใบ B+Tree (ครบทุกช่อง)' : 'โหนดใบเป้าหมาย',
-          badge: isCovering ? '0 อ่านดิสก์' : `${metrics.leafRowsScanned.toLocaleString()} แถว`,
-          badgeTone: isScan ? 'neutral' : 'teal',
-          metaSlots: ['*#1', '*#2', '*#3', '#4'],
-          visible: showLeaves,
-          dimmed: isScan,
-          scale: 0.88,
-        },
-        {
-          id: 'leaf-next',
-          x: 680,
-          y: 345,
-          kind: 'bucket',
-          color: isErs || rangeWidthPct > 35 ? 'blue' : 'slate',
-          label: 'โหนดใบถัดไป',
-          metaSlots: ['#5', '#6', '#7', '#8'],
-          visible: showLeaves,
-          dimmed: isScan || (!isErs && rangeWidthPct <= 35),
-          scale: 0.82,
-        },
-        {
-          id: 'disk',
-          x: 205,
-          y: 350,
-          kind: 'disk',
-          color: isScan ? 'rose' : isCovering ? 'slate' : 'violet',
-          label: isScan ? 'เปิดอ่านครบ 100,000 แถว!' : isCovering ? 'ข้ามจานดิสก์ (Covering)' : 'ตารางจริงบนดิสก์ (Heap)',
-          badge: isScan ? 'Seq Scan ช้ามาก' : isCovering ? '0 แตะดิสก์' : `หยิบ ${metrics.heapFetches.toLocaleString()} แถว`,
-          badgeTone: isScan ? 'fault' : isCovering ? 'teal' : 'violet',
-          metaSlots: diskSlots,
-          visible: showDisk,
-          fault: isScan,
-          dimmed: isCovering,
-          scale: 0.9,
-        },
-      ],
-      links: [
-        {
-          id: 'root-to-right',
-          from: { x: 465, y: 100 },
-          to: { x: 560, y: 162 },
-          control: { x: 535, y: 112 },
-          visible: showTree && !isScan,
-          color: 'amber',
-          label: 'user=42',
-          labelTone: 'amber',
-          packet: { mode: 'forward', outboundColor: '#fbbf24' },
-        },
-        {
-          id: 'right-to-leaf',
-          from: { x: 560, y: 222 },
-          to: { x: 495, y: 298 },
-          visible: showLeaves && !isScan,
-          color: 'teal',
-          packet: { mode: 'forward', outboundColor: '#2dd4bf' },
-        },
-        {
-          id: 'leaf-linked',
-          from: { x: 535, y: 345 },
-          to: { x: 625, y: 345 },
-          control: { x: 580, y: 326 },
-          visible: showLeaves && !isScan && (isErs || rangeWidthPct > 35),
-          color: 'blue',
-          dashed: true,
-          label: 'กวาดต่อ',
-          labelTone: 'neutral',
-          packet: { mode: 'forward', outboundColor: '#38bdf8' },
-        },
-        {
-          id: 'leaf-to-disk',
-          from: { x: 418, y: 350 },
-          to: { x: 282, y: 350 },
-          control: { x: 350, y: 318 },
-          visible: showLeaves && !isScan && !isCovering,
-          color: 'violet',
-          label: 'หยิบข้อมูลเต็ม',
-          labelTone: 'violet',
-          packet: { mode: 'bounce', outboundColor: '#a78bfa', returnColor: '#2dd4bf' },
-        },
-      ],
-      annotations: [
-        {
-          id: 'write-warn',
-          x: 175,
-          y: 86,
-          text: `Write Penalty ${metrics.writePenaltyMultiplier}x (มี 6 Index)`,
-          tone: 'fault',
-          visible: writeStress,
-        },
-      ],
-    };
-  }, [stepIdx, strategy, metrics, rangeWidthPct, writeStress]);
-
-  const narratorCaption = useMemo(() => {
-    if (strategy === 'none') return 'ไม่มี Index: ต้องเปิดอ่านทุกแถวบนดิสก์กว่าแสนแถวจนหน้าเว็บค้าง';
-    if (strategy === 'covering') return 'Covering Index: เก็บช่องที่ต้องใช้ครบในใบสารบัญ ไม่ต้องลงไปเปิดดิสก์เลย (0 Heap Fetches)';
-    if (strategy === 'esr') {
-      return metrics.winner === 'esr'
-        ? `ESR ชนะ (${metrics.esrRows} vs ${metrics.ersRows} แถว): เรียงราคาไว้รอแล้ว เจอครบ 20 แถวหยุดทันที`
-        : `ช่วงข้อมูลแคบมาก: ERS อ่านน้อยกว่า (${metrics.ersRows} vs ${metrics.esrRows} แถว)`;
-    }
-    return metrics.winner === 'ers'
-      ? `ERS ชนะ (${metrics.ersRows} vs ${metrics.esrRows} แถว): กรองช่วงแคบเหลือนิดเดียวแล้วเรียงใน RAM ไวมาก`
-      : `ช่วงข้อมูลกว้าง: ERS ต้องดึง ${metrics.ersRows.toLocaleString()} แถวมาเรียงใหม่ใน RAM`;
-  }, [strategy, metrics]);
-
-  return (
-    <LabFrame
-      meta={{
-        breadcrumb: '06. ฐานข้อมูลและสตอเรจ / บทที่ 3 จาก 6',
-        titleTh: 'Database Indexing: ทำไมใส่ Index แล้วค้นไวขึ้นเป็นร้อยเท่า?',
-        subtitleTh: 'ดูการทำงานของสารบัญ B+Tree แบบ 2.5 มิติ พร้อมจุดตัด ESR vs ERS, Covering Index และต้นทุนตอนเขียนข้อมูล',
-        durationLabel: '12 นาที',
-        engineLabel: 'Intermediate',
-      }}
-      steps={steps}
-      stepShortLabels={STEP_SHORT_LABELS}
-      activeIndex={stepIdx}
-      onStepChange={setStepIdx}
-      onReplay={handleReplay}
-      isPaused={isPaused}
-      onTogglePause={() => setIsPaused((p) => !p)}
-      hud={[
-        { label: 'ก้าวที่เดิน', value: `${metrics.treeHops} hops`, tone: 'warn' },
-        { label: 'แถวที่อ่าน', value: metrics.leafRowsScanned.toLocaleString(), tone: strategy === 'none' ? 'fault' : 'hit' },
-        { label: 'เวลาค้นหา', value: `${metrics.estimatedLatencyMs} ms`, tone: metrics.estimatedLatencyMs > 50 ? 'fault' : 'hit' },
-        { label: 'ต้นทุนเขียน', value: `${metrics.writePenaltyMultiplier}x`, tone: metrics.writePenaltyMultiplier > 2 ? 'fault' : 'flow' },
-      ]}
-      legend={[
-        { label: 'เส้นทาง B+Tree', color: '#f59e0b' },
-        { label: 'โหนดใบเป้าหมาย', color: '#2dd4bf' },
-        { label: 'อ่านทั้งตาราง (ช้า)', color: '#fb7185' },
-      ]}
-      narratorCaption={narratorCaption}
-      nextLesson={nextLesson}
-      stage={<DioramaCanvas scene={scene} isPaused={isPaused} replayNonce={replayNonce} />}
-      stageControls={
-        <div className="space-y-2">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="เลือกวิธีค้นหา">
-              {STRATEGY_LABELS.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setStrategy(item.id)}
-                  aria-pressed={strategy === item.id}
-                  className="hw-radio px-3 py-1.5 text-[12px] cursor-pointer"
-                >
-                  {item.label}
-                </button>
-              ))}
-            </div>
-
-            <div className="flex flex-wrap items-center gap-3 font-mono text-[11.5px]">
-              <label className="flex items-center gap-2 whitespace-nowrap">
-                <span style={{ color: 'var(--muted)' }}>ช่วงเวลา {rangeWidthPct}%</span>
-                <input
-                  type="range"
-                  min={2}
-                  max={80}
-                  step={2}
-                  value={rangeWidthPct}
-                  onChange={(e) => setRangeWidthPct(Number(e.target.value))}
-                  className="hw-slider w-20"
-                />
-              </label>
-              <label className="flex items-center gap-2 whitespace-nowrap">
-                <span style={{ color: 'var(--muted)' }}>{(tableRows / 1000).toFixed(0)}k แถว</span>
-                <input
-                  type="range"
-                  min={1000}
-                  max={100000}
-                  step={1000}
-                  value={tableRows}
-                  onChange={(e) => setTableRows(Number(e.target.value))}
-                  className="hw-slider w-20"
-                />
-              </label>
-              <button
-                type="button"
-                onClick={() => setWriteStress((w) => !w)}
-                aria-pressed={writeStress}
-                className="tactile-switch px-2.5 py-1 text-[11px] font-mono cursor-pointer"
-              >
-                {writeStress ? 'จำลอง 6 Index: ON' : '+ ต้นทุนเขียน'}
-              </button>
-              <button
-                type="button"
-                onClick={() => setShowSql((s) => !s)}
-                aria-pressed={showSql}
-                className="tactile-switch px-2.5 py-1 text-[11px] font-mono cursor-pointer"
-              >
-                SQL
-              </button>
-            </div>
-          </div>
-
-          {showSql && (
-            <CodeSnippet
-              language="sql"
-              caption="คำสั่ง SQL ที่กำลังจำลอง"
-              code={`SELECT id, total, created_at FROM orders
-WHERE user_id = 42 AND created_at >= :since
-ORDER BY total DESC LIMIT 20;`}
-            />
-          )}
-        </div>
-      }
-      rightExtra={
-        stepIdx === 4 ? (
-          <BranchingSimulator slug={slug} scenario={scenario} />
-        ) : stepIdx === 5 ? (
-          <MasteryReviewSection
-            slug={slug}
-            rubrics={rubrics}
-            comparison={comparison}
-            aiPitfall={aiPitfall}
-            phrasing={phrasing}
-          />
-        ) : stepIdx === 6 ? (
-          <StudioMasteryStep
-            slug={slug}
-            rubrics={rubrics}
-            onJumpToScenario={() => setStepIdx(4)}
-            onJumpToRubric={() => setStepIdx(5)}
-            nextLesson={nextLesson}
-          />
-        ) : undefined
-      }
-    />
-  );
+export default function IndexingStudio(props: BaseStudioProps) {
+  return <GuidedStoryStudio {...props} config={CONFIG} />;
 }

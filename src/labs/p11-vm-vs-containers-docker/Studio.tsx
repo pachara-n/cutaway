@@ -1,65 +1,45 @@
-import {
-  InteractiveDioramaStudio,
-  type InteractiveDioramaConfig,
-} from '@/components/diorama/InteractiveDioramaStudio';
 import type { BaseStudioProps } from '@/lib/studioTypes';
-import { simulateDocker, type DockerMode } from './logic';
+import {
+  GuidedStoryStudio,
+  type GuidedStoryConfig,
+} from '@/components/diorama/GuidedStoryStudio';
+import { renderDockerStoryStep } from './story';
 
-const CONFIG: InteractiveDioramaConfig<DockerMode> = {
+const CONFIG: GuidedStoryConfig = {
   meta: {
-    breadcrumb: 'P11 · Linux, Containers & Delivery',
+    breadcrumb: '08. Linux & Delivery / บทที่ 2 จาก 3',
     titleTh: 'VM กับ Container ต่างกันยังไง และ Docker Image Layers',
-    subtitleTh: 'เทียบ Hypervisor กับ Linux Kernel ร่วม พร้อมจัด Layer Cache และ Multi-Stage Build',
+    subtitleTh: 'เทียบ VM กับ Container ที่แชร์ Host Kernel พร้อมจัด Layer Cache และทำ Multi-Stage Build',
     durationLabel: '10 นาที',
-    engineLabel: '2.5D Diorama',
+    engineLabel: 'Guided Story',
   },
   stepShortLabels: [
-    'VM หนักยังไง',
-    'แชร์ Kernel',
-    'Cache พัง',
-    'Multi-Stage',
-    'ซ้อมแก้จริง',
-    'Rubric',
+    'VM หนัก',
+    'Guest OS',
+    'Kernel',
+    'Namespc',
+    'cgroups',
+    'Layers',
+    'Cacheพัง',
+    'npm ก่อน',
+    '2 Stage',
     'สรุป',
   ],
   legend: [
-    { label: 'ปลอดภัย / เร็ว', color: '#2dd4bf' },
-    { label: 'ทรัพยากร / เตือน', color: '#f59e0b' },
-    { label: 'คอขวด / พลาด', color: '#fb7185' },
+    { label: 'เบา / เร็ว / ปลอดภัย', color: '#2dd4bf' },
+    { label: 'แยกมุมมอง / .dockerignore', color: '#8b5cf6' },
+    { label: 'Overhead / คำเตือน', color: '#f59e0b' },
+    { label: 'หนัก / Cache พัง', color: '#fb7185' },
   ],
-  modes: [
-    { id: 'vm_heavy', label: '1. VM แยก OS' },
-    { id: 'container_shared', label: '2. Container' },
-    { id: 'layer_cache_miss', label: '3. Cache พัง' },
-    { id: 'multistage_slim', label: '4. Multi-Stage' },
+  objectives: [
+    { id: 'vm-vs-c', labelTh: 'อธิบายความต่างระหว่าง VM กับ Container ที่แชร์ Host Kernel', unlockStep: 2 },
+    { id: 'ns-cg', labelTh: 'แยกหน้าที่ Namespaces (มองเห็น) กับ cgroups (โควตา) ไม่สลับกัน', unlockStep: 4 },
+    { id: 'layer-cache', labelTh: 'จัดลำดับ package*.json + npm ci ไว้ก่อน COPY . .', unlockStep: 7 },
+    { id: 'multistage', labelTh: 'ใช้ Multi-Stage Build ลดขนาด Image กว่า 90% และตั้ง USER non-root', unlockStep: 8 },
   ],
-  defaultMode: 'vm_heavy',
-  presetToMode: {
-    vm_heavy: { mode: 'vm_heavy', slider: 3, toggle: false },
-    container_shared: { mode: 'container_shared', slider: 3, toggle: true },
-    layer_cache_miss: { mode: 'layer_cache_miss', slider: 3, toggle: false },
-    multistage_slim: { mode: 'multistage_slim', slider: 3, toggle: true },
-    scenario: { mode: 'layer_cache_miss', slider: 4, toggle: false },
-    rubric: { mode: 'multistage_slim', slider: 4, toggle: true },
-    mastery: { mode: 'multistage_slim', slider: 3, toggle: true },
-  },
-  slider: {
-    labelPrefix: 'จำนวน App:',
-    unit: 'ตัว',
-    min: 1,
-    max: 6,
-    step: 1,
-    defaultValue: 3,
-  },
-  toggle: {
-    labelOff: 'รันสิทธิ์ root',
-    labelOn: 'Non-root USER',
-    defaultOn: true,
-  },
-  simulate: ({ mode, sliderValue, toggleOn }) =>
-    simulateDocker({ mode, sliderValue, toggleOn }),
+  renderStep: renderDockerStoryStep,
 };
 
 export default function DockerLayersStudio(props: BaseStudioProps) {
-  return <InteractiveDioramaStudio {...props} config={CONFIG} />;
+  return <GuidedStoryStudio {...props} config={CONFIG} />;
 }

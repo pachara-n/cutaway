@@ -1,65 +1,46 @@
-import {
-  InteractiveDioramaStudio,
-  type InteractiveDioramaConfig,
-} from '@/components/diorama/InteractiveDioramaStudio';
 import type { BaseStudioProps } from '@/lib/studioTypes';
-import { simulateLlm, type LlmMode } from './logic';
+import {
+  GuidedStoryStudio,
+  type GuidedStoryConfig,
+} from '@/components/diorama/GuidedStoryStudio';
+import { renderLlmStoryStep } from './story';
 
-const CONFIG: InteractiveDioramaConfig<LlmMode> = {
+const CONFIG: GuidedStoryConfig = {
   meta: {
-    breadcrumb: 'P12 · Software Engineering in the Agentic AI Era',
+    breadcrumb: '09. AI-Era Engineering / บทที่ 1 จาก 4',
     titleTh: 'กลไก LLM: Tokens, Context Window, KV Cache และอาการหลอน',
-    subtitleTh: 'มองทะลุ Stateless Next-Token Predictor, Prefix KV Cache และอาการ Context Rot',
+    subtitleTh: 'เข้าใจ LLM ในฐานะ Stateless Next-Token Predictor พร้อมรักษา KV Cache ให้ไม่แตก',
     durationLabel: '10 นาที',
-    engineLabel: '2.5D Diorama',
+    engineLabel: 'Guided Story',
   },
   stepShortLabels: [
-    'Next-Token',
+    'ส่งซ้ำ',
+    'Tokens',
+    'ไทย ×2',
     'KV Cache',
-    'Cache พัง',
-    'Context Rot',
-    'ซ้อมแก้จริง',
-    'Rubric',
+    'เรียงหัว',
+    'พัง 0%',
+    'Ctx Rot',
+    'หลอน',
+    'คัดคม',
     'สรุป',
   ],
   legend: [
-    { label: 'Cache Hit / ไว', color: '#2dd4bf' },
-    { label: 'Token / คำเตือน', color: '#f59e0b' },
-    { label: 'Cache พัง / หลอน', color: '#fb7185' },
+    { label: 'Cache Hit/คม', color: '#2dd4bf' },
+    { label: 'Token/Stateless', color: '#8b5cf6' },
+    { label: 'เตือน/รก', color: '#f59e0b' },
+    { label: 'Cache พัง/หลอน', color: '#fb7185' },
   ],
-  modes: [
-    { id: 'next_token', label: '1. Next-Token' },
-    { id: 'kv_cache_hit', label: '2. KV Cache Hit' },
-    { id: 'prefix_busted', label: '3. Prefix พัง' },
-    { id: 'context_rot', label: '4. Context Rot' },
+  objectives: [
+    { id: 'stateless', labelTh: 'เข้าใจว่า LLM เป็น Stateless และส่งประวัติซ้ำทุกเทิร์น', unlockStep: 0 },
+    { id: 'thai-tok', labelTh: 'รู้ว่าภาษาไทยแตกเป็น Token ถี่กว่าอังกฤษ ~2 เท่า', unlockStep: 2 },
+    { id: 'kv-cache', labelTh: 'เรียง Static Prefix ไว้ต้น Prompt เพื่อเลี้ยง KV Cache', unlockStep: 4 },
+    { id: 'context-rot', labelTh: 'แยกความต่างระหว่างหน้าต่างใหญ่กับ Context Rot / Hallucination', unlockStep: 7 },
+    { id: 'compaction', labelTh: 'คัดข้อมูลให้คมและทำ Compaction เมื่อคุยยาว', unlockStep: 8 },
   ],
-  defaultMode: 'next_token',
-  presetToMode: {
-    next_token: { mode: 'next_token', slider: 24, toggle: true },
-    kv_cache_hit: { mode: 'kv_cache_hit', slider: 48, toggle: false },
-    prefix_busted: { mode: 'prefix_busted', slider: 48, toggle: false },
-    context_rot: { mode: 'context_rot', slider: 112, toggle: false },
-    scenario: { mode: 'prefix_busted', slider: 64, toggle: false },
-    rubric: { mode: 'kv_cache_hit', slider: 32, toggle: false },
-    mastery: { mode: 'kv_cache_hit', slider: 32, toggle: false },
-  },
-  slider: {
-    labelPrefix: 'Context:',
-    unit: 'k tok',
-    min: 4,
-    max: 128,
-    step: 4,
-    defaultValue: 32,
-  },
-  toggle: {
-    labelOff: 'ข้อความอังกฤษ',
-    labelOn: 'ข้อความไทย (~2x)',
-    defaultOn: false,
-  },
-  simulate: ({ mode, sliderValue, toggleOn }) =>
-    simulateLlm({ mode, sliderValue, toggleOn }),
+  renderStep: renderLlmStoryStep,
 };
 
 export default function LlmTokensContextStudio(props: BaseStudioProps) {
-  return <InteractiveDioramaStudio {...props} config={CONFIG} />;
+  return <GuidedStoryStudio {...props} config={CONFIG} />;
 }

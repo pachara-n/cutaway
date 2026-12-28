@@ -1,64 +1,45 @@
-import {
-  InteractiveDioramaStudio,
-  type InteractiveDioramaConfig,
-} from '@/components/diorama/InteractiveDioramaStudio';
 import type { BaseStudioProps } from '@/lib/studioTypes';
-import { simulateIsolation, type IsolationMode } from './logic';
+import {
+  GuidedStoryStudio,
+  type GuidedStoryConfig,
+} from '@/components/diorama/GuidedStoryStudio';
+import { renderAcidIsolationStoryStep } from './story';
 
-const CONFIG: InteractiveDioramaConfig<IsolationMode> = {
+const CONFIG: GuidedStoryConfig = {
   meta: {
-    breadcrumb: 'P06 · Databases & Storage',
-    titleTh: 'ACID, MVCC และ Isolation Levels',
-    subtitleTh: 'ดูกลไก Snapshot, ความต่าง Postgres vs MySQL และกับดัก Write Skew',
+    breadcrumb: '03. Databases & Storage / บทที่ 5 จาก 6',
+    titleTh: 'ACID, MVCC และ Isolation Levels: ป้องกันข้อมูลเพี้ยน',
+    subtitleTh: 'รู้ว่าทำไมห่อ Transaction แล้วเงินยังหาย พร้อมวิธีปิด Write Skew บนระบบจริง',
     durationLabel: '10 นาที',
-    engineLabel: '2.5D Interactive',
+    engineLabel: 'Guided Story',
   },
   stepShortLabels: [
-    'ข้อมูลเพี้ยน',
+    'เงินหาย',
+    'ACID',
+    'ReadCom',
     'MVCC',
-    'Write Skew',
-    'Lock vs SSI',
-    'ซ้อมแก้จริง',
-    'Rubric',
+    'PG/MySQL',
+    'Skew',
+    'Atomic',
+    'FOR UPD',
+    'SSI',
     'สรุป',
   ],
   legend: [
-    { label: 'ACID ปลอดภัย', color: '#2dd4bf' },
-    { label: 'รอ Lock/Retry', color: '#f59e0b' },
-    { label: 'Write Skew พัง', color: '#fb7185' },
+    { label: 'ปลอดภัย / Lock', color: '#2dd4bf' },
+    { label: 'Snapshot / เตือน', color: '#f59e0b' },
+    { label: 'Retry / SSI', color: '#8b5cf6' },
+    { label: 'Lost Update / Skew', color: '#fb7185' },
   ],
-  modes: [
-    { id: 'read_committed', label: 'Read Committed' },
-    { id: 'repeatable_read', label: 'Repeatable Read' },
-    { id: 'row_lock', label: 'SELECT FOR UPDATE' },
-    { id: 'serializable', label: 'Serializable (SSI)' },
+  objectives: [
+    { id: 'acid-not-serial', labelTh: 'เข้าใจว่า Transaction ค่าเริ่มต้นไม่ได้กัน Race Condition ทั้งหมด', unlockStep: 2 },
+    { id: 'mvcc-diff', labelTh: 'อธิบายกลไก MVCC และความต่างค่าเริ่มต้นของ Postgres vs MySQL', unlockStep: 4 },
+    { id: 'write-skew', labelTh: 'จับกับดัก Write Skew ที่ Repeatable Read ยังกันไม่อยู่', unlockStep: 5 },
+    { id: 'fix-choices', labelTh: 'เลือกใช้ Atomic Update, FOR UPDATE หรือ SERIALIZABLE + Retry ได้', unlockStep: 8 },
   ],
-  defaultMode: 'read_committed',
-  presetToMode: {
-    overview: { mode: 'read_committed', slider: 6, toggle: false },
-    mvcc_snapshot: { mode: 'repeatable_read', slider: 6, toggle: false },
-    write_skew_lab: { mode: 'repeatable_read', slider: 10, toggle: false },
-    lock_vs_ssi: { mode: 'serializable', slider: 10, toggle: false },
-    scenario: { mode: 'repeatable_read', slider: 12, toggle: false },
-    rubric: { mode: 'row_lock', slider: 6, toggle: false },
-    mastery: { mode: 'serializable', slider: 6, toggle: false },
-  },
-  slider: {
-    labelPrefix: 'Tx ชนกัน',
-    unit: 'พร้อมกัน',
-    min: 2,
-    max: 20,
-    step: 2,
-    defaultValue: 6,
-  },
-  toggle: {
-    labelOff: 'PostgreSQL',
-    labelOn: 'MySQL InnoDB',
-    defaultOn: false,
-  },
-  simulate: simulateIsolation,
+  renderStep: renderAcidIsolationStoryStep,
 };
 
 export default function Studio(props: BaseStudioProps) {
-  return <InteractiveDioramaStudio {...props} config={CONFIG} />;
+  return <GuidedStoryStudio {...props} config={CONFIG} />;
 }

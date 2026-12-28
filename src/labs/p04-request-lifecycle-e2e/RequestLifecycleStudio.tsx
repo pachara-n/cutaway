@@ -1,185 +1,30 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { BaseStudioProps } from '@/lib/studioTypes';
-import { LabFrame } from '@/components/lab-kit/LabFrame';
-import { BranchingSimulator } from '@/components/lab-kit/BranchingSimulator';
-import { MasteryReviewSection } from '@/components/lab-kit/MasteryReviewSection';
-import { IsometricRequestStage } from './IsometricRequestStage';
-import { simulateRequestJourney, type FaultMode } from './logic';
+import { GuidedStoryStudio, type GuidedStoryConfig } from '@/components/diorama/GuidedStoryStudio';
+import { renderRequestLifecycleStory } from './story';
 
-const FAULT_BUTTONS: Array<{ id: FaultMode; label: string; code: string; isFault: boolean }> = [
-  { id: 'healthy', label: 'ปกติ', code: '200 OK', isFault: false },
-  { id: 'dns_fail', label: 'DNS พัง', code: 'หาเว็บไม่เจอ', isFault: true },
-  { id: 'tls_expired', label: 'HTTPS หมดอายุ', code: 'SSL Error', isFault: true },
-  { id: 'bad_gateway_502', label: 'Server ตาย', code: '502', isFault: true },
-  { id: 'db_timeout_504', label: 'Database ค้าง', code: '504', isFault: true },
-];
+const CONFIG: GuidedStoryConfig = {
+  meta: {
+    breadcrumb: '00. Foundations / บทที่ 1 จาก 3',
+    titleTh: 'พิมพ์ชื่อเว็บแล้วกด Enter เกิดอะไรขึ้นบ้าง?',
+    subtitleTh: 'ตามรอย 1 คลิกผ่าน DNS, HTTPS, Web Server และ Database พร้อมจำรหัส Error ยอดฮิต',
+    durationLabel: '8 นาที',
+    engineLabel: 'Guided Story',
+  },
+  stepShortLabels: ['กด Enter', 'DNS', 'จำ IP', 'TCP', 'HTTPS', 'ดึง DB', 'วาดจอ', '502', '504', 'สรุป'],
+  legend: [
+    { label: 'คำขอ', color: '#f59e0b' },
+    { label: 'คำตอบ', color: '#2dd4bf' },
+    { label: 'พัง / ช้า', color: '#fb7185' },
+  ],
+  objectives: [
+    { id: 'dns-ip', labelTh: 'รู้หน้าที่ DNS ในการแปลงชื่อเว็บเป็นเลข IP', unlockStep: 2 },
+    { id: 'tcp-tls', labelTh: 'เข้าใจทำไมต้องต่อสาย TCP และเข้ารหัส HTTPS', unlockStep: 4 },
+    { id: 'fetch-render', labelTh: 'ไล่เส้นทาง Server → Database → วาดหน้าเว็บได้', unlockStep: 6 },
+    { id: 'err-codes', labelTh: 'แยกอาการ NXDOMAIN, 502 และ 504 ได้ทันที', unlockStep: 8 },
+  ],
+  renderStep: renderRequestLifecycleStory,
+};
 
-const STEP_SHORT_LABELS = [
-  'พิมพ์ชื่อเว็บ',
-  'ถามหา IP',
-  'ต่อสาย HTTPS',
-  'ดึงข้อมูล',
-  'ลองทำพัง',
-  'ซ้อมแก้จริง',
-  'เช็ก & สรุป',
-];
-
-export default function RequestLifecycleStudio({
-  slug,
-  steps,
-  scenario,
-  rubrics,
-  comparison,
-  phrasing,
-  aiPitfall,
-  nextLesson,
-}: BaseStudioProps) {
-  const [stepIdx, setStepIdx] = useState(0);
-  const [fault, setFault] = useState<FaultMode>('healthy');
-  const [isPaused, setIsPaused] = useState(false);
-  const [replayNonce, setReplayNonce] = useState(0);
-
-  const journey = useMemo(() => simulateRequestJourney(fault), [fault]);
-  const activeStep = steps[stepIdx] ?? steps[0]!;
-
-  useEffect(() => {
-    const preset = activeStep.stagePreset;
-    if (preset === 'overview' || preset === 'dns_step' || preset === 'connect_step' || preset === 'fetch_step') {
-      setFault('healthy');
-    } else if (preset === 'fault_injectors') {
-      setFault('bad_gateway_502');
-    }
-  }, [activeStep.stagePreset]);
-
-  const handleReplay = useCallback(() => {
-    setIsPaused(false);
-    setReplayNonce((n) => n + 1);
-  }, []);
-
-  const handleTogglePause = useCallback(() => {
-    setIsPaused((p) => !p);
-  }, []);
-
-  // Progressive telemetry numbers (appear step by step, just like designed-to-scale!)
-  const dnsVal = stepIdx < 1 ? '—' : fault === 'dns_fail' ? 'ERROR' : '18 ms';
-  const connectVal =
-    stepIdx < 2 || fault === 'dns_fail'
-      ? '—'
-      : fault === 'tls_expired'
-        ? 'BLOCKED'
-        : '50 ms';
-  const serverDbVal =
-    stepIdx < 3 || fault === 'dns_fail' || fault === 'tls_expired'
-      ? '—'
-      : fault === 'bad_gateway_502'
-        ? '502 DOWN'
-        : fault === 'db_timeout_504'
-          ? '30,000 ms'
-          : '46 ms';
-  const totalVal =
-    stepIdx === 0
-      ? '—'
-      : stepIdx === 1
-        ? fault === 'dns_fail'
-          ? 'ล่มที่ DNS'
-          : '18 ms'
-        : stepIdx === 2
-          ? fault === 'tls_expired'
-            ? 'ติด HTTPS'
-            : '68 ms'
-          : `${journey.totalLatencyMs.toLocaleString()} ms`;
-
-  const narratorCaption = useMemo(() => {
-    if (fault === 'dns_fail') return 'DNS หาเลข IP ไม่เจอ เบราว์เซอร์เลยไม่รู้จะติดต่อไปที่ไหน (ยังไม่ทันถึง Server)';
-    if (fault === 'tls_expired') return 'ใบรับรอง HTTPS หมดอายุ เบราว์เซอร์สั่งหยุดทันทีเพื่อกันข้อมูลรั่ว';
-    if (fault === 'bad_gateway_502') return '502 Bad Gateway: ต่อถึงหน้าบ้านแล้ว แต่โปรแกรม Web Server ข้างในไม่ตอบหรือปิดอยู่';
-    if (fault === 'db_timeout_504') return '504 Timeout: Web Server รอ Database ค้นข้อมูลนานเกิน 30 วินาทีจนต้องตัดสาย';
-    if (stepIdx === 0) return 'กดปุ่ม Next ด้านขวาเพื่อดูขั้นตอนแรกหลังจากกด Enter';
-    if (stepIdx === 1) return 'ขั้นตอน DNS: แปลงชื่อเว็บเป็นเลข IP (18 ms)';
-    if (stepIdx === 2) return 'ขั้นตอนต่อสาย: ทักทายและเข้ารหัส HTTPS (50 ms)';
-    return 'ครบทุกขั้นตอน: ดึงข้อมูลจาก Database กลับมาแสดงบนหน้าจอใน ~142 ms (200 OK)';
-  }, [fault, stepIdx]);
-
-  return (
-    <LabFrame
-      meta={{
-        breadcrumb: '04. เน็ตเวิร์กและเว็บ / บทที่ 1 จาก 5',
-        titleTh: 'พิมพ์ชื่อเว็บแล้วกด Enter เกิดอะไรขึ้นบ้าง?',
-        subtitleTh: 'ตามรอย 1 คลิกตั้งแต่เครื่องของคุณจนหน้าเว็บโผล่ขึ้นจอ พร้อมลองแกล้งทำพังทีละจุด',
-        durationLabel: '10 นาที',
-        engineLabel: 'Beginner',
-      }}
-      steps={steps}
-      stepShortLabels={STEP_SHORT_LABELS}
-      activeIndex={stepIdx}
-      onStepChange={setStepIdx}
-      onReplay={handleReplay}
-      isPaused={isPaused}
-      onTogglePause={handleTogglePause}
-      hud={[
-        { label: 'DNS', value: dnsVal, tone: fault === 'dns_fail' ? 'fault' : stepIdx >= 1 ? 'flow' : 'flow' },
-        { label: 'ต่อสาย', value: connectVal, tone: fault === 'tls_expired' ? 'fault' : stepIdx >= 2 ? 'warn' : 'warn' },
-        { label: 'Server+DB', value: serverDbVal, tone: fault === 'bad_gateway_502' || fault === 'db_timeout_504' ? 'fault' : 'hit' },
-        { label: 'รวม', value: totalVal, tone: fault !== 'healthy' ? 'fault' : 'flow' },
-      ]}
-      legend={[
-        { label: 'คำขอ (request)', color: 'var(--eng-warn)' },
-        { label: 'ข้อมูลตอบกลับ (response)', color: 'var(--eng-hit)' },
-        { label: 'ทักทาย/เข้ารหัส', color: 'var(--eng-flow)' },
-      ]}
-      narratorCaption={narratorCaption}
-      nextLesson={nextLesson}
-      stage={
-        <IsometricRequestStage
-          stepIdx={stepIdx}
-          fault={fault}
-          isPaused={isPaused}
-          replayNonce={replayNonce}
-        />
-      }
-      stageControls={
-        stepIdx >= 4 ? (
-          <div className="flex flex-wrap items-center gap-2" role="group" aria-label="ปุ่มลองทำพังทีละจุด">
-            <span className="font-mono text-[11px] font-semibold mr-1" style={{ color: 'var(--muted)' }}>
-              ลองกดทำพัง:
-            </span>
-            {FAULT_BUTTONS.map((btn) => {
-              const active = fault === btn.id;
-              return (
-                <button
-                  key={btn.id}
-                  type="button"
-                  onClick={() => setFault(btn.id)}
-                  aria-pressed={active}
-                  className="hw-radio px-3 py-1.5 text-xs inline-flex items-center gap-1.5 cursor-pointer"
-                >
-                  <span
-                    className="w-2 h-2 rounded-full"
-                    style={{ background: btn.isFault ? '#ef6a61' : '#62d26f' }}
-                    aria-hidden="true"
-                  />
-                  <span>{btn.label}</span>
-                  <span className="font-mono text-[10.5px] opacity-75">({btn.code})</span>
-                </button>
-              );
-            })}
-          </div>
-        ) : undefined
-      }
-      rightExtra={
-        stepIdx === 5 ? (
-          <BranchingSimulator slug={slug} scenario={scenario} />
-        ) : stepIdx === 6 ? (
-          <MasteryReviewSection
-            slug={slug}
-            rubrics={rubrics}
-            comparison={comparison}
-            aiPitfall={aiPitfall}
-            phrasing={phrasing}
-            showStatusPicker
-          />
-        ) : undefined
-      }
-    />
-  );
+export default function RequestLifecycleStudio(props: BaseStudioProps) {
+  return <GuidedStoryStudio {...props} config={CONFIG} />;
 }

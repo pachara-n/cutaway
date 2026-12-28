@@ -20,7 +20,7 @@ for (const lesson of lessons) {
 ---
 <BaseLayout
   title="Cutaway Studio · Software Engineering, Visualized"
-  description="เรียนรู้วิศวกรรมซอฟต์แวร์แบบเห็นภาพจริง ผ่านแผนภาพจำลอง 2.5 มิติครบ 50 บทเรียน 12 หมวด ตั้งแต่หน่วยความจำ เครือข่าย ฐานข้อมูล ไปจนถึง AI Agent"
+  description={`เรียนรู้วิศวกรรมซอฟต์แวร์แบบเห็นภาพจริง ผ่านแผนภาพจำลอง 2.5 มิติครบ ${lessons.length} บทเรียน เริ่มตั้งแต่ Foundations ปูพื้นฐาน จนถึง AI Agent`}
 >
   <main class="flex-1 w-full">
     <!-- ==================== 1. DIRECTION A — CENTERED MONUMENTAL HERO + BORDERLESS 2.5D STAGE ==================== -->
@@ -34,7 +34,7 @@ for (const lesson of lessons) {
         </h1>
 
         <p class="cutaway-enter-1 mt-4 text-[15.5px] sm:text-[17px] leading-[1.7] max-w-2xl" style="color: var(--muted);">
-          จำลองการทำงานจริงของระบบตั้งแต่หน่วยความจำ เครือข่าย ฐานข้อมูล ไปจนถึง AI Agent กดปรับค่าและลองแก้เหตุการณ์จริงได้ครบทั้ง 50 บทเรียน
+          จำลองการทำงานจริงของระบบแบบเล่าทีละขั้นตอน เริ่มจาก 00. Foundations ปูพื้นฐาน จนถึงฐานข้อมูล ระบบหลังบ้าน และ AI Agent ครบ {lessons.length} บทเรียน
         </p>
 
         <div class="cutaway-enter-2 mt-7 flex flex-wrap items-center justify-center gap-3">

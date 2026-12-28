@@ -52,78 +52,125 @@ interviewPhrasing:
 studioSteps:
   - id: step-1-vm
     eyebrowTh: "PROBLEM"
-    headingTh: "VM แยกขาดดีมาก แต่ทำไมเปิดหลายตัวแล้วเครื่องอืด?"
-    bodyTh: "Virtual Machine จำลองเครื่องคอมพิวเตอร์ทั้งเครื่องผ่าน Hypervisor ทำให้แต่ละ VM ต้องแบก Guest OS และ Kernel เต็มตัวซ้ำๆ กัน แค่เปิดแอปเล็กๆ 3–4 ตัวก็กิน RAM ไปหลาย GB และรอนานเกือบนาทีกว่าจะบูตเสร็จ"
-    predictPromptTh: "ลองเลื่อนสไลเดอร์เพิ่มจำนวน App ด้านล่าง แล้วสังเกตตัวเลข RAM รวม และ Boot Time ที่พุ่งขึ้นทันที"
-    subSteps:
-      - labelTh: "Guest OS ซ้ำซ้อนทุกเครื่อง"
-        detailTh: "แอปตัวนิดเดียวแต่ต้องพก Kernel และระบบปฏิบัติการเต็มชุด"
-        metric: "~2 GB/ตัว"
-      - labelTh: "บูตช้าและย้ายยาก"
-        detailTh: "ต้องรอ OS บูตครบวงจรทุกครั้งที่เปิดเครื่องใหม่"
-        metric: "30–60 วินาที"
+    headingTh: "เปิด VM 3 ตัว ทำไมกิน RAM 6 GB และบูตช้า?"
+    bodyTh: "Virtual Machine จำลองคอมพิวเตอร์ทั้งเครื่องผ่าน Hypervisor ทำให้ VM แต่ละตัวต้องแบก Guest OS และ Kernel เต็มชุดเป็นของตัวเอง\n\nแค่เปิดแอปเล็กๆ 3 ตัวก็กิน RAM ไปแล้ว 6 GB และต้องรอนานเกือบนาทีกว่าเครื่องจะพร้อมใช้งาน"
+    callout:
+      tone: warn
+      labelTh: "ระวัง"
+      textTh: "VM เหมาะเวลาต้องการแยกขาดสูงสุดระดับฮาร์ดแวร์หรือรัน OS คนละตระกูลกัน"
     stagePreset: vm_heavy
-  - id: step-2-container
-    eyebrowTh: "CONCEPT"
-    headingTh: "Container: แชร์ Host Kernel เดียวกัน แยกด้วย Namespaces + cgroups"
-    bodyTh: "Container ไม่ใช่ VM จิ๋ว แต่คือ Linux Process ธรรมดาที่แชร์ Kernel ของเครื่อง Host ร่วมกัน โดย Linux ใช้ 'Namespaces' บังตาให้เห็นเฉพาะไฟล์และเน็ตเวิร์กของตัวเอง และใช้ 'cgroups' ตีกรอบไม่ให้กิน CPU หรือ RAM เกินโควตา"
-    predictPromptTh: "สังเกตว่าเมื่อแชร์ Kernel เดียวกัน การเปิด Container จึงใช้เวลาไม่ถึงวินาที — แต่ระวัง! เพราะแชร์ Kernel เดียวกัน การรันด้วยสิทธิ์ root จึงเสี่ยงมาก"
-    subSteps:
-      - labelTh: "Namespaces = สิ่งที่มองเห็น"
-        detailTh: "แยก PID, Network, Filesystem จนแอปนึกว่าอยู่คนเดียวในเครื่อง"
-        metric: "Isolated"
-      - labelTh: "cgroups = เพดานทรัพยากร"
-        detailTh: "ล็อกเพดาน RAM/CPU กัน Container ตัวเดียวดึงเครื่องล่มทั้งโฮสต์"
-        metric: "0.8 วินาที"
+  - id: step-2-overhead
+    eyebrowTh: "INSIGHT"
+    headingTh: "ตัวโค้ดแอปมีนิดเดียว แต่โดน Guest OS ทับจนอ้วน"
+    bodyTh: "ลองเทียบขนาดจริงดู: โค้ดแอปของเราอาจหนักแค่ 50 MB แต่ต้องพก Guest OS กับ Kernel ติดตัวไปด้วยเกือบ 2 GB ต่อเครื่อง\n\nถ้าทุกแอปเป็น Linux เหมือนกันอยู่แล้ว เราก็ไม่จำเป็นต้องมี Kernel ซ้ำกันหลายตัวเลย"
+    callout:
+      tone: info
+      labelTh: "แก่นสำคัญ"
+      textTh: "ถ้าตัดส่วนที่ซ้ำซ้อนอย่าง Guest OS ออกได้ เราจะรันแอปได้หนาแน่นขึ้นอีกหลายเท่า"
+    stagePreset: vm_overhead
+  - id: step-3-container
+    eyebrowTh: "SOLUTION"
+    headingTh: "Container: แชร์ Host Linux Kernel ตัวเดียวกัน"
+    bodyTh: "Container ไม่ใช่ VM จิ๋ว แต่มันคือ Linux Process ธรรมดาที่แชร์ Kernel ของเครื่อง Host ร่วมกัน\n\nพอไม่ต้องบูต OS ใหม่ทั้งชุด จึงกิน RAM น้อยลงกว่าสิบเท่าและเปิดพร้อมทำงานได้ในเสี้ยววินาที (~0.8 วินาที)"
+    callout:
+      tone: good
+      labelTh: "เกร็ดน่ารู้"
+      textTh: "เพราะแชร์ Kernel เดียวกัน จึงไม่ควรรันแอปใน Container ด้วยสิทธิ์ root (UID 0)"
+    changes:
+      - kind: update
+        textTh: "RAM 3 แอปลดจาก 6.0 GB → 0.36 GB"
+      - kind: update
+        textTh: "เวลาบูตลดจาก 45s → 0.8s"
     stagePreset: container_shared
-  - id: step-3-cache-miss
+  - id: step-4-namespaces
+    eyebrowTh: "TECHNIQUE"
+    headingTh: "Namespaces: กำแพงบังตาคุม 'สิ่งที่มองเห็น'"
+    bodyTh: "แม้จะรันอยู่บน Host Kernel เดียวกัน แต่ Linux ใช้ Namespaces แยกมุมมองให้แต่ละ Container เห็นเฉพาะ PID, Network และ Filesystem ของตัวเอง\n\nแอปข้างในจึงนึกว่ามันเป็นโปรแกรมเดียวที่รันอยู่บนเครื่องนั้น"
+    callout:
+      tone: info
+      labelTh: "แก่นสำคัญ"
+      textTh: "จำง่ายๆ: Namespaces = สิ่งที่ Process มองเห็น"
+    stagePreset: namespaces
+  - id: step-5-cgroups
+    eyebrowTh: "TECHNIQUE"
+    headingTh: "cgroups: ตีกรอบคุม 'ปริมาณทรัพยากรที่ใช้ได้'"
+    bodyTh: "ถ้า Container ตัวหนึ่งเกิด Memory Leak แล้วไม่มีตัวคุม มันจะกิน RAM หมดจนลากทุกแอปบนเครื่องล่มไปด้วย\n\ncgroups จึงเข้ามาจำกัดโควตา CPU และ RAM ให้แต่ละ Container ถ้าเกินลิมิต Kernel จะหยุดเฉพาะตัวที่เกิน (OOMKilled / Exit 137)"
+    callout:
+      tone: info
+      labelTh: "แก่นสำคัญ"
+      textTh: "จำคู่กันไม่สลับ: Namespaces = มองเห็น | cgroups = โควตาที่ใช้ได้"
+    stagePreset: cgroups
+  - id: step-6-layers
+    eyebrowTh: "INSIGHT"
+    headingTh: "Docker Image สร้างจาก Layer แบบอ่านอย่างเดียวซ้อนกัน"
+    bodyTh: "แต่ละบรรทัดใน Dockerfile จะสร้าง Image Layer 1 ชั้นซ้อนกันขึ้นไปจากล่างสู่บน\n\nDocker เก็บ Cache ไว้ทุกชั้น แต่มีกฎเหล็กว่า 'ถ้าชั้นไหนเปลี่ยน ทุกชั้นที่อยู่ถัดลงมาจะต้องสร้างใหม่หมด'"
+    callout:
+      tone: info
+      labelTh: "แก่นสำคัญ"
+      textTh: "หลักการจัด Dockerfile จึงมีข้อเดียว: เอาของที่เปลี่ยนน้อยไว้บน เอาของที่เปลี่ยนบ่อยไว้ล่าง"
+    stagePreset: layer_stack
+  - id: step-7-cache-miss
     eyebrowTh: "PROBLEM"
-    headingTh: "Docker Image Layers: แค่สลับลำดับ 2 บรรทัด Cache ก็พังทั้งสาย!"
-    bodyTh: "Docker สร้าง Image เป็นชั้นๆ (Layers) ซ้อนกันจากบนลงล่าง ถ้าชั้นไหนมีการเปลี่ยนแปลง ทุกชั้นที่อยู่ถัดลงมาจะใช้ Cache ไม่ได้ทันที การเผลอเขียน COPY . . ก่อน RUN npm ci จึงทำให้แก้โค้ดแค่ 1 บรรทัดต้องโหลดแพ็กเกจใหม่ทั้งก้อนทุกรอบ"
-    predictPromptTh: "กดปุ่ม Code ด้านล่างดูความต่าง: ทำไม Layer ที่ 2 เปลี่ยนแล้ว Layer ที่ 3 กับ 4 ถึงแดงตามไปด้วย?"
-    subSteps:
-      - labelTh: "Cache Invalidation แบบโดมิโน"
-        detailTh: "ชั้นบนเปลี่ยนปุ๊บ ชั้นล่างทั้งหมดต้องรันคำสั่งใหม่ทันที"
-        metric: "25% Hit"
-      - labelTh: "Image อ้วนเพราะติดของไม่จำเป็น"
-        detailTh: "ทั้ง Compiler, devDependencies และไฟล์ซอร์สโค้ดหลุดขึ้น Prod หมด"
-        metric: "1.15 GB"
+    headingTh: "วาง COPY . . ก่อน npm ci ทำให้ Cache พังทุกรอบ!"
+    bodyTh: "ถ้าเผลอเขียน COPY . . ก่อน RUN npm ci ทันทีที่แก้โค้ดหรือ README แค่ 1 บรรทัด ชั้น COPY จะเปลี่ยนทันที\n\nผลก็คือชั้น RUN npm ci ด้านล่างจะ Cache Miss และต้องโหลดแพ็กเกจใหม่ทั้งก้อนทุกครั้ง เสียเวลาไปฟรีๆ เป็นนาที"
+    callout:
+      tone: warn
+      labelTh: "ระวัง"
+      textTh: "นี่คือสาเหตุอันดับ 1 ที่ทำให้ Docker Build บน CI ช้าผิดปกติ"
+    changes:
+      - kind: remove
+        textTh: "Cache Miss แบบโดมิโนเมื่อแก้โค้ด 1 บรรทัด"
     stagePreset: layer_cache_miss
-  - id: step-4-multistage
-    eyebrowTh: "EXPERIMENT"
-    headingTh: "Multi-Stage Build + Non-root: Build ไว เบาบาง และปลอดภัย"
-    bodyTh: "ท่ามาตรฐาน Production คือแยก COPY package*.json และ RUN npm ci ไว้บนสุดเพื่อให้ใช้ Cache ได้เกือบทุกรอบ จากนั้นใช้ Multi-Stage Build คัดเฉพาะผลลัพธ์ dist/ ไปใส่ Base Image เล็กๆ แล้วสลับเป็น USER non-root ก่อนเริ่มรัน"
-    predictPromptTh: "ลองสลับปุ่มทั้ง 4 โหมดและเปิด/ปิด Non-root USER เพื่อเทียบความต่างของเวลา Build, ขนาด Image และความปลอดภัย"
-    subSteps:
-      - labelTh: "แยก Stage คอมไพล์ กับ Stage รันจริง"
-        detailTh: "ทิ้ง Compiler และเครื่องมือ Dev ไว้ข้างหลัง ลดขนาด Image กว่า 90%"
-        metric: "115 MB"
-      - labelTh: "บังคับ USER non-root + .dockerignore"
-        detailTh: "กันไฟล์ลับหลุดเข้า Image และลดผลกระทบหากแอปถูกเจาะ"
-        metric: "Build 6s"
+  - id: step-8-cache-order
+    eyebrowTh: "SOLUTION"
+    headingTh: "COPY package*.json + npm ci ไว้ก่อน COPY โค้ด!"
+    bodyTh: "แค่สลับให้ COPY package*.json และ RUN npm ci ขึ้นไปอยู่ก่อน COPY src/ Docker ก็จะดึง node_modules จาก Cache ได้แทบทุกรอบที่แก้โค้ด\n\nอย่าลืมสร้างไฟล์ .dockerignore เพื่อกัน .git, node_modules และ .env หลุดเข้าไปใน Image ด้วย"
+    callout:
+      tone: good
+      labelTh: "เกร็ดน่ารู้"
+      textTh: "เวลา Build ลดจาก 90 วินาทีเหลือแค่ 8 วินาทีทันทีโดยไม่ต้องอัปเกรดเครื่อง CI เลย"
+    changes:
+      - kind: update
+        textTh: "Cache Hit เพิ่ม 25% → 85%"
+      - kind: add
+        textTh: ".dockerignore กัน .env และ .git"
+    stagePreset: cache_order
+  - id: step-9-multistage
+    eyebrowTh: "SOLUTION"
+    headingTh: "Multi-Stage Build + USER node: เล็กและปลอดภัย"
+    bodyTh: "ใช้ Multi-Stage Build คอมไพล์โค้ดใน Stage แรก (builder) แล้วคัดเฉพาะผลลัพธ์ dist/ ไปวางใน Image ตัวเล็กอย่าง node:20-alpine ใน Stage ที่สอง (runner)\n\nขนาด Image จะลดลงกว่า 90% (1.15 GB → 115 MB) พร้อมสั่ง USER node เพื่อไม่ให้แอปทำงานด้วยสิทธิ์ root"
+    callout:
+      tone: good
+      labelTh: "เกร็ดน่ารู้"
+      textTh: "เครื่องมือคอมไพล์และ devDependencies จะไม่หลุดขึ้น Production ช่วยลดพื้นที่เสี่ยงหากถูกเจาะ"
+    changes:
+      - kind: add
+        textTh: "Multi-Stage Build + USER non-root"
+      - kind: update
+        textTh: "ขนาด Image ลด 1.15 GB → 115 MB"
     stagePreset: multistage_slim
-  - id: step-5-scenario
-    eyebrowTh: "SCENARIO"
-    headingTh: "ซ้อมแก้จริง: CI Build ช้า 6 นาที และ Image อ้วน 1.4 GB"
-    bodyTh: "ไล่แก้ทั้ง 3 ปม ตั้งแต่ลำดับ Layer Cache, ขนาด Image จนถึงสิทธิ์ root ก่อนปล่อยขึ้น Production"
-    stagePreset: scenario
-  - id: step-6-rubric
-    eyebrowTh: "SUMMARY"
-    headingTh: "เช็กความเข้าใจและเทียบคำตอบสัมภาษณ์"
-    bodyTh: "ทวน 4 จุดสำคัญเรื่อง VM vs Container, Namespaces/cgroups, Layer Cache และ Multi-Stage Build"
-    stagePreset: rubric
-  - id: step-7-mastery
-    eyebrowTh: "MASTERY"
-    headingTh: "บันทึกความคล่องและไปต่อเรื่อง CI/CD"
-    bodyTh: "เมื่อแพ็ก Container ให้เบาและปลอดภัยแล้ว ขั้นต่อไปคือส่งขึ้น Production แบบไม่ให้เว็บล่มด้วย CI/CD และ Release Strategies"
-    stagePreset: mastery
+  - id: step-10-recap
+    eyebrowTh: "RECAP"
+    headingTh: "สรุป VM, Container และ Docker Layers ใน 1 หน้า"
+    bodyTh: "จำหลัก 5 ข้อนี้ไว้สร้าง Container ที่เร็ว เล็ก และปลอดภัย:"
+    recapBullets:
+      - "VM แบก Guest OS/Kernel เต็มทุกเครื่อง | Container แชร์ Host Linux Kernel เดียวกัน"
+      - "Namespaces คุมสิ่งที่มองเห็น (PID/Net/Mount) | cgroups คุมโควตาทรัพยากร (CPU/RAM)"
+      - "เรียง Dockerfile จากเปลี่ยนน้อย → เปลี่ยนบ่อย: package*.json + npm ci ก่อน COPY . ."
+      - "ใส่ .dockerignore เสมอ กันไฟล์ .git และ .env หลุดเข้า Image"
+      - "ใช้ Multi-Stage Build เพื่อลดขนาด Image และประกาศ USER non-root เสมอ"
+    callout:
+      tone: next
+      labelTh: "บทถัดไป"
+      textTh: "CI/CD & Releases — แพ็ก Image สวยแล้ว ไปดูวิธีปล่อยขึ้น Production แบบ Zero-Downtime กัน"
+    stagePreset: recap
 scenarioId: p11-vm-vs-containers-docker
 ---
 
-import Studio from '../../../labs/p11-vm-vs-containers-docker/Studio.tsx';
+import DockerLayersStudio from '../../../labs/p11-vm-vs-containers-docker/Studio.tsx';
 import { loadScenario } from '../../../lib/loadScenario';
 
-<Studio
+<DockerLayersStudio
   client:visible
   slug="p11-vm-vs-containers-docker"
   steps={frontmatter.studioSteps}

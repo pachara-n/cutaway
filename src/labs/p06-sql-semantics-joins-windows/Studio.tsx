@@ -1,64 +1,45 @@
-import {
-  InteractiveDioramaStudio,
-  type InteractiveDioramaConfig,
-} from '@/components/diorama/InteractiveDioramaStudio';
 import type { BaseStudioProps } from '@/lib/studioTypes';
-import { simulateSqlSemantics, type SqlSemanticsMode } from './logic';
+import {
+  GuidedStoryStudio,
+  type GuidedStoryConfig,
+} from '@/components/diorama/GuidedStoryStudio';
+import { renderSqlSemanticsStoryStep } from './story';
 
-const CONFIG: InteractiveDioramaConfig<SqlSemanticsMode> = {
+const CONFIG: GuidedStoryConfig = {
   meta: {
-    breadcrumb: 'P06 · Databases & Storage',
-    titleTh: 'SQL Query Semantics: JOIN, NULL และ Windows',
-    subtitleTh: 'ลำดับรัน SQL จริง, กับดัก LEFT JOIN/NULL และพลังของ Window Functions',
+    breadcrumb: '03. Databases & Storage / บทที่ 2 จาก 6',
+    titleTh: 'SQL Query Semantics: ลำดับรัน, กับดัก JOIN/NULL และ Windows',
+    subtitleTh: 'จับบั๊ก SQL ที่คืนผลผิดเงียบๆ โดยไม่มี Error จากลำดับรันและค่า NULL',
     durationLabel: '10 นาที',
-    engineLabel: '2.5D Interactive',
+    engineLabel: 'Guided Story',
   },
   stepShortLabels: [
+    'Alias',
     'ลำดับรัน',
-    'LEFT JOIN',
-    'NULL 3-Val',
-    'Windows',
-    'ซ้อมแก้จริง',
-    'Rubric',
+    'ON/WHERE',
+    'แถวหาย',
+    'แก้ใน ON',
+    'NULL คือ',
+    'NOT IN',
+    'EXISTS',
+    'Window',
     'สรุป',
   ],
   legend: [
-    { label: 'ผลลัพธ์ตรงเป๊ะ', color: '#2dd4bf' },
-    { label: 'เงื่อนไข/จัดกลุ่ม', color: '#a78bfa' },
-    { label: 'บั๊กเงียบ/แถวหาย', color: '#fb7185' },
+    { label: 'Safe SQL / ตรงเป๊ะ', color: '#2dd4bf' },
+    { label: 'NULL / เงื่อนไข', color: '#f59e0b' },
+    { label: 'จัดกลุ่ม / Window', color: '#8b5cf6' },
+    { label: 'บั๊กเงียบ / แถวหาย', color: '#fb7185' },
   ],
-  modes: [
-    { id: 'exec_order', label: 'ลำดับรัน SQL' },
-    { id: 'left_join_trap', label: 'LEFT JOIN (ON vs WHERE)' },
-    { id: 'null_not_in', label: 'NOT IN vs NOT EXISTS' },
-    { id: 'window_fn', label: 'GROUP BY vs Window' },
+  objectives: [
+    { id: 'exec-order', labelTh: 'ไล่ลำดับรันจริง FROM/JOIN → WHERE → SELECT → ORDER BY ได้', unlockStep: 1 },
+    { id: 'left-join', labelTh: 'ย้ายเงื่อนไขตารางขวาของ LEFT JOIN ไปไว้ใน ON ได้ถูกจุด', unlockStep: 4 },
+    { id: 'null-safe', labelTh: 'เข้าใจ 3-Valued Logic และใช้ NOT EXISTS แทน NOT IN', unlockStep: 7 },
+    { id: 'window-fn', labelTh: 'เลือกใช้ Window Function แทน GROUP BY เมื่อต้องการคงรายแถว', unlockStep: 8 },
   ],
-  defaultMode: 'exec_order',
-  presetToMode: {
-    overview: { mode: 'exec_order', slider: 500, toggle: false },
-    left_join_lab: { mode: 'left_join_trap', slider: 600, toggle: false },
-    null_trap_lab: { mode: 'null_not_in', slider: 500, toggle: false },
-    window_lab: { mode: 'window_fn', slider: 400, toggle: true },
-    scenario: { mode: 'null_not_in', slider: 800, toggle: false },
-    rubric: { mode: 'window_fn', slider: 500, toggle: true },
-    mastery: { mode: 'window_fn', slider: 500, toggle: true },
-  },
-  slider: {
-    labelPrefix: 'แถวตั้งต้น',
-    unit: 'แถว',
-    min: 100,
-    max: 2000,
-    step: 100,
-    defaultValue: 500,
-  },
-  toggle: {
-    labelOff: 'ท่าพลาด (Pitfall)',
-    labelOn: 'ท่าถูก (Safe SQL)',
-    defaultOn: false,
-  },
-  simulate: simulateSqlSemantics,
+  renderStep: renderSqlSemanticsStoryStep,
 };
 
 export default function Studio(props: BaseStudioProps) {
-  return <InteractiveDioramaStudio {...props} config={CONFIG} />;
+  return <GuidedStoryStudio {...props} config={CONFIG} />;
 }

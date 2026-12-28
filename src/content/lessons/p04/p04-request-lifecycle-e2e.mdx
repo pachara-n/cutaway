@@ -1,14 +1,14 @@
 ---
-pillarId: p04
+pillarId: p00
 orderInPillar: 1
 tier: v1
 phase: 1
 publishStatus: published
-estimatedMinutes: 10
+estimatedMinutes: 8
 titleTh: "พิมพ์ชื่อเว็บแล้วกด Enter เกิดอะไรขึ้นบ้าง?"
 shortTitleTh: "How a Request Travels"
 titleEn: "How a Request Travels (URL to Page)"
-summaryTh: "ตามรอย 1 คลิกตั้งแต่เครื่องของคุณ ผ่าน DNS, Web Server และ Database จนหน้าเว็บขึ้นบนจอ พร้อมลองแกล้งทำพังทีละจุด"
+summaryTh: "ตามรอย 1 คลิกตั้งแต่เครื่องของคุณ ผ่าน DNS, HTTPS, Web Server และ Database จนหน้าเว็บขึ้นบนจอ พร้อมจำรหัส Error 502/504"
 keywords: [dns, tcp, https, http, lifecycle, server, database]
 labArchetypes: [B]
 stageEngine: precision-2d
@@ -20,9 +20,9 @@ interviewTrap:
   shallowAnswerTh: "เบราว์เซอร์ส่งคำขอไปที่เซิร์ฟเวอร์ แล้วเซิร์ฟเวอร์ส่งหน้าเว็บกลับมาให้ดู"
   whyItFailsTh: "ข้ามขั้นตอนสำคัญที่ทำให้เว็บช้าหรือเข้าไม่ได้จริงในชีวิตการทำงาน เช่น การถามหา IP (DNS), การต่อสายเข้ารหัส (HTTPS), และการที่ Server ต้องไปดึงข้อมูลจาก Database"
 cramSummaryBullets:
-  - "1 คลิกไม่ได้ยิงตรงถึงหน้าเว็บทันที แต่คุยกันเป็นทอดๆ: ถาม DNS หาเลข IP → ต่อสายและเข้ารหัส HTTPS → ส่งคำขอไป Web Server → ดึงข้อมูลจาก Database → วาดหน้าเว็บ"
-  - "รหัส Error บอกจุดพังได้ทันที: หาเว็บไม่เจอ (DNS), เตือนไม่ปลอดภัย (HTTPS หมดอายุ), 502 (Web Server ข้างในตาย), 504 (รอ Database ตอบนานเกินไป)"
-  - "ข้อมูลที่เคยถามไปแล้วมักถูกจำไว้ชั่วคราว (Cache) เช่น เลข IP จาก DNS จะถูกจำไว้ไม่กี่นาที เพื่อไม่ให้เสียเวลาถามซ้ำทุกคลิก"
+  - "1 คลิกไม่ได้ยิงตรงถึงหน้าเว็บทันที: ถาม DNS หาเลข IP → ต่อสาย TCP และเข้ารหัส HTTPS → ส่งคำขอไป Web Server → ดึงข้อมูลจาก Database → วาดหน้าเว็บ"
+  - "รหัส Error บอกจุดพังได้ทันที: NXDOMAIN (DNS), 502 (Web Server ตาย), 504 (รอ Database นานเกินไป)"
+  - "ข้อมูลที่เคยถามไปแล้วมักถูกจำไว้ชั่วคราว (Cache) เช่น เลข IP จาก DNS จะจำไว้ไม่กี่นาที"
 aiEraPitfall:
   titleTh: "อย่าโยนคำว่า 'เว็บเข้าไม่ได้' ให้ AI แบบกว้างๆ"
   explanationTh: "เวลาเว็บขึ้น 502 หรือ 504 ถ้าบอก AI แค่ว่าเว็บพัง มันมักจะเดาสุ่มไปแก้โค้ดผิดที่ แค่ดูรหัส Error ให้รู้ก่อนว่าพังที่ DNS, HTTPS, Web Server หรือ Database แล้วค่อยส่งให้ AI จะแก้จบเร็วกว่ามาก"
@@ -35,110 +35,140 @@ rubricCheckpoints:
     detailTh: "เริ่มจากถาม DNS หาเลข IP → ต่อสายและเข้ารหัส HTTPS → ส่งคำขอไป Web Server และดึงข้อมูลจาก Database → ส่งกลับมาวาดบนหน้าจอ"
   - id: error-isolation
     labelTh: "แยกรหัส Error ออกว่าพังตรงจุดไหน"
-    detailTh: "รู้ว่า หาเว็บไม่เจอ = พังที่ DNS, เตือนไม่ปลอดภัย = ใบรับรอง HTTPS, 502 = Web Server ตาย, 504 = รอ Database ช้าเกินเวลา"
+    detailTh: "รู้ว่า NXDOMAIN = DNS, เตือนไม่ปลอดภัย = ใบรับรอง HTTPS, 502 = Web Server ตาย, 504 = รอ Database ช้าเกินเวลา"
   - id: cache-idea
     labelTh: "อธิบายได้ว่าทำไมเข้าเว็บครั้งที่สองถึงเร็วกว่าครั้งแรก"
-    detailTh: "เพราะเครื่องจำเลข IP จาก DNS และไฟล์รูป/สไตล์บางส่วนไว้แล้ว (Cache) ไม่ต้องเริ่มนับหนึ่งใหม่ทุกครั้ง"
+    detailTh: "เพราะเครื่องจำเลข IP จาก DNS และไฟล์บางส่วนไว้แล้ว (Cache) ไม่ต้องเริ่มนับหนึ่งใหม่ทุกครั้ง"
   - id: https-safety
     labelTh: "รู้ว่าทำไมต้องต่อสายเข้ารหัส HTTPS ก่อนส่งข้อมูล"
-    detailTh: "เพื่อล็อกกุญแจระหว่างเบราว์เซอร์กับ Web Server กันไม่ให้คนกลางแอบดักอ่านรหัสผ่านหรือข้อมูลส่วนตัว"
+    detailTh: "เพื่อล็อกกุญแจระหว่างเบราว์เซอร์กับ Web Server กันไม่ให้คนกลางแอบดักอ่านรหัสผ่าน"
 answerComparison:
   juniorTh: "พิมพ์ชื่อเว็บแล้วเบราว์เซอร์ก็ส่งคำขอไปเซิร์ฟเวอร์ เซิร์ฟเวอร์ส่งหน้าเว็บกลับมาให้แสดงผล"
-  solidMidTh: "เริ่มจากเบราว์เซอร์ถาม DNS (เหมือนสมุดโทรศัพท์) เพื่อแปลงชื่อเว็บเป็นเลข IP ก่อน จากนั้นค่อยต่อสายและตกลงกุญแจเข้ารหัส HTTPS กับ Web Server พอสายปลอดภัยแล้วจึงส่งคำขอเช่นขอรายการสินค้าไปให้ Web Server หยิบข้อมูลจาก Database แล้วส่งกลับมาวาดหน้าจอ ซึ่งถ้าพังตรงจุดไหน รหัส Error ก็จะฟ้องตำแหน่งนั้นทันที เช่น 502 คือ Server ตาย ส่วน 504 คือรอ Database นานเกินไป"
+  solidMidTh: "เริ่มจากเบราว์เซอร์ถาม DNS เพื่อแปลงชื่อเว็บเป็นเลข IP ก่อน จากนั้นต่อสาย TCP และตกลงกุญแจเข้ารหัส HTTPS กับ Web Server พอสายปลอดภัยแล้วจึงส่งคำขอไปให้ Web Server ดึงข้อมูลจาก Database แล้วส่งกลับมาวาดหน้าจอ ซึ่งถ้าพังตรงไหนรหัส Error ก็จะฟ้องตำแหน่งนั้นทันที เช่น 502 คือ Server ตาย ส่วน 504 คือรอ Database นานเกินไป"
 interviewPhrasing:
   th: "ตอนพิมพ์ชื่อเว็บแล้วกด Enter เบราว์เซอร์จะเริ่มจากถาม DNS เพื่อแปลงชื่อเว็บเป็นเลข IP ก่อน จากนั้นต่อสายคุยกับ Web Server พร้อมเข้ารหัสแบบ HTTPS เพื่อความปลอดภัย แล้วค่อยส่งคำขอไปให้ Web Server ดึงข้อมูลจาก Database กลับมาวาดบนหน้าจอ เวลาใช้งานจริงถ้าเกิด Error เราก็ใช้รหัสแยกจุดพังได้เลย เช่น 502 แปลว่าตัว Server ข้างในไม่ตอบ ส่วน 504 แปลว่ารอ Database หรือบริการปลายทางช้าเกินเวลา"
-  en: "When you press Enter on a URL, the browser first asks DNS to translate the domain into an IP address, connects to the web server and sets up HTTPS encryption, then sends the request so the server can fetch data from the database and return the page. In practice, error codes pinpoint where it stopped—for example, 502 means the app server is down, while 504 means it timed out waiting for the database."
+  en: "When you press Enter on a URL, the browser first asks DNS to translate the domain into an IP address, connects over TCP and sets up HTTPS encryption, then sends the request so the server can fetch data from the database and return the page. In practice, error codes pinpoint where it stopped—502 means the app server is down, while 504 means it timed out waiting for the database."
 studioSteps:
-  - id: step-1-enter
+  - id: rl-1-enter
     eyebrowTh: "PROBLEM"
-    headingTh: "ทำไมต้องรู้เส้นทางเว็บ? เวลาเว็บล่มจะได้ไม่เดาสุ่ม!"
-    bodyTh: "เวลาลูกค้าทักว่า 'เข้าเว็บไม่ได้ ขึ้น 502 บ้าง 504 บ้าง หรือหมุนค้างไม่ยอมโหลด' ถ้าไม่เห็นภาพว่า 1 คลิกวิ่งผ่านกี่ด่าน เรามักจะเสียเวลาไล่แก้ผิดจุด บทนี้จะพาตามรอยตั้งแต่พิมพ์ shop.example แล้วกด Enter ผ่าน DNS, Web Server จนถึง Database แบบทีละก้าวโดยไม่ต้องมีพื้นฐานมาก่อน"
-    predictPromptTh: "จำหลักคิดเดียวก่อนเริ่ม: เบราว์เซอร์ไม่ได้เสกหน้าเว็บขึ้นมาเอง แต่ต้องส่งคำขอผ่าน 3 สถานีหลัก (กดที่คำมีเส้นประสีเขียวอย่าง DNS, 502 หรือ 504 เพื่อเปิดคำอธิบายภาษาคนได้ตลอดเวลา)"
-    subSteps:
-      - labelTh: "อ่านชื่อเว็บและแยกส่วนประกอบ"
-        detailTh: "แยกโปรโตคอล (https) ออกจากชื่อร้าน (shop.example) และหน้าเป้าหมาย"
-        metric: "< 1 ms"
-      - labelTh: "เช็กความจำในเครื่องก่อน (Cache)"
-        detailTh: "ถ้ายังไม่เคยเข้ามาก่อน เบราว์เซอร์ต้องเริ่มขอข้อมูลใหม่ตั้งแต่ก้าวแรก"
-        metric: "Miss"
-      - labelTh: "เตรียมเปิดเส้นทางออกไปหาเครือข่าย"
-        detailTh: "พร้อมเริ่ม 3 สถานีหลัก: DNS → Web Server → Database"
-        metric: "3 สถานี"
-    stagePreset: overview
-  - id: step-2-dns
+    headingTh: "1 คลิกวิ่งผ่านหลายด่าน — รู้ไว้จะได้ไม่เดาสุ่ม"
+    bodyTh: "เวลาลูกค้าทักว่า 'เว็บเข้าไม่ได้' หรือ 'หมุนค้าง' ถ้าเราไม่เห็นว่าคำขอวิ่งผ่านกี่สถานี เรามักจะไล่แก้ผิดจุด\n\nบทนี้จะพาตามรอยตั้งแต่พิมพ์ shop.example แล้วกด Enter แบบไม่ต้องมีพื้นฐานมาก่อน"
+    callout:
+      tone: info
+      labelTh: "แก่นสำคัญ"
+      textTh: "เบราว์เซอร์ไม่ได้เสกหน้าเว็บขึ้นมาเอง แต่ต้องส่งคำขอคุยกับเครื่องอื่นอีกหลายต่อทีละด่าน"
+    stagePreset: enter_url
+  - id: rl-2-dns
     eyebrowTh: "CONCEPT"
     headingTh: "ถามหาที่อยู่จากสมุดโทรศัพท์ (DNS)"
-    bodyTh: "คอมพิวเตอร์ไม่รู้จักชื่อเว็บภาษาอังกฤษอย่าง shop.example มันรู้จักแต่ตัวเลขที่เรียกว่า IP Address (คิดง่ายๆ เหมือนเบอร์โทรศัพท์) เครื่องของคุณเลยต้องส่งคำถามไปหา DNS ซึ่งทำหน้าที่เหมือนสมุดโทรศัพท์ เพื่อขอเลขที่อยู่ของร้านนี้มาก่อน"
-    predictPromptTh: "ถ้าเพิ่งเคยเข้าเว็บนี้เมื่อกี้ เครื่องจะจำเลข IP ไว้ชั่วคราวสัก 5 นาที (เรียกว่า Cache) ครั้งหน้าจะได้ไม่ต้องเสียเวลาเปิดสมุดโทรศัพท์ซ้ำ"
-    subSteps:
-      - labelTh: "ส่งคำถามชื่อ shop.example ไปหา DNS"
-        detailTh: "ถามผู้ให้บริการอินเทอร์เน็ตหรือ DNS สาธารณะว่าเว็บนี้อยู่เครื่องไหน"
-        metric: "~12 ms"
-      - labelTh: "ได้เลข IP ปลายทางกลับมา"
-        detailTh: "ได้เลขที่อยู่จริง เช่น 203.0.113.42 พร้อมอายุความจำ (TTL)"
-        metric: "+6 ms"
-      - labelTh: "จดจำลง Cache ชั่วคราว"
-        detailTh: "คลิกหน้าถัดไปในร้านเดียวกันจะข้ามขั้นตอนนี้ทันที (0 ms)"
-        metric: "จำไว้ 5 นาที"
-    stagePreset: dns_step
-  - id: step-3-connect
+    bodyTh: "คอมพิวเตอร์ไม่รู้จักชื่อภาษาอังกฤษอย่าง shop.example มันรู้จักแต่เลข IP Address (เหมือนเบอร์โทร)\n\nเบราว์เซอร์เลยต้องไปถาม DNS ที่ทำหน้าที่เหมือนสมุดโทรศัพท์ เพื่อเอาเลขที่อยู่จริงของเซิร์ฟเวอร์กลับมา"
+    callout:
+      tone: good
+      labelTh: "เกร็ดน่ารู้"
+      textTh: "ถ้าตั้งค่า DNS ผิด หรือชื่อโดเมนไม่มีอยู่จริง (NXDOMAIN) คำขอจะพังตั้งแต่ด่านแรกนี้เลย"
+    changes:
+      - kind: add
+        textTh: "DNS Server แปลงชื่อเว็บเป็นเลข IP"
+    stagePreset: dns_lookup
+  - id: rl-3-dns-cache
+    eyebrowTh: "TECHNIQUE"
+    headingTh: "จำเลข IP ไว้ใช้ซ้ำ (Cache)"
+    bodyTh: "ถ้าต้องไปเปิดสมุดโทรศัพท์ทุกครั้งที่กดเปลี่ยนหน้า เว็บจะช้ามาก\n\nเบราว์เซอร์เลยจดเลข IP ไว้ในเครื่องชั่วคราว (เช่น 5 นาที) คลิกครั้งถัดไปจึงข้ามด่าน DNS ไปได้ทันทีใน 0 ms"
+    callout:
+      tone: info
+      labelTh: "แก่นสำคัญ"
+      textTh: "นี่คือเหตุผลที่เวลาทีมเพิ่งย้ายเซิร์ฟเวอร์ บางคนยังเข้าเครื่องเก่าอยู่เพราะ Cache ในเครื่องยังไม่หมดอายุ"
+    changes:
+      - kind: update
+        textTh: "DNS ถูกจำไว้ → คลิกถัดไป 0 ms"
+    stagePreset: dns_cache
+  - id: rl-4-tcp
     eyebrowTh: "CONCEPT"
-    headingTh: "ต่อสายทักทายและล็อกกุญแจ (HTTPS)"
-    bodyTh: "พอได้เลขที่อยู่แล้ว เบราว์เซอร์จะส่งสัญญาณไปทักทาย Web Server เพื่อเช็กว่าปลายทางพร้อมคุยไหม แล้วทั้งสองฝั่งจะตกลงกุญแจเข้ารหัส (HTTPS) ร่วมกัน เพื่อกันไม่ให้ใครแอบดักอ่านรหัสผ่านหรือข้อมูลระหว่างทาง"
-    predictPromptTh: "สังเกตเส้นไปหา DNS จะจางลงพร้อมป้าย 'จำไว้ 5 นาที' เพราะเครื่องจำเลข IP ได้แล้ว และเวลารวมตอนนี้ขยับเป็น 68 ms"
-    subSteps:
-      - labelTh: "ทักทายเปิดสาย (TCP Handshake)"
-        detailTh: "ส่งสัญญาณเช็กว่าปลายทางเปิดรับและตกลงช่องทางการสื่อสาร"
-        metric: "~20 ms"
-      - labelTh: "ตรวจใบรับรองร้านค้า (SSL Certificate)"
-        detailTh: "เบราว์เซอร์ตรวจว่านี่คือ shop.example ตัวจริง ไม่ใช่เว็บปลอมและใบรับรองยังไม่หมดอายุ"
-        metric: "~15 ms"
-      - labelTh: "ตกลงกุญแจเข้ารหัส (HTTPS / TLS)"
-        detailTh: "ล็อกข้อมูลทุกชิ้นที่วิ่งผ่าน Wi-Fi หรือเครือข่ายให้ปลอดภัย"
-        metric: "~15 ms"
-    stagePreset: connect_step
-  - id: step-4-fetch
+    headingTh: "ทักทายเปิดสายก่อนคุย (TCP Handshake)"
+    bodyTh: "พอรู้เลข IP แล้ว เบราว์เซอร์จะส่งสัญญาณไปทักทาย Web Server 3 จังหวะ เพื่อเช็กว่าปลายทางเปิดอยู่และพร้อมรับส่งข้อมูลครบไม่ตกหล่น"
+    callout:
+      tone: good
+      labelTh: "เกร็ดน่ารู้"
+      textTh: "ยิ่งเซิร์ฟเวอร์อยู่ไกลคนละทวีป เวลารอสัญญาณไป-กลับแต่ละรอบก็จะยิ่งนานขึ้น"
+    changes:
+      - kind: update
+        textTh: "เปิดท่อสื่อสาร TCP กับ Web Server"
+    stagePreset: tcp_handshake
+  - id: rl-5-tls
+    eyebrowTh: "SOLUTION"
+    headingTh: "ล็อกกุญแจเข้ารหัส (HTTPS / TLS)"
+    bodyTh: "ก่อนส่งรหัสผ่านหรือข้อมูลส่วนตัว ทั้งสองฝั่งจะตรวจใบรับรองร้านค้าแล้วตกลงกุญแจเข้ารหัส (HTTPS) ร่วมกัน\n\nถึงมีคนแอบดักจับสัญญาณระหว่างทางบน Wi-Fi สาธารณะ ก็จะอ่านข้อความไม่รู้เรื่อง"
+    callout:
+      tone: warn
+      labelTh: "ระวัง"
+      textTh: "ถ้าใบรับรอง HTTPS หมดอายุ เบราว์เซอร์จะขึ้นหน้าแดงบล็อกไม่ให้ผู้ใช้เข้าเว็บทันที"
+    changes:
+      - kind: add
+        textTh: "ชั้นเข้ารหัส TLS / HTTPS"
+    stagePreset: https_tls
+  - id: rl-6-fetch
     eyebrowTh: "CONCEPT"
-    headingTh: "ส่งคำขอไปหยิบสินค้าจาก Database"
-    bodyTh: "เมื่อสายปลอดภัยพร้อมแล้ว เบราว์เซอร์ก็ส่งคำขอ GET /products ไปที่ Web Server จากนั้น Web Server จะหันไปดึงรายการสินค้าจาก Database แล้วแพ็กข้อมูลส่งกลับมาให้เบราว์เซอร์วาดเป็นหน้าร้านที่คุณเห็นบนจอ"
-    predictPromptTh: "สังเกตหน้าจอโน้ตบุ๊กด้านซ้ายที่เพิ่งเปลี่ยนเป็นหน้าร้านมีสีสัน! เวลาเว็บช้า บ่อยครั้งไม่ได้เป็นที่เน็ต แต่เป็นที่ Database ค้นข้อมูลช้า"
-    subSteps:
-      - labelTh: "ส่งคำขอ GET /products ถึง Web Server"
-        detailTh: "ตัวแอปตรวจสอบสิทธิ์และเตรียมคำสั่งค้นหารายการสินค้า"
-        metric: "~14 ms"
-      - labelTh: "Web Server ค้นข้อมูลจาก Database"
-        detailTh: "ดึงชื่อสินค้า ราคา และสต็อกจากคลังข้อมูลกลับมาประกอบหน้า"
-        metric: "~32 ms"
-      - labelTh: "ส่งข้อมูลกลับและวาดหน้าจอบนเครื่อง"
-        detailTh: "เบราว์เซอร์รับผลลัพธ์ 200 OK แล้วแสดงการ์ดสินค้าให้ผู้ใช้เห็น"
-        metric: "~28 ms"
-    stagePreset: fetch_step
-  - id: step-5-faults
-    eyebrowTh: "EXPERIMENT"
-    headingTh: "ลองแกล้งทำพังทีละจุด เพื่อจำรหัส Error"
-    bodyTh: "เวลาเว็บเข้าไม่ได้ คนส่วนใหญ่มักเดาสุ่มว่า 'เน็ตพังหรือเซิร์ฟเวอร์ล่ม?' ลองกดปุ่มแกล้งทำพังด้านล่างเวทีทีละปุ่ม แล้วสังเกตว่าเมื่อพังคนละกล่อง หน้าจอจะฟ้อง Error ต่างกันชัดเจน"
-    predictPromptTh: "จำง่ายๆ แค่ 2 เลขที่ใช้บ่อยสุด: 502 = Web Server ตาย/ไม่ตอบ, ส่วน 504 = Web Server ยังอยู่ดี แต่รอ Database นานจนหมดเวลา"
-    subSteps:
-      - labelTh: "DNS พัง (หาเว็บไม่เจอ)"
-        detailTh: "คำขอหยุดตั้งแต่ยังไม่ทันต่อสายไปหา Web Server"
-        metric: "NXDOMAIN"
-      - labelTh: "Server ตายหรือกำลังรีสตาร์ท"
-        detailTh: "ต่อถึงหน้าบ้านแล้ว แต่แอปข้างในปิดอยู่หรือแครช"
-        metric: "502"
-      - labelTh: "Database ค้างหรือคิวรีช้าเกินกำหนด"
-        detailTh: "Web Server รอคำตอบเกินเวลาจนต้องตัดสายส่ง Error กลับ"
-        metric: "504"
-    stagePreset: fault_injectors
-  - id: step-6-scenario
-    eyebrowTh: "SCENARIO"
-    headingTh: "ซ้อมแก้เหตุจริง: ปล่อยเว็บใหม่แล้วขึ้น Error!"
-    bodyTh: "ลองสวมบทเป็นคนดูแลระบบเมื่อเว็บจริงมีปัญหา ตัดสินใจทีละขั้นตอนจากรหัส Error ที่เห็นบนจอ ไม่ต้องเดาสุ่ม"
-    stagePreset: scenario
-  - id: step-7-recap
-    eyebrowTh: "SUMMARY"
-    headingTh: "เช็กความเข้าใจและสรุปสั้นๆ"
-    bodyTh: "ลองติ๊กเช็ก 4 ข้อหลักด้านล่างเพื่อทวนความจำ แล้วเลือกสถานะความมั่นใจของคุณ หรือเปิดหน้า Cheatsheets ด้านบนเพื่อดูสรุปรวมทุกบทได้ทุกเมื่อ"
-    stagePreset: mastery
+    headingTh: "ส่งคำขอแล้วไปดึงของจาก Database"
+    bodyTh: "เมื่อท่อปลอดภัยแล้ว เบราว์เซอร์ส่งคำขอ GET /products ไปที่ Web Server\n\nWeb Server จะหันไปค้นรายการสินค้า ราคา และสต็อกจาก Database กลับมาประกอบเป็นคำตอบ"
+    callout:
+      tone: info
+      labelTh: "แก่นสำคัญ"
+      textTh: "ถ้าเว็บโหลดช้า บ่อยครั้งไม่ได้เป็นที่เน็ตลูกค้า แต่เป็นที่คำสั่งค้นข้อมูลใน Database ช้า"
+    changes:
+      - kind: add
+        textTh: "Database (เก็บสินค้าและราคา)"
+    stagePreset: send_request
+  - id: rl-7-render
+    eyebrowTh: "SOLUTION"
+    headingTh: "ตอบ 200 OK แล้ววาดหน้าเว็บขึ้นจอ"
+    bodyTh: "Web Server ส่งข้อมูลกลับพร้อมรหัส 200 OK จากนั้นเบราว์เซอร์ก็เอา HTML, CSS และข้อมูลที่ได้มาวาดเป็นหน้าเว็บให้คุณเห็น\n\nทั้ง 6 ขั้นตอนนี้เกิดขึ้นจบภายใน ~142 มิลลิวินาที (ไวกว่ากะพริบตา!)"
+    callout:
+      tone: good
+      labelTh: "เกร็ดน่ารู้"
+      textTh: "ปกติถ้าโหลดทั้งหน้าจบภายใน ~200–300 ms ผู้ใช้จะรู้สึกว่าเว็บเร็วและลื่นมาก"
+    changes:
+      - kind: update
+        textTh: "เบราว์เซอร์รับ 200 OK → วาดหน้าจอเสร็จ"
+    stagePreset: render_page
+  - id: rl-8-502
+    eyebrowTh: "PROBLEM"
+    headingTh: "จำง่ายๆ: หาเว็บไม่เจอ = DNS · 502 = แอปดับ"
+    bodyTh: "ถ้าขึ้นว่าหาเว็บไม่เจอ (NXDOMAIN) แปลว่าหยุดตั้งแต่ด่าน DNS ยังไม่ถึงเครื่อง\n\nส่วนถ้าขึ้น 502 Bad Gateway แปลว่าผ่าน DNS และ HTTPS มาแล้ว แต่ตัวแอป Web Server ข้างในแครชหรือปิดอยู่"
+    callout:
+      tone: warn
+      labelTh: "ระวัง"
+      textTh: "เห็น 502 อย่าไปแก้ DNS — ให้รีบเช็ก Log หรือสถานะ Process ของตัวแอปก่อนเสมอ"
+    changes:
+      - kind: remove
+        textTh: "App Server ไม่ตอบสนอง (502)"
+    stagePreset: err_dns_502
+  - id: rl-9-504
+    eyebrowTh: "PROBLEM"
+    headingTh: "504 = แอปยังอยู่ดี แต่รอ Database ช้าเกินเวลา"
+    bodyTh: "ถ้าเว็บหมุนค้างนาน 30 วินาทีแล้วเด้ง 504 Gateway Timeout แปลว่า Web Server ยังรันปกติ\n\nแต่มันกำลังรอคำตอบจาก Database หรือ API ภายนอกนานเกินกำหนดจนต้องตัดสาย"
+    callout:
+      tone: warn
+      labelTh: "ระวัง"
+      textTh: "เห็น 504 ให้รีบเช็ก Slow Query, Lock ค้างใน DB หรือบริการข้างนอกที่ไม่ยอมตอบ"
+    changes:
+      - kind: update
+        textTh: "เปลี่ยนจากแอปดับ → รอ DB หมดเวลา (504)"
+    stagePreset: err_504
+  - id: rl-10-recap
+    eyebrowTh: "RECAP"
+    headingTh: "สรุปเส้นทางเว็บใน 1 หน้า"
+    bodyTh: "จำลำดับและรหัส Error 5 ข้อนี้ไว้ใช้จริงได้ทุกวัน:"
+    recapBullets:
+      - "DNS แปลงชื่อเว็บ (shop.example) เป็นเลข IP Address"
+      - "เครื่องจะจำ IP ไว้ใน Cache ชั่วคราวเพื่อให้ครั้งถัดไปไว"
+      - "TCP Handshake เปิดสาย → HTTPS/TLS ล็อกกุญแจเข้ารหัส"
+      - "Web Server รับคำขอ → ดึงข้อมูลจาก Database → ตอบ 200 OK"
+      - "502 = แอปข้างในดับ · 504 = รอ Database/ปลายทางนานเกิน"
+    callout:
+      tone: next
+      labelTh: "บทถัดไป"
+      textTh: "Client, Server, API และ Database คุยกันยังไง — มาเจาะหน้าที่ของแต่ละชั้นกันต่อ!"
+    stagePreset: recap
 scenarioId: p04-request-lifecycle-e2e
 ---
 
@@ -154,5 +184,5 @@ import { loadScenario } from '../../../lib/loadScenario';
   comparison={frontmatter.answerComparison}
   phrasing={frontmatter.interviewPhrasing}
   aiPitfall={frontmatter.aiEraPitfall}
-  nextLesson={{ slug: 'p01-concurrency-race-conditions', labelTh: 'Concurrency & Race Condition' }}
+  nextLesson={{ slug: 'p00-client-server-api-db', labelTh: 'Client, Server & API' }}
 />

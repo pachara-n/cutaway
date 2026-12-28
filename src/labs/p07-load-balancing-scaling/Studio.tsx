@@ -1,53 +1,46 @@
 import type { BaseStudioProps } from '@/lib/studioTypes';
 import {
-  InteractiveDioramaStudio,
-  type InteractiveDioramaConfig,
-} from '@/components/diorama/InteractiveDioramaStudio';
-import { simulateLoadBalancing, type LbMode } from './logic';
+  GuidedStoryStudio,
+  type GuidedStoryConfig,
+} from '@/components/diorama/GuidedStoryStudio';
+import { renderLoadBalancingStoryStep } from './story';
 
-const CONFIG: InteractiveDioramaConfig<LbMode> = {
+const CONFIG: GuidedStoryConfig = {
   meta: {
-    breadcrumb: '7. สถาปัตยกรรมหลังบ้าน Cache และ Scaling / บทที่ 5 จาก 5',
+    breadcrumb: '02. Backend & Scaling / บทที่ 5 จาก 5',
     titleTh: 'Load Balancing, Stateless Services และขยายระบบแนวนอน',
-    subtitleTh: 'เทียบ Scale Up กับ Scale Out และดูว่าทำไมการขยายหลายเครื่องหลัง Load Balancer ถึงต้องย้าย State ออกให้หมด',
+    subtitleTh: 'ทำไมการเพิ่มหลายเครื่องหลัง Load Balancer ถึงต้องย้าย Session ไฟล์ และ Cron ออกให้หมด',
     durationLabel: '10 นาที',
-    engineLabel: 'Interactive 2.5D',
+    engineLabel: 'Guided Story',
   },
-  stepShortLabels: ['Scale Up', 'กับดัก Stateful', 'Stateless', 'Failover', 'ซ้อมแก้จริง', 'Rubric', 'สรุป'],
+  stepShortLabels: [
+    'Scale Up',
+    'SPOF',
+    'ใส่ LB',
+    'หลุด401',
+    '404/ซ้ำ',
+    'Sticky',
+    'ไร้State',
+    '/readyz',
+    'SIGTERM',
+    'สรุป',
+  ],
   legend: [
+    { label: 'Load Balancer', color: '#38bdf8' },
     { label: 'Stateless / Healthy', color: '#2dd4bf' },
-    { label: 'Load Balancer / เตือน', color: '#38bdf8' },
-    { label: 'SPOF / State พัง / 503', color: '#fb7185' },
+    { label: 'ทางลัด / เตือน', color: '#f59e0b' },
+    { label: 'SPOF / State พัง', color: '#fb7185' },
   ],
-  modes: [
-    { id: 'vertical_limit', label: 'Scale Up (เครื่องเดียว)' },
-    { id: 'stateful_trap', label: 'กับดัก Stateful!' },
-    { id: 'stateless_scale_out', label: 'Stateless Scale Out' },
-    { id: 'health_check_failover', label: 'Health Check Failover' },
+  objectives: [
+    { id: 'scale-up-spof', labelTh: 'เห็นขีดจำกัดของ Scale Up และความเสี่ยง SPOF', unlockStep: 1 },
+    { id: 'three-traps', labelTh: 'รู้จัก 3 กับดัก Stateful: Session, Disk, Cron', unlockStep: 4 },
+    { id: 'stateless', labelTh: 'ย้าย State ไป Redis, S3 และ Scheduler กลาง', unlockStep: 6 },
+    { id: 'readyz', labelTh: 'ใช้ /readyz ทำ Auto-Failover เมื่อเครื่องพัง', unlockStep: 7 },
+    { id: 'sigterm', labelTh: 'ทำ Graceful Shutdown (SIGTERM) กัน 502 ตอน Deploy', unlockStep: 8 },
   ],
-  defaultMode: 'vertical_limit',
-  presetToMode: {
-    vertical_limit: { mode: 'vertical_limit', slider: 1, toggle: true },
-    stateful_trap: { mode: 'stateful_trap', slider: 2, toggle: true },
-    stateless_scale_out: { mode: 'stateless_scale_out', slider: 4, toggle: true },
-    health_check_failover: { mode: 'health_check_failover', slider: 4, toggle: true },
-  },
-  slider: {
-    labelPrefix: 'จำนวนเครื่อง:',
-    unit: 'เครื่อง',
-    min: 1,
-    max: 8,
-    step: 1,
-    defaultValue: 4,
-  },
-  toggle: {
-    labelOff: 'สถานะเครื่อง: ปกติทั้งหมด',
-    labelOn: 'จำลองเครื่องล่ม / Failover!',
-    defaultOn: true,
-  },
-  simulate: simulateLoadBalancing,
+  renderStep: renderLoadBalancingStoryStep,
 };
 
 export default function Studio(props: BaseStudioProps) {
-  return <InteractiveDioramaStudio {...props} config={CONFIG} />;
+  return <GuidedStoryStudio {...props} config={CONFIG} />;
 }

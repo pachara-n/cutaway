@@ -1,50 +1,46 @@
-import { InteractiveDioramaStudio, type InteractiveDioramaConfig } from '@/components/diorama/InteractiveDioramaStudio';
 import type { BaseStudioProps } from '@/lib/studioTypes';
-import { simulateLinux, type LinuxMode } from './logic';
+import {
+  GuidedStoryStudio,
+  type GuidedStoryConfig,
+} from '@/components/diorama/GuidedStoryStudio';
+import { renderLinuxStoryStep } from './story';
 
-const CONFIG: InteractiveDioramaConfig<LinuxMode> = {
+const CONFIG: GuidedStoryConfig = {
   meta: {
-    breadcrumb: '11. Linux, Containers และส่งมอบ / บทที่ 1 จาก 3',
+    breadcrumb: '08. Linux & Delivery / บทที่ 1 จาก 3',
     titleTh: 'Linux พื้นฐาน: Processes, SIGTERM/SIGKILL และ Ports',
-    subtitleTh: 'แยก SIGTERM กับ SIGKILL, วางลำดับ Graceful Shutdown, แยก 127.0.0.1 กับ 0.0.0.0 และถอดรหัส Exit Code 137',
+    subtitleTh: 'แยก SIGTERM กับ SIGKILL, ปิดเครื่องสวยกัน 502, ถอดรหัส Exit 137 และแยก 127.0.0.1 กับ 0.0.0.0',
     durationLabel: '10 นาที',
-    engineLabel: 'Intermediate',
+    engineLabel: 'Guided Story',
   },
-  stepShortLabels: ['SIGKILL 137', 'Graceful Stop', 'Bind 0.0.0.0', 'Port ชน/สิทธิ์', 'ซ้อมแก้จริง', 'Rubric', 'สรุป'],
+  stepShortLabels: [
+    'หลุด 502',
+    'SIGKILL',
+    'Exit 137',
+    'SIGTERM',
+    '4 ขั้น',
+    'PID 1',
+    'Loopback',
+    '0.0.0.0',
+    'Port/600',
+    'สรุป',
+  ],
   legend: [
-    { label: 'ปิดสวย / เชื่อมต่อได้', color: '#2dd4bf' },
-    { label: 'สัญญาณควบคุม OS', color: '#38bdf8' },
-    { label: 'ดับกะทันหัน / เข้าไม่ถึง', color: '#fb7185' },
+    { label: 'ปิดสวย / ออนไลน์', color: '#2dd4bf' },
+    { label: 'เครื่องมือ / คำสั่ง', color: '#8b5cf6' },
+    { label: 'ข้อจำกัด / คำเตือน', color: '#f59e0b' },
+    { label: 'ดับกะทันหัน / Refused', color: '#fb7185' },
   ],
-  modes: [
-    { id: 'sigkill_crash', label: '1. SIGKILL (137)' },
-    { id: 'graceful_sigterm', label: '2. Graceful SIGTERM' },
-    { id: 'bind_loopback', label: '3. 127.0.0.1 vs 0.0.0.0' },
-    { id: 'port_conflict', label: '4. Port ชน & สิทธิ์' },
+  objectives: [
+    { id: 'sigkill-137', labelTh: 'ถอดรหัส Exit Code 137 (128+9) และเชื่อมโยงกับ OOMKilled', unlockStep: 2 },
+    { id: 'graceful', labelTh: 'วางลำดับ Graceful Shutdown 4 ขั้นเมื่อรับ SIGTERM', unlockStep: 4 },
+    { id: 'pid1', labelTh: 'รู้ว่าทำไม Dockerfile ต้องใช้ Exec Form ให้แอปรับ SIGTERM', unlockStep: 5 },
+    { id: 'bind', labelTh: 'แยก 127.0.0.1 กับ 0.0.0.0 ในสภาพแวดล้อม Container', unlockStep: 7 },
+    { id: 'ports', labelTh: 'แก้พอร์ตชนด้วย ss -tulpn และไม่ใช้ chmod 777', unlockStep: 8 },
   ],
-  defaultMode: 'sigkill_crash',
-  presetToMode: {
-    sigkill_crash: { mode: 'sigkill_crash', slider: 15, toggle: true },
-    graceful_sigterm: { mode: 'graceful_sigterm', slider: 15, toggle: true },
-    bind_loopback: { mode: 'bind_loopback', slider: 15, toggle: false },
-    port_conflict: { mode: 'port_conflict', slider: 15, toggle: true },
-  },
-  slider: {
-    labelPrefix: 'Grace Period:',
-    unit: 'วิ',
-    min: 0,
-    max: 30,
-    step: 5,
-    defaultValue: 15,
-  },
-  toggle: {
-    labelOff: 'Bind: 127.0.0.1',
-    labelOn: 'Bind: 0.0.0.0',
-    defaultOn: true,
-  },
-  simulate: simulateLinux,
+  renderStep: renderLinuxStoryStep,
 };
 
 export default function Studio(props: BaseStudioProps) {
-  return <InteractiveDioramaStudio {...props} config={CONFIG} />;
+  return <GuidedStoryStudio {...props} config={CONFIG} />;
 }

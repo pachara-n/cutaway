@@ -52,71 +52,130 @@ interviewPhrasing:
 studioSteps:
   - id: step-1-sync-overload
     eyebrowTh: "PROBLEM"
-    headingTh: "ทำทุกอย่างแบบ Sync: โหลดพุ่งนิดเดียว ลูกค้าเจอ 504 Timeout ยกแผง!"
-    bodyTh: "ถ้า API รอสร้าง PDF และรอส่งอีเมลให้เสร็จก่อนค่อยตอบลูกค้า เมื่อมีโหลดพุ่งเข้ามา 800 req/s แต่ระบบส่งอีเมลรับไหวแค่ 250/s คำขอส่วนเกินจะค้างจนครบเวลาแล้วล้มเป็น 504 Timeout ทั้งๆ ที่ข้อมูลออเดอร์บันทึกได้สบาย!"
-    predictPromptTh: "ลองเลื่อนสไลเดอร์โหลดกระแทกขึ้นลง เพื่อดูจำนวนคำขอที่โดนตัด Timeout เมื่อเกิน 250/s"
-    subSteps:
-      - labelTh: "ผูกชะตา API ไว้กับบริการช้า"
-        detailTh: "SMTP ช้า 2.5 วิ = Worker ฝั่ง API โดนยึดค้างไว้ 2.5 วิ"
-        metric: "504 Timeout"
-      - labelTh: "โหลดพุ่งกระแทก (Spike) ไม่มีตัวซับแรง"
-        detailTh: "คำขอเกินกำลังรับของปลายทางจะถูกทิ้งทันที"
-        metric: "งานหลุด!"
+    headingTh: "ทำทุกอย่างแบบ Sync → เจอ 504 Timeout ยกแผง"
+    bodyTh: "ถ้า API รอสร้าง PDF และรอส่งอีเมลให้เสร็จก่อนค่อยตอบลูกค้า เมื่อมีโหลดพุ่ง 800 req/s แต่ระบบส่งอีเมลรับไหวแค่ 250/s\n\nคำขอส่วนเกินจะค้างจนครบเวลาแล้วล้มเป็น 504 Timeout ทั้งที่การบันทึกออเดอร์ลง DB ทำเสร็จไปนานแล้ว"
+    callout:
+      tone: warn
+      labelTh: "ระวัง"
+      textTh: "แค่ปลายทางช้าตัวเดียว ก็ลากทั้ง Request Path ของ API ให้เต็มและค้างตามกันได้"
     stagePreset: sync_overload
-  - id: step-2-queue-buffer
-    eyebrowTh: "ARCHITECTURE"
-    headingTh: "Message Queue บัฟเฟอร์กันกระแทก: ตอบ 202 ใน 20 ms แล้วค่อยๆ ระบาย"
-    bodyTh: "เมื่อคั่นด้วย Message Queue ตัว API แค่บันทึกออเดอร์ลง DB แล้วโยนข้อความเข้าคิว ตอบลูกค้า 202 Accepted ใน 20 ms! ส่วน Async Workers ค่อยๆ ดึงงานไปทำตามจังหวะที่ไหว (Load Leveling) และส่ง ACK ลบงานออกจากคิวหลังทำเสร็จจริงเท่านั้น"
-    predictPromptTh: "ดูบนเวที: ต่อให้โหลดพุ่ง 1,500 req/s คำขอที่หลุดเหลือ 0 งาน และคิวทำหน้าที่ซับแรงกระแทกไว้"
-    subSteps:
-      - labelTh: "API ไวขึ้น 100 เท่า (20 ms)"
-        detailTh: "ลูกค้าไม่ต้องรอ PDF หรืออีเมล หลุดจากปัญหา Timeout"
-        metric: "0 งานหลุด"
-      - labelTh: "ACK หลังทำเสร็จ + Visibility Timeout"
-        detailTh: "ถ้า Worker ตายกลางคัน คิวจะคืนงานให้เครื่องอื่นทำต่อเมื่อครบเวลา"
-        metric: "งานไม่หาย"
+  - id: step-2-slow-dep
+    eyebrowTh: "INSIGHT"
+    headingTh: "แยกงานด่วน ออกจากงานที่ทำเบื้องหลังได้"
+    bodyTh: "ตอนลูกค้ากดสั่งซื้อ สิ่งที่ต้องทำให้เสร็จทันทีคือบันทึกออเดอร์และตัดสต็อก (~15 ms)\n\nส่วนการสร้าง PDF ส่งอีเมล หรือยิง Webhook ใช้เวลาหลายวินาที และลูกค้าไม่ได้ต้องยืนจ้องรอให้เสร็จก่อนออกจากหน้านี้"
+    callout:
+      tone: info
+      labelTh: "แก่นสำคัญ"
+      textTh: "Decouple งานช้าออกจาก API แล้วถึงปลายทางจะล่มชั่วคราว ออเดอร์หลักก็ยังรับเงินต่อได้"
+    stagePreset: slow_dependency
+  - id: step-3-queue-buffer
+    eyebrowTh: "SOLUTION"
+    headingTh: "คั่นด้วย Message Queue: ตอบ 202 ใน 20 ms"
+    bodyTh: "เราให้ API บันทึกออเดอร์แล้วโยนข้อความเข้าคิว (SQS/RabbitMQ) จากนั้นตอบลูกค้า 202 Accepted ใน ~20 ms เลย\n\nส่วน Async Worker จะค่อยๆ ดึงงานจากคิวไปทำตามกำลังที่ไหว (Load Leveling) ช่วยซับแรงกระแทกตอนโหลดพุ่งได้เต็มที่"
+    callout:
+      tone: good
+      labelTh: "เกร็ดน่ารู้"
+      textTh: "HTTP 202 Accepted บอกลูกค้าว่า 'รับเรื่องแล้ว กำลังดำเนินการเบื้องหลัง' ต่างจาก 200 ที่แปลว่าเสร็จครบแล้ว"
+    changes:
+      - kind: add
+        textTh: "Message Queue บัฟเฟอร์กันกระแทก"
+      - kind: add
+        textTh: "Async Worker ระบายงานตามกำลัง"
+      - kind: update
+        textTh: "งานหลุดลด 550/s → 0 งาน"
     stagePreset: queue_buffer
-  - id: step-3-at-least-once
-    eyebrowTh: "PITFALL"
-    headingTh: "At-Least-Once Delivery: งานส่งซ้ำได้เสมอ! จึงบังคับ Idempotent Consumer"
-    bodyTh: "สมมติ Worker ตัดเงินลูกค้าเสร็จแล้วแต่เน็ตสะดุดก่อนส่ง ACK กลับ คิวจะนึกว่างานยังไม่เสร็จแล้วจ่ายงานเดิมซ้ำ (At-Least-Once) ถ้า Worker ไม่ได้เช็ก event_id ก่อน ลูกค้าจะโดนหักเงิน 2 รอบ! ทางแก้คือทำ Idempotent Consumer ด้วย UNIQUE(event_id) ใน Transaction เดียวกัน"
-    predictPromptTh: "ลองกดสวิตช์เปิด-ปิดเกราะ Idempotency เพื่อดูความต่างระหว่างตัดเงินเบิ้ล vs ข้ามงานซ้ำ"
-    subSteps:
-      - labelTh: "คิวส่งซ้ำเป็นเรื่องปกติ (At-Least-Once)"
-        detailTh: "อย่าคาดหวัง Exactly-Once จากคิวเปล่าๆ โดยไม่กันฝั่ง Consumer"
-        metric: "อาจส่ง 2 รอบ"
-      - labelTh: "Idempotent Consumer = บังคับต้องมี"
-        detailTh: "INSERT processed_events (event_id) ON CONFLICT DO NOTHING"
-        metric: "ผลลัพธ์ 1 ครั้ง"
-    stagePreset: at_least_once_dup
-  - id: step-4-dlq
-    eyebrowTh: "RESILIENCE"
-    headingTh: "Poison Pill & Dead Letter Queue (DLQ): แยกงานเสียไม่ให้ขวางงานดี"
-    bodyTh: "ถ้ามีข้อความเสียแค่ 1 ใบ (เช่น JSON พัง) ที่ Worker หยิบเมื่อไรก็แครชเมื่อนั้น โดยไม่มีโควตา Retry มันจะวนลูปขวางคิว (Poison Pill) จนงานดีหมื่นชิ้นไม่ขยับ! ต้องตั้ง Max Retries (เช่น 3 รอบ) แล้วโยนเข้า Dead Letter Queue (DLQ) พร้อมยิง Alert ให้คนมาตรวจแก้และ Replay ภายหลัง"
-    predictPromptTh: "ลองสลับสวิตช์ DLQ เพื่อดูงานดีไหลต่อได้ทันทีเมื่อคัด BAD#7 แยกออกไป"
-    subSteps:
-      - labelTh: "Max Retries + DLQ"
-        detailTh: "ลองครบ 3 รอบแล้วแยกออก ไม่ผลาญ CPU และไม่ตันคิวหลัก"
-        metric: "แยกตัวเสีย"
-      - labelTh: "Alert + Inspect + Replay"
-        detailTh: "DLQ ไม่ใช่ถังขยะ — ต้องมีแจ้งเตือนให้แก้บั๊กแล้วส่งกลับมารันใหม่"
-        metric: "กู้คืนได้"
-    stagePreset: dlq_poison_pill
-  - id: step-5-scenario
-    eyebrowTh: "SCENARIO"
-    headingTh: "ซ้อมแก้เหตุจริง: แจกคูปองเบิ้ล 2 ใบ แถมคิวค้าง 12,000 งาน!"
-    bodyTh: "แก้ทั้งปัญหา Visibility Timeout, Idempotency, Poison Pill DLQ และ Backpressure ในเหตุการณ์จริง"
-    stagePreset: scenario
-  - id: step-6-rubric
-    eyebrowTh: "SUMMARY"
-    headingTh: "เช็กความเข้าใจและเทียบคำตอบสัมภาษณ์"
-    bodyTh: "ติ๊กเช็ก 4 หลักสำคัญของระบบคิวและทวนคำตอบเรื่อง At-Least-Once กับ DLQ"
-    stagePreset: rubric
-  - id: step-7-mastery
-    eyebrowTh: "MASTERY"
-    headingTh: "บันทึกความมั่นใจและไปต่อเรื่อง Load Balancing"
-    bodyTh: "พร้อมแล้วไปปิดท้าย Pillar 7 ด้วยเรื่อง Load Balancing และการขยายระบบแบบ Stateless!"
-    stagePreset: mastery
+  - id: step-4-ack
+    eyebrowTh: "TECHNIQUE"
+    headingTh: "ปิด autoAck: ทำเสร็จค่อยส่ง ACK กลับคิว"
+    bodyTh: "ถ้าเปิด autoAck คิวจะลบงานทิ้งตั้งแต่ Worker เพิ่งหยิบไป ถ้า Worker แครชกลางคันงานจะหายถาวรทันที\n\nให้ปิด autoAck แล้วส่ง ACK หลังงานเสร็จและ COMMIT ลง DB แล้วเท่านั้น โดยมี Visibility Timeout คอยคืนงานให้เครื่องอื่นถ้าไร้เสียงตอบรับ"
+    callout:
+      tone: info
+      labelTh: "แก่นสำคัญ"
+      textTh: "Visibility Timeout ต้องตั้งให้นานกว่าเวลาทำงานปกติของ Worker เล็กน้อย เพื่อไม่ให้คิวรีบส่งซ้ำก่อนเวลา"
+    changes:
+      - kind: add
+        textTh: "Manual ACK + Visibility Timeout"
+    stagePreset: ack_visibility
+  - id: step-5-at-least-once
+    eyebrowTh: "PROBLEM"
+    headingTh: "At-Least-Once: งานส่งซ้ำได้เสมอ!"
+    bodyTh: "ลองนึกภาพ Worker #1 แจกคูปองเสร็จเรียบร้อยแล้ว แต่เน็ตสะดุดก่อนส่ง ACK กลับไปถึงคิว\n\nพอครบ Visibility Timeout คิวจะคิดว่างานยังไม่เสร็จ จึงจ่าย event_42 ให้ Worker #2 ทำซ้ำอีกรอบ (At-Least-Once Delivery) จนลูกค้าได้คูปองเบิ้ล"
+    callout:
+      tone: warn
+      labelTh: "ระวัง"
+      textTh: "ระบบคิวส่วนใหญ่ไม่การันตี Exactly-Once เปล่าๆ ต้องถือไว้เสมอว่าข้อความเดียวกันมาซ้ำได้"
+    changes:
+      - kind: update
+        textTh: "ACK หาย → คิวจ่ายงานซ้ำให้ Worker #2"
+    stagePreset: at_least_once
+  - id: step-6-idempotent
+    eyebrowTh: "SOLUTION"
+    headingTh: "ทำ Worker ให้ Idempotent ด้วย UNIQUE(event_id)"
+    bodyTh: "ทางแก้คือสร้างตาราง processed_events ที่มี UNIQUE(event_id) แล้ว INSERT event_id พร้อมอัปเดตงานจริงใน DB Transaction เดียวกัน\n\nถ้า event_42 โผล่มาซ้ำ จะชน UNIQUE Constraint เราแค่ข้ามงานนั้นแล้วส่ง ACK ทิ้ง ผลลัพธ์จะเกิดแค่ครั้งเดียวเสมอ"
+    callout:
+      tone: good
+      labelTh: "เกร็ดน่ารู้"
+      textTh: "Idempotent Consumer คือเกราะคู่ใจของระบบคิว รันซ้ำกี่ครั้งผลลัพธ์ก็ยังเหมือนทำครั้งเดียว"
+    changes:
+      - kind: add
+        textTh: "processed_events + UNIQUE(event_id)"
+      - kind: update
+        textTh: "รันซ้ำกี่รอบก็ได้ผลลัพธ์ 1 ครั้ง"
+    stagePreset: idempotent_consumer
+  - id: step-7-poison-pill
+    eyebrowTh: "PROBLEM"
+    headingTh: "Poison Pill: ข้อความเสียใบเดียวทำคิวตันทั้งระบบ"
+    bodyTh: "ถ้ามีข้อความเสียแค่ 1 ใบ (เช่น JSON พังหรือข้อมูลผิด Schema) ที่ Worker หยิบเมื่อไรก็แครชเมื่อนั้น แล้วไม่มีการจำกัดจำนวนครั้ง\n\nมันจะวนลูป Retry ไม่รู้จบ กิน CPU เต็ม และขวางไม่ให้งานดีอีก 10,000 ชิ้นขยับไปไหนได้"
+    callout:
+      tone: warn
+      labelTh: "ระวัง"
+      textTh: "งานเสียชิ้นเดียวอาจพางานปกติทั้งหมดดีเลย์เป็นชั่วโมงถ้าไม่มีโควตา Max Retries"
+    changes:
+      - kind: add
+        textTh: "BAD#7 แครชวนลูปขวางงานดี 10,000 ชิ้น"
+    stagePreset: poison_pill
+  - id: step-8-dlq
+    eyebrowTh: "SOLUTION"
+    headingTh: "แยกงานเสียลง Dead Letter Queue (DLQ)"
+    bodyTh: "ตั้ง Max Retries (เช่น 3 รอบ) พอข้อความไหนพังครบโควตาให้ย้ายไปพักใน Dead Letter Queue (DLQ) ทันที งานดีที่เหลือจะได้ไหลต่อได้\n\nDLQ ไม่ใช่ถังขยะ — ต้องตั้ง Alert แจ้งเตือนทีมให้เข้ามาตรวจสาเหตุ แก้บั๊ก แล้ว Replay กลับเข้าคิวหลักได้"
+    callout:
+      tone: good
+      labelTh: "เกร็ดน่ารู้"
+      textTh: "Redrive Policy ของคิว (เช่น SQS DLQ) ช่วยทำเรื่องนี้ได้อัตโนมัติในไม่กี่บรรทัด config"
+    changes:
+      - kind: add
+        textTh: "Dead Letter Queue (DLQ) + Alert"
+      - kind: update
+        textTh: "งานดี 10,000 ชิ้นกลับมาไหลปกติ"
+    stagePreset: dlq_guard
+  - id: step-9-backpressure
+    eyebrowTh: "TECHNIQUE"
+    headingTh: "คุม Backpressure ด้วยการเฝ้าดู Queue Age"
+    bodyTh: "ถ้าคนส่งงานเข้าคิวเร็วกว่า Worker ทำออก คิวจะบวมขึ้นเรื่อยๆ (Backpressure)\n\nให้มอนิเตอร์ Queue Age (งานเก่าสุดรอนานกี่นาที) คู่กับ Queue Depth เพราะค้าง 5,000 ชิ้นแต่รอนานแค่ 10 วิ ยังปกติ แต่ค้าง 100 ชิ้นที่รอนาน 18 นาทีคือวิกฤตแล้ว"
+    callout:
+      tone: info
+      labelTh: "แก่นสำคัญ"
+      textTh: "เมื่อ Queue Age พุ่ง ให้เร่ง Autoscale Worker หรือทำ Rate Limit ต้นทางก่อนระบบล้น"
+    changes:
+      - kind: add
+        textTh: "Queue Age Monitor + Worker Autoscale"
+    stagePreset: backpressure
+  - id: step-10-recap
+    eyebrowTh: "RECAP"
+    headingTh: "สรุป Message Queue & Workers ใน 1 หน้า"
+    bodyTh: "จำหลัก 6 ข้อนี้ไว้ใช้งานจริงและตอบสัมภาษณ์ได้ครบ:"
+    recapBullets:
+      - "แยกงานช้า (PDF/อีเมล/Webhook) ออกจาก API เพื่อตอบ 202 ใน 20 ms และทำ Load Leveling"
+      - "ปิด autoAck เสมอ — ส่ง ACK หลัง COMMIT DB สำเร็จเท่านั้น โดยมี Visibility Timeout กันงานหาย"
+      - "คิวให้การันตีแบบ At-Least-Once (ส่งซ้ำได้เสมอ) อย่าคาดหวัง Exactly-Once เปล่าๆ"
+      - "ทำ Idempotent Consumer ด้วย UNIQUE(event_id) ใน Transaction เดียวกับงานหลัก"
+      - "ตั้ง Max Retries + Dead Letter Queue (DLQ) กัน Poison Pill พร้อม Alert และ Replay"
+      - "เฝ้าดู Queue Age (มากกว่าระบุแค่จำนวน) เพื่อรับมือ Backpressure และ Autoscale Worker"
+    callout:
+      tone: next
+      labelTh: "บทถัดไป"
+      textTh: "LB & Scaling — ปิดท้าย Pillar 7 ด้วยวิธีขยายเซิร์ฟเวอร์เป็นหลายเครื่องแบบไร้จุดพัง"
+    stagePreset: recap
 scenarioId: p07-message-queues-async-workers
 ---
 

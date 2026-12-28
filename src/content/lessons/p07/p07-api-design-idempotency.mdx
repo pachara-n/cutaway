@@ -52,71 +52,142 @@ interviewPhrasing:
 studioSteps:
   - id: step-1-double
     eyebrowTh: "PROBLEM"
-    headingTh: "ฝันร้าย Retry: เน็ตหลุดหลังตัดเงิน → ยิงซ้ำจนตัดบัตรเบิ้ล!"
-    bodyTh: "สมมติลูกค้ากดจ่ายเงิน 500 บาท Server ตัดบัตรสำเร็จเรียบร้อย แต่จังหวะส่งคำตอบ 200 OK กลับ เน็ตมือถือลูกค้าดันหลุดพอดี! แอปเห็นว่า Timeout จึงยิง POST /payments ซ้ำอีกรอบ ถ้า API ไม่มีกลไกจำคำขอเดิม Server จะคิดว่านี่คือคำสั่งซื้อใหม่และตัดเงินลูกค้าซ้ำเป็น 1,000 บาททันที!"
-    predictPromptTh: "ดูบนเวทีสีแดง: Database บันทึก TX#1 -500 และ TX#2 -500 ซ้อนกันเพราะแยก Retry กับคำขอใหม่ไม่ออก"
-    subSteps:
-      - labelTh: "Timeout ไม่ได้แปลว่ารายการไม่สำเร็จ"
-        detailTh: "Client ไม่มีทางรู้ได้เลยว่า Request ตายก่อนถึง Server หรือตายตอนส่งกลับ"
-        metric: "ตัดเงิน 2 รอบ!"
-      - labelTh: "POST ไม่ได้ Idempotent โดยธรรมชาติ"
-        detailTh: "ต่างจาก GET หรือ PUT ที่ยิงซ้ำแล้วผลลัพธ์ปลายทางยังเหมือนเดิม"
-        metric: "เสี่ยงสูงสุด"
+    headingTh: "เน็ตหลุดหลังตัดเงิน → ยิงซ้ำจนตัดบัตรเบิ้ล!"
+    bodyTh: "สมมติลูกค้ากดจ่ายเงิน 500 บาท Server ตัดบัตรเสร็จเรียบร้อยแล้ว แต่จังหวะส่งคำตอบกลับ เน็ตมือถือลูกค้าดันหลุดพอดี\n\nแอปเห็นว่า Timeout จึงยิง POST /payments ซ้ำอีกรอบ ถ้า API จำคำขอเดิมไม่ได้ จะคิดว่านี่คือรายการใหม่และตัดเงินซ้ำเป็น 1,000 บาททันที"
+    callout:
+      tone: warn
+      labelTh: "ระวัง"
+      textTh: "คำสั่ง POST ไม่ปลอดภัยตอนยิงซ้ำเหมือน GET — ต้องออกแบบระบบกันตัดซ้ำไว้ตั้งแต่แรก"
     stagePreset: double_charge
-  - id: step-2-idempotency
-    eyebrowTh: "CONCEPT"
-    headingTh: "Idempotency-Key + DB UNIQUE: ยิงซ้ำกี่รอบก็ตัดแค่ครั้งเดียว"
-    bodyTh: "วิธีแก้มาตรฐานระดับโลกคือให้ Client สร้าง UUID แปะมาใน Header ชื่อ Idempotency-Key แล้วฝั่ง Server ใช้ UNIQUE Constraint ใน Database จอง Key นี้ไว้แบบ Atomic ก่อนตัดเงิน! ถ้ามี Retry ยิงเข้ามาด้วย Key เดิมและข้อมูลเดิม Server แค่หยิบคำตอบที่บันทึกไว้คืนกลับไปเลย ไม่ตัดเงินซ้ำ (และถ้า Key เดิมแต่แอบแก้ยอดเงิน ให้ดีดกลับด้วย 409/422!)"
-    predictPromptTh: "ดูฐานข้อมูลสีเขียว: UNIQUE(user_id, idem_key) ช่วยล็อกกัน Race Condition แม้ลูกค้ากดปุ่มรัวพร้อมกัน 2 เส้น"
-    subSteps:
-      - labelTh: "ต้องล็อกด้วย DB UNIQUE ไม่ใช่แค่ SELECT"
-        detailTh: "SELECT-then-INSERT แพ้ Race Condition ตอน Request วิ่งเข้ามาพร้อมกันเป๊ะ"
-        metric: "DB UNIQUE"
-      - labelTh: "ตรวจ Payload Hash + คืน Error Contract ชัดเจน"
-        detailTh: "ถ้า Key ซ้ำแต่แก้ยอดเงิน ต้องตอบ 409/422 พร้อม Error Code ที่ชัดเจน"
-        metric: "คืนผลเดิม"
+  - id: step-2-timeout
+    eyebrowTh: "INSIGHT"
+    headingTh: "Timeout ไม่ได้แปลว่ารายการไม่สำเร็จ"
+    bodyTh: "เวลา Client เจอ Timeout มีได้ 2 กรณีเสมอ: คำขอตายขาไป (Server ยังไม่ได้ทำ) หรือตายขากลับ (Server ตัดเงินเสร็จแล้ว)\n\nฝั่งแอปไม่มีทางแยก 2 กรณีนี้ออกเองได้ จึงต้องมีกลไกให้ Server จำได้ว่าคำขอนี้เคยทำไปแล้วหรือยัง"
+    callout:
+      tone: info
+      labelTh: "แก่นสำคัญ"
+      textTh: "การ Retry เป็นเรื่องปกติบนมือถือและเน็ตจริง คำถามไม่ใช่ 'จะเกิดไหม' แต่คือ 'พร้อมรับมือหรือยัง'"
+    stagePreset: timeout_ambiguity
+  - id: step-3-idempotency
+    eyebrowTh: "SOLUTION"
+    headingTh: "แนบ Idempotency-Key ให้ Server จำคำขอเดิม"
+    bodyTh: "ก่อนกดจ่ายเงิน ให้ Client สร้าง UUID ประจำการกดครั้งนี้แนบมาใน Header ชื่อ Idempotency-Key\n\nถ้าเน็ตหลุดแล้วต้อง Retry ด้วย Key เดิม Server จะหยิบคำตอบเก่าคืนกลับไปให้ทันที ไม่ตัดเงินรอบสอง"
+    callout:
+      tone: good
+      labelTh: "เกร็ดน่ารู้"
+      textTh: "กดจ่ายครั้งใหม่ให้สร้าง UUID ใหม่ ส่วนการ Retry คำขอเดิมต้องส่ง UUID ตัวเดิมซ้ำเสมอ"
+    changes:
+      - kind: add
+        textTh: "Idempotency-Key ใน Header"
+      - kind: update
+        textTh: "Retry คืนคำตอบเดิม ไม่ตัดเงินซ้ำ"
     stagePreset: idempotency_key
-  - id: step-3-offset
-    eyebrowTh: "DEEP DIVE"
-    headingTh: "กับดัก Offset Pagination: ยิ่งเปิดหน้าลึกยิ่งช้า แถมรายการซ้ำ!"
-    bodyTh: "มาดูเรื่องการแบ่งหน้า API บ้าง: แบบเก่าคือ LIMIT 20 OFFSET 100000 ซึ่งบังคับให้ Database ต้องอ่านแถวตั้งแต่อันแรกจนครบ 100,020 แถวแล้วโยนทิ้งแสนแถวแรก! แย่กว่านั้นคือถ้ามีออเดอร์ใหม่แทรกเข้ามาระหว่างที่ลูกค้ากดเปลี่ยนหน้า ข้อมูลทั้งหมดจะเลื่อนลงจนลูกค้าเห็นสินค้าเดิมโผล่ซ้ำหน้าถัดไป!"
-    predictPromptTh: "ลองเลื่อนแถบ OFFSET ไปที่ 200,000 แถว แล้วดูเวลาที่พุ่งขึ้นในโหมด '3. Offset ช้าและเลื่อน'"
-    subSteps:
-      - labelTh: "สแกนทิ้ง O(offset) ยิ่งหน้าลึก DB ยิ่งเหนื่อย"
-        detailTh: "ตารางหลักล้านแถวอาจทำให้ CPU พุ่งเต็มได้จากการเปิดหน้าท้ายๆ"
-        metric: "O(offset)"
-      - labelTh: "ข้อมูลเลื่อน (Row Drift) เมื่อมี Insert ใหม่"
-        detailTh: "ผู้ใช้เห็นรายการเดิมซ้ำ หรือรายการบางอันถูกข้ามหายไประหว่างเปลี่ยนหน้า"
-        metric: "ซ้ำ / หาย!"
+  - id: step-4-unique
+    eyebrowTh: "TECHNIQUE"
+    headingTh: "ล็อกด้วย DB UNIQUE กันกดรัวพร้อมกัน"
+    bodyTh: "อย่าเขียนโค้ดเช็กแบบ SELECT ดูก่อนแล้วค่อย INSERT เพราะถ้าลูกค้ากดปุ่มรัว 2 เส้นวิ่งเข้ามาพร้อมกัน ทั้งคู่จะเห็นว่ายังว่างแล้วตัดเงินซ้ำทั้งคู่ (Race Condition)\n\nทางที่ปลอดภัยคือใช้ UNIQUE Constraint บน (user_id, idem_key) ใน Database ให้เข้าได้แค่เส้นเดียวแบบ Atomic"
+    callout:
+      tone: good
+      labelTh: "เกร็ดน่ารู้"
+      textTh: "ให้ Database เป็นผู้ตัดสินสุดท้ายเสมอว่า Key นี้ถูกจองไปแล้วหรือยัง"
+    changes:
+      - kind: add
+        textTh: "UNIQUE(user_id, idem_key) ใน DB"
+      - kind: update
+        textTh: "ปิดช่องโหว่ Race Condition 100%"
+    stagePreset: race_unique
+  - id: step-5-hash
+    eyebrowTh: "TECHNIQUE"
+    headingTh: "ตรวจ Payload Hash กันรีไซเคิล Key ผิดงาน"
+    bodyTh: "สมมติมีคนส่ง Idempotency-Key เดิมเป๊ะ แต่แอบแก้ยอดเงินใน Body จาก 500 เป็น 900 บาท เราห้ามคืน 200 ของรายการ 500 เด็ดขาด\n\nServer ควรเก็บ Hash ของ Request Body คู่กับ Key เอาไว้ ถ้า Key ซ้ำแต่ Hash ไม่ตรง ให้ดีดกลับด้วย 409 หรือ 422 ทันที"
+    callout:
+      tone: warn
+      labelTh: "ระวัง"
+      textTh: "Key เดิม + ข้อมูลเดิม = Replay คำตอบเดิม | Key เดิม + ข้อมูลเปลี่ยน = ปฏิเสธด้วย 409/422"
+    changes:
+      - kind: add
+        textTh: "เกราะตรวจ Payload Hash (SHA-256)"
+    stagePreset: payload_hash
+  - id: step-6-offset
+    eyebrowTh: "PROBLEM"
+    headingTh: "กับดัก Offset: ยิ่งเปิดหน้าลึก ยิ่งช้าลงเรื่อยๆ"
+    bodyTh: "เปลี่ยนมาดูเรื่องการแบ่งหน้า API บ้าง: ท่ายอดฮิตอย่าง LIMIT 20 OFFSET 100000 บังคับให้ Database อ่านแถวตั้งแต่อันแรกจนครบ 100,020 แถว แล้วโยนทิ้งแสนแถวแรก\n\nตอนมี 20 แถวในเครื่อง dev มันดูไวมาก แต่บนตารางหลักล้านแถว ยิ่งลูกค้าเลื่อนลึก DB ยิ่งเหนื่อยแบบ O(offset)"
+    callout:
+      tone: warn
+      labelTh: "ระวัง"
+      textTh: "หน้า 1 อาจใช้เวลาแค่ 2 ms แต่หน้า 5,000 อาจพุ่งเป็น 420 ms และกิน CPU พุ่งสูง"
+    changes:
+      - kind: update
+        textTh: "DB สแกนทิ้ง 100,000 แถวก่อนคืน 20 แถว"
+    stagePreset: offset_intro
+  - id: step-7-drift
+    eyebrowTh: "PROBLEM"
+    headingTh: "แถวเลื่อน (Row Drift): รายการซ้ำหรือหายข้ามหน้า"
+    bodyTh: "นอกจากช้าแล้ว Offset ยังพังเมื่อมีข้อมูลใหม่แทรกเข้ามา เช่น ตอนอ่านหน้า 1 มี [A, B, C, D] แล้วจู่ๆ มีออเดอร์ [X] เข้ามาใหม่ด้านบน\n\nตำแหน่งของทุกแถวจะเลื่อนลง 1 ช่อง พอกดเปิดหน้า 2 ด้วย OFFSET 4 รายการ [D] ที่เห็นไปแล้วก็จะโผล่ซ้ำอีกรอบ"
+    callout:
+      tone: warn
+      labelTh: "ระวัง"
+      textTh: "ฟีดที่อัปเดตตลอดเวลา (แชต, ออเดอร์, โซเชียล) ไม่ควรใช้ Offset Pagination เด็ดขาด"
+    changes:
+      - kind: add
+        textTh: "ออเดอร์ใหม่แทรกหัวตาราง"
+      - kind: update
+        textTh: "เกิดแถวซ้ำ/หายระหว่างเปลี่ยนหน้า"
     stagePreset: offset_drift
-  - id: step-4-cursor
-    eyebrowTh: "EXPERIMENT"
-    headingTh: "Cursor Pagination + Tie-Breaker: เร็วคงที่ 4ms และไม่ข้ามแถว!"
-    bodyTh: "Cursor (Keyset) Pagination ไม่นับเลขหน้า แต่จำตำแหน่งแถวสุดท้ายของหน้าก่อนแล้วให้ Index กระโดดไปต่อตรงนั้นเลย อ่านแค่ 20 แถวคงที่ทุกหน้า! จุดสำคัญที่คนชอบพลาดคือต้องใช้ Composite Tie-Breaker อย่าง (created_at, id) เสมอ เพราะถ้าใช้แค่ created_at แล้วมี 2 แถวสร้างเวลาเดียวกันเป๊ะ แถวที่สองจะหายไปทันที! เปิดปุ่ม Code ดู SQL ที่ถูกต้องได้เลย"
-    predictPromptTh: "เทียบโหมด '3. Offset' กับ '4. Cursor + Tie-Breaker' ที่ความลึก 200,000 แถว แล้วกดปุ่ม Code ดูคำสั่ง SQL"
-    subSteps:
-      - labelTh: "Index Seek อ่านแค่ 20 แถวคงที่ทุกหน้า"
-        detailTh: "ไม่ต้องสแกนแถวเก่าทิ้ง ไม่ว่าจะเลื่อนลึกไปแค่ไหนก็เร็วเท่าเดิม"
-        metric: "4 ms คงที่"
-      - labelTh: "พ่วง id เป็น Tie-Breaker กัน Timestamp ชนกัน"
-        detailTh: "สร้าง Composite Index (created_at DESC, id DESC) ให้ตรงกับ ORDER BY"
-        metric: "(ts, id)"
-    stagePreset: cursor_tiebreaker
-  - id: step-5-scenario
-    eyebrowTh: "SCENARIO"
-    headingTh: "ซ้อมแก้เหตุจริง: แฟลชเซลล์ตัดเงินเบิ้ล + ฟีดรายการหายข้ามหน้า"
-    bodyTh: "ปิดช่องโหว่ Race Condition ใน Idempotency และซ่อม Cursor Pagination ที่แถวหายตอน Timestamp ซ้ำกัน"
-    stagePreset: scenario
-  - id: step-6-rubric
-    eyebrowTh: "SUMMARY"
-    headingTh: "เช็กความเข้าใจและเทียบคำตอบสัมภาษณ์"
-    bodyTh: "ติ๊กเช็ก 4 ข้อหลัก และทวนจุดต่างระหว่าง Offset กับ Cursor + Idempotency ให้ครบ"
-    stagePreset: rubric
-  - id: step-7-mastery
-    eyebrowTh: "MASTERY"
-    headingTh: "บันทึกความมั่นใจและไปบทถัดไป"
-    bodyTh: "เลือกสถานะความคล่องของคุณ แล้วไปต่อเสาเบราว์เซอร์เรื่อง Browser Rendering Pipeline"
-    stagePreset: mastery
+  - id: step-8-cursor
+    eyebrowTh: "SOLUTION"
+    headingTh: "Cursor Pagination: เร็วคงที่ 4 ms ทุกหน้า"
+    bodyTh: "Cursor (Keyset) Pagination เลิกนับเลขหน้า แต่จำตำแหน่งของแถวสุดท้ายที่เพิ่งอ่าน แล้วให้ Index กระโดดตรงไปหยิบอีก 20 แถวถัดไปเลย\n\nไม่ว่าจะเลื่อนลึกแค่ไหนก็อ่านแค่ 20 แถวคงที่ และต่อให้มีแถวใหม่แทรกเข้ามาด้านบน หน้าถัดไปก็ไม่เลื่อนซ้ำ"
+    callout:
+      tone: good
+      labelTh: "เกร็ดน่ารู้"
+      textTh: "ข้อแลกเปลี่ยนของ Cursor คือกระโดดข้ามไป 'หน้า 47' ตรงๆ ไม่ได้ เหมาะกับปุ่มถัดไปและ Infinite Scroll"
+    changes:
+      - kind: update
+        textTh: "OFFSET → Cursor Index Seek"
+      - kind: update
+        textTh: "เวลาตอบลด 420 ms → 4 ms คงที่"
+    stagePreset: cursor_seek
+  - id: step-9-tiebreaker
+    eyebrowTh: "TECHNIQUE"
+    headingTh: "พ่วง id เป็น Tie-Breaker กันแถวหายเวลาชนกัน"
+    bodyTh: "จุดตายที่พลาดบ่อยคือใช้แค่ created_at < $ts ถ้ามี 2 ออเดอร์สร้างในมิลลิวินาทีเดียวกันเป๊ะ แถวที่สองจะถูกข้ามหายไปทันที\n\nให้ใช้ Composite Tie-Breaker อย่าง (created_at, id) < ($ts, $id) เสมอ พร้อมสร้าง Composite Index ที่เรียงตรงกับ ORDER BY"
+    callout:
+      tone: info
+      labelTh: "แก่นสำคัญ"
+      textTh: "คอลัมน์ท้ายของ Tie-Breaker ต้องไม่ซ้ำกัน (เช่น Primary Key อย่าง id) เพื่อเรียงขาดทุกแถว 100%"
+    changes:
+      - kind: add
+        textTh: "Composite Index (created_at DESC, id DESC)"
+    stagePreset: tie_breaker
+  - id: step-10-error
+    eyebrowTh: "TECHNIQUE"
+    headingTh: "ออกแบบ Error Contract ให้โค้ดอ่านรู้เรื่อง"
+    bodyTh: "อย่าตอบ HTTP 200 พร้อม { ok: false } เพราะ Client และระบบ Monitoring จะเข้าใจผิดว่าคำขอสำเร็จ\n\nใช้ HTTP Status ให้ตรงความหมาย เช่น 409/422 (ห้าม Retry ต้องแก้คำขอ) vs 503 (Retry ได้ด้วย Key เดิม) พร้อม error code คงที่ตามแนวทาง RFC 9457"
+    callout:
+      tone: info
+      labelTh: "แก่นสำคัญ"
+      textTh: "ข้อความภาษาคนเปลี่ยนได้ แต่ field อย่าง status และ code ต้องคงที่เพื่อให้ Frontend และบอทเช็กได้แม่น"
+    changes:
+      - kind: add
+        textTh: "Error Contract มาตรฐาน (RFC 9457)"
+    stagePreset: error_contract
+  - id: step-11-recap
+    eyebrowTh: "RECAP"
+    headingTh: "สรุปการออกแบบ API ให้ทนมือใน 1 หน้า"
+    bodyTh: "จำหลัก 6 ข้อนี้ไว้ใช้งานจริงและตอบสัมภาษณ์ได้ครบ:"
+    recapBullets:
+      - "Timeout แยกไม่ออกว่า Server ทำเสร็จหรือยัง — POST สำคัญต้องรับ Idempotency-Key"
+      - "บังคับ Key ด้วย DB UNIQUE Constraint เท่านั้น อย่าใช้ SELECT-then-INSERT"
+      - "เก็บ Hash ของ Payload ด้วย ถ้า Key ซ้ำแต่แก้ข้อมูลให้ตอบ 409 หรือ 422"
+      - "Offset Pagination ช้าลง O(offset) และเกิดแถวซ้ำ/หายเมื่อมีข้อมูลใหม่แทรก"
+      - "Cursor Pagination ใช้ Index Seek เร็วคงที่ และต้องพ่วง (created_at, id) เป็น Tie-Breaker"
+      - "คืน Error Contract ชัดเจน (status + code คงที่) เพื่อให้ Client ตัดสินใจ Retry ถูก"
+    callout:
+      tone: next
+      labelTh: "บทถัดไป"
+      textTh: "Rendering Pipeline — ออกแบบ API หลังบ้านทนมือแล้ว ไปดูวิธีที่เบราว์เซอร์เรนเดอร์หน้าเว็บกันต่อ"
+    stagePreset: recap
 scenarioId: p07-api-design-idempotency
 ---
 

@@ -51,73 +51,114 @@ interviewPhrasing:
   th: "การห่อ Transaction อย่างเดียวไม่ได้กัน Race Condition ได้ครบทุกแบบ เพราะขึ้นกับ Isolation Level ด้วย อย่าง PostgreSQL ค่าเริ่มต้นคือ Read Committed ซึ่งยังเกิด Lost Update ถ้าอ่านมาคิดในแอปแล้วค่อยเขียนทับ และแม้จะขยับเป็น Repeatable Read ที่ใช้ MVCC Snapshot ก็ยังกัน Write Skew เวลาสอง Transaction แก้คนละแถวไม่ได้ จึงต้องเลือกใช้ Atomic Update, SELECT ... FOR UPDATE หรือขยับเป็น SERIALIZABLE คู่กับ Retry Loop สำหรับจับ Error 40001"
   en: "Wrapping queries in a transaction doesn't automatically prevent all concurrency bugs because isolation levels vary—PostgreSQL defaults to Read Committed and MySQL InnoDB to Repeatable Read. MVCC lets readers avoid blocking writers via snapshots, yet Repeatable Read still permits write skew when two transactions read the same precondition and update disjoint rows. Depending on contention, I fix these with atomic conditional updates, explicit SELECT ... FOR UPDATE row locks, or SERIALIZABLE (SSI) paired with an application retry loop for SQLSTATE 40001."
 studioSteps:
-  - id: step-1-read-committed
+  - id: step-1-tx-breaks
     eyebrowTh: "PROBLEM"
-    headingTh: "ห่อ BEGIN...COMMIT แล้วทำไมยอดเงินยังติดลบหรือข้อมูลยังเพี้ยน?"
-    bodyTh: "หลายคนเข้าใจว่าแค่ใส่ Transaction ก็ปลอดภัยจากคนกดพร้อมกันแล้ว แต่ค่าเริ่มต้นของ PostgreSQL คือ Read Committed ซึ่งยอมให้สอง Transaction อ่านข้อมูลเวอร์ชันล่าสุดพร้อมกันแล้วเขียนทับกัน (Lost Update) ได้อย่างอิสระ"
-    predictPromptTh: "ดูโหมด Read Committed บนเวที: ทั้ง Tx A และ Tx B อ่านเงื่อนไขผ่านพร้อมกันและ Commit ผ่านทั้งคู่จนกฎธุรกิจพัง!"
-    subSteps:
-      - labelTh: "ACID ไม่ได้แปลว่าทุกอย่างรันเรียงคิว"
-        detailTh: "ระดับ Isolation สูงสุดมีราคาเรื่องความเร็ว DB จึงตั้งค่าเริ่มต้นไว้กลางๆ"
-        metric: "Default ≠ Serial"
-      - labelTh: "Read Committed ยอมให้เกิด Non-Repeatable Read"
-        detailTh: "อ่านแถวเดิม 2 รอบใน Transaction เดียวอาจได้ค่าไม่เท่ากันถ้ามีคนอื่นเพิ่ง Commit"
-        metric: "Lost Update Risk"
-    stagePreset: overview
-  - id: step-2-mvcc
-    eyebrowTh: "CONCEPT"
-    headingTh: "MVCC: อ่านไม่ต้องรอเขียน และความต่างของ Postgres vs MySQL InnoDB"
-    bodyTh: "ฐานข้อมูลสมัยใหม่ใช้ MVCC (Multi-Version Concurrency Control) เก็บข้อมูลหลายเวอร์ชันไว้พร้อมกัน เวลาเริ่ม Transaction ระบบจะถ่ายภาพจำลอง (Snapshot) ให้คุณอ่านค่าเดิมซ้ำได้คงที่โดยไม่ไปขวางคนอื่นที่กำลังเขียนข้อมูล"
-    predictPromptTh: "ลองสลับปุ่ม 'PostgreSQL' กับ 'MySQL InnoDB' ด้านล่าง แล้วอ่านคำอธิบายความต่างเรื่อง Snapshot และ Gap Lock"
-    subSteps:
-      - labelTh: "Readers ไม่บล็อก Writers"
-        detailTh: "แต่ละ Transaction อ่านเวอร์ชันข้อมูลตาม Snapshot ID ของตัวเอง"
-        metric: "MVCC"
-      - labelTh: "PostgreSQL vs MySQL InnoDB"
-        detailTh: "Postgres เริ่มที่ Read Committed ส่วน InnoDB เริ่มที่ Repeatable Read + Next-Key Gap Lock"
-        metric: "Engine Diff"
+    headingTh: "ห่อ BEGIN...COMMIT แล้ว ทำไมเงินยังติดลบ?"
+    bodyTh: "หลายคนคิดว่าแค่ครอบโค้ดไว้ใน Transaction ข้อมูลก็จะไม่มีวันชนกันแล้ว แต่พอลูกค้ากดถอนเงิน 500 บาทพร้อมกัน 2 เครื่อง ยอดเงินในบัญชีกลับติดลบ -500 บาทเฉยเลย\n\nอาการเขียนทับกันแบบนี้เรียกว่า Lost Update"
+    callout:
+      tone: warn
+      labelTh: "ระวัง"
+      textTh: "คำว่า Transaction ไม่ได้แปลว่าทุกคำขอจะถูกจัดให้วิ่งทีละคิวเสมอไป"
+    stagePreset: tx_still_breaks
+  - id: step-2-acid
+    eyebrowTh: "INSIGHT"
+    headingTh: "ความหมายจริงของ A-C-I-D และไฟล์ WAL"
+    bodyTh: "Atomicity (ทำครบหรือยกเลิกหมด), Consistency (ตรงกฎ Constraint), Durability (จดลงไฟล์ WAL แล้วไฟดับไม่หาย)\n\nส่วน Isolation (I) คือตัวที่ปรับระดับความเข้มได้หลายขั้น ยิ่งเข้มยิ่งปลอดภัยแต่ก็ยิ่งช้า DB เลยตั้งค่าเริ่มต้นไว้กลางๆ"
+    callout:
+      tone: info
+      labelTh: "แก่นสำคัญ"
+      textTh: "WAL (Write-Ahead Log) คือสมุดจดที่ DB เขียนก่อนเสมอ เพื่อให้กู้ข้อมูลคืนได้ถ้าไฟดับกลางคัน"
+    stagePreset: acid_meaning
+  - id: step-3-read-committed
+    eyebrowTh: "PROBLEM"
+    headingTh: "Read Committed: ค่าเริ่มต้นที่ยังเกิด Lost Update"
+    bodyTh: "ค่าเริ่มต้นของ PostgreSQL คือ Read Committed ซึ่งยอมให้สอง Transaction อ่านค่าล่าสุดที่ Commit แล้วพร้อมกัน\n\nถ้าโค้ดเขียนแบบ SELECT balance มาเช็กในแอป แล้วค่อย UPDATE ทีหลัง สองคำขอจะเห็นเงิน 500 ฿ พร้อมกันแล้วหักซ้ำทันที"
+    callout:
+      tone: warn
+      labelTh: "ระวัง"
+      textTh: "AI ชอบเจนโค้ดแบบ SELECT → if → UPDATE ใน Transaction ธรรมดาซึ่งพังทันทีตอนโหลดสูง"
+    stagePreset: read_committed
+  - id: step-4-mvcc
+    eyebrowTh: "INSIGHT"
+    headingTh: "MVCC: เก็บหลายเวอร์ชัน อ่านไม่ต้องรอเขียน"
+    bodyTh: "ฐานข้อมูลสมัยใหม่ใช้ MVCC เก็บข้อมูลหลายเวอร์ชันไว้พร้อมกัน เวลาเริ่ม Transaction ระบบจะถ่ายภาพ Snapshot ให้คนอ่านเห็นข้อมูลเวอร์ชันของตัวเอง\n\nทำให้คนอ่านไม่ต้องยืนรอคนเขียน และคนเขียนก็ไม่ต้องรอคนอ่าน"
+    callout:
+      tone: good
+      labelTh: "เกร็ดน่ารู้"
+      textTh: "Readers don't block writers, writers don't block readers — นี่คือเหตุผลที่ DB รับคนพร้อมกันได้สูง"
     stagePreset: mvcc_snapshot
-  - id: step-3-write-skew
-    eyebrowTh: "DEEP DIVE"
-    headingTh: "กับดัก Write Skew: ทำไม Repeatable Read ถึงยังปล่อยให้เหลือหมอ 0 คน?"
-    bodyTh: "สมมติโรงพยาบาลตั้งกฎว่าต้องมีหมอเข้าเวรอย่างน้อย 1 คน ตอนนี้มีหมอ A กับหมอ B เข้าเวรอยู่ 2 คน ทั้งคู่กดออกเวรพร้อมกันในโหมด Repeatable Read ต่างคนต่างเห็น Snapshot ว่ามีหมอ 2 คนแล้วไปอัปเดต 'คนละแถว' ฐานข้อมูลเลยปล่อยผ่านทั้งคู่จนเหลือหมอ 0 คน!"
-    predictPromptTh: "ดูตัวเลข 'หมอเหลือเวร: 0 คน' ในโหมด Repeatable Read แล้วกดปุ่ม 'Code' เพื่อดูคำสั่งที่ทำให้เกิด Write Skew"
-    subSteps:
-      - labelTh: "แก้คนละแถว = ไม่ชน Row Conflict"
-        detailTh: "Snapshot Isolation จับเฉพาะการแก้แถวเดียวกัน แต่ไม่เห็นว่าเงื่อนไขรวมพังแล้ว"
-        metric: "Write Skew!"
-      - labelTh: "ผลลัพธ์: ละเมิดกฎธุรกิจข้ามแถว"
-        detailTh: "พบบ่อยในระบบจองกะงาน, โควตาคูปอง และวงเงินรวมข้ามหลายบัญชี"
-        metric: "on_call = 0"
-    stagePreset: write_skew_lab
-  - id: step-4-lock-vs-ssi
-    eyebrowTh: "EXPERIMENT"
-    headingTh: "วิธีปิดเกม: SELECT ... FOR UPDATE vs SERIALIZABLE (SSI) + Retry"
-    bodyTh: "เราปิด Write Skew ได้ 2 ท่าหลัก: 1) ล็อกแถวที่เกี่ยวข้องล่วงหน้าด้วย SELECT ... FOR UPDATE เพื่อให้ Tx B รอ Tx A จบก่อน หรือ 2) ยกระดับเป็น SERIALIZABLE ให้ฐานข้อมูลตรวจจับความขัดแย้ง (SSI) แล้วโยน Error 40001 ให้แอป Retry ใหม่"
-    predictPromptTh: "ลองลากแถบ 'Tx ชนกัน' ขึ้นเป็น 16 แล้วกดสลับระหว่าง 'SELECT FOR UPDATE' กับ 'Serializable (SSI)' เทียบเวลารอ Lock กับ Retry Rate!"
-    subSteps:
-      - labelTh: "SELECT ... FOR UPDATE = ล็อกตรงจุด (Pessimistic)"
-        detailTh: "ไม่ต้องเขียน Retry ซับซ้อน แต่ถ้าคนชนกันเยอะจะเกิดคิวรอ Lock นานขึ้น"
-        metric: "Lock Wait"
-      - labelTh: "SERIALIZABLE (SSI) = ตรวจจับตอนชน (Optimistic)"
-        detailTh: "กัน Write Skew ได้ 100% แต่แอปต้องมี Retry Loop จับ SQLSTATE 40001 เสมอ"
-        metric: "40001 Retry"
-    stagePreset: lock_vs_ssi
-  - id: step-5-scenario
-    eyebrowTh: "SCENARIO"
-    headingTh: "ซ้อมแก้เหตุจริง: กระเป๋าเงินติดลบและ Write Skew ในระบบกะงาน"
-    bodyTh: "ลองแก้ปัญหา Concurrency บน PostgreSQL ตั้งแต่ Lost Update, Write Skew ไปจนถึงการรับมือ SQLSTATE 40001 บน Production"
-    stagePreset: scenario
-  - id: step-6-rubric
-    eyebrowTh: "SUMMARY"
-    headingTh: "เช็กความเข้าใจและเทียบคำตอบสัมภาษณ์"
-    bodyTh: "ทบทวน 4 เกณฑ์สำคัญของ ACID, MVCC และ Isolation Levels เทียบคำตอบ Junior กับ Solid Mid และจุดที่ AI มักเขียนพลาด"
-    stagePreset: rubric
-  - id: step-7-mastery
-    eyebrowTh: "MASTERY"
-    headingTh: "บันทึกความมั่นใจและไปบทถัดไป"
-    bodyTh: "บันทึกความคล่องของคุณแล้วไปต่อเรื่อง N+1 Query และ Connection Pooling ในบทถัดไปได้เลย"
-    stagePreset: mastery
+  - id: step-5-pg-mysql
+    eyebrowTh: "INSIGHT"
+    headingTh: "จำให้แม่น: ค่าเริ่มต้น Postgres ≠ MySQL"
+    bodyTh: "ฐานข้อมูลดังสองตัวตั้งค่าเริ่มต้นคนละระดับ: PostgreSQL เริ่มที่ Read Committed (และใช้ SSI เมื่อเป็น Serializable)\n\nส่วน MySQL InnoDB เริ่มที่ Repeatable Read พร้อม Next-Key Gap Lock เพื่อกันการแทรกแถวใหม่เข้ามาขัดจังหวะ"
+    callout:
+      tone: info
+      labelTh: "แก่นสำคัญ"
+      textTh: "เวลาย้ายทีมหรือสลับ DB อย่าเดาพฤติกรรม Isolation จากความเคยชินเดิม"
+    stagePreset: pg_vs_mysql
+  - id: step-6-write-skew
+    eyebrowTh: "PROBLEM"
+    headingTh: "กับดัก Write Skew: Repeatable Read ยังกันไม่อยู่!"
+    bodyTh: "สมมติโรงพยาบาลมีกฎต้องเหลือหมอเข้าเวรอย่างน้อย 1 คน ตอนนี้มีหมอ A กับ B อยู่ 2 คน ทั้งคู่กดออกเวรพร้อมกันในโหมด Repeatable Read\n\nต่างคนต่างเห็น Snapshot ว่ามี 2 คนแล้วไปแก้ 'คนละแถว' (แถว A กับแถว B) ฐานข้อมูลเลยปล่อยผ่านทั้งคู่จนเหลือหมอ 0 คน!"
+    callout:
+      tone: warn
+      labelTh: "ระวัง"
+      textTh: "Snapshot Isolation จับได้เฉพาะการแก้แถวเดียวกัน แต่จับ Write Skew ที่แก้คนละแถวไม่ได้"
+    changes:
+      - kind: remove
+        textTh: "หมอเข้าเวรเหลือ 0 คน ละเมิดกฎธุรกิจข้ามแถว"
+    stagePreset: write_skew
+  - id: step-7-atomic
+    eyebrowTh: "SOLUTION"
+    headingTh: "ทางแก้ 1 (เบาสุด): Atomic Conditional UPDATE"
+    bodyTh: "ถ้าแก้แค่แถวเดียวอย่างหักเงินหรือตัดสต็อก อย่าดึงค่ามาเช็กในแอป ให้ยัดเงื่อนไขไว้ในคำสั่ง SQL เดียวเลย เช่น WHERE balance >= 500\n\nฐานข้อมูลจะจัดการเช็กและหักค่าแบบแยกไม่ออก ทำให้คำขอที่สองแก้ไม่ได้ (คืน 0 แถว)"
+    callout:
+      tone: good
+      labelTh: "เกร็ดน่ารู้"
+      textTh: "เร็วสุด เรียบง่ายสุด และไม่ต้องกลัวลืมปลด Lock"
+    changes:
+      - kind: update
+        textTh: "รวม SELECT + if + UPDATE เป็น 1 คำสั่ง SQL"
+    stagePreset: atomic_update
+  - id: step-8-for-update
+    eyebrowTh: "SOLUTION"
+    headingTh: "ทางแก้ 2: ล็อกแถวตรงจุดด้วย SELECT ... FOR UPDATE"
+    bodyTh: "ถ้าต้องเช็กเงื่อนไขหลายขั้นตอนหรือหลายแถว ให้ใช้ SELECT ... FOR UPDATE ล็อกแถวที่เกี่ยวข้องไว้ก่อน\n\nTransaction ถัดไปจะถูกบังคับให้ยืนรอจนคนแรก Commit เสร็จแล้วค่อยเห็นค่าล่าสุดจริงๆ"
+    callout:
+      tone: info
+      labelTh: "แก่นสำคัญ"
+      textTh: "ข้อแลกเปลี่ยนคือถ้าคนชนกันเยอะจะเกิดคิวรอ Lock และต้องเรียงลำดับ id เสมอเพื่อกัน Deadlock"
+    changes:
+      - kind: add
+        textTh: "Pessimistic Lock ด้วย SELECT ... FOR UPDATE"
+    stagePreset: for_update
+  - id: step-9-ssi
+    eyebrowTh: "SOLUTION"
+    headingTh: "ทางแก้ 3: SERIALIZABLE (SSI) + Retry Loop"
+    bodyTh: "ถ้าอยากกัน Write Skew ข้ามหลายแถวแบบ 100% ให้ยกระดับเป็น SERIALIZABLE ฐานข้อมูลจะตรวจจับความขัดแย้งให้เอง\n\nแต่เมื่อชนกัน มันจะโยน Error SQLSTATE 40001 แอปจึงต้องเขียน Retry Loop วนทำซ้ำแบบ Idempotent เสมอ"
+    callout:
+      tone: warn
+      labelTh: "ระวัง"
+      textTh: "ห้ามเปิด SERIALIZABLE เฉยๆ โดยไม่มี Retry Loop เด็ดขาด ไม่งั้นผู้ใช้จะเจอ Error 500"
+    changes:
+      - kind: add
+        textTh: "SERIALIZABLE + Retry Loop จับ SQLSTATE 40001"
+    stagePreset: serializable_ssi
+  - id: step-10-recap
+    eyebrowTh: "RECAP"
+    headingTh: "สรุป ACID, MVCC & Isolation ใน 1 หน้า"
+    bodyTh: "จำหลัก 5 ข้อนี้ไว้ป้องกันข้อมูลเพี้ยนบน Production:"
+    recapBullets:
+      - "ห่อ BEGIN...COMMIT เฉยๆ ไม่ได้กัน Lost Update ถ้ายังอ่านมาคิดในแอป"
+      - "MVCC เก็บหลายเวอร์ชันให้คนอ่านไม่บล็อกคนเขียน ผ่าน Snapshot"
+      - "ค่าเริ่มต้นต่างกัน: Postgres = Read Committed | MySQL InnoDB = Repeatable Read"
+      - "Repeatable Read ยังเกิด Write Skew ได้เมื่อสอง Tx อ่านเหมือนกันแล้วแก้คนละแถว"
+      - "เลือกแก้ให้ตรงงาน: Atomic UPDATE, SELECT ... FOR UPDATE หรือ SERIALIZABLE + Retry (40001)"
+    callout:
+      tone: next
+      labelTh: "บทถัดไป"
+      textTh: "N+1 & Conn Pooling — ปิดท้าย Pillar 6 ด้วยสองคอขวดยอดฮิตฝั่ง Backend กับ DB"
+    stagePreset: recap
 scenarioId: p06-acid-isolation-levels
 ---
 

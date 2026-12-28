@@ -35,6 +35,8 @@ export interface LessonMetaHeader {
   subtitleTh: string;
   durationLabel: string;
   engineLabel: string;
+  importanceLabel?: string;
+  importanceLevel?: 'core' | 'interview' | 'deep';
 }
 
 export interface StoryObjective {
@@ -60,6 +62,7 @@ export interface LabFrameProps {
   storyObjectives?: StoryObjective[];
   storyNoteCard?: StoryNoteCardSpec;
   storyExtraAction?: ReactNode;
+  storyFooterAction?: ReactNode;
   stage: ReactNode;
   stageControls?: ReactNode;
   rightExtra?: ReactNode;
@@ -370,6 +373,7 @@ export function LabFrame({
   storyObjectives = [],
   storyNoteCard,
   storyExtraAction,
+  storyFooterAction,
   stage,
   stageControls,
   rightExtra,
@@ -444,6 +448,32 @@ export function LabFrame({
             </h1>
             {isStory && (
               <div className="hidden sm:flex items-center gap-1.5 shrink-0 text-[11px] font-semibold">
+                {meta.importanceLabel && (
+                  <span
+                    className="px-2.5 py-0.5 rounded-full border inline-flex items-center gap-1 whitespace-nowrap"
+                    style={
+                      meta.importanceLevel === 'core'
+                        ? {
+                            color: 'var(--brand-ink)',
+                            background: 'color-mix(in srgb, var(--brand-solid) 12%, transparent)',
+                            borderColor: 'color-mix(in srgb, var(--brand-solid) 32%, transparent)',
+                          }
+                        : meta.importanceLevel === 'interview'
+                          ? {
+                              color: 'var(--tone-amber-ink)',
+                              background: 'var(--tint-amber)',
+                              borderColor: 'color-mix(in srgb, var(--eng-warn) 32%, transparent)',
+                            }
+                          : {
+                              color: 'var(--muted)',
+                              background: 'var(--ctrl-bg)',
+                              borderColor: 'var(--line)',
+                            }
+                    }
+                  >
+                    <span>{meta.importanceLabel}</span>
+                  </span>
+                )}
                 <span
                   className="px-2.5 py-0.5 rounded-full border inline-flex items-center gap-1 whitespace-nowrap"
                   style={{
@@ -912,6 +942,7 @@ export function LabFrame({
           className="px-6 py-4 border-t shrink-0 space-y-3.5"
           style={{ borderColor: 'var(--line)' }}
         >
+          {isStory && storyFooterAction}
           <div className="flex items-center gap-2.5">
             <button
               type="button"
@@ -937,7 +968,9 @@ export function LabFrame({
                 href={`/learn/${nextLesson.slug}`}
                 className="dts-btn-pop flex-1 h-11 px-4 text-[14px] flex items-center justify-between gap-2 min-w-0"
               >
-                <span className="truncate">บทถัดไป: {nextLesson.labelTh}</span>
+                <span className="truncate">
+                  บทถัดไป: {nextLesson.labelTh.replace(/^(ไปบทถัดไป|บทถัดไป):\s*/, '')}
+                </span>
                 <span aria-hidden="true">→</span>
               </a>
             ) : (

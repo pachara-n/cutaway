@@ -1,6 +1,6 @@
 id: p08
 slug: debugging-observability
-order: 8
+order: 6
 layer: production
 titleTh: การไล่บั๊ก Observability และวิธีคิด Production
 titleEn: Debugging, Observability & Production Mindset

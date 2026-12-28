@@ -51,73 +51,127 @@ interviewPhrasing:
   th: "เวลา Production มีปัญหา เราจะไม่สุ่มเดาหรือรีบรีสตาร์ททันที แต่จะเริ่มจากวัด Blast Radius เพื่อรู้ขอบเขตผลกระทบก่อน จากนั้นเช็กความเปลี่ยนแปลงล่าสุดอย่าง Deploy หรือ Config ที่เวลาตรงกับ Error Spike แล้วใช้หลัก Binary Search ตัดชั้นระบบตรงกลาง เช่น ยิง API ตรงข้ามหน้าบ้านและเช็ก DB แยกกัน เพื่อบีบพื้นที่ให้เหลือชั้นเดียวในไม่กี่นาที พร้อมเก็บหลักฐาน Request ID และ Payload ที่ทำซ้ำได้ก่อนลงมือแก้"
   en: "When production breaks, I avoid guessing or blindly restarting. First I size the blast radius to know who and which routes are impacted, then correlate the onset with recent deploys, flags, or config changes. Next I isolate the layer via binary search—probing the midpoint like calling the API directly and checking the DB separately—and always capture minimal repro evidence and request IDs before restarting or rolling back."
 studioSteps:
-  - id: step-1-blast-radius
-    eyebrowTh: "STEP 1: SCOPE"
-    headingTh: "ระบบพังขึ้นมา หยุดตั้งสติแล้ววัด Blast Radius ก่อน"
-    bodyTh: "เมื่อมีคนแจ้งว่า 'เว็บพัง!' คำแรกที่ต้องตอบให้ได้ไม่ใช่ 'แก้ไฟล์ไหน' แต่คือ 'พังกว้างแค่ไหน': พังแค่ลูกค้าคนเดียวที่เน็ตหลุด พังเฉพาะหน้าจ่ายเงิน หรือล่มทั้งเว็บไซต์ การรู้ Blast Radius ช่วยให้ตัดสินใจได้ทันทีว่าต้องระดมทีมดับไฟหรือค่อยๆ ไล่แก้"
-    predictPromptTh: "ลองเลื่อนแถบ 'นาทีหลัง Deploy' ด้านล่างเพื่อดูสัดส่วนผลกระทบที่ขยายตัวเมื่อปล่อยเวลาผ่านไป"
-    subSteps:
-      - labelTh: "แยกเฉพาะราย vs พังเป็นวงกว้าง"
-        detailTh: "ดู Error Rate แยกตาม Endpoint, Region และประเภทอุปกรณ์"
-        metric: "Scope First"
-      - labelTh: "กำหนดความเร่งด่วนได้ตรงจริง"
-        detailTh: "หน้าจ่ายเงินพัง 40% สำคัญกว่าหน้าตั้งค่าโปรไฟล์พัง 1%"
-        metric: "Priority"
+  - id: step-1-panicking
+    eyebrowTh: "PROBLEM"
+    headingTh: "ลูกค้าแจ้ง 'เว็บพัง!' แต่ทีมรีบเดาสุ่ม"
+    bodyTh: "พอมีคนทักว่าหน้าเว็บขึ้น Error 502 หลายคนจะรีบเปิดโค้ดที่เพิ่งแก้หรือสั่ง Restart เซิร์ฟเวอร์ทันที\n\nการเดาสุ่มแบบนี้มักพาหลงทางเสียเวลา และถ้ากดรีสตาร์ทก่อนเก็บข้อมูล หลักฐานสำคัญก็จะหายไปด้วย"
+    callout:
+      tone: warn
+      labelTh: "ระวัง"
+      textTh: "หยุดตั้งสติแค่ 30 วินาที แล้วเดินตามกรอบ Triage ทีละขั้น จะเจอต้นตอไวกว่าการรีบแก้แบบมั่วๆ"
+    stagePreset: panicking
+  - id: step-2-blast-radius
+    eyebrowTh: "INSIGHT"
+    headingTh: "วัด Blast Radius ก่อนว่าพังวงกว้างแค่ไหน"
+    bodyTh: "คำถามแรกที่ไม่ใช่ 'แก้ไฟล์ไหน' แต่คือ 'พังกว้างแค่ไหน' เช่น กระทบลูกค้าคนเดียว หรือพังทั้งหน้าจ่ายเงิน 38%\n\nเช็ก Error Rate แยกตามหน้า (Endpoint), ภูมิภาค และอุปกรณ์ เพื่อเห็นขอบเขตผลกระทบที่แท้จริง"
+    callout:
+      tone: info
+      labelTh: "แก่นสำคัญ"
+      textTh: "การรู้ Blast Radius ช่วยแยกปัญหาเฉพาะราย (เช่น เน็ตลูกค้าหลุด) ออกจากเหตุระบบล่มทั้งเว็บได้ทันที"
+    changes:
+      - kind: add
+        textTh: "วัดขอบเขตผลกระทบ (Blast Radius)"
+      - kind: update
+        textTh: "ระบุได้ชัด: พังเฉพาะ /checkout 38%"
     stagePreset: blast_radius
-  - id: step-2-recent-deploy
-    eyebrowTh: "STEP 2: CHANGES"
-    headingTh: "เช็ก What Changed: อะไรเพิ่งเปลี่ยนก่อนกราฟจะพุ่ง?"
-    bodyTh: "ระบบที่ทำงานปกติมาตลอดสัปดาห์มักไม่พังเองโดยไร้สาเหตุ กว่า 70% ของเหตุ Production มักเริ่มหลังปล่อยโค้ดใหม่ (Deploy), เปลี่ยนค่า Config, เปิด Feature Flag หรือบริการภายนอกอัปเดต เทียบเวลาเริ่มเกิด Error กับไทม์ไลน์การเปลี่ยนแปลงเสมอ"
-    predictPromptTh: "ลองเลื่อนแถบ 'นาทีหลัง Deploy' ไปที่ 10 น. เทียบกับ 50 น. เพื่อดูความเชื่อมโยงกับ Release v2.14.3"
-    subSteps:
-      - labelTh: "เทียบ Timestamp กราฟพังกับ Release ล่าสุด"
-        detailTh: "ถ้า Error เริ่มพุ่งหลัง Deploy ไม่กี่นาที นั่นคือผู้ต้องสงสัยอันดับหนึ่ง"
-        metric: "v2.14.3"
-      - labelTh: "อย่าลืมเช็กสิ่งที่ไม่ได้อยู่ใน Git"
-        detailTh: "Env Var, Feature Flag, DNS, TLS Cert และ Third-party API"
-        metric: "Config/Flag"
-    stagePreset: recent_deploy
-  - id: step-3-reverse-isolation
-    eyebrowTh: "STEP 3: ISOLATE"
-    headingTh: "ตัดชั้นระบบแบบ Binary Search: ยิงตรงกลาง ตัดผู้ต้องสงสัยทีละครึ่ง"
-    bodyTh: "เส้นทางคำขอวิ่งผ่านหลายชั้น: Browser → CDN/LB → API → DB แทนที่จะไล่ตรวจตั้งแต่ไฟล์แรกทีละบรรทัด ให้ทดสอบ 'จุดกึ่งกลาง' เช่น ลองยิงตรงเข้า API ข้ามหน้าบ้าน ถ้า API ยังคืน 502 และ DB ตอบไวปกติ ก็ตัดหน้าบ้าน CDN และ DB ทิ้งได้ทันทีในครั้งเดียว!"
-    predictPromptTh: "ลองกดสวิตช์สลับระหว่าง 'Binary Search' กับ 'ตัดชั้นแบบสุ่ม' แล้วดูเวลาชี้จุดและจำนวนชั้นที่เหลือบน HUD"
-    subSteps:
-      - labelTh: "ยิงตรงเข้าชั้นกลาง (API) ข้ามหน้าบ้าน"
-        detailTh: "ถ้า API ยังพัง แปลว่าไม่ต้องเสียเวลาไล่โค้ดฝั่ง Frontend/CDN"
-        metric: "ตัดทิ้ง 50%"
-      - labelTh: "แยกเช็กปลายทาง (DB) ออกจากโค้ดแอป"
-        detailTh: "เช็กคิวรีตรงเข้า DB เพื่อแยกปัญหาฐานข้อมูลออกจากบั๊กฝั่ง API"
-        metric: "เหลือ 1 ชั้น"
-    stagePreset: reverse_isolation
-  - id: step-4-repro-evidence
-    eyebrowTh: "STEP 4: EVIDENCE"
-    headingTh: "เก็บหลักฐานให้ครบก่อนรีสตาร์ท เพื่อไม่ให้ต้นตอหายไปกับอากาศ"
-    bodyTh: "ความผิดพลาดคลาสสิกคือรีบสั่ง Restart เซิร์ฟเวอร์ทันทีจนอาการหายชั่วคราวแต่ไม่รู้ว่าเกิดจากอะไร แล้วสัปดาห์หน้าก็กลับมาพังซ้ำ ก่อนกู้ระบบควรเก็บหลักฐานขั้นต่ำ: Request ID, Stack Trace/Log และ Payload ตัวอย่างที่ใช้ทำซ้ำปัญหาได้"
-    predictPromptTh: "ดูกล่อง 'Evidence Box' ที่เก็บครบทั้ง Request ID, 502 Log และ Repro Payload ก่อนลงมือแก้ไข"
-    subSteps:
-      - labelTh: "เก็บ Request ID + Log + Input ตัวอย่าง"
-        detailTh: "ใช้ยืนยันสาเหตุจริงและสร้างชุดทดสอบซ้ำในเครื่องได้"
-        metric: "3/3 ครบ"
-      - labelTh: "รีสตาร์ทแบบไร้หลักฐาน = ซ่อนระเบิดเวลา"
-        detailTh: "ถ้าจำเป็นต้องกู้ด่วน ให้ Snapshot Log/Metrics ไว้ก่อนเสมอ"
-        metric: "No Blind Fix"
-    stagePreset: repro_evidence
-  - id: step-5-scenario
-    eyebrowTh: "SCENARIO"
-    headingTh: "ซ้อมแก้เหตุจริง: ลูกค้าแจ้งจ่ายเงินไม่ได้ในเย็นวันศุกร์"
-    bodyTh: "ฝึกตัดสินใจไล่บั๊กทีละขั้นเมื่อได้รับแจ้งเหตุแบบคลุมเครือ เลือกวิธีตัดชั้นและเก็บหลักฐานที่พาไปเจอต้นตอเร็วที่สุด"
-    stagePreset: scenario
-  - id: step-6-rubric
-    eyebrowTh: "SUMMARY"
-    headingTh: "เช็กความเข้าใจและเทียบคำตอบสัมภาษณ์"
-    bodyTh: "ติ๊กเช็ก 4 ประเด็นสำคัญด้านล่าง ลองเทียบคำตอบทั่วไปกับคำตอบระดับ Solid Mid และดูจุดที่ AI มักพลาด"
-    stagePreset: rubric
-  - id: step-7-mastery
-    eyebrowTh: "MASTERY"
-    headingTh: "บันทึกความมั่นใจและไปบทถัดไป"
-    bodyTh: "เลือกสถานะความคล่องของคุณเพื่อเก็บไว้ในประวัติการเรียน หรือข้ามไปบทถัดไปได้ทันที"
-    stagePreset: mastery
+  - id: step-3-who-affected
+    eyebrowTh: "TECHNIQUE"
+    headingTh: "แยกพังคนเดียว vs พังทั้งหน้าจ่ายเงิน"
+    bodyTh: "เมื่อเห็นขอบเขตชัดแล้ว เราจะจัดลำดับความด่วนได้ทันที — หน้าจ่ายเงินพัง 38% คือ P0 ต้องหยุดทำอย่างอื่นมาแก้ก่อน\n\nส่วนหน้าตั้งค่าโปรไฟล์พัง 1% ยังรอให้แก้ไขหลังเหตุหลักสงบได้ ไม่ต้องตื่นตระหนกเท่ากันทุกเคส"
+    callout:
+      tone: good
+      labelTh: "เกร็ดน่ารู้"
+      textTh: "จัดความด่วนตามผลกระทบจริงต่อผู้ใช้และรายได้ ไม่ใช่ตามความเสียงดังของคนที่ทักเข้ามา"
+    stagePreset: who_affected
+  - id: step-4-what-changed
+    eyebrowTh: "INSIGHT"
+    headingTh: "เช็ก What Changed: อะไรเพิ่งเปลี่ยนก่อนพัง?"
+    bodyTh: "ระบบที่ทำงานปกติดีมาทั้งสัปดาห์มักไม่พังเองเฉยๆ — กว่า 70% ของเหตุ Production มักตามหลังการเปลี่ยนแปลงบางอย่าง\n\nอย่าดูแค่โค้ดใน Git ให้เช็กสิ่งที่อยู่นอก Git ด้วย ทั้ง Env Var, Feature Flag, DNS และใบรับรอง TLS ที่อาจหมดอายุ"
+    callout:
+      tone: info
+      labelTh: "แก่นสำคัญ"
+      textTh: "คำถามที่ทรงพลังที่สุดตอนระบบพังคือ 'มีอะไรเพิ่งเปลี่ยนไปก่อนหน้านี้ไม่กี่นาที?'"
+    changes:
+      - kind: add
+        textTh: "ไล่เช็ก Deploy / Config / Flag / Cert"
+    stagePreset: what_changed
+  - id: step-5-correlate-time
+    eyebrowTh: "TECHNIQUE"
+    headingTh: "เทียบเวลา Error Spike กับ Deploy ล่าสุด"
+    bodyTh: "ลองเอาเวลาที่กราฟ Error พุ่งไปวางเทียบกับเวลาปล่อยเวอร์ชันใหม่ ถ้าเพิ่ง Deploy v2.14.3 ตอน 14:02 น. แล้วกราฟพุ่งตอน 14:04 น.\n\nห่างกันแค่ 2 นาทีแบบนี้ Release นั้นคือผู้ต้องสงสัยอันดับหนึ่ง ให้เปิดดู git diff เฉพาะรอบนั้นก่อนเลย"
+    callout:
+      tone: good
+      labelTh: "เกร็ดน่ารู้"
+      textTh: "เปิดดู diff ระหว่างเวอร์ชันเก่ากับใหม่ช่วยให้เจอบั๊กเร็วกว่าการนั่งอ่านโค้ดทั้งโปรเจกต์หลายเท่า"
+    changes:
+      - kind: update
+        textTh: "จับคู่เวลาตรงเป๊ะ: 14:02 → 14:04 น."
+    stagePreset: correlate_time
+  - id: step-6-guess-slow
+    eyebrowTh: "PROBLEM"
+    headingTh: "ไล่เดาทีละไฟล์จากหน้าสุดไปหลังสุดช้ามาก"
+    bodyTh: "คำขอหนึ่งวิ่งผ่านหลายชั้น: หน้าเว็บ → CDN → Backend API → Database ถ้าไล่เปิดดูโค้ดทีละไฟล์ตั้งแต่หน้าบ้านจนถึงท้ายสาย\n\nถ้าบั๊กไปซ่อนอยู่ที่ API หรือ DB เราจะเสียเวลาฟรีๆ ไปเกือบชั่วโมงก่อนจะเดินไปถึงจุดนั้น"
+    callout:
+      tone: warn
+      labelTh: "ระวัง"
+      textTh: "อย่าตรวจแบบเส้นตรงทีละบรรทัดเมื่อเส้นทางระบบมีหลายชั้นต่อกัน"
+    stagePreset: guess_slow
+  - id: step-7-binary-search
+    eyebrowTh: "SOLUTION"
+    headingTh: "ตัดชั้นแบบ Binary Search: ยิงจุดกึ่งกลาง"
+    bodyTh: "แทนที่จะไล่ทีละชั้น ให้เลือกทดสอบ 'จุดกึ่งกลาง' เช่น ลองใช้ curl ยิงตรงเข้า Backend API โดยข้ามหน้าบ้านและ CDN\n\nถ้ายังได้ 502 เหมือนเดิม แปลว่าตัดหน้าบ้านและ CDN ทิ้งได้ทันทีครึ่งหนึ่งในคำสั่งเดียว!"
+    callout:
+      tone: good
+      labelTh: "เกร็ดน่ารู้"
+      textTh: "ยิ่งทดสอบตรงกลางได้แม่น จำนวนผู้ต้องสงสัยจะหายไปทีละครึ่งเหมือนเล่นเกมทายตัวเลข"
+    changes:
+      - kind: add
+        textTh: "ยิงทดสอบจุดกึ่งกลาง (curl API ตรง)"
+      - kind: remove
+        textTh: "ตัดหน้าบ้านและ CDN ออกจากผู้ต้องสงสัย"
+    stagePreset: binary_search
+  - id: step-8-isolate-db
+    eyebrowTh: "TECHNIQUE"
+    headingTh: "แยกเช็ก DB ตรงจนเหลือผู้ต้องสงสัยชั้นเดียว"
+    bodyTh: "เมื่อตัดฝั่งหน้าบ้านทิ้งได้แล้ว เหลือแค่ API กับ Database ให้ลองยิง Query ตรงเข้า DB เพื่อเช็กความเร็วและสถานะ\n\nพอเห็นว่า DB ตอบไวปกติใน 4 ms เราก็ตัด DB ทิ้งได้อีกชั้น จนเหลือ Backend API เพียงชั้นเดียวที่ต้องโฟกัส"
+    callout:
+      tone: good
+      labelTh: "เกร็ดน่ารู้"
+      textTh: "ไม่ต้องเสียเวลาไปปรับ Index หรือรื้อ UI ผิดจุด เมื่อบีบพื้นที่จนเหลือแค่ชั้นเดียวได้จริง"
+    changes:
+      - kind: remove
+        textTh: "ตัด Database ออก (ตอบไว 4 ms)"
+      - kind: update
+        textTh: "โฟกัสจุดเดียว: Backend API"
+    stagePreset: isolate_db
+  - id: step-9-save-evidence
+    eyebrowTh: "SOLUTION"
+    headingTh: "เก็บหลักฐาน 3 ชิ้นก่อนสั่ง Restart หรือแก้"
+    bodyTh: "ก่อนจะกด Restart หรือ Rollback เพื่อให้ระบบกลับมาใช้ได้ ควรใช้เวลาสั้นๆ บันทึกหลักฐานขั้นต่ำ 3 ชิ้นใส่ Ticket ไว้เสมอ\n\nได้แก่ Request ID, Error Log/Stack Trace และ Payload ตัวอย่างที่ทำซ้ำได้ เพื่อไม่ให้ต้นตอหายไปกับอากาศ"
+    callout:
+      tone: info
+      labelTh: "แก่นสำคัญ"
+      textTh: "รีสตาร์ทแบบไม่มีหลักฐานก็เหมือนปิดไฟหนีปัญหา — สัปดาห์หน้าบั๊กเดิมจะกลับมาพังซ้ำ"
+    changes:
+      - kind: add
+        textTh: "บันทึก Request ID + Log + Repro Payload"
+    stagePreset: save_evidence
+  - id: step-10-recap
+    eyebrowTh: "RECAP"
+    headingTh: "สรุปกรอบไล่บั๊ก Production ใน 1 หน้า"
+    bodyTh: "จำกรอบ 6 ข้อนี้ไว้ใช้จริงเวลาเว็บพังและใช้ตอบสัมภาษณ์ได้ครบ:"
+    recapBullets:
+      - "หยุดเดาสุ่มและอย่ารีบ Restart ทันทีก่อนเข้าใจอาการ"
+      - "วัด Blast Radius ก่อนเสมอ เพื่อแยกพังรายคนออกจากเหตุล่มวงกว้าง"
+      - "เช็ก What Changed ทั้ง Deploy, Config, Feature Flag และ Cert"
+      - "เทียบเส้นเวลา Error Spike กับ Release ล่าสุดเพื่อหาผู้ต้องสงสัยแรก"
+      - "ตัดชั้นปัญหาแบบ Binary Search (ยิงตรงกลาง + เช็ก DB แยก) ทิ้งทีละครึ่ง"
+      - "เก็บหลักฐาน 3 ชิ้น (Request ID, Log, Repro Payload) ให้ครบก่อนกู้ระบบ"
+    callout:
+      tone: next
+      labelTh: "บทถัดไป"
+      textTh: "Traces & Waterfalls — พอรู้ชั้นที่พังแล้ว มาฝึกแกะ Stack Trace กับ Network Waterfall ให้ไวใน 2 นาที"
+    stagePreset: recap
 scenarioId: p08-systematic-bug-triage
 ---
 

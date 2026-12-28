@@ -4,6 +4,16 @@
 
 ---
 
+## 0. รอบยกเครื่องล่าสุด (2026-12-29): Guided Story + `00. Foundations` (52 บท)
+
+- เปลี่ยนหน้าบทเรียนมาตรฐานเป็น **Guided Story 2.5D** (`GuidedStoryStudio` + `LabFrame variant="story"`): กด **`ถัดไป →`** ปุ่มเดียว, การ์ดโน้ตลอย `StoryNoteCard`, รายการ `รอบนี้เปลี่ยนอะไร`, เช็กลิสต์ `สิ่งที่จะได้เรียนรู้`
+- เพิ่มหมวด **`00. Foundations` (3 บท)**: ย้าย `p04-request-lifecycle-e2e` ขึ้นเป็นบทแรก + เพิ่ม `p00-client-server-api-db` และ `p00-napkin-math-junior` → **รวมทั้งหมด 52 บท Published**
+- เพิ่มป้ายความสำคัญ **`ต้องรู้` / `ไว้สัมภาษณ์` / `รู้เสริม`** ใน `src/data/lessonImportance.ts`, `CourseSidebar`, `/curriculum`, และหัวบทเรียน
+- เปลี่ยน Light Mode เป็น **Foggy Slate** (`#d8dee6` / `#e2e7ee` / `#cfd6df`) เพื่อความสบายตา
+- *หมายเหตุ: ลิสต์ 90 บทด้านล่างเป็น Blueprint เดิม ส่วนการแปลง Guided Story ทั้ง 52 บทติดตามจริงได้จาก git history*
+
+---
+
 ## 1. แผนการพัฒนาแบบ Walking Skeleton (Phase 0 → Phase 6)
 
 ### Phase 0: Walking Skeleton, Concept 1 Workbench & Procedural 3D Kit

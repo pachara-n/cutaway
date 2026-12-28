@@ -6,7 +6,21 @@
 
 ---
 
-## 1. ตารางสรุปทั้ง 12 เสาหลัก
+## 0. หมวดปูพื้นใหม่: `00. Foundations` (3 บท · บทแรกสุดของหลักสูตร)
+
+ตั้งแต่รอบยกเครื่อง **Guided Story (2026-12-29)** Cutaway เพิ่มหมวด **`00. Foundations`** ไว้บนสุดของสารบัญเพื่อปูภาพรวมให้ Junior SWE ก่อนเข้าบทลึก:
+1. `p04-request-lifecycle-e2e` — พิมพ์ชื่อเว็บแล้วกด Enter เกิดอะไรขึ้นบ้าง? (`ต้องรู้`)
+2. `p00-client-server-api-db` — Client, Server, API และ DB คุยกันยังไง (`ต้องรู้`)
+3. `p00-napkin-math-junior` — Napkin Math สำหรับ Junior: กะขนาดระบบให้เป็น (`ต้องรู้`)
+
+พร้อมระบบ **ป้ายระดับความสำคัญ** (`src/data/lessonImportance.ts`): **`ต้องรู้` (`core`)** · **`ไว้สัมภาษณ์` (`interview`)** · **`รู้เสริม` (`deep`)**
+
+**ลำดับการแสดงผลบนสารบัญ (เรียงตามความง่าย → ใช้ทำงานจริง → ลึก/สัมภาษณ์):**
+`00. Foundations` → `01. Networking & Web` → `02. Backend & Scaling` → `03. Databases & Storage` → `04. Frontend & Browser` → `05. Security` → `06. Debugging & Traces` → `07. Design & Testing` → `08. Linux & Delivery` → `09. AI-Era Engineering` → `10. OS & Memory` → `11. Data Structures` → `12. Algorithm Patterns`
+
+---
+
+## 1. ตารางสรุปทั้ง 12 เสาหลัก (+ 00. Foundations)
 
 | Layer | เสา | ชื่อเสา | v1 Core | v2 Expansion | รวม | เอกสารพิมพ์เขียวรายบท |
 |---|---|---|---:|---:|---:|---|

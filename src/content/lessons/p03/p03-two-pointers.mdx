@@ -52,71 +52,105 @@ interviewPhrasing:
 studioSteps:
   - id: step-1-brute
     eyebrowTh: "PROBLEM"
-    headingTh: "ลูปซ้อน O(n²): จับคู่เทียบทุกตัวจนเครื่องค้าง"
-    bodyTh: "เวลาต้องหาเลข 2 ตัวในรายการที่บวกกันได้เท่าเป้าหมาย วิธีตรงไปตรงมาคือเขียนลูป for ซ้อนกัน 2 ชั้น แต่พอมีข้อมูลแค่ 10,000 ตัว จำนวนการเทียบจะพุ่งเกือบ 50 ล้านครั้ง! ลองเลื่อนแถบขนาดข้อมูล n ดูตัวเลขที่พุ่งแบบทวีคูณ"
-    predictPromptTh: "ลองเลื่อนแถบ n ไปที่ 5,000 แล้วดูจำนวนเทียบที่พุ่งเกินสิบล้านครั้งในโหมดลูปซ้อน"
-    subSteps:
-      - labelTh: "ทำงานซ้ำซ้อนโดยไม่ใช้ข้อมูลที่รู้แล้ว"
-        detailTh: "แม้รายการจะเรียงลำดับมาสวยๆ แต่ลูปซ้อนก็ยังไล่เทียบทุกคู่แบบตาบอด"
-        metric: "O(n²)"
-      - labelTh: "โต 10 เท่า ช้าลง 100 เท่า"
-        detailTh: "ข้อมูลระดับหมื่นขึ้นไปเริ่มเห็นอาการ API Timeout ชัดเจน"
-        metric: "คอขวด CPU"
+    headingTh: "ลูปซ้อน O(n²): เทียบทุกคู่จนเครื่องค้าง"
+    bodyTh: "ถ้าต้องหาเลข 2 ตัวที่บวกกันได้เท่าเป้าหมาย วิธีตรงไปตรงมาคือเขียน for ซ้อน for เพื่อลองทุกคู่\n\nพอข้อมูลโตเป็น 10,000 ตัว จำนวนการเทียบจะพุ่งเกือบ 50 ล้านครั้ง ทั้งที่ข้อมูลอาจจะเรียงลำดับมาสวยๆ แล้ว!"
+    callout:
+      tone: warn
+      labelTh: "ระวัง"
+      textTh: "การไล่เทียบทุกคู่แบบตาบอดทำให้เสียข้อมูลเรื่อง 'ลำดับ' ที่มีอยู่ไปเปล่าๆ"
     stagePreset: brute_nested
   - id: step-2-opposite
-    eyebrowTh: "CONCEPT"
-    headingTh: "วิ่งสวนทาง (Opposite-End): ตัดพื้นที่ทิ้งทั้งแถวในก้าวเดียว"
-    bodyTh: "ถ้ารายการเรียงจากน้อยไปมากแล้ว ลองวางตัวชี้ซ้าย L ไว้ต้นแถว และขวา R ไว้ท้ายแถว ถ้ารวมกันแล้ว 'น้อยกว่าเป้า' แปลว่าตัวซ้ายตัวนี้จับคู่กับใครก็ไม่มีทางถึงเป้าแน่นอน จึงขยับ L ขึ้นได้เลย! ถ้ารวมแล้ว 'เกินเป้า' ก็ถอย R ลง ทำแบบนี้จนมาเจอกัน จบในรอบเดียว"
-    predictPromptTh: "สังเกตบนเวที: ทั้ง L และ R บีบเข้าหากัน ใช้จำนวนเทียบไม่เกิน n ครั้งและ RAM แค่ O(1)"
-    subSteps:
-      - labelTh: "ทุกก้าวตัดตัวเลือกที่ไม่ใช่ทิ้งถาวร"
-        detailTh: "ไม่เคยต้องเดินย้อนหลัง จึงการันตีเวลา O(n)"
-        metric: "O(n) Time"
-      - labelTh: "ไม่สร้างโครงสร้างข้อมูลเสริม"
-        detailTh: "จำแค่ตัวเลขดัชนี L และ R ในตัวแปร 2 ตัว"
-        metric: "O(1) RAM"
+    eyebrowTh: "SOLUTION"
+    headingTh: "Opposite-End: วาง L ซ้ายสุด, R ขวาสุด แล้วบีบเข้าหากัน"
+    bodyTh: "เมื่อ Array เรียงจากน้อยไปมาก ให้วางตัวชี้ L ที่ต้นแถวและ R ที่ท้ายแถว\n\nถ้า sum น้อยกว่าเป้า ให้ขยับ L++ เพื่อเพิ่มค่า ถ้า sum มากกว่าเป้า ให้ถอย R-- เพื่อลดค่า ทำจนกว่าจะเจอ — จบในรอบเดียว O(n) และ RAM แค่ O(1)!"
+    callout:
+      tone: good
+      labelTh: "เกร็ดน่ารู้"
+      textTh: "กดดูโค้ดตัวอย่างด้านล่างเพื่อดูเทมเพลต Opposite-End ที่สั้นและใช้ได้จริงทันที"
+    changes:
+      - kind: add
+        textTh: "ตัวชี้ L (ต้นแถว) และ R (ท้ายแถว)"
+      - kind: update
+        textTh: "งานลดจาก 50M → ≤ 10,000 ครั้ง"
     stagePreset: opposite_end
-  - id: step-3-fast-slow
-    eyebrowTh: "DEEP DIVE"
-    headingTh: "Fast-Slow (เต่ากับกระต่าย): จับ Cycle โดยไม่ใช้ HashSet"
-    bodyTh: "อีกท่าไม้ตายของ Two Pointers คือให้ตัวชี้ 2 ตัววิ่งไปทางเดียวกันแต่ความเร็วต่างกัน: slow ก้าวทีละ 1 ส่วน fast ก้าวทีละ 2 ถ้า Linked List มีวงกลม ตัว fast จะวิ่งวนไล่น็อกรอบจนมาชน slow แน่นอน (และถ้าไม่มีวงกลม พอ fast ถึงปลายทาง slow จะอยู่กึ่งกลางพอดี!)"
-    predictPromptTh: "ดูแพ็กเก็ตฝั่งขวา (Fast) ที่วิ่งไวกว่าฝั่งซ้าย (Slow) 2 เท่า โดยกล่อง RAM ด้านล่างยังนิ่งอยู่ที่ O(1)"
-    subSteps:
-      - labelTh: "ระยะห่างในวงกลมลดลงทีละ 1 ทุกก้าว"
-        detailTh: "Fast ไม่มีทางกระโดดข้าม Slow ไปเฉยๆ ในวงกลมได้"
-        metric: "ชนกันแน่นอน"
-      - labelTh: "ประหยัด RAM กว่า Visited Set มหาศาล"
-        detailTh: "ใช้กับลิสต์ยาวหลายล้านโหนดได้โดยไม่เสี่ยงหน่วยความจำเต็ม"
-        metric: "O(1) Space"
-    stagePreset: fast_slow
-  - id: step-4-pitfall
-    eyebrowTh: "EXPERIMENT"
-    headingTh: "กับดักยอดฮิต: เผลอใช้ Opposite-End กับข้อมูลที่ไม่ได้เรียง!"
-    bodyTh: "พลังของ Opposite-End มาจากการที่ข้อมูล 'เรียงลำดับแล้ว' เท่านั้น ถ้าคุณเอาไปใช้กับ Array ที่คละกันอยู่ การขยับ L ขึ้นไม่ได้แปลว่าผลรวมจะเพิ่มขึ้นเสมอไป! ลองกดสลับโหมดด้านล่างเทียบระหว่าง 'วิ่งสวน L↔R' กับ 'กับดัก: ข้อมูลไม่เรียง' แล้วเปิดปุ่ม Code ดูวิธีแก้ด้วย HashMap"
-    predictPromptTh: "กดดูโหมดสีแดง 'กับดัก: ข้อมูลไม่เรียง' แล้วเปิดปุ่ม Code เพื่อดูทางเลือกเมื่อ Input ไม่ได้เรียง"
-    subSteps:
-      - labelTh: "Invariant พัง = ตัดคำตอบจริงทิ้งแบบเงียบๆ"
-        detailTh: "โค้ดไม่ Error ไม่ Crash แต่คืนค่า null ทั้งที่มีคำตอบอยู่"
-        metric: "บั๊กเงียบ!"
-      - labelTh: "ทางเลือกเมื่อข้อมูลไม่เรียง"
-        detailTh: "ใช้ HashMap (O(n) time & RAM) หรือ Sort ก่อนถ้าแลกเวลาเป็น O(n log n) ได้"
-        metric: "Trade-off"
+  - id: step-3-invariant
+    eyebrowTh: "INSIGHT"
+    headingTh: "ทำไมตัด L ทิ้งแล้วไม่มีทางพลาดคำตอบ? (Invariant)"
+    bodyTh: "สมมติเป้าคือ 10 และตอนนี้ arr[L] = 1, arr[R] = 7 บวกได้ 8 ซึ่งน้อยกว่าเป้า\n\nเพราะ 7 คือตัวใหญ่สุดที่เหลืออยู่ ถ้าจับ 1 กับตัวอื่นที่เล็กกว่า 7 ผลรวมยิ่งน้อยลงไปอีก จึงตัด arr[L] ทิ้งทั้งแถวได้อย่างปลอดภัย 100%!"
+    callout:
+      tone: info
+      labelTh: "แก่นสำคัญ"
+      textTh: "เวลาตอบสัมภาษณ์ ให้อธิบาย 'เหตุผลที่ตัดคู่ทิ้งได้' (Invariant) เสมอ ไม่ใช่แค่บอกว่าใช้ลูป while เดียว"
+    stagePreset: invariant_prune
+  - id: step-4-unsorted
+    eyebrowTh: "PROBLEM"
+    headingTh: "กับดักยอดฮิต: ใช้ Opposite-End กับข้อมูลที่ยังไม่เรียง!"
+    bodyTh: "ถ้า Array คละกันอยู่ เช่น [9, 2, 7, 1, 5] การขยับ L++ ไม่ได้แปลว่าผลรวมจะเพิ่มขึ้นเสมอไป\n\nโค้ดจะไม่ Error ไม่ Crash แต่จะตัดคำตอบจริงทิ้งแล้วคืนค่า null แบบเงียบๆ!"
+    callout:
+      tone: warn
+      labelTh: "ระวัง"
+      textTh: "AI ชอบสั่ง arr.sort() ใน JS ทับของเดิม ซึ่งเรียงเป็นตัวอักษรถ้าลืม comparator และทำ Index เดิมพังด้วย"
+    changes:
+      - kind: remove
+        textTh: "ข้อมูลไม่เรียง → Invariant พังเงียบๆ"
     stagePreset: unsorted_pitfall
-  - id: step-5-scenario
-    eyebrowTh: "SCENARIO"
-    headingTh: "ซ้อมแก้โจทย์สัมภาษณ์จริง: 50,000 รายการ + ตรวจ Loop ใน RAM จำกัด"
-    bodyTh: "ลองตัดสินใจเลือกแพตเทิร์นที่เหมาะกับเงื่อนไขเวลาและหน่วยความจำในแต่ละด่าน"
-    stagePreset: scenario
-  - id: step-6-rubric
-    eyebrowTh: "SUMMARY"
-    headingTh: "เช็กความเข้าใจและเทียบคำตอบสัมภาษณ์"
-    bodyTh: "ติ๊กเช็ก 4 ข้อหลัก และเทียบคำตอบแบบท่องจำกับแบบเข้าใจ Invariant จริง"
-    stagePreset: rubric
-  - id: step-7-mastery
-    eyebrowTh: "MASTERY"
-    headingTh: "บันทึกความมั่นใจและไปบทถัดไป"
-    bodyTh: "เลือกสถานะความคล่องของคุณ แล้วไปต่อเรื่อง Sliding Window ที่ต่อยอดจาก Two Pointers"
-    stagePreset: mastery
+  - id: step-5-hashmap
+    eyebrowTh: "SOLUTION"
+    headingTh: "ถ้าข้อมูลไม่เรียง + ต้องคืน Index เดิม ใช้ HashMap"
+    bodyTh: "เมื่อเรียงข้อมูลใหม่ไม่ได้ (เพราะต้องคืนตำแหน่งเดิม หรือไม่อยากเสีย O(n log n)) ให้เดินวนรอบเดียวแล้วจำ value → index ไว้ใน HashMap\n\nทุกรอบแค่เช็กว่ามี target - x อยู่ใน Map ไหม (O(1)) รวมงานเป็น O(n) เวลา และ O(n) RAM"
+    callout:
+      tone: good
+      labelTh: "เกร็ดน่ารู้"
+      textTh: "กดดูโค้ดตัวอย่างด้านล่างเทียบกับท่า Opposite-End — จำคู่กันไว้ได้ใช้ในแทบทุกการสัมภาษณ์"
+    changes:
+      - kind: add
+        textTh: "HashMap จำค่า → Index เดิม (O(n) RAM)"
+    stagePreset: hashmap_alt
+  - id: step-6-fast-slow
+    eyebrowTh: "TECHNIQUE"
+    headingTh: "Fast-Slow (เต่ากับกระต่าย): วิ่งทางเดียวกันแต่เร็ว 1× vs 2×"
+    bodyTh: "อีกท่าของ Two Pointers คือให้ slow เดินทีละ 1 ก้าว และ fast เดินทีละ 2 ก้าว\n\nใช้ได้ 2 งานฮิตโดยไม่เปลือง RAM: หาจุดกึ่งกลาง Linked List (พอ fast ถึงจบ slow อยู่กลางพอดี) และตรวจว่ามีวงกลม (Cycle) ไหม"
+    callout:
+      tone: good
+      labelTh: "เกร็ดน่ารู้"
+      textTh: "ถ้ามีวงกลม fast จะวิ่งไล่น็อกรอบจนมาชน slow เสมอโดยไม่ต้องสร้าง HashSet"
+    stagePreset: fast_slow_intro
+  - id: step-7-cycle-proof
+    eyebrowTh: "INSIGHT"
+    headingTh: "พิสูจน์: ทำไม Fast ไม่มีทางกระโดดข้าม Slow?"
+    bodyTh: "เมื่อทั้งคู่เข้าไปอยู่ในวงกลมแล้ว ใน 1 รอบ fast เดิน 2 ก้าว slow เดิน 1 ก้าว\n\nแปลว่าระยะห่างระหว่างทั้งคู่ลดลง 'ทีละ 1 ก้าวเป๊ะ' (5 → 4 → 3 → 2 → 1 → 0) จึงต้องชนกันแน่นอน!"
+    callout:
+      tone: info
+      labelTh: "แก่นสำคัญ"
+      textTh: "ตรวจวงกลมบนลิสต์ยาวล้านโหนดได้ด้วยตัวแปรแค่ 2 ตัว (O(1) Space)"
+    stagePreset: cycle_proof
+  - id: step-8-read-write
+    eyebrowTh: "TECHNIQUE"
+    headingTh: "Read / Write Pointers: แก้ข้อมูล In-place ใน O(1) RAM"
+    bodyTh: "อีกแบบคือวิ่งทางเดียวกันโดยให้ read สแกนทุกตัว ส่วน write จดตำแหน่งที่จะวางของที่ผ่านเงื่อนไข\n\nใช้ลบตัวซ้ำใน Sorted Array หรือย้ายเลข 0 ไปท้ายแถวได้ทันทีโดยไม่ต้องสร้าง Array ใหม่"
+    callout:
+      tone: good
+      labelTh: "เกร็ดน่ารู้"
+      textTh: "ช่วยประหยัด RAM และลดงานของ Garbage Collector ในระบบที่รับโหลดสูง"
+    changes:
+      - kind: add
+        textTh: "Read/Write แก้ข้อมูลใน Array เดิม"
+    stagePreset: read_write
+  - id: step-9-recap
+    eyebrowTh: "RECAP"
+    headingTh: "สรุป Two Pointers ใน 1 หน้า"
+    bodyTh: "จำหลัก 5 ข้อนี้ไว้ใช้และตอบสัมภาษณ์ได้ครบ:"
+    recapBullets:
+      - "Opposite-End ใช้บนข้อมูลที่เรียงแล้วเท่านั้น — ลด O(n²) เหลือ O(n) ด้วย O(1) RAM"
+      - "หัวใจคือ Invariant: ขยับ L++ หรือ R-- คือการตัดคู่ที่เป็นไปไม่ได้ทิ้งทั้งแถว"
+      - "ถ้าข้อมูลไม่เรียงและต้องการ Index เดิม ให้ใช้ HashMap (O(n) time & RAM)"
+      - "Fast-Slow (1× vs 2×) ตรวจ Cycle และหาจุดกึ่งกลางได้โดยไม่ใช้ HashSet"
+      - "Read/Write Pointers แก้ข้อมูล In-place ได้โดยไม่สร้าง Array ใหม่"
+    callout:
+      tone: next
+      labelTh: "บทถัดไป"
+      textTh: "Sliding Window — ต่อยอดจาก Two Pointers เพื่อคำนวณช่วงข้อมูลต่อเนื่องโดยไม่ต้องนับใหม่"
+    stagePreset: recap
 scenarioId: p03-two-pointers
 ---
 

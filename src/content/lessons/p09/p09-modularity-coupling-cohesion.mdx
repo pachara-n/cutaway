@@ -50,73 +50,125 @@ interviewPhrasing:
   th: "หลักการแยกโมดูลที่ดีคือ High Cohesion และ Loose Coupling: เอาโค้ดที่เปลี่ยนด้วยเหตุผลเดียวกันมาอยู่ด้วยกัน แล้วคุยข้ามโมดูลผ่าน Contract แคบๆ ที่ซ่อนรายละเอียดภายในไว้ และจะไม่รีบ DRY ตั้งแต่เห็นซ้ำแค่สองที่ตาม Rule of Three เพราะโค้ดซ้ำเล็กน้อยดูแลง่ายกว่า Wrong Abstraction ที่เต็มไปด้วย boolean flags เสมอ ส่วน Dependency Inversion จะใช้เฉพาะตรงขอบเขตระบบภายนอกเพื่อให้สลับและเทสได้ง่ายโดยไม่ Over-engineer"
   en: "Good modularity aims for high cohesion—grouping code that changes for the same reason—and loose coupling through narrow, information-hiding contracts. I follow the Rule of Three to avoid premature DRY, because a little duplication is far cheaper than a wrong abstraction bloated with boolean flags, and I apply dependency inversion pragmatically at external boundaries for testability."
 studioSteps:
-  - id: step-1-tight-coupling
+  - id: step-1-god-file
     eyebrowTh: "PROBLEM"
-    headingTh: "Tight Coupling + Low Cohesion: แก้ 1 เรื่อง ลามพังเป็นโดมิโน!"
-    bodyTh: "เมื่อจับ SQL, อีเมล และ Stripe ยัดไว้ในไฟล์ยักษ์เดียว (Low Cohesion) แถมปล่อยให้ Billing กับ Shipping เข้ามาล้วงตัวแปรภายในตรงๆ (Tight Coupling) แค่เปลี่ยนกฎการจ่ายเงินเรื่องเดียวก็อาจต้องตามแก้กระจายไปกว่า 10 ไฟล์ (Shotgun Surgery)!"
-    predictPromptTh: "ลองเลื่อนสไลเดอร์จำนวนผู้เรียก แล้วดูตัวเลข 'ไฟล์ที่ต้องแก้' ที่พุ่งตามเป็นเงาตามตัว"
-    subSteps:
-      - labelTh: "Low Cohesion = ของไม่เกี่ยวกันอยู่บ้านเดียวกัน"
-        detailTh: "แก้เมลทีไร เสี่ยงชนโค้ดตัดบัตรเครดิต"
-        metric: "ปนกันมั่ว"
-      - labelTh: "Tight Coupling = ล้วงไส้ในข้ามโมดูล"
-        detailTh: "เปลี่ยนชื่อตัวแปรเดียว พังลามไปทุกไฟล์ที่แอบมาอ่าน"
-        metric: "Shotgun Surgery"
+    headingTh: "ยัดทุกอย่างในไฟล์ยักษ์เดียว แก้นิดเดียวก็เสียวพัง"
+    bodyTh: "เมื่อเอา SQL, โค้ดส่งอีเมล และโค้ดตัดบัตรเครดิตไปรวมไว้ในไฟล์ OrderHelper.ts ไฟล์เดียว พอจะแก้เทมเพลตอีเมลก็ดันไปเสี่ยงชนโค้ดตัดเงิน\n\nอาการเอาของที่ไม่เกี่ยวกันมากองรวมแบบนี้เรียกว่า Low Cohesion"
+    callout:
+      tone: warn
+      labelTh: "ระวัง"
+      textTh: "ไฟล์ utils.ts หรือ helpers.ts ที่รับทุกอย่างของโปรเจกต์ มักโตจนกลายเป็นระเบิดเวลาในทีม"
+    stagePreset: god_file
+  - id: step-2-tight-coupling
+    eyebrowTh: "PROBLEM"
+    headingTh: "ล้วงไส้ในข้ามไฟล์: แก้ที่เดียวลามพังสิบที่"
+    bodyTh: "ถ้าปล่อยให้ Billing, Shipping และ Admin Panel เข้ามาอ่านตัวแปรภายในของ OrderService ตรงๆ แค่เราเปลี่ยนชื่อฟิลด์เดียว ก็ต้องตามแก้กระจายถึง 10 ไฟล์\n\nการพึ่งพากันแน่นแบบนี้เรียกว่า Tight Coupling (อาการแก้ลามเรียกว่า Shotgun Surgery)"
+    callout:
+      tone: warn
+      labelTh: "ระวัง"
+      textTh: "ยิ่งโมดูลอื่นรู้รายละเอียดภายในของเรามากเท่าไร เราจะยิ่งกลัวการแก้โค้ดมากขึ้นเท่านั้น"
+    changes:
+      - kind: add
+        textTh: "หลายโมดูลแอบผูกติดกับโครงสร้างภายใน"
+      - kind: update
+        textTh: "เปลี่ยนชื่อฟิลด์ 1 จุด → แก้ลาม 10 ไฟล์"
     stagePreset: tight_coupling
-  - id: step-2-wrong-abstraction
-    eyebrowTh: "TRAP"
-    headingTh: "กับดัก Wrong Abstraction: รีบ DRY เกินไปจนฟังก์ชันบวมด้วย Boolean Flags!"
-    bodyTh: "มือใหม่มักกลัวโค้ดซ้ำจนรีบรวบโค้ดที่ 'หน้าตาคล้ายกันชั่วคราว' (เช่น ใบเสร็จ กับ คืนเงิน) ไว้ในฟังก์ชันเดียว พอบิสซิเนสแยกทางกันก็ต้องยัด flag เช่น isRefund, skipVat, useLegacy เพิ่มเรื่อยๆ จนไม่มีใครกล้าแตะ — จำ Rule of Three ไว้: โค้ดซ้ำเล็กน้อยดีกว่าการรวบผิดที่เสมอ!"
-    predictPromptTh: "ดูบนเวที: ยิ่งเพิ่มจำนวนผู้เรียก จำนวน boolean flag และทางแยก if-else ยิ่งโตแบบทวีคูณ!"
-    subSteps:
-      - labelTh: "กลิ่นเหม็น: Boolean Flags งอกไม่หยุด"
-        detailTh: "ถ้าต้องส่ง true/false หลายตัวเพื่อเลือกพฤติกรรม = รวบผิดโดเมนแล้ว"
-        metric: "if ซ้อน 5 ชั้น"
-      - labelTh: "ทางแก้: กล้า Inline แยกกลับ"
-        detailTh: "แยกกลับไปอยู่บ้านใครบ้านมัน แล้วสกัดเฉพาะแกนที่เหมือนกันจริง"
-        metric: "Rule of Three"
-    stagePreset: wrong_abstraction
-  - id: step-3-high-cohesion
+  - id: step-3-premature-dry
+    eyebrowTh: "INSIGHT"
+    headingTh: "เห็นโค้ดคล้ายกัน 2 ที่ อย่ารีบยุบตาม DRY"
+    bodyTh: "มือใหม่มักกลัวโค้ดซ้ำ พอเห็นโค้ดออกใบเสร็จกับโค้ดคืนเงินหน้าตาคล้ายกันก็รีบรวบเข้าฟังก์ชันกลางเดียวกันทันที\n\nแต่โค้ดที่ 'หน้าตาคล้ายกันวันนี้' ไม่ได้แปลว่ามันจะเดินไปทางเดียวกันในอนาคต"
+    callout:
+      tone: info
+      labelTh: "แก่นสำคัญ"
+      textTh: "ถามตัวเองก่อนเสมอ: สองจุดนี้จะเปลี่ยนด้วยเหตุผลเดียวกันจริงไหม หรือแค่บังเอิญคล้าย?"
+    stagePreset: premature_dry
+  - id: step-4-boolean-flags
+    eyebrowTh: "PROBLEM"
+    headingTh: "รวบผิดที่จนฟังก์ชันกลางบวมด้วย Boolean Flags"
+    bodyTh: "พอใบเสร็จกับคืนเงินเริ่มมีกฎต่างกัน เราจึงต้องเติม flag อย่าง isRefund, skipVat, useLegacy เพิ่มเรื่อยๆ จนข้างในเต็มไปด้วย if ซ้อน 5 ชั้น\n\nกับดักนี้เรียกว่า Wrong Abstraction ซึ่งแก้ยากและเสี่ยงพังกว่าการปล่อยให้โค้ดซ้ำเล็กน้อยเสียอีก"
+    callout:
+      tone: warn
+      labelTh: "ระวัง"
+      textTh: "ถ้าเรียกฟังก์ชันแล้วต้องส่ง true/false หลายตัวเรียงกัน นั่นคือสัญญาณว่าควรแยกฟังก์ชันออกจากกันได้แล้ว"
+    changes:
+      - kind: add
+        textTh: "boolean flags งอกเป็น isRefund, skipVat, useLegacy"
+      - kind: update
+        textTh: "เงื่อนไข if ซ้อนลึกจนไม่มีใครกล้าแก้"
+    stagePreset: boolean_flags
+  - id: step-5-high-cohesion
     eyebrowTh: "SOLUTION"
-    headingTh: "High Cohesion + Loose Coupling: สิ่งที่เปลี่ยนด้วยเหตุผลเดียวกันอยู่ด้วยกัน"
-    bodyTh: "จัดบ้านใหม่ตามโดเมน: Payment Module รวมทุกเรื่องจ่ายเงินและซ่อนรายละเอียด Stripe ไว้ข้างใน (Information Hiding) เปิดให้ Checkout เรียกแค่เมธอดแคบๆ ส่วน Notification รับ Event ไปส่งอีเมลเอง ทีนี้พอแก้กฎจ่ายเงินก็แตะแค่ 1 โมดูล ไม่ลามไปพังที่อื่น!"
-    predictPromptTh: "ดูบนเวที: แม้โจทย์เปลี่ยน กระทบแค่ Payment Module โมดูลเดียว (1 โมดูล)!"
-    subSteps:
-      - labelTh: "High Cohesion (อยู่บ้านเดียวกัน)"
-        detailTh: "โค้ดที่แก้พร้อมกันได้อยู่ใกล้กัน หาเจอไว แก้จบในที่เดียว"
-        metric: "แก้ 1 โมดูล"
-      - labelTh: "Loose Coupling (สัญญาแคบ)"
-        detailTh: "ภายนอกไม่รู้ไส้ใน อยากรื้อโค้ดข้างในใหม่ก็ทำได้สบาย"
-        metric: "ไม่ลามพัง"
+    headingTh: "จัดบ้านใหม่ตามโดเมน (High Cohesion)"
+    bodyTh: "แทนที่จะรวมทุกอย่างในไฟล์เดียว เราแยกโค้ดตาม 'เหตุผลที่จะเปลี่ยน': Payment เก็บเฉพาะเรื่องจ่ายเงิน ส่วน Notification รอรับ Event ไปส่งอีเมลเอง\n\nทีนี้เวลาแก้กฎจ่ายเงินก็หาเจอไวและจบได้ใน 1 โมดูล ไม่ไปกระทบงานส่งอีเมลเลย"
+    callout:
+      tone: good
+      labelTh: "เกร็ดน่ารู้"
+      textTh: "High Cohesion ไม่ได้แปลว่าต้องแยกไฟล์ให้เล็กจิ๋วที่สุด แต่แปลว่าเอาของที่แก้พร้อมกันมาอยู่ใกล้กัน"
+    changes:
+      - kind: update
+        textTh: "แยก Payment กับ Notification ออกจากกัน"
+      - kind: update
+        textTh: "ไฟล์ที่ต้องแก้ลดจาก 10 → 1 โมดูล"
     stagePreset: high_cohesion
-  - id: step-4-di
-    eyebrowTh: "CRAFT"
-    headingTh: "Dependency Inversion: วางปลั๊ก Interface เฉพาะตรงขอบเขตภายนอก"
-    bodyTh: "ถ้า Order Core ไม่ผูกติดกับ Stripe SDK ตรงๆ แต่คุยผ่าน Interface (Port) แคบๆ เราจะสามารถสลับไปใช้ PromptPay หรือเสียบ Fake Gateway ตอนรัน Unit Test ใน 1 ms โดยไม่ต้องแก้โค้ด Domain Core เลยสักบรรทัด — แต่ทำเฉพาะตรงขอบเขตภายนอก อย่าห่อทุกคลาสจน Over-engineer!"
-    predictPromptTh: "ลองสลับสวิตช์ถอด-เสียบ Adapter ดูว่า Domain Core แก้ 0 บรรทัดจริงไหม!"
-    subSteps:
-      - labelTh: "สลับ Vendor / เทสได้ไวใน 1 ms"
-        detailTh: "Domain Core บริสุทธิ์ ไม่ต้องต่อเน็ตจริงตอนรัน Unit Test"
-        metric: "แก้ Core 0 บรรทัด"
-      - labelTh: "ใช้ให้พอดีตรงขอบเขตระบบ"
-        detailTh: "ห่อ Payment/Email/DB แต่ไม่ต้องสร้าง Interface ให้ฟังก์ชันบวกเลข!"
-        metric: "ไม่ Over-engineer"
-    stagePreset: dependency_inversion
-  - id: step-5-scenario
-    eyebrowTh: "SCENARIO"
-    headingTh: "ซ้อม Code Review จริง: จัดการฟังก์ชัน 9 Flags และโปรเจกต์ที่พันกัน!"
-    bodyTh: "ตัดสินใจคลาย Wrong Abstraction จัด Cohesion ใหม่ และเลือกขอบเขต Dependency Inversion ให้พอดี"
-    stagePreset: scenario
-  - id: step-6-rubric
-    eyebrowTh: "SUMMARY"
-    headingTh: "เช็กความเข้าใจและเทียบคำตอบสัมภาษณ์"
-    bodyTh: "ติ๊กเช็ก 4 หลักการแยกโมดูลให้แก้ง่ายและไม่ตกหลุมพราง Premature DRY"
-    stagePreset: rubric
-  - id: step-7-mastery
-    eyebrowTh: "MASTERY"
-    headingTh: "บันทึกความมั่นใจและไปต่อเรื่อง Finite State Machines"
-    bodyTh: "เมื่อวางขอบเขตโมดูลเป็นแล้ว ไปต่อบทถัดไปเรื่องออกแบบ Model กันสถานะที่เป็นไปไม่ได้ด้วย State Machine!"
-    stagePreset: mastery
+  - id: step-6-narrow-api
+    eyebrowTh: "TECHNIQUE"
+    headingTh: "ซ่อนไส้ในหลัง Public API แคบๆ (Loose Coupling)"
+    bodyTh: "เราซ่อนโครงสร้างตารางและ Stripe SDK ไว้ข้างในโมดูล แล้วเปิดให้ข้างนอกเรียกผ่านสัญญาแคบๆ เช่น charge() หรือ refund() เท่านั้น\n\nเทคนิคนี้เรียกว่า Information Hiding ทำให้เรารื้อปรับโค้ดภายในได้สบาย โดยไม่ทำคนอื่นพังตาม"
+    callout:
+      tone: good
+      labelTh: "เกร็ดน่ารู้"
+      textTh: "ยิ่งสัญญาหน้าบ้านแคบและชัดเท่าไร โมดูลยิ่งเชื่อมกันหลวมและดูแลง่ายขึ้นเท่านั้น"
+    changes:
+      - kind: add
+        textTh: "Public API แคบๆ คั่นกลางระหว่างผู้เรียกกับไส้ใน"
+    stagePreset: narrow_api
+  - id: step-7-rule-of-three
+    eyebrowTh: "TECHNIQUE"
+    headingTh: "รอเห็นซ้ำ 3 ครั้งก่อนยุบ (Rule of Three)"
+    bodyTh: "ครั้งแรกเขียนตรงๆ ครั้งที่สองยอมซ้ำเล็กน้อยไปก่อน แล้วพอเจอครั้งที่สามที่เหมือนกันจริงๆ ค่อยสกัดเฉพาะแกนร่วมออกมา\n\nวิธีนี้ช่วยให้เรามองเห็นรูปแบบที่แท้จริงก่อนตัดสินใจสร้างฟังก์ชันกลาง"
+    callout:
+      tone: info
+      labelTh: "แก่นสำคัญ"
+      textTh: "ถ้าเผลอยุบผิดไปแล้ว ทางแก้ที่สะอาดที่สุดคือกล้า Inline แยกกลับออกมาเป็นบ้านใครบ้านมัน"
+    stagePreset: rule_of_three
+  - id: step-8-di-ports
+    eyebrowTh: "SOLUTION"
+    headingTh: "วางปลั๊ก Interface (DI) ตรงขอบเขตระบบภายนอก"
+    bodyTh: "แทนที่ Order Core จะเรียก Stripe SDK ตรงๆ เราวาง PaymentPort Interface คั่นไว้เป็นปลั๊กกลาง (Dependency Inversion)\n\nพออยากสลับเป็น PromptPay หรือเสียบ Fake ตอนรัน Unit Test ใน 1 ms ก็ทำได้ทันทีโดยแก้โค้ด Core 0 บรรทัด"
+    callout:
+      tone: good
+      labelTh: "เกร็ดน่ารู้"
+      textTh: "รูปแบบนี้มีชื่อเรียกเท่ๆ ว่า Ports & Adapters ทำให้ระบบเทสได้ไวโดยไม่ต้องต่อเน็ตจริง"
+    changes:
+      - kind: add
+        textTh: "PaymentPort Interface คั่นระหว่าง Core กับ Adapter"
+      - kind: update
+        textTh: "สลับ Stripe / Fake ได้โดยแก้ Core 0 บรรทัด"
+    stagePreset: di_ports
+  - id: step-9-pragmatic-di
+    eyebrowTh: "TECHNIQUE"
+    headingTh: "ใช้ DI อย่างพอดี ไม่ห่อทุกอย่างจนรก"
+    bodyTh: "เราควรวาง Interface เฉพาะตรงขอบเขตภายนอกที่ช้า พังได้ หรืออาจเปลี่ยนเจ้า เช่น Payment, Email, Clock และ Database\n\nส่วน Pure Logic อย่างฟังก์ชันคำนวณส่วนลดหรือบวกเลข ให้เรียกตรงๆ ได้เลย จะได้ไม่อ่านยากแบบ Over-engineer"
+    callout:
+      tone: info
+      labelTh: "แก่นสำคัญ"
+      textTh: "ทุก Interface ที่เพิ่มเข้ามาคือชั้นความซับซ้อน ใส่เฉพาะจุดที่คุ้มค่าต่อการสลับหรือการเทส"
+    stagePreset: pragmatic_di
+  - id: step-10-recap
+    eyebrowTh: "RECAP"
+    headingTh: "สรุป Coupling & Cohesion ใน 1 หน้า"
+    bodyTh: "จำหลัก 5 ข้อนี้ไว้จัดโครงสร้างโค้ดให้โตได้แบบไม่พันกัน:"
+    recapBullets:
+      - "High Cohesion: เอาโค้ดที่เปลี่ยนด้วยเหตุผลเดียวกันมาอยู่โมดูลเดียวกัน"
+      - "Loose Coupling: ซ่อนไส้ในไว้หลัง Public API แคบๆ แก้ข้างในแล้วไม่ลามพัง"
+      - "Wrong Abstraction: ถ้าฟังก์ชันกลางเริ่มมี boolean flags งอกเรื่อยๆ ให้กล้าแยกกลับ"
+      - "Rule of Three: อย่ารีบ DRY ตั้งแต่เห็นซ้ำแค่ 2 ที่ โค้ดซ้ำเล็กน้อยดูแลถูกกว่า"
+      - "Pragmatic DI: วาง Interface เฉพาะขอบเขตภายนอก ไม่ห่อ Pure Logic จนรก"
+    callout:
+      tone: next
+      labelTh: "บทถัดไป"
+      textTh: "State Machines — มาดูวิธีออกแบบ Model กันสถานะที่เป็นไปไม่ได้ด้วย FSM และ Discriminated Union"
+    stagePreset: recap
 scenarioId: p09-modularity-coupling-cohesion
 ---
 

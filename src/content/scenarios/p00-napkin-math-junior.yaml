@@ -1,0 +1,51 @@
+lessonSlug: p00-napkin-math-junior
+mode: production-incident
+titleTh: "หัวหน้าถามว่า 'ผู้ใช้ 100K/วัน ต้องเตรียมเครื่องกี่ตัว?'"
+briefingTh: "กำลังจะเปิดระบบใหม่ที่มีคาดการณ์ผู้ใช้ 100,000 คน/วัน คนละ 20 ครั้ง พร้อมอัปโหลดรูป 10,000 รูป/วัน (รูปละ 1 MB) ลองประเมินขนาดระบบให้คุ้มที่สุด"
+startNodeId: n1
+nodes:
+  - id: n1
+    contextTh: "เฉลี่ยคำขอต่อวินาที (avg req/s) ของ 2,000,000 คำขอ/วัน อยู่ประมาณเท่าไร?"
+    options:
+      - id: rps_23
+        labelTh: "ประมาณ 23 req/s (หาร 86,400 หรือประมาณด้วย 100,000 วิ/วัน)"
+        outcomeQuality: optimal
+        consequenceTh: "แม่นมาก! แค่จำว่า 1 วัน ≈ 100,000 วินาทีก็ตัดศูนย์ในใจได้ทันที แล้วค่อยคูณ 5–10 เท่าเผื่อช่วงพีค"
+        nextNodeId: n2
+      - id: rps_2000
+        labelTh: "ประมาณ 2,000 req/s เลยต้องเตรียมเซิร์ฟเวอร์ 20 เครื่อง"
+        outcomeQuality: pitfall
+        consequenceTh: "คูณพลาดไปเกือบ 100 เท่า! ทำให้เสียค่าคลาวด์เกินจำเป็นโดยที่เครื่องแทบไม่ได้ทำงาน"
+        nextNodeId: null
+        endingType: dead_end
+  - id: n2
+    contextTh: "รูปภาพ 10,000 รูป/วัน (รูปละ 1 MB) ทั้งปีใช้พื้นที่ราว 3.65 TB ควรเก็บไว้ที่ไหน?"
+    options:
+      - id: s3
+        labelTh: "เก็บไฟล์รูปใน Object Storage (เช่น S3/R2) แล้วเก็บแค่ URL/ลิงก์ใน Database"
+        outcomeQuality: optimal
+        consequenceTh: "ถูกต้อง! Database จะได้เล็ก แบ็กอัปไว และประหยัดค่าพื้นที่กว่าเยอะ"
+        nextNodeId: n3
+      - id: blob_db
+        labelTh: "เก็บไฟล์รูปทั้งหมดเป็น BLOB ลงในตาราง PostgreSQL"
+        outcomeQuality: suboptimal
+        consequenceTh: "ทำให้ขนาด DB โตเร็วมาก แบ็กอัปช้า และเปลืองค่า Storage แพงกว่า Object Storage หลายเท่า"
+        nextNodeId: n3
+  - id: n3
+    contextTh: "หลังเปิดแคมเปญ จู่ๆ กราฟ RAM พุ่งชน 100% แล้วแอปดับขึ้น 502 ทันที ต่างจาก CPU เต็มยังไง?"
+    options:
+      - id: oom_diff
+        labelTh: "RAM เต็มจะโดน OS สั่งปิดแอปทันที (OOM) ส่วน CPU เต็มแอปยังอยู่แต่จะช้าลงเรื่อยๆ"
+        outcomeQuality: optimal
+        consequenceTh: "แม่นมาก! รู้แยกอาการนี้แล้วจะเช็ก Log กับกราฟได้ตรงจุดทันที"
+        nextNodeId: null
+        endingType: resolved
+      - id: same_diff
+        labelTh: "เหมือนกันทั้งคู่ แค่เพิ่ม CPU ก็หาย"
+        outcomeQuality: pitfall
+        consequenceTh: "เพิ่ม CPU ไม่ช่วยแก้ RAM เต็มหรือ Memory Leak เลย ต้องไปไล่ดูการใช้ RAM แทน"
+        nextNodeId: null
+        endingType: dead_end
+debrief:
+  optimalPathSummaryTh: "แปลง req/วัน เป็น avg req/s (÷86,400) เผื่อพีค 5–10x และแยกไฟล์ใหญ่ TB ไปเก็บใน Object Storage"
+  keyLessonTh: "กะเลขคร่าวๆ ให้ถูกหลัก (Order of Magnitude) สำคัญกว่าคำนวณเป๊ะทุกทศนิยม"

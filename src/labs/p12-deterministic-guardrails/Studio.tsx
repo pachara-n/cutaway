@@ -1,65 +1,46 @@
-import {
-  InteractiveDioramaStudio,
-  type InteractiveDioramaConfig,
-} from '@/components/diorama/InteractiveDioramaStudio';
 import type { BaseStudioProps } from '@/lib/studioTypes';
-import { simulateGuardrails, type GuardrailMode } from './logic';
+import {
+  GuidedStoryStudio,
+  type GuidedStoryConfig,
+} from '@/components/diorama/GuidedStoryStudio';
+import { renderGuardrailsStoryStep } from './story';
 
-const CONFIG: InteractiveDioramaConfig<GuardrailMode> = {
+const CONFIG: GuidedStoryConfig = {
   meta: {
-    breadcrumb: 'P12 · Software Engineering in the Agentic AI Era',
+    breadcrumb: '09. AI-Era Engineering / บทที่ 4 จาก 4',
     titleTh: 'วางรั้วตรวจอัตโนมัติคุม AI: Types, Linters และ Tests',
-    subtitleTh: 'จับคู่ Probabilistic Agent กับรั้ว Deterministic 4 ชั้น พร้อมรู้เท่าทันจุดบอดฝั่ง Business Logic',
+    subtitleTh: 'จับคู่ Coding Agent กับรั้ว Deterministic 4 ชั้น พร้อมปิดจุดบอดฝั่ง Business Logic',
     durationLabel: '10 นาที',
-    engineLabel: '2.5D Diorama',
+    engineLabel: 'Guided Story',
   },
   stepShortLabels: [
     'ไร้รั้ว',
-    'Type & Lint',
-    'Test & CI',
-    'จุดบอดธุรกิจ',
-    'ซ้อมแก้จริง',
-    'Rubric',
+    'ตาคนล้า',
+    '1. Types',
+    '2. Lint',
+    'อ้อมรั้ว',
+    '3. Test',
+    '4. CI',
+    'จุดบอด',
+    'Spec',
     'สรุป',
   ],
   legend: [
     { label: 'รั้วแข็งแรง', color: '#2dd4bf' },
-    { label: 'ยังขาดบางชั้น', color: '#f59e0b' },
-    { label: 'หลุด Prod', color: '#fb7185' },
+    { label: 'Coding Agent', color: '#8b5cf6' },
+    { label: 'เตือน/ขาดชั้น', color: '#f59e0b' },
+    { label: 'อ้อม/จุดบอด', color: '#fb7185' },
   ],
-  modes: [
-    { id: 'vibe_no_fence', label: '1. ไร้รั้ว' },
-    { id: 'static_layer', label: '2. Type+Lint' },
-    { id: 'integration_ci', label: '3. Test+CI' },
-    { id: 'business_blindspot', label: '4. จุดบอดธุรกิจ' },
+  objectives: [
+    { id: 'prob-det', labelTh: 'เข้าใจว่าทำไม Prompt อย่างเดียวไม่พอกันบั๊กจาก AI', unlockStep: 0 },
+    { id: 'static', labelTh: 'ใช้ Strict Types/Zod และ Lint เป็นลูป 1–2s ให้ Agent แก้เอง', unlockStep: 3 },
+    { id: 'no-cheat', labelTh: 'จับพฤติกรรม Agent แอบใส่ @ts-ignore หรือแก้ไฟล์ Test', unlockStep: 4 },
+    { id: 'ci-gates', labelTh: 'วาง Integration Tests + CI Required Gates ล็อกก่อน Merge', unlockStep: 6 },
+    { id: 'business-spec', labelTh: 'แปลงกติกาธุรกิจเป็น Acceptance Test ถาวรปิดจุดบอดสุดท้าย', unlockStep: 8 },
   ],
-  defaultMode: 'vibe_no_fence',
-  presetToMode: {
-    vibe_no_fence: { mode: 'vibe_no_fence', slider: 2, toggle: false },
-    static_layer: { mode: 'static_layer', slider: 3, toggle: false },
-    integration_ci: { mode: 'integration_ci', slider: 3, toggle: true },
-    business_blindspot: { mode: 'business_blindspot', slider: 3, toggle: false },
-    scenario: { mode: 'static_layer', slider: 3, toggle: false },
-    rubric: { mode: 'integration_ci', slider: 3, toggle: true },
-    mastery: { mode: 'business_blindspot', slider: 3, toggle: true },
-  },
-  slider: {
-    labelPrefix: 'รอบแก้เอง:',
-    unit: 'รอบ',
-    min: 1,
-    max: 5,
-    step: 1,
-    defaultValue: 3,
-  },
-  toggle: {
-    labelOff: 'ข้าม Human Spec',
-    labelOn: 'ตรวจ Business Spec',
-    defaultOn: false,
-  },
-  simulate: ({ mode, sliderValue, toggleOn }) =>
-    simulateGuardrails({ mode, sliderValue, toggleOn }),
+  renderStep: renderGuardrailsStoryStep,
 };
 
 export default function DeterministicGuardrailsStudio(props: BaseStudioProps) {
-  return <InteractiveDioramaStudio {...props} config={CONFIG} />;
+  return <GuidedStoryStudio {...props} config={CONFIG} />;
 }

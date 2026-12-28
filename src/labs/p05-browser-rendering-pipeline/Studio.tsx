@@ -1,64 +1,45 @@
-import {
-  InteractiveDioramaStudio,
-  type InteractiveDioramaConfig,
-} from '@/components/diorama/InteractiveDioramaStudio';
 import type { BaseStudioProps } from '@/lib/studioTypes';
-import { simulateRenderPipeline, type RenderPipelineMode } from './logic';
+import {
+  GuidedStoryStudio,
+  type GuidedStoryConfig,
+} from '@/components/diorama/GuidedStoryStudio';
+import { renderRenderingPipelineStoryStep } from './story';
 
-const CONFIG: InteractiveDioramaConfig<RenderPipelineMode> = {
+const CONFIG: GuidedStoryConfig = {
   meta: {
-    breadcrumb: 'P05 · Frontend & Browser',
-    titleTh: 'Browser Rendering Pipeline: กว่าจะได้พิกเซล',
-    subtitleTh: 'ดูต้นทุน Reflow, Repaint และ GPU Composite ให้อยู่ในงบเฟรม',
+    breadcrumb: '04. Frontend & Browser / บทที่ 1 จาก 3',
+    titleTh: 'Browser Rendering Pipeline: กว่าจะได้พิกเซล (Reflow/Paint)',
+    subtitleTh: 'ดู 5 ขั้นวาดหน้าจอของเบราว์เซอร์ และเหตุผลที่ transform ลื่นกว่า top/width',
     durationLabel: '10 นาที',
-    engineLabel: '2.5D Interactive',
+    engineLabel: 'Guided Story',
   },
   stepShortLabels: [
-    'จอกระตุก',
-    '5 ขั้นวาดจอ',
-    'Reflow vs GPU',
-    'Thrashing',
-    'ซ้อมแก้จริง',
-    'Rubric',
+    'งบเฟรม',
+    'DOM+CSS',
+    'Layout',
+    'Paint',
+    'GPU',
+    'top/w',
+    'แปลง',
+    'Thrash',
+    'Batch',
     'สรุป',
   ],
   legend: [
-    { label: 'GPU เร็ว', color: '#2dd4bf' },
-    { label: 'Reflow หนัก', color: '#f59e0b' },
-    { label: 'เฟรมหลุด', color: '#fb7185' },
+    { label: 'GPU เร็ว', color: '#10b981' },
+    { label: 'Paint', color: '#38bdf8' },
+    { label: 'Layout หนัก', color: '#f59e0b' },
+    { label: 'เฟรมหลุด/Thrash', color: '#fb7185' },
   ],
-  modes: [
-    { id: 'composite', label: 'transform (GPU)' },
-    { id: 'paint', label: 'color (Paint)' },
-    { id: 'reflow', label: 'width/top (Reflow)' },
-    { id: 'thrashing', label: 'Layout Thrashing' },
+  objectives: [
+    { id: 'budget', labelTh: 'จำงบเฟรม 16.6 ms (60Hz) และ 8.3 ms (120Hz)', unlockStep: 0 },
+    { id: 'order', labelTh: 'ไล่ลำดับ DOM+CSSOM → Layout → Paint → Composite', unlockStep: 4 },
+    { id: 'gpu', labelTh: 'รู้ว่าทำไม transform/opacity ข้ามไปจบที่ GPU', unlockStep: 6 },
+    { id: 'thrash', labelTh: 'แก้ Layout Thrashing ด้วย Batch Read ก่อน Write', unlockStep: 8 },
   ],
-  defaultMode: 'reflow',
-  presetToMode: {
-    overview: { mode: 'reflow', slider: 240, toggle: false },
-    pipeline_stages: { mode: 'paint', slider: 140, toggle: false },
-    composite_vs_reflow: { mode: 'composite', slider: 240, toggle: false },
-    thrashing_lab: { mode: 'thrashing', slider: 160, toggle: false },
-    scenario: { mode: 'thrashing', slider: 200, toggle: true },
-    rubric: { mode: 'composite', slider: 120, toggle: false },
-    mastery: { mode: 'composite', slider: 120, toggle: false },
-  },
-  slider: {
-    labelPrefix: 'จำนวนกล่อง',
-    unit: 'ชิ้น',
-    min: 20,
-    max: 400,
-    step: 20,
-    defaultValue: 200,
-  },
-  toggle: {
-    labelOff: 'จอ 60Hz (16.6ms)',
-    labelOn: 'จอ 120Hz (8.3ms)',
-    defaultOn: false,
-  },
-  simulate: simulateRenderPipeline,
+  renderStep: renderRenderingPipelineStoryStep,
 };
 
 export default function Studio(props: BaseStudioProps) {
-  return <InteractiveDioramaStudio {...props} config={CONFIG} />;
+  return <GuidedStoryStudio {...props} config={CONFIG} />;
 }

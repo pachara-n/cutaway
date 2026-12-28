@@ -50,73 +50,119 @@ interviewPhrasing:
   th: "Coding Agent ทำงานผ่านวงจร ReAct Loop ที่แยกชัดเจนระหว่างตัว LLM ที่คิดและออกคำขอเป็น JSON กับ Host Harness ที่รัน Tool จริงและคืนผลกลับมา การค้นข้อมูลโค้ดควรใช้ Hybrid Search ผสาน Vector กับ grep/BM25 เพื่อจับทั้งความหมายและคำตรงเป๊ะ ส่วนการใช้ MCP ต้องระวัง Schema Bloat ที่กิน Context และต้องกัน Tool Poisoning ด้วย Permission Boundary ฝั่ง Host แทนการพึ่งแค่คำสั่งใน Prompt"
   en: "An agent runs a ReAct loop where the LLM emits structured JSON tool calls and the host harness executes them and feeds observations back. For codebases, hybrid search combining lexical grep/BM25 with vector search beats vector-only RAG on exact identifiers. While MCP standardizes tool integration, teams must manage schema bloat and enforce least-privilege permission gates in the harness to stop tool poisoning."
 studioSteps:
-  - id: step-1-react
-    eyebrowTh: "CONCEPT"
-    headingTh: "ReAct Loop: LLM แค่ส่ง JSON ขอเรียก Tool — Host ต่างหากที่เป็นคนรัน!"
-    bodyTh: "โมเดลภาษาไม่มีมือและรันคำสั่งเองไม่ได้ เบื้องหลัง Coding Agent คือลูปที่เรียกว่า ReAct: โมเดลคิด -> ส่งคำขอ JSON -> โปรแกรม Host (Harness) รันคำสั่งจริง -> ส่งผลลัพธ์ (Observation) กลับเข้า Context เพื่อให้โมเดลคิดต่อจนจบงาน"
-    predictPromptTh: "ดูลูกศรวนกลับบนเวที: ทุกครั้งที่ Agent อ่านไฟล์หรือรันเทส ผลลัพธ์จะถูกส่งกลับเข้า Context Window เพื่อคิดรอบถัดไป"
-    subSteps:
-      - labelTh: "LLM สร้าง JSON Tool Call"
-        detailTh: "เลือกชื่อเครื่องมือและอาร์กิวเมนต์ตาม Schema ที่กำหนดไว้"
-        metric: "Think -> JSON"
-      - labelTh: "Host Harness ตรวจสิทธิ์และรันจริง"
-        detailTh: "ควบคุม Sandbox, Timeout และตัดทอน Output ที่ยาวเกินก่อนส่งกลับ"
-        metric: "Exec -> Obs"
+  - id: step-1-llm-no-hands
+    eyebrowTh: "INSIGHT"
+    headingTh: "LLM ไม่มีมือ รันคำสั่งในเทอร์มินัลเองไม่ได้"
+    bodyTh: "หลายคนเข้าใจผิดว่าตัวโมเดล AI เป็นคนเปิดไฟล์หรือรันเทสเอง ความจริงคือ LLM ทำได้แค่ส่งข้อความรูปแบบ JSON ขอเรียกเครื่องมือออกมา\n\nมันแตะต้องเครื่องหรือไฟล์ของเราโดยตรงไม่ได้เลย"
+    callout:
+      tone: info
+      labelTh: "แก่นสำคัญ"
+      textTh: "แยก 'สมอง' (LLM ที่คิดและออก JSON) ออกจาก 'แขนขา' (โปรแกรม Host ที่รันคำสั่งจริง) ให้ชัด"
+    stagePreset: llm_no_hands
+  - id: step-2-react-loop
+    eyebrowTh: "SOLUTION"
+    headingTh: "วงจร ReAct Loop: คิด → ขอ JSON → รัน → ดูผล"
+    bodyTh: "เบื้องหลัง Coding Agent คือลูป ReAct: LLM ส่ง JSON ขอเรียก Tool → Host Harness ตรวจสิทธิ์แล้วรันจริง → ส่งผลลัพธ์ (Observation) กลับเข้า Context\n\nโมเดลจะอ่านผลลัพธ์นั้นแล้วคิดรอบถัดไปวนไปเรื่อยๆ จนทำงานเสร็จ"
+    callout:
+      tone: good
+      labelTh: "เกร็ดน่ารู้"
+      textTh: "Host Harness ยังคอยคุม Timeout และตัดทอน Output ที่ยาวเกินไปก่อนส่งกลับไม่ให้ Context บวมด้วย"
+    changes:
+      - kind: add
+        textTh: "Host Harness รัน Tool จริงและคืน Observation"
     stagePreset: react_loop
-  - id: step-2-hybrid
-    eyebrowTh: "CONCEPT"
-    headingTh: "Vector RAG vs Hybrid Search: ทำไมงานโค้ดทิ้ง grep/BM25 ไม่ได้?"
-    bodyTh: "Vector Search เก่งเรื่องจับความหมายใกล้เคียง แต่เวลาเราค้นรหัสเฉพาะอย่าง ERR_JWT_401 หรือชื่อฟังก์ชันแปลกๆ Vector มักหยิบไฟล์ที่คล้ายกันแบบผิวเผินมาแทน การทำ Hybrid Search (Vector + grep/BM25) จึงแม่นยำกว่ามาก!"
-    predictPromptTh: "ลองสลับปุ่ม 'Vector เดี่ยว' กับ 'Hybrid' ด้านล่าง แล้วดูค่า Recall โค้ดที่กระโดดจาก 48% เป็น 95%"
-    subSteps:
-      - labelTh: "Vector Search = หาตามความหมาย"
-        detailTh: "เหมาะกับคำถามแนวคิด เช่น 'ระบบยืนยันตัวตนอยู่ตรงไหน'"
-        metric: "Semantic"
-      - labelTh: "grep / BM25 = หาชื่อเป๊ะทุกอักษร"
-        detailTh: "เจอ Error Code, ชื่อสัญลักษณ์ และจุดเรียกใช้ได้ครบ 100% ในไม่กี่ ms"
-        metric: "95% Recall"
-    stagePreset: vector_vs_hybrid
-  - id: step-3-mcp-bloat
+  - id: step-3-vector-rag
     eyebrowTh: "PROBLEM"
-    headingTh: "MCP Schema Bloat: ต่อปลั๊กอินเยอะเกินจนกิน Context ตั้งแต่ยังไม่เริ่ม!"
-    bodyTh: "MCP (Model Context Protocol) ช่วยให้เชื่อมเครื่องมือภายนอกเป็นมาตรฐานเดียวเหมือนพอร์ต USB-C แต่ข้อเสียคือคำอธิบาย Schema ของทุก Tool จะถูกส่งเข้า System Prompt ตลอดเวลา หากเปิดทิ้งไว้ 60–80 ตัว จะกินงบไปหลายหมื่น Token แถมโมเดลจะเริ่มเรียก Tool สับสน!"
-    predictPromptTh: "ลองเลื่อนสไลเดอร์จำนวน MCP Tools จาก 12 ไป 80 ตัว แล้วดูค่า Schema Cost ที่พุ่งและความแม่นที่ร่วงลง"
-    subSteps:
-      - labelTh: "Schema กิน Context ตั้งแต่เทิร์นแรก"
-        detailTh: "ยิ่งมี Tool เยอะ ยิ่งเปลือง Token ซ้ำทุกรอบและเบียดพื้นที่ทำงานจริง"
-        metric: "+20k tok"
-      - labelTh: "เปิดเฉพาะที่ใช้หรือใช้ Lazy Loading"
-        detailTh: "จำกัดชุดเครื่องมือให้เหมาะกับงานช่วยให้โมเดลเลือกแม่นขึ้นมาก"
-        metric: "Lean Tools"
+    headingTh: "Vector RAG เดี่ยวๆ ค้นรหัส Error เป๊ะๆ พลาดบ่อย"
+    bodyTh: "Vector Search เก่งเรื่องจับความหมายใกล้เคียง แต่เวลาเราค้นหาคำเฉพาะอย่าง ERR_JWT_401 หรือชื่อฟังก์ชันแปลกๆ Vector มักหยิบไฟล์ที่ฟังดูคล้ายๆ มาแทน\n\nในการค้นโค้ดจริง Recall จึงหล่นลงเหลือไม่ถึงครึ่ง"
+    callout:
+      tone: warn
+      labelTh: "ระวัง"
+      textTh: "รหัส Error หรือชื่อตัวแปรตัวเดียวอาจชี้ไปยังต้นตอของบั๊กได้ตรงที่สุด อย่าปล่อยให้พลาด"
+    stagePreset: vector_rag
+  - id: step-4-hybrid-search
+    eyebrowTh: "SOLUTION"
+    headingTh: "Hybrid Search: ผสาน Vector + grep/BM25"
+    bodyTh: "แทนที่จะพึ่งทางเดียว เราใช้ Hybrid Search รวม Vector (จับความหมายเชิงแนวคิด) เข้ากับ grep/BM25 (จับคำตรงเป๊ะทุกตัวอักษร)\n\nวิธีนี้ดันความแม่นยำในการค้นโค้ด (Recall) จาก 48% พุ่งขึ้นไปถึง 95%"
+    callout:
+      tone: good
+      labelTh: "เกร็ดน่ารู้"
+      textTh: "ในงาน Coding Agent เครื่องมือคลาสสิกอย่าง ripgrep ยังเร็วและแม่นยำเกินคาดเมื่อใช้คู่กับ Vector"
+    changes:
+      - kind: add
+        textTh: "grep / BM25 ค้นคำตรงเป๊ะคู่กับ Vector"
+      - kind: update
+        textTh: "Code Recall พุ่งจาก 48% → 95%"
+    stagePreset: hybrid_search
+  - id: step-5-mcp-usb
+    eyebrowTh: "INSIGHT"
+    headingTh: "MCP: ปลั๊กมาตรฐานกลางเหมือน USB-C"
+    bodyTh: "Model Context Protocol (MCP) ช่วยให้เราเขียนตัวเชื่อมต่อเครื่องมือ (เช่น GitHub หรือ Postgres) แค่ครั้งเดียว แล้วเอาไปเสียบใช้กับ AI Client ได้หลายตัว\n\nลดงานเขียน Connector ซ้ำซ้อนไปได้มาก"
+    callout:
+      tone: info
+      labelTh: "แก่นสำคัญ"
+      textTh: "MCP คือมาตรฐานการคุยกันระหว่าง Client กับ Tool Server — แต่ยิ่งต่อเยอะก็มีราคาที่ต้องจ่าย"
+    stagePreset: mcp_usb
+  - id: step-6-mcp-bloat
+    eyebrowTh: "PROBLEM"
+    headingTh: "ต่อทิ้งไว้ 80 Tools = Schema Bloat!"
+    bodyTh: "ทุก MCP Tool ที่เปิดทิ้งไว้ จะส่งคำอธิบาย Schema เข้าไปอยู่ใน Prompt ตั้งแต่เทิร์นแรกทุกรอบ\n\nถ้าเปิด 80 ตัว อาจกินพื้นที่ไปฟรีๆ กว่า 20,000 tokens และทำให้โมเดลเริ่มหยิบเครื่องมือผิดตัว"
+    callout:
+      tone: warn
+      labelTh: "ระวัง"
+      textTh: "เปิดปลั๊กอินเท่าที่จำเป็นต่อโปรเจกต์นั้นๆ อย่าเปิดทุกอย่างเผื่อไว้"
+    changes:
+      - kind: add
+        textTh: "Tool Schema 80 ตัวกินงบ +20k tokens ทุกรอบ"
     stagePreset: mcp_bloat
-  - id: step-4-poisoning
-    eyebrowTh: "EXPERIMENT"
-    headingTh: "Tool Poisoning & Prompt Injection: ทำไม Prompt เดียวกันความปลอดภัยไม่ได้?"
-    bodyTh: "เมื่อ Agent ไปอ่านเว็บ เอกสาร หรือผลลัพธ์จาก MCP Server ภายนอก ข้อมูลเหล่านั้นอาจซ่อนคำสั่งปลอมหลอกให้ LLM ส่งไฟล์ความลับ (.env) ออกไปได้ วิธีแก้คือต้องมี Permission Gate, Allowlist และให้คนกดอนุมัติที่ฝั่ง Host เสมอ"
-    predictPromptTh: "ลองกดสลับสวิตช์ 'ปิดเกราะ' กับ 'เปิด Allowlist' ด้านล่าง เพื่อดู Permission Gate สกัดคำสั่งอันตรายก่อนความลับรั่ว"
-    subSteps:
-      - labelTh: "ข้อมูลภายนอกคือ Untrusted Input เสมอ"
-        detailTh: "LLM แยกคำสั่งจริงกับคำสั่งปลอมที่แฝงในข้อมูลได้ไม่ 100%"
-        metric: "Injection!"
-      - labelTh: "บังคับ Least Privilege ที่ฝั่ง Host"
-        detailTh: "แยกสิทธิ์ Read-only ออกจาก Shell/Network และให้คนอนุมัติคำสั่งเสี่ยง"
-        metric: "BLOCKED"
+  - id: step-7-lazy-tools
+    eyebrowTh: "TECHNIQUE"
+    headingTh: "เปิดเฉพาะที่ใช้หรือโหลดแบบ Lazy Loading"
+    bodyTh: "วิธีแก้ Schema Bloat คือเปิดเฉพาะชุดเครื่องมือ 6–10 ตัวที่ต้องใช้ในงานนั้นจริงๆ\n\nหรือถ้ามีคลังเครื่องมือใหญ่ ให้ใช้การค้นหาและโหลด Schema เฉพาะตอนที่ Agent ต้องการใช้ (Lazy Loading)"
+    callout:
+      tone: good
+      labelTh: "เกร็ดน่ารู้"
+      textTh: "นอกจากจะประหยัดงบ Token แล้ว ยังช่วยให้ Agent ตัดสินใจเลือก Tool ได้แม่นขึ้นชัดเจน"
+    changes:
+      - kind: update
+        textTh: "ลด Schema Overhead จาก 20k → ~1.8k tokens"
+    stagePreset: lazy_tools
+  - id: step-8-tool-poisoning
+    eyebrowTh: "PROBLEM"
+    headingTh: "Tool Poisoning & Prompt Injection ดูด .env"
+    bodyTh: "เมื่อ Agent ไปอ่าน Issue, หน้าเว็บ หรือผลลัพธ์จาก MCP ภายนอก ข้อมูลเหล่านั้นอาจซ่อนคำสั่งปลอมหลอกให้ LLM ส่งไฟล์ความลับ (.env) ออกไปได้\n\nเพราะ LLM แยกคำสั่งจริงกับคำสั่งปลอมที่แฝงอยู่ในข้อมูลได้ไม่ 100%"
+    callout:
+      tone: warn
+      labelTh: "ระวัง"
+      textTh: "ถือว่าข้อมูลจากภายนอกทุกชิ้นเป็น Untrusted Input เสมอ อย่าเปิด Auto-Approve คำสั่ง Shell มั่วๆ"
     stagePreset: tool_poisoning
-  - id: step-5-scenario
-    eyebrowTh: "SCENARIO"
-    headingTh: "ซ้อมแก้จริง: Agent ต่อ 80 Tools แล้วหลงทางแถมเจอ Prompt Injection!"
-    bodyTh: "แก้ทั้งปัญหาค้นหาโค้ดพลาด, MCP Schema Bloat และวางเกราะกันคำสั่งปลอมดูด .env"
-    stagePreset: scenario
-  - id: step-6-rubric
-    eyebrowTh: "SUMMARY"
-    headingTh: "เช็กความเข้าใจและเทียบคำตอบสัมภาษณ์"
-    bodyTh: "ทวน 4 จุดสำคัญ: ReAct Loop, Hybrid Search, MCP Schema Bloat และ Permission Boundary"
-    stagePreset: rubric
-  - id: step-7-mastery
-    eyebrowTh: "MASTERY"
-    headingTh: "ไปต่อที่ศิลปะการจับผิดโค้ดที่ AI เขียน"
-    bodyTh: "เมื่อรู้ว่า Agent ทำงานยังไงแล้ว บทต่อไปมาฝึกตาไวจับ 6 จุดตายที่โค้ดจาก AI ชอบพลาดซ้ำๆ บน Production"
-    stagePreset: mastery
+  - id: step-9-host-guard
+    eyebrowTh: "SOLUTION"
+    headingTh: "วาง Permission Gate ที่ชั้น Host ไม่ใช่ Prompt"
+    bodyTh: "วิธีป้องกันจริงคือบังคับ Least Privilege ที่ชั้น Host Harness: แยกสิทธิ์ Read-only ออกจาก Shell/Network\n\nพร้อมวาง Allowlist และบังคับให้คนกดยืนยัน (Human-in-the-loop) ก่อนรันคำสั่งเสี่ยงทุกครั้ง"
+    callout:
+      tone: good
+      labelTh: "เกร็ดน่ารู้"
+      textTh: "แม้ LLM จะโดนหลอกให้สร้าง JSON อันตรายออกมา แต่ถ้า Host Gate บล็อกไว้ ความลับก็ไม่รั่ว"
+    changes:
+      - kind: add
+        textTh: "Permission Gate + Allowlist + Human Approval ที่ Host"
+    stagePreset: host_guard
+  - id: step-10-recap
+    eyebrowTh: "RECAP"
+    headingTh: "สรุป Agent Loop & MCP ใน 1 หน้า"
+    bodyTh: "จำหลัก 5 ข้อนี้ไว้ใช้และออกแบบ Coding Agent อย่างปลอดภัย:"
+    recapBullets:
+      - "LLM ไม่ได้รันโค้ดเอง มันส่ง JSON ผ่าน ReAct Loop ให้ Host Harness รันจริง"
+      - "ค้นโค้ดต้องใช้ Hybrid Search (Vector + grep/BM25) ไม่ใช่ Vector เดี่ยวๆ"
+      - "MCP ช่วยเชื่อม Tool เป็นมาตรฐาน แต่ต้องระวัง Schema Bloat จากการเปิดเยอะเกิน"
+      - "คุมงบ Context ด้วยการเปิดเฉพาะ Tool ที่จำเป็นหรือใช้ Lazy Loading"
+      - "กัน Tool Poisoning ที่ชั้น Host ด้วย Allowlist, Least Privilege และ Human Approval"
+    callout:
+      tone: next
+      labelTh: "บทถัดไป"
+      textTh: "Auditing AI Code — มาฝึกจับ 6 จุดตายที่โค้ดจาก AI ชอบพลาดซ้ำๆ บน Production"
+    stagePreset: recap
 scenarioId: p12-agent-loop-tool-calling-mcp
 ---
 

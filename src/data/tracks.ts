@@ -14,7 +14,8 @@ export const LEARNING_TRACKS: LearningTrack[] = [
     titleTh: 'ไล่ระบบเว็บทั้งเส้น',
     taglineTh: 'ตั้งแต่กด URL ใน Browser ยัน Database และตอบกลับหน้าจอ',
     v1Slugs: [
-      'p04-request-lifecycle-e2e', 'p04-tcp-vs-udp', 'p10-hashing-encryption-encoding',
+      'p04-request-lifecycle-e2e', 'p00-client-server-api-db', 'p00-napkin-math-junior',
+      'p04-tcp-vs-udp', 'p10-hashing-encryption-encoding',
       'p04-tls-https-handshake', 'p04-http-evolution', 'p04-cors-cookies-sessions-tokens',
       'p05-browser-rendering-pipeline', 'p05-browser-event-loop-microtasks', 'p05-rendering-modes-hydration',
       'p06-indexing-deep-dive', 'p07-api-design-idempotency', 'p07-authn-authz-oauth-jwt',

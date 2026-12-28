@@ -52,72 +52,125 @@ interviewPhrasing:
   en: "During a live outage, I follow 'Mitigate first, RCA later' to minimize customer impact and MTTR. I prefer the fastest, lowest-risk recovery—flipping a kill switch or rolling back to the last known-good release rather than rushing an untested hotfix—while capturing a quick log snapshot and verifying DB schema backward compatibility. Once metrics confirm recovery, we run a blameless postmortem to ship durable guardrails."
 studioSteps:
   - id: step-1-live-outage
-    eyebrowTh: "LIVE INCIDENT"
-    headingTh: "ไฟกำลังไหม้: ทำไมต้องดับไฟก่อนนั่งสืบหาสาเหตุ?"
-    bodyTh: "เมื่อปล่อย Release v3.8.0 แล้ว Error พุ่ง 38% สัญชาตญาณแรกของหลายคนคือรีบเปิดโค้ดหาสาเหตุแล้วเขียน Hotfix สดๆ แต่ทุกนาทีที่เสียไปกับการดีบักและรอ Build คือลูกค้าหลายร้อยคนที่ใช้งานไม่ได้ กฎเหล็กของ Production จึงคือ 'หยุดเลือดไหลให้ไวที่สุดก่อน (Mitigate First)' แล้วค่อยสืบสาเหตุตอนระบบนิ่งแล้ว"
-    predictPromptTh: "ลองเลื่อนแถบ 'เวลาดับไฟ' จาก 5 นาทีไป 30 นาทีในโหมดเกิดเหตุพัง เพื่อดูจำนวนผู้ใช้ที่ได้รับผลกระทบพุ่งทะลุหมื่นคน"
-    subSteps:
-      - labelTh: "ประกาศ Incident และตั้งคนคุมสถานการณ์ (IC)"
-        detailTh: "สื่อสารช่องทางเดียวและอัปเดตสถานะลูกค้า ไม่ให้ทีมทำงานซ้ำซ้อน"
-        metric: "Command"
-      - labelTh: "ห้ามรีบเขียน Hotfix สดกลางความกดดัน"
-        detailTh: "โอกาสเขียนบั๊กซ้อนบั๊กสูงมากและใช้เวลานานกว่าการถอยกลับ"
-        metric: "High Risk"
+    eyebrowTh: "PROBLEM"
+    headingTh: "ปล่อยโค้ดใหม่แล้ว Error พุ่ง 38% ทันที!"
+    bodyTh: "สมมติเพิ่งปล่อย Release v3.8.0 ขึ้น Production แล้วลูกค้าจ่ายเงินไม่ได้พุ่ง 38% ทุกนาทีที่ผ่านไปมีลูกค้าได้รับผลกระทบเพิ่มขึ้นเรื่อยๆ\n\nจังหวะนี้ควรตั้งคนคุมสถานการณ์ (IC) แค่ 1 คน เพื่อสื่อสารช่องทางเดียวไม่ให้ทีมทำงานซ้ำซ้อน"
+    callout:
+      tone: warn
+      labelTh: "ระวัง"
+      textTh: "ตอนไฟกำลังไหม้ เป้าหมายแรกไม่ใช่ 'หาบั๊กให้เจอครบทุกบรรทัด' แต่คือ 'หยุดผลกระทบลูกค้าให้ไวที่สุด'"
     stagePreset: live_outage
-  - id: step-2-kill-switch
-    eyebrowTh: "FASTEST MITIGATION"
-    headingTh: "ท่าดับไฟที่ไวที่สุด: ปิด Kill Switch / Feature Flag ในไม่กี่วินาที"
-    bodyTh: "ถ้าฟีเจอร์ใหม่ถูกหุ้มไว้หลัง Feature Flag (Kill Switch) เราสามารถกดปิดสวิตช์ได้ทันทีในไม่กี่วินาทีโดยไม่ต้อง Build หรือ Deploy ใหม่ ระบบจะสลับกลับไปใช้เส้นทางเดิมที่เสถียร ลด Error Rate จาก 38% เหลือแทบเป็นศูนย์ในพริบตา"
-    predictPromptTh: "ดูโหนด 'Kill Switch / Flag' ที่ตัดทราฟฟิกกลับเส้นทางปลอดภัยในไม่กี่วินาทีและ MTTR ลดฮวบ"
-    subSteps:
-      - labelTh: "ปิดสวิตช์ได้ทันทีโดยไม่ต้องรอ CI/CD"
-        detailTh: "ลด MTTR จากหลักสิบนาทีเหลือแค่ไม่กี่วินาทีหรือหลักนาที"
-        metric: "< 1 นาที"
-      - labelTh: "จำกัดวงผลกระทบโดยส่วนอื่นยังทำงานต่อได้"
-        detailTh: "ลูกค้ายังซื้อของได้แม้ฟีเจอร์ส่วนลดใหม่จะถูกพักชั่วคราว"
-        metric: "Err 0.4%"
+  - id: step-2-hotfix-trap
+    eyebrowTh: "PROBLEM"
+    headingTh: "ทำไมการรีบเขียน Hotfix สดๆ ถึงอันตราย?"
+    bodyTh: "สัญชาตญาณแรกของหลายคนคือรีบเปิดโค้ดหาจุดผิดแล้วเขียน Hotfix อัปขึ้นไปทับทันที เพราะคิดว่าไวกว่า\n\nแต่ภายใต้ความกดดันเราพลาดง่ายมาก แถมต้องรอ Build/Deploy ใหม่อีก 15–30 นาที เสี่ยงพังซ้ำและยืดดาวน์ไทม์นานขึ้น"
+    callout:
+      tone: warn
+      labelTh: "ระวัง"
+      textTh: "ยิ่งรีบให้ AI เจนแพตช์แก้สดโดยไม่ได้เทสต์ Edge Case ยิ่งเสี่ยงสร้างบั๊กใหม่ซ้อนบั๊กเดิม"
+    stagePreset: hotfix_trap
+  - id: step-3-mitigate-first
+    eyebrowTh: "INSIGHT"
+    headingTh: "กฎเหล็ก: Mitigate First, RCA Later"
+    bodyTh: "มืออาชีพแยก 2 ช่วงออกจากกันชัดเจน: ช่วงแรกคือดับไฟหยุดเลือดไหลให้เร็วที่สุดเพื่อลด MTTR (เวลาที่ใช้กู้ระบบ)\n\nพอกราฟกลับมานิ่งและลูกค้าปลอดภัยแล้ว ค่อยเข้าช่วงที่สองมานั่งสืบสาเหตุเชิงลึก (RCA) แบบใจเย็น"
+    callout:
+      tone: info
+      labelTh: "แก่นสำคัญ"
+      textTh: "เรียงลำดับท่าดับไฟจากไวและเสี่ยงน้อยไปเสี่ยงมาก: Kill Switch → Rollback → Hotfix (ทางเลือกสุดท้าย)"
+    changes:
+      - kind: add
+        textTh: "แยกช่วง 'ดับไฟ' ออกจากช่วง 'ทำ RCA'"
+    stagePreset: mitigate_first
+  - id: step-4-kill-switch
+    eyebrowTh: "SOLUTION"
+    headingTh: "ท่าไวที่สุด: ปิด Kill Switch / Feature Flag"
+    bodyTh: "ถ้าฟีเจอร์ใหม่ถูกหุ้มไว้หลัง Feature Flag (Kill Switch) เรากดปิดสวิตช์ได้ทันทีในไม่กี่วินาทีโดยไม่ต้อง Build ใหม่\n\nระบบจะสลับกลับไปใช้เส้นทางเดิมที่เสถียร ลูกค้ายังซื้อของได้ปกติ แม้ฟีเจอร์โปรโมชันใหม่จะถูกพักไว้ชั่วคราว"
+    callout:
+      tone: good
+      labelTh: "เกร็ดน่ารู้"
+      textTh: "Error Rate ลดจาก 38% เหลือ 0.4% ได้ในไม่ถึง 1 นาที — ฟีเจอร์เสี่ยงสูงควรมี Flag เสมอ"
+    changes:
+      - kind: add
+        textTh: "ปิด Kill Switch (new_promo = OFF)"
+      - kind: update
+        textTh: "Error ลดจาก 38% → 0.4%"
     stagePreset: kill_switch
-  - id: step-3-rollback
-    eyebrowTh: "SAFE ROLLBACK"
-    headingTh: "Rollback กลับเวอร์ชันเสถียรเดิม และจุดที่ต้องเช็กก่อนกดปุ่ม"
-    bodyTh: "หากปัญหาไม่ได้อยู่หลัง Flag หรือกระทบหลายจุด การ Rollback กลับ Release ก่อนหน้า (v3.7.9) คือท่าที่ชัวร์ที่สุด แต่ก่อนกด Rollback ต้องเช็กเรื่องสำคัญ 1 อย่างคือ 'DB Migration เข้ากันได้ย้อนหลังไหม?' ถ้าออกแบบแบบ Expand & Contract (เพิ่มคอลัมน์ใหม่แบบ Nullable ไม่ลบของเก่าทิ้งทันที) เวอร์ชันเก่าจะทำงานต่อได้อย่างไร้รอยต่อ"
-    predictPromptTh: "ดูความเชื่อมโยงระหว่าง Prod (v3.7.9) และ Production DB ที่ผ่านการเช็ก Backward-Compatibility ก่อน Rollback"
-    subSteps:
-      - labelTh: "ถอยกลับ Artifact เวอร์ชันที่ผ่านการพิสูจน์แล้ว"
-        detailTh: "ปลอดภัยและคาดเดาผลได้มากกว่าการแก้โค้ดใหม่สดๆ"
-        metric: "v3.7.9 OK"
-      - labelTh: "เช็ก DB Schema Compatibility ก่อนเสมอ"
-        detailTh: "หลีกเลี่ยง Migration ที่ลบหรือเปลี่ยนชื่อคอลัมน์พร้อมโค้ดในรอบเดียว"
-        metric: "Expand First"
+  - id: step-5-rollback
+    eyebrowTh: "SOLUTION"
+    headingTh: "ถ้าไม่มี Flag: Rollback กลับเวอร์ชันเสถียรเดิม"
+    bodyTh: "ถ้าปัญหาไม่ได้อยู่หลัง Flag การถอยกลับไปใช้เวอร์ชันก่อนหน้า (v3.7.9) คือท่าที่ปลอดภัยและคาดเดาผลได้มากที่สุด\n\nเพราะเป็น Artifact ที่ผ่านการเทสต์และเคยรันจริงมาแล้ว ไม่ต้องเสี่ยงเขียนโค้ดใหม่สดๆ กลางเหตุล่ม"
+    callout:
+      tone: good
+      labelTh: "เกร็ดน่ารู้"
+      textTh: "Rollback กลับ v3.7.9 ใช้เวลาแค่ไม่กี่นาที แต่ก่อนกดต้องเช็กเรื่องสำคัญกับ Database 1 อย่างก่อนเสมอ"
+    changes:
+      - kind: update
+        textTh: "ถอย Production จาก v3.8.0 → v3.7.9"
     stagePreset: rollback
-  - id: step-4-rca-postmortem
-    eyebrowTh: "EVIDENCE & RCA"
-    headingTh: "เก็บหลักฐานสั้นๆ ก่อนกู้ แล้วปิดท้ายด้วย Blameless Postmortem"
-    bodyTh: "ก่อนสั่งรีสตาร์ทหรือถอยเวอร์ชัน ให้ใช้เวลา 30 วินาทีเก็บ Log Snapshot หรือ Heap Dump ไว้ก่อนเพื่อไม่ให้ร่องรอยหายไป จากนั้นเมื่อกราฟยืนยันว่าระบบนิ่งจริงแล้ว ค่อยจัด Blameless Postmortem โฟกัสที่ 'ทำไมระบบถึงปล่อยให้พัง' เพื่อสร้าง Guardrail เช่น Canary Rollout และ Regression Test แทนการโทษตัวบุคคล"
-    predictPromptTh: "ลองสลับสวิตช์ 'เก็บหลักฐานก่อน' ปิด/เปิด เพื่อดูผลกระทบต่อโหนด Snapshot & RCA"
-    subSteps:
-      - labelTh: "เก็บ Snapshot ก่อนรีสตาร์ท = มีหลักฐานทำ RCA"
-        detailTh: "บันทึก Error Log, Metrics และ Timeline สั้นๆ เพื่อสืบต้นตอได้จริง"
-        metric: "Evidence OK"
-      - labelTh: "Blameless Postmortem สร้างระบบที่ทนทานขึ้น"
-        detailTh: "เน้น Action Item ที่มีเจ้าของชัดเจน ไม่ใช่การหาแพะรับบาป"
-        metric: "No Repeat"
-    stagePreset: rca_postmortem
-  - id: step-5-scenario
-    eyebrowTh: "SCENARIO"
-    headingTh: "ซ้อมแก้เหตุจริง: ปล่อย v3.8.0 แล้วระบบจ่ายเงินล่ม 38%"
-    bodyTh: "ฝึกสวมบทบาทผู้คุมสถานการณ์ เลือกลำดับดับไฟ เช็กความปลอดภัยก่อน Rollback และปิดจบ Incident อย่างมืออาชีพ"
-    stagePreset: scenario
-  - id: step-6-rubric
-    eyebrowTh: "SUMMARY"
-    headingTh: "เช็กความเข้าใจและเทียบคำตอบสัมภาษณ์"
-    bodyTh: "ติ๊กเช็ก 4 ประเด็นสำคัญด้านล่าง ลองเทียบคำตอบทั่วไปกับคำตอบระดับ Solid Mid และดูจุดที่ AI มักพลาด"
-    stagePreset: rubric
-  - id: step-7-mastery
-    eyebrowTh: "MASTERY"
-    headingTh: "บันทึกความมั่นใจและไปบทถัดไป"
-    bodyTh: "เลือกสถานะความคล่องของคุณเพื่อเก็บไว้ในประวัติการเรียน หรือข้ามไปบทถัดไปได้ทันที"
-    stagePreset: mastery
+  - id: step-6-db-compat
+    eyebrowTh: "TECHNIQUE"
+    headingTh: "ก่อนกด Rollback ต้องเช็ก DB Compatibility!"
+    bodyTh: "คำถามบังคับก่อน Rollback คือ 'โค้ดเวอร์ชันเก่า (v3.7.9) ยังคุยกับ DB Schema ปัจจุบันได้ไหม?'\n\nถ้าเราออกแบบ Migration แบบ Expand & Contract (รอบแรกแค่เพิ่มคอลัมน์ใหม่แบบ Nullable ยังไม่ลบของเก่า) จะถอยกลับได้อย่างไร้รอยต่อ"
+    callout:
+      tone: warn
+      labelTh: "ระวัง"
+      textTh: "หลีกเลี่ยงการ DROP หรือเปลี่ยนชื่อคอลัมน์พร้อมโค้ดใน Release เดียว ไม่งั้นจะ Rollback กลับไม่ได้"
+    changes:
+      - kind: add
+        textTh: "ยืนยัน DB Schema แบบ Backward-Compatible"
+    stagePreset: db_compat
+  - id: step-7-snapshot
+    eyebrowTh: "TECHNIQUE"
+    headingTh: "เก็บ Snapshot หลักฐานสั้นๆ ก่อนกู้ระบบ"
+    bodyTh: "ก่อนกดรีสตาร์ทหรือถอยเวอร์ชัน ใช้เวลาแค่ 30 วินาทีเก็บ Log ตัวอย่าง, Metrics และ Timeline สั้นๆ ไว้ก่อน\n\nเพื่อให้มีหลักฐานจริงเอาไว้สืบต้นตอตอนทำ RCA ภายหลัง แต่ระวังอย่าเก็บนานเกินจนลูกค้าต้องพังรอ"
+    callout:
+      tone: info
+      labelTh: "แก่นสำคัญ"
+      textTh: "เก็บแค่พอทำ RCA ได้ เช่น Error Trace 1–2 ตัวอย่าง + ภาพกราฟ CPU/Error Rate แล้วลงมือกู้ทันที"
+    changes:
+      - kind: add
+        textTh: "Snapshot Log + Metrics ก่อนสั่งถอย"
+    stagePreset: snapshot
+  - id: step-8-verify-comms
+    eyebrowTh: "SOLUTION"
+    headingTh: "ยืนยันกราฟนิ่งและสื่อสารสถานะให้ชัดเจน"
+    bodyTh: "อย่าเพิ่งรีบปิดเหตุแค่เพราะกดปุ่ม Rollback เสร็จ — เฝ้าดูกราฟ Error Rate และ Latency p99 ให้มั่นใจว่านิ่งจริง\n\nพร้อมอัปเดตสถานะในช่องทางทีมและ Status Page ให้ทุกคนรับรู้ตรงกันว่าระบบกลับมาเป็นปกติแล้ว"
+    callout:
+      tone: good
+      labelTh: "เกร็ดน่ารู้"
+      textTh: "เฝ้ากราฟอย่างน้อย 15 นาทีหลังกู้ เพื่อให้มั่นใจว่าไม่มีปัญหาข้างเคียงแอบกลับมาอีก"
+    changes:
+      - kind: update
+        textTh: "ยืนยัน Error 0.1% นิ่ง + อัปเดตสถานะ"
+    stagePreset: verify_comms
+  - id: step-9-postmortem
+    eyebrowTh: "TECHNIQUE"
+    headingTh: "Blameless Postmortem: แก้ระบบ ไม่หาคนผิด"
+    bodyTh: "หลังจบเหตุ ให้จัดประชุมถอดบทเรียนแบบ Blameless โดยเปลี่ยนคำถามจาก 'ใครทำพัง' เป็น 'ทำไมระบบถึงยอมให้พังได้'\n\nปิดท้ายด้วย Action Item ที่มีเจ้าของชัดเจน เช่น เพิ่ม Canary Rollout, Alert หรือ Regression Test เพื่อกันซ้ำรอย"
+    callout:
+      tone: info
+      labelTh: "แก่นสำคัญ"
+      textTh: "วัฒนธรรมไม่โทษคนทำให้ทีมกล้าเปิดข้อมูลจริง ส่งผลให้ทั้งระบบแข็งแรงขึ้นทุกครั้งหลังเกิดเหตุ"
+    changes:
+      - kind: add
+        textTh: "Action Item: Canary / Alert / Regression Test"
+    stagePreset: postmortem
+  - id: step-10-recap
+    eyebrowTh: "RECAP"
+    headingTh: "สรุปลำดับรับมือ Incident ใน 1 หน้า"
+    bodyTh: "จำหลัก 6 ข้อนี้ไว้ดับไฟ Production และใช้ตอบสัมภาษณ์ได้อย่างมั่นใจ:"
+    recapBullets:
+      - "ยึดกฎเหล็ก Mitigate First, RCA Later เพื่อหยุดผลกระทบลูกค้าและลด MTTR ให้สั้นที่สุด"
+      - "เลี่ยงการเขียน Hotfix สดใต้ความกดดัน เพราะเสี่ยงบั๊กซ้อนและรอนานกว่า"
+      - "เรียงท่าดับไฟจากไวสุด: ปิด Kill Switch / Flag → Rollback → Hotfix (ทางสุดท้าย)"
+      - "เช็ก DB Schema Compatibility (Expand & Contract) ก่อนกด Rollback เสมอ"
+      - "เก็บ Snapshot Log และ Metrics สั้นๆ ก่อนรีสตาร์ทหรือถอยเวอร์ชัน"
+      - "ยืนยันจากกราฟว่าระบบนิ่งจริง แล้วปิดด้วย Blameless Postmortem เพื่อวาง Guardrail กันซ้ำ"
+    callout:
+      tone: next
+      labelTh: "บทถัดไป"
+      textTh: "Auth, JWT & OAuth2 — ปิดจบ Pillar 8 แล้ว ไปดูระบบยืนยันตัวตนและความปลอดภัยกันต่อ"
+    stagePreset: recap
 scenarioId: p08-incident-response-mitigation
 ---
 

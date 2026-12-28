@@ -1,48 +1,47 @@
 import type { BaseStudioProps } from '@/lib/studioTypes';
 import {
-  InteractiveDioramaStudio,
-  type InteractiveDioramaConfig,
-} from '@/components/diorama/InteractiveDioramaStudio';
-import { simulateApiIdempotency, type ApiIdempotencyMode } from './logic';
+  GuidedStoryStudio,
+  type GuidedStoryConfig,
+} from '@/components/diorama/GuidedStoryStudio';
+import { renderApiIdempotencyStoryStep } from './story';
 
-const CONFIG: InteractiveDioramaConfig<ApiIdempotencyMode> = {
+const CONFIG: GuidedStoryConfig = {
   meta: {
-    breadcrumb: '07. สถาปัตยกรรมหลังบ้าน / บทที่ 1 จาก 5',
+    breadcrumb: '02. Backend & Scaling / บทที่ 1 จาก 5',
     titleTh: 'ออกแบบ API ให้ทนมือ: Cursor Pagination และ Idempotency',
-    subtitleTh: 'กันตัดเงินซ้ำด้วย Idempotency-Key + DB UNIQUE และเปลี่ยนจาก Offset เป็น Cursor Pagination พร้อม Tie-Breaker',
+    subtitleTh: 'กันตัดเงินซ้ำด้วย Idempotency-Key และแบ่งหน้าข้อมูลใหญ่ให้เร็วคงที่ด้วย Cursor',
     durationLabel: '10 นาที',
-    engineLabel: 'Intermediate',
+    engineLabel: 'Guided Story',
   },
-  stepShortLabels: ['ตัดเงินซ้ำ', 'Idempotency Key', 'กับดัก Offset', 'Cursor+Tie-Break', 'ซ้อมแก้จริง', 'Rubric', 'สรุป'],
+  stepShortLabels: [
+    'ตัดเบิ้ล',
+    'Timeout',
+    'Idem Key',
+    'UNIQUE',
+    'Hash',
+    'Offset',
+    'แถวซ้ำ',
+    'Cursor',
+    'TieBreak',
+    'Error',
+    'สรุป',
+  ],
   legend: [
-    { label: 'API ทนมือ / Index Seek', color: '#2dd4bf' },
-    { label: 'DB UNIQUE / Cursor', color: '#10b981' },
-    { label: 'ตัดซ้ำ / Offset ช้า', color: '#fb7185' },
+    { label: 'คำขอ / Retry', color: '#f59e0b' },
+    { label: 'ปลอดภัย / เร็วคงที่', color: '#2dd4bf' },
+    { label: 'Contract / Hash', color: '#8b5cf6' },
+    { label: 'ปัญหา / ตัดซ้ำ', color: '#fb7185' },
   ],
-  modes: [
-    { id: 'double_charge', label: '1. Retry ตัดเงินซ้ำ' },
-    { id: 'idempotency_key', label: '2. Idempotency-Key' },
-    { id: 'offset_drift', label: '3. Offset ช้าและเลื่อน' },
-    { id: 'cursor_tiebreaker', label: '4. Cursor + Tie-Breaker' },
+  objectives: [
+    { id: 'why-idem', labelTh: 'เข้าใจว่าทำไม Timeout + Retry ถึงทำให้ตัดเงินซ้ำ', unlockStep: 1 },
+    { id: 'idem-unique', labelTh: 'ล็อก Idempotency-Key ด้วย DB UNIQUE กันกดรัวพร้อมกัน', unlockStep: 3 },
+    { id: 'payload-hash', labelTh: 'ตรวจ Payload Hash และคืน 409/422 เมื่อแก้ข้อมูล', unlockStep: 4 },
+    { id: 'offset-vs-cursor', labelTh: 'เห็นปัญหา Offset ช้า/เลื่อน และเข้าใจ Cursor Seek', unlockStep: 7 },
+    { id: 'tie-breaker', labelTh: 'ใช้ Composite Tie-Breaker (created_at, id) กันแถวหาย', unlockStep: 8 },
   ],
-  defaultMode: 'double_charge',
-  slider: {
-    labelPrefix: 'ความลึกหน้า OFFSET =',
-    unit: 'แถว',
-    min: 1000,
-    max: 200000,
-    step: 10000,
-    defaultValue: 50000,
-  },
-  presetToMode: {
-    double_charge: { mode: 'double_charge', slider: 50000 },
-    idempotency_key: { mode: 'idempotency_key', slider: 50000 },
-    offset_drift: { mode: 'offset_drift', slider: 100000 },
-    cursor_tiebreaker: { mode: 'cursor_tiebreaker', slider: 100000 },
-  },
-  simulate: simulateApiIdempotency,
+  renderStep: renderApiIdempotencyStoryStep,
 };
 
 export default function ApiIdempotencyStudio(props: BaseStudioProps) {
-  return <InteractiveDioramaStudio {...props} config={CONFIG} />;
+  return <GuidedStoryStudio {...props} config={CONFIG} />;
 }

@@ -1,60 +1,44 @@
 import type { BaseStudioProps } from '@/lib/studioTypes';
 import {
-  InteractiveDioramaStudio,
-  type InteractiveDioramaConfig,
-} from '@/components/diorama/InteractiveDioramaStudio';
-import { simulatePooling, type PoolingMode } from './logic';
+  GuidedStoryStudio,
+  type GuidedStoryConfig,
+} from '@/components/diorama/GuidedStoryStudio';
+import { renderPoolingStoryStep } from './story';
 
-const CONFIG: InteractiveDioramaConfig<PoolingMode> = {
+const CONFIG: GuidedStoryConfig = {
   meta: {
-    breadcrumb: '06. ฐานข้อมูลและกลไกเก็บข้อมูล / บทที่ 6 จาก 6',
+    breadcrumb: '03. Databases & Storage / บทที่ 6 จาก 6',
     titleTh: 'N+1 Query และ Connection Pooling: สองคอขวดยอดฮิตฝั่ง DB',
-    subtitleTh: 'จับอาการ N+1 Query ที่ซ่อนใน ORM และดูว่าทำไมเปิด Connection Pool ใหญ่เกินกำลังเครื่องถึงทำให้ฐานข้อมูลช้าลง',
+    subtitleTh: 'จับอาการ N+1 ที่ซ่อนใน ORM และคุมขนาด Connection Pool ให้ DB ไม่สำลักตอนโหลดสูง',
     durationLabel: '10 นาที',
-    engineLabel: 'Intermediate',
+    engineLabel: 'Guided Story',
   },
   stepShortLabels: [
-    'ปัญหา N+1',
-    'Batch & JOIN',
-    'Pool คิวล้น',
-    'Pool ใหญ่เกิน',
-    'ซ้อมแก้จริง',
-    'Rubric',
+    '61 Query',
+    'N+1 ซ่อน',
+    'Batch IN',
+    'เปิดท่อ',
+    'Pool',
+    'ท่อตัน',
+    'Poolใหญ่',
+    'หลาย Pod',
+    'PgBounce',
     'สรุป',
   ],
   legend: [
-    { label: 'ท่อปกติ / รวบคิวรี', color: '#2dd4bf' },
-    { label: 'รอคิว / โหลดสูง', color: '#f59e0b' },
-    { label: 'คอขวด / Thrashing', color: '#fb7185' },
+    { label: 'Batch / PgBouncer', color: '#2dd4bf' },
+    { label: 'รอ API / Load', color: '#f59e0b' },
+    { label: 'N+1 / Thrashing', color: '#fb7185' },
   ],
-  modes: [
-    { id: 'n_plus_one', label: 'N+1 Loop' },
-    { id: 'batched_join', label: 'Batch / JOIN' },
-    { id: 'pool_starved', label: 'Pool คิวล้น' },
-    { id: 'pool_oversized', label: 'Pool ใหญ่เกิน' },
+  objectives: [
+    { id: 'kill-n-plus-one', labelTh: 'มองออกและแก้ N+1 Query ด้วย Batch IN หรือ JOIN', unlockStep: 2 },
+    { id: 'pool-starve', labelTh: 'รู้หน้าที่ของ Connection Pool และข้อห้ามไม่ให้ถือท่อรอ API นอก', unlockStep: 5 },
+    { id: 'oversize-pool', labelTh: 'เข้าใจว่าทำไมเปิด Pool ใหญ่เกิน CPU Core ถึงยิ่งช้าลง', unlockStep: 6 },
+    { id: 'pgbouncer', labelTh: 'ใช้สูตร Pods × Pool และ PgBouncer สเกลหลาย Pod ได้', unlockStep: 8 },
   ],
-  defaultMode: 'n_plus_one',
-  presetToMode: {
-    n_plus_one: { mode: 'n_plus_one', slider: 60, toggle: false },
-    batched_join: { mode: 'batched_join', slider: 60, toggle: false },
-    pool_starved: { mode: 'pool_starved', slider: 100, toggle: false },
-    pool_oversized: { mode: 'pool_oversized', slider: 150, toggle: false },
-  },
-  slider: {
-    labelPrefix: 'รายการ (N)',
-    min: 10,
-    max: 200,
-    step: 10,
-    defaultValue: 60,
-  },
-  toggle: {
-    labelOff: 'PgBouncer: ปิด',
-    labelOn: 'PgBouncer: เปิด',
-    defaultOn: false,
-  },
-  simulate: simulatePooling,
+  renderStep: renderPoolingStoryStep,
 };
 
 export default function Studio(props: BaseStudioProps) {
-  return <InteractiveDioramaStudio {...props} config={CONFIG} />;
+  return <GuidedStoryStudio {...props} config={CONFIG} />;
 }

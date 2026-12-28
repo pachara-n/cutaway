@@ -50,73 +50,119 @@ interviewPhrasing:
   th: "สาเหตุที่ 0.1 + 0.2 ไม่เท่ากับ 0.3 ไม่ใช่บั๊กของภาษา แต่เป็นข้อจำกัดของมาตรฐานทศนิยมฐาน 2 (IEEE 754) ที่เขียน 0.1 ให้ลงตัวไม่ได้เหมือน 1/3 ในฐาน 10 งานเกี่ยวกับเงินจึงต้องเก็บเป็นจำนวนเต็มหน่วยสตางค์หรือ Decimal และด้วยมาตรฐานเดียวกันนี้ เลข 64-bit ID ที่เกิน 53 บิตจะโดนปัดเศษใน JSON จึงต้องส่งเป็น String เสมอ ส่วนข้อความไทยควรตัดด้วย Intl.Segmenter เพื่อไม่ให้ผ่ากลางสระหรือวรรณยุกต์"
   en: "0.1 + 0.2 !== 0.3 isn't a JS quirk—it's IEEE 754 binary floating-point representation where 0.1 is a repeating binary fraction. For money, I store integer minor units (cents/satang) or use a Decimal type. For the same 53-bit precision limit, 64-bit IDs must be serialized as JSON strings, and Thai/emoji text should be sliced by grapheme clusters using Intl.Segmenter."
 studioSteps:
-  - id: step-1-float
+  - id: step-1-float-bug
     eyebrowTh: "PROBLEM"
-    headingTh: "ทำไมระบบคิดเงินห้ามใช้ทศนิยมธรรมดา? (0.1 + 0.2 !== 0.3)"
-    bodyTh: "ถ้าคุณลองพิมพ์ 0.1 + 0.2 === 0.3 ใน JavaScript หรือ Python ผลลัพธ์จะออกมาเป็น false! นี่ไม่ใช่บั๊กของภาษา แต่เพราะคอมพิวเตอร์เก็บเลขทศนิยมด้วยมาตรฐาน Float (IEEE 754) แบบฐาน 2 ซึ่งเขียน 0.1 ให้ลงตัวไม่ได้เหมือนที่เราเขียน 1/3 ในฐาน 10 (0.3333...) ไม่จบ พอใช้คำนวณเงินจริงยอดบัญชีจะเพี้ยนทีละสตางค์ทันที"
-    predictPromptTh: "ดูผลลัพธ์ด้านบน: 0.1 + 0.2 กลายเป็น 0.30000000000000004 และสถานะขึ้นเตือนสีแดงทันที (กดที่คำมีเส้นประอย่าง Float หรือ IEEE 754 เพื่อดูคำอธิบายสั้นๆ ได้เลย)"
-    subSteps:
-      - labelTh: "เลข 0.1 เป็นทศนิยมซ้ำไม่รู้จบในฐาน 2"
-        detailTh: "0.0001100110011... ต้องโดนปัดที่บิตที่ 53"
-        metric: "IEEE 754"
-      - labelTh: "เทียบเท่ากับ (===) จึงพัง"
-        detailTh: "ยอดเงินลูกค้าแค่หลักสตางค์ก็ทำให้ระบบปฏิเสธการโอนได้"
-        metric: "false!"
-    stagePreset: float_naive
-  - id: step-2-cents
-    eyebrowTh: "CONCEPT"
-    headingTh: "วิธีแก้เรื่องเงินที่ถูกต้อง: เก็บเป็นจำนวนเต็ม (สตางค์)"
-    bodyTh: "แทนที่จะเก็บ 0.10 บาทและ 0.20 บาทเป็น Float ให้แปลงเป็นจำนวนเต็มหน่วยย่อย (10 สตางค์ + 20 สตางค์ = 30 สตางค์) หรือใช้ชนิดข้อมูล Decimal ในฐานข้อมูล จำนวนเต็มจะไม่โดนปัดเศษฐาน 2 แม่นยำ 100% ทุกยอดโอน"
-    predictPromptTh: "ดูบนเวที: แปลงเป็น 10 + 20 จำนวนเต็มแล้วผลลัพธ์ตรงเป๊ะ 30 สตางค์ (0.30 ฿)"
-    subSteps:
-      - labelTh: "คำนวณด้วยจำนวนเต็ม (Integer)"
-        detailTh: "10 + 20 = 30 ไม่มีเศษทศนิยมค้างในบิต"
-        metric: "100% ตรง"
-      - labelTh: "ค่อยหาร 100 ตอนแสดงผลบนหน้าจอ"
-        detailTh: "แยกการคำนวณออกจากรูปแบบการแสดงผล (Format)"
-        metric: "0.30 ฿"
-    stagePreset: float_cents
-  - id: step-3-utf8
-    eyebrowTh: "DEEP DIVE"
-    headingTh: "กับดัก UTF-8 ภาษาไทย: 1 พยางค์ แต่ทำไม .length ได้ 3?"
-    bodyTh: "คำว่า 'ก้ำ' ตาเราเห็นเป็น 1 ตัว แต่คอมพิวเตอร์เก็บแยกเป็น 3 ชิ้น (ก + ้ + ำ) รวมกินพื้นที่ถึง 9 ไบต์! ถ้าคุณใช้ .slice(0, 2) เพื่อย่อชื่อสินค้า สระอำหรือวรรณยุกต์จะถูกตัดทิ้งจนคำอ่านเพี้ยนทันที"
-    predictPromptTh: "สังเกตช่องบิตตรงกลาง: 'ก้ำ' แยกออกเป็น 3 ก้อนรวม 9 Bytes — เวลาตัดข้อความไทยต้องใช้ Intl.Segmenter เสมอ"
-    subSteps:
-      - labelTh: "อักษรไทย 1 ตัวใช้ 3 Bytes ใน UTF-8"
-        detailTh: "ภาษาอังกฤษใช้แค่ 1 Byte แต่ภาษาไทยและ Emoji ใช้ 3–4 Bytes"
-        metric: "9 Bytes"
-      - labelTh: "ตัดคำด้วย Grapheme แทน .slice()"
-        detailTh: "Intl.Segmenter รู้ว่าพยัญชนะ+สระ+วรรณยุกต์คือ 1 ก้อนห้ามผ่ากลาง"
-        metric: "ไม่แหว่ง"
-    stagePreset: utf8_thai
-  - id: step-4-64bit
-    eyebrowTh: "EXPERIMENT"
-    headingTh: "กับดัก 64-bit ID: ส่งผ่าน JSON แล้วเลขท้ายเปลี่ยนเอง!"
-    bodyTh: "ระบบใหญ่มักใช้ ID ขนาด 64 บิต (เช่น Snowflake ID) แต่ JavaScript Number เก็บจำนวนเต็มแม่นยำได้แค่ 53 บิต (9,007,199,254,740,991) พอ JSON แปลงเลขที่ใหญ่กว่านั้น เลขท้ายจะโดนปัดทิ้งทันที! ทางแก้ที่ง่ายและชัวร์ที่สุดคือส่งเป็น String ใน JSON"
-    predictPromptTh: "ลองกดสลับปุ่มด้านล่างระหว่าง '64-bit ID (Number)' กับ '64-bit ID (String)' ดูเลขท้าย 993 ที่เปลี่ยนเป็น 992!"
-    subSteps:
-      - labelTh: "เลขเกิน 2^53 - 1 โดนปัดเศษเงียบๆ"
-        detailTh: "9007199254740993 กลายเป็น 9007199254740992 โดยไม่มี Error เตือน"
-        metric: "53-bit Cap"
-      - labelTh: "ส่งเป็น JSON String เพื่อกันพังข้ามภาษา"
-        detailTh: "\"9007199254740993\" รักษาครบทุกหลักบนทุกเบราว์เซอร์"
-        metric: "ปลอดภัย"
-    stagePreset: id_64bit_num
-  - id: step-5-scenario
-    eyebrowTh: "SCENARIO"
-    headingTh: "ซ้อมแก้เหตุจริง: ยอดโอนเพี้ยน + ใบเสร็จผิดคนบน Production"
-    bodyTh: "ลองวินิจฉัยและแก้ทั้ง 3 บั๊กระดับบิตที่เกิดขึ้นพร้อมกันในระบบชำระเงิน"
-    stagePreset: scenario
-  - id: step-6-rubric
-    eyebrowTh: "SUMMARY"
-    headingTh: "เช็กความเข้าใจและเทียบคำตอบสัมภาษณ์"
-    bodyTh: "ทวน 4 ข้อหลัก เปรียบเทียบคำตอบระดับ Junior vs Solid Mid และเช็กจุดที่ AI มักพลาด"
-    stagePreset: rubric
-  - id: step-7-mastery
-    eyebrowTh: "MASTERY"
-    headingTh: "บันทึกความมั่นใจและไปบทถัดไป"
-    bodyTh: "เลือกสถานะความคล่องของคุณ หรือกดไปต่อบท Process vs Thread"
-    stagePreset: mastery
+    headingTh: "ทำไม 0.1 + 0.2 !== 0.3 ในคอมพิวเตอร์?"
+    bodyTh: "ลองพิมพ์ 0.1 + 0.2 === 0.3 ใน JavaScript, Python หรือ Java ผลลัพธ์จะออกมาเป็น false ทั้งหมด เพราะได้ 0.30000000000000004\n\nนี่ไม่ใช่บั๊กของภาษา JavaScript แต่เกิดจากมาตรฐานเก็บเลขทศนิยมที่ทุกภาษาใช้ร่วมกัน"
+    callout:
+      tone: warn
+      labelTh: "ระวัง"
+      textTh: "ถ้านำ Float ไปเช็กยอดเงินด้วย === ลูกค้าอาจโอนเงินตรงยอดเป๊ะแต่ระบบปฏิเสธ"
+    stagePreset: float_bug
+  - id: step-2-binary-repeat
+    eyebrowTh: "INSIGHT"
+    headingTh: "0.1 ในฐาน 2 เป็นทศนิยมซ้ำไม่รู้จบเหมือน 1/3"
+    bodyTh: "ในเลขฐาน 10 เราเขียน 1 ÷ 3 ให้จบไม่ได้ (0.33333...) พอตัดเก็บจึงเหลือเศษ\n\nคอมพิวเตอร์ใช้ฐาน 2 (IEEE 754) ซึ่งเขียน 0.1 ลงตัวไม่ได้เหมือนกัน (0.000110011...) พอตัดที่บิตที่ 53 จึงมีเศษจิ๋วค้างเสมอ"
+    callout:
+      tone: info
+      labelTh: "แก่นสำคัญ"
+      textTh: "เลขที่หน้าตาลงตัวในฐาน 10 ไม่ได้แปลว่าลงตัวในฐาน 2"
+    stagePreset: binary_repeat
+  - id: step-3-money-cents
+    eyebrowTh: "SOLUTION"
+    headingTh: "เรื่องเงินห้ามใช้ Float ให้เก็บเป็นสตางค์หรือ Decimal"
+    bodyTh: "แทนที่จะเก็บ 0.10 บาทเป็น Float ให้แปลงเป็นจำนวนเต็มหน่วยย่อย: 10 สตางค์ + 20 สตางค์ = 30 สตางค์\n\nจำนวนเต็มไม่มีเศษทศนิยมฐาน 2 จึงบวกลบแม่น 100% แล้วค่อยหาร 100 เฉพาะตอนแสดงผลบนหน้าจอ"
+    callout:
+      tone: good
+      labelTh: "เกร็ดน่ารู้"
+      textTh: "ใน Database ใช้ชนิดข้อมูล INTEGER (สตางค์) หรือ DECIMAL/NUMERIC เสมอ อย่าใช้ FLOAT กับเงิน"
+    changes:
+      - kind: remove
+        textTh: "เลิกใช้ Float เก็บราคาสินค้า/ยอดโอน"
+      - kind: add
+        textTh: "เก็บเป็นจำนวนเต็ม (สตางค์) หรือ Decimal"
+    stagePreset: money_cents
+  - id: step-4-thai-mystery
+    eyebrowTh: "PROBLEM"
+    headingTh: "ทำไมคำว่า 'ก้ำ' มี 1 พยางค์ แต่ .length ได้ 3?"
+    bodyTh: "ตาเราเห็นคำว่า 'ก้ำ' เป็นแค่ 1 ช่องตัวอักษร แต่ข้างในสตริงมันแยกออกเป็น 3 ชิ้น คือ ก + ้ + ำ\n\nถ้าเผลอใช้ .slice(0, 2) เพื่อย่อชื่อสินค้า จะไปผ่ากลางพยางค์จนได้ 'ก้' สระอำหายไปทันที"
+    callout:
+      tone: warn
+      labelTh: "ระวัง"
+      textTh: "Emoji หลายตัวก็เจอปัญหาเดียวกัน เช่น Emoji ครอบครัวที่ .length อาจยาวถึง 11 ตัว"
+    stagePreset: thai_mystery
+  - id: step-5-utf8-bytes
+    eyebrowTh: "INSIGHT"
+    headingTh: "UTF-8 ภาษาไทยกินที่ 3 ไบต์ต่อ Code Point"
+    bodyTh: "ตัวอักษรอังกฤษอย่าง 'A' ใน UTF-8 ใช้แค่ 1 ไบต์ แต่ตัวอักษรไทย สระบน และวรรณยุกต์ใช้ตัวละ 3 ไบต์\n\nดังนั้นพยางค์เดียวอย่าง 'ก้ำ' จึงกินพื้นที่จริงถึง 9 ไบต์ (มากกว่าอังกฤษ 9 เท่า!)"
+    callout:
+      tone: info
+      labelTh: "แก่นสำคัญ"
+      textTh: "เวลาออกแบบขนาดฟิลด์หรือจำกัด byte บน API ต้องเผื่อพื้นที่สำหรับภาษาไทยและ Emoji เสมอ"
+    changes:
+      - kind: update
+        textTh: "อังกฤษ 'A' = 1 Byte · ไทย 'ก้ำ' = 9 Bytes"
+    stagePreset: utf8_bytes
+  - id: step-6-grapheme-fix
+    eyebrowTh: "SOLUTION"
+    headingTh: "ตัดคำไทยและ Emoji ด้วย Intl.Segmenter แทน .slice()"
+    bodyTh: "วิธีตัดข้อความให้ตรงกับตาคนเห็นคือตัดตามหน่วย Grapheme Cluster ด้วย Intl.Segmenter ที่มีใน JS สมัยใหม่\n\nระบบจะรู้ว่าพยัญชนะ สระ และวรรณยุกต์ของ 'ก้ำ' คือ 1 ก้อนห้ามผ่ากลาง"
+    callout:
+      tone: good
+      labelTh: "เกร็ดน่ารู้"
+      textTh: "Intl.Segmenter อยู่ในมาตรฐาน JS/Node.js แล้ว ไม่ต้องลงไลบรารีเพิ่มให้หนักบันเดิล"
+    changes:
+      - kind: remove
+        textTh: "เลิกใช้ .slice() ตัดข้อความไทยตรงๆ"
+      - kind: add
+        textTh: "ใช้ Intl.Segmenter('th', { granularity: 'grapheme' })"
+    stagePreset: grapheme_fix
+  - id: step-7-id-round
+    eyebrowTh: "PROBLEM"
+    headingTh: "ส่ง 64-bit ID ผ่าน JSON แล้วเลขท้ายเปลี่ยนเอง!"
+    bodyTh: "ระบบใหญ่มักใช้ ID ขนาด 64 บิต (เช่น Snowflake ID) อย่าง 9007199254740993\n\nแต่พอส่งเป็นตัวเลขใน JSON มาถึงหน้าเว็บ JS มันจะโดนปัดท้ายเป็น 9007199254740992 แบบเงียบๆ ไม่มี Error เตือน จนเปิดผิดออเดอร์ได้!"
+    callout:
+      tone: warn
+      labelTh: "ระวัง"
+      textTh: "บั๊กนี้จะไม่โผล่ตอน dev ที่ใช้ id = 1, 2, 3 แต่จะระเบิดทันทีบน Production ที่ ID ยาว"
+    stagePreset: id_round
+  - id: step-8-safe-53bit
+    eyebrowTh: "INSIGHT"
+    headingTh: "JS Number เก็บจำนวนเต็มแม่นยำสุดแค่ 53 บิต"
+    bodyTh: "เพราะ JS ใช้ IEEE 754 ขนาด 64 บิตเก็บทุกตัวเลข โดยแบ่งบางบิตไปเก็บตำแหน่งทศนิยม เลยเหลือพื้นที่เนื้อเลขจริงแค่ 53 บิต\n\nเลขเกิน MAX_SAFE_INTEGER (2^53 − 1 = 9,007,199,254,740,991) จะเริ่มโดนปัดเศษทันที"
+    callout:
+      tone: info
+      labelTh: "แก่นสำคัญ"
+      textTh: "64-bit ID เกินขีดจำกัด 53 บิตไปถึง 11 บิต จึงไม่มีทางส่งเป็น JSON Number ได้อย่างปลอดภัย"
+    stagePreset: safe_53bit
+  - id: step-9-id-string
+    eyebrowTh: "SOLUTION"
+    headingTh: "ส่ง 64-bit ID เป็น String ใน JSON เสมอ"
+    bodyTh: "ทางแก้ที่ง่าย ชัวร์ และใช้ได้ข้ามทุกภาษาคือใส่เครื่องหมายคำพูดให้ ID เป็น String ตอนส่งออก JSON เช่น \"9007199254740993\"\n\nทุกเบราว์เซอร์และมือถือจะอ่านเลขได้ครบทุกหลักไม่มีวันโดนปัดเศษ"
+    callout:
+      tone: good
+      labelTh: "เกร็ดน่ารู้"
+      textTh: "นี่คือเหตุผลที่ API ของ Twitter/X, Discord และ Stripe ส่ง Snowflake ID เป็น String ทั้งหมด"
+    changes:
+      - kind: update
+        textTh: "JSON ID: Number → String ครบทุก 64 บิต"
+    stagePreset: id_string
+  - id: step-10-recap
+    eyebrowTh: "RECAP"
+    headingTh: "สรุป 3 กับดักระดับบิตใน 1 หน้า"
+    bodyTh: "เช็ก 6 ข้อนี้ทุกครั้งที่ออกแบบ Schema, API หรือโค้ดที่ AI เจนให้:"
+    recapBullets:
+      - "0.1 + 0.2 !== 0.3 ไม่ใช่บั๊ก JS แต่คือมาตรฐาน IEEE 754 ฐาน 2 ที่ใช้กันทุกภาษา"
+      - "เรื่องเงินห้ามใช้ Float เด็ดขาด — เก็บเป็นจำนวนเต็มสตางค์หรือ Decimal เท่านั้น"
+      - "ภาษาไทย 1 พยางค์ ('ก้ำ') แยกได้หลาย Code Point และกิน 9 ไบต์ใน UTF-8"
+      - "ตัดคำไทยและ Emoji ด้วย Intl.Segmenter แทน .slice() เพื่อไม่ให้สระแหว่ง"
+      - "JS Number แม่นยำแค่ 53 บิต (MAX_SAFE_INTEGER) เลข 64-bit ID จะโดนปัดท้ายเงียบๆ"
+      - "ส่ง 64-bit ID (Snowflake/BigInt) เป็น String ใน JSON เสมอ"
+    callout:
+      tone: next
+      labelTh: "บทถัดไป"
+      textTh: "Process vs Thread — ไปดูกันว่าโปรแกรมแยกบ้านหรืออยู่บ้านเดียวกัน แล้วทำไมเปิด Thread เยอะไปเครื่องยิ่งช้า"
+    stagePreset: recap
 scenarioId: p01-data-representation-utf8-floats
 ---
 

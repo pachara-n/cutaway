@@ -52,71 +52,108 @@ interviewPhrasing:
 studioSteps:
   - id: step-1-ice-cream
     eyebrowTh: "PROBLEM"
-    headingTh: "Ice-Cream Cone: อัด E2E เยอะเกินจน CI ช้าและพังสุ่ม (Flaky)"
-    bodyTh: "หลายทีมเริ่มต้นด้วยการเขียน E2E ผ่านเบราว์เซอร์ครบทุกปุ่มเพราะคิดว่าใกล้เคียงผู้ใช้จริงที่สุด แต่พอมี 200 เคส CI จะใช้เวลาเกือบครึ่งชั่วโมง แถมแค่แอนิเมชันช้าไป 0.2 วินาทีเทสก็พังสุ่ม (Flaky) จนคนในทีมเริ่มชินกับการกด Re-run หรือปิดเทสทิ้ง!"
-    predictPromptTh: "ลองเลื่อนสไลเดอร์จำนวนเคสด้านล่างดูว่าเวลารัน CI พุ่งไปกี่สิบนาทีเมื่อเน้น E2E"
-    subSteps:
-      - labelTh: "รันช้าและระบุต้นตอยาก"
-        detailTh: "พอ E2E แดง ต้องไล่ดูตั้งแต่มุม UI, API, Queue ยัน Database กว่าจะรู้จุดเสีย"
-        metric: "20-40 นาที"
-      - labelTh: "Flaky ทำลายความเชื่อมั่น"
-        detailTh: "เมื่อเทสพังโดยที่โค้ดไม่ได้ผิด ทีมจะเริ่มไม่สนใจแจ้งเตือนสีแดงอีกต่อไป"
-        metric: "Flaky สูง"
+    headingTh: "อัด E2E เยอะเกิน จน CI ช้าเกือบครึ่งชั่วโมง"
+    bodyTh: "หลายทีมเขียน E2E ผ่านเบราว์เซอร์ครบทุกปุ่มเพราะคิดว่าใกล้เคียงผู้ใช้จริงที่สุด\n\nแต่พอมี 200 เคส CI จะใช้เวลารัน 20–40 นาที และพอเทสแดงทีก็ไล่หาต้นตอยากมากเพราะต้องเช็กตั้งแต่ UI ยันฐานข้อมูล"
+    callout:
+      tone: warn
+      labelTh: "ระวัง"
+      textTh: "ทรงแบบนี้เรียกว่า Ice-Cream Cone ซึ่งกลับหัวกับความคุ้มค่าในการดูแลระบบ"
     stagePreset: ice_cream
-  - id: step-2-over-mocked
-    eyebrowTh: "PITFALL"
-    headingTh: "กับดัก 100% Coverage: Mock ทุกอย่างจนเทสเขียวปลอม"
-    bodyTh: "อีกสุดโต่งหนึ่งคือเขียน Unit Test โดย Mock Database และ Service ทุกตัวออกหมดเพื่อให้รันจบในไม่กี่วินาทีและได้ Line Coverage 100% แต่ผลคือโค้ดไม่เคยคุยกับ SQL หรือ Schema จริงเลย พิมพ์ชื่อคอลัมน์ผิดก็ยังเขียว แถมถ้าเขียน Assert ผูกกับไส้ใน (toHaveBeenCalled) แค่ Refactor ชื่อฟังก์ชันเทสก็พังยกชุด"
-    predictPromptTh: "สังเกตบนเวที: Line Coverage ขึ้น 100% แต่ช่องว่างก่อนถึง Production DB แดงเถือก!"
-    subSteps:
-      - labelTh: "Mock ของปลอม = ไม่ได้เทสการเชื่อมต่อ"
-        detailTh: "Query ผิด Syntax, Constraint ขาด หรือ JSON Contract เปลี่ยน จะหลุดไปพังบนเว็บจริง"
-        metric: "จับบั๊ก 12%"
-      - labelTh: "เทสไส้ในทำให้กลัวการ Refactor"
-        detailTh: "เทสควรตรวจ Input → Output ไม่ใช่จับผิดว่าเรียกฟังก์ชันลูกชื่ออะไรไปกี่ครั้ง"
-        metric: "เปราะมาก"
+  - id: step-2-flaky-tests
+    eyebrowTh: "PROBLEM"
+    headingTh: "เทสพังสุ่ม (Flaky) ทำให้ทีมเลิกเชื่อแจ้งเตือนสีแดง"
+    bodyTh: "ใน E2E แค่แอนิเมชันช้าไป 0.2 วินาทีหรือเน็ตกระตุกนิดเดียว เทสก็แดงทั้งที่โค้ดไม่ได้ผิด\n\nพอเจอแบบนี้บ่อยๆ ทีมจะชินกับการกด Re-run หรือปิดเทสทิ้ง จนวันที่บั๊กจริงมาถึงก็ไม่มีใครสังเกต"
+    callout:
+      tone: warn
+      labelTh: "ระวัง"
+      textTh: "เทสที่เชื่อถือไม่ได้ แย่พอๆ กับไม่มีเทสเลยเพราะเสียเวลาและหลอกให้ประมาท"
+    stagePreset: flaky_tests
+  - id: step-3-over-mocked
+    eyebrowTh: "PROBLEM"
+    headingTh: "Mock DB หมดจนเขียว 100% แต่พังบน Production"
+    bodyTh: "อีกสุดโต่งคือเขียน Unit Test โดย Mock Database และ Service ทุกตัวออกหมดเพื่อให้รันจบใน 1 วินาที\n\nผลคือเทสไม่เคยรัน SQL จริงเลย พิมพ์ชื่อคอลัมน์ผิดหรือลืม Constraint เทสก็ยังเขียวฉลุยแล้วไปพังตอนขึ้นเว็บจริง"
+    callout:
+      tone: warn
+      labelTh: "ระวัง"
+      textTh: "ถ้า Mock ของที่เราควรทดสอบ เทสจะแค่ยืนยันว่า Mock คืนค่าที่ตัวเองตั้งไว้"
+    changes:
+      - kind: add
+        textTh: "จุดบอดระหว่าง Mock กับ SQL/Schema จริง"
     stagePreset: over_mocked
-  - id: step-3-trophy
+  - id: step-4-coverage-myth
+    eyebrowTh: "INSIGHT"
+    headingTh: "100% Line Coverage ไม่ได้แปลว่าไร้บั๊ก"
+    bodyTh: "Line Coverage แค่นับว่าโค้ดบรรทัดนั้น 'เคยถูกรันผ่าน' หรือเปล่า ไม่ได้เช็กว่าเราเขียน Assertion แม่นแค่ไหน\n\nแค่เรียกฟังก์ชันแล้วเขียน expect(res).toBeDefined() ก็ได้ Coverage 100% แล้ว ทั้งที่ค่าที่คำนวณออกมาอาจผิดเต็มๆ"
+    callout:
+      tone: info
+      labelTh: "แก่นสำคัญ"
+      textTh: "ใช้ Coverage ไว้ดูว่า 'จุดไหนยังไม่เคยถูกรัน' อย่าใช้เป็นเป้าหมายคะแนนเพื่อแข่งกันปั่นเลข"
+    stagePreset: coverage_myth
+  - id: step-5-unit-layer
+    eyebrowTh: "TECHNIQUE"
+    headingTh: "Unit Test: ไวที่สุดสำหรับสูตรคำนวณล้วน"
+    bodyTh: "Unit Test เก่งสุดเวลาเอาไว้เทส Pure Logic เช่น สูตรส่วนลด ภาษี หรือการเช็กสิทธิ์ที่ไม่ต้องต่อ DB หรือเน็ต\n\nมันรันจบใน ~1 ms จึงไล่เทส Edge Case ยิบย่อยอย่างค่า 0, ค่าติดลบ หรือค่าขอบได้อย่างรวดเร็ว"
+    callout:
+      tone: good
+      labelTh: "เกร็ดน่ารู้"
+      textTh: "คู่กับ Static Types (TypeScript) ช่วยกรองบั๊กง่ายๆ ออกไปตั้งแต่ตอนยังพิมพ์โค้ดอยู่"
+    stagePreset: unit_layer
+  - id: step-6-integration-core
     eyebrowTh: "SOLUTION"
-    headingTh: "Testing Trophy: สมดุล Unit + Integration จริง + E2E บางๆ"
-    bodyTh: "จุดที่คุ้มเวลาที่สุดคือวาง Static Types เป็นฐาน, ใช้ Unit Test เทสสูตรคำนวณล้วนและ Edge Case ที่รันใน 1ms, ให้น้ำหนักแกนหลักกับ Integration Test ที่ยิงผ่าน API เข้า Test DB จริง (จับบั๊ก SQL/AuthZ/Transaction ได้ครบ), แล้วปิดท้ายด้วย E2E แค่ 5-15 เส้นทางทำเงินหลักเท่านั้น"
-    predictPromptTh: "ลองกดปุ่ม Code ดูหน้าตา Integration Test ที่เทสพฤติกรรมจริง และสลับสวิตช์เทสพฤติกรรม/ไส้ในดูความต่าง"
-    subSteps:
-      - labelTh: "Integration Test = ROI สูงสุด"
-        detailTh: "รันจบในหลักสิบวินาที แต่ตรวจทั้ง Routing, Validation, AuthZ และ SQL จริงในรอบเดียว"
-        metric: "จับบั๊ก 91%"
-      - labelTh: "E2E คัดเฉพาะ Critical Journeys"
-        detailTh: "เช่น สมัครสมาชิก, ล็อกอิน, จ่ายเงิน เพื่อกัน CI ช้าและลดโอกาส Flaky เหลือต่ำสุด"
-        metric: "Flaky 2%"
-    stagePreset: trophy_balance
-  - id: step-4-mutation
-    eyebrowTh: "EXPERIMENT"
-    headingTh: "Mutation Testing: พิสูจน์ว่าชุดเทสจับบั๊กได้จริงหรือแค่รันผ่าน?"
-    bodyTh: "จะรู้ได้ยังไงว่าเทสที่เราเขียนไว้มีคุณภาพจริง? ลองคิดแบบ Mutation Testing: ถ้ามีคนแกล้งแก้โค้ดจาก >= เป็น > หรือลบเงื่อนไขเช็กสิทธิ์ออก 1 บรรทัด ชุดเทสเราต้องร้องแดงทันที! ถ้ามันยังเขียวอยู่ทั้งที่ Coverage 100% แปลว่า Assertion ของเราหลวมเกินไปและขาดเคสขอบ (Boundary Cases)"
-    predictPromptTh: "ลองสลับสวิตช์ด้านล่างในโหมด Mutation Test ดูคะแนน Mutation Score ที่ต่างกันชัดเจนทั้งที่ Coverage 100% เท่ากัน"
-    subSteps:
-      - labelTh: "Killed vs Survived Mutant"
-        detailTh: "Mutant ตาย (เทสแดง) = เทสแข็งแรง, Mutant รอด (เทสเขียว) = จุดบอดที่บั๊กจริงจะหลุด"
-        metric: "Mutation %"
-      - labelTh: "เทสค่าขอบ (Boundary) เสมอ"
-        detailTh: "เช่น เงื่อนไข >= 18 ต้องเทสทั้ง 17 และ 18 ไม่ใช่เทสแค่ 25 ตัวเดียว"
-        metric: "กัน Off-by-1"
-    stagePreset: mutation_check
-  - id: step-5-scenario
-    eyebrowTh: "SCENARIO"
-    headingTh: "ซ้อมแก้จริง: CI เขียว 100% แต่ระบบจ่ายเงินพังบน Production!"
-    bodyTh: "ช่วยทีมปรับกลยุทธ์การเทสทั้ง 3 จุดให้จับบั๊กจริงได้โดยไม่ทำให้ CI ช้าหรือเปราะ"
-    stagePreset: scenario
-  - id: step-6-rubric
-    eyebrowTh: "SUMMARY"
-    headingTh: "เช็กความเข้าใจและเทียบคำตอบสัมภาษณ์"
-    bodyTh: "ติ๊กเช็ก 4 หลักคิดสำคัญของกลยุทธ์การเทส และทวนวิธีตรวจจับเทสปลอมที่ AI ชอบสร้าง"
-    stagePreset: rubric
-  - id: step-7-mastery
-    eyebrowTh: "MASTERY"
-    headingTh: "บันทึกความมั่นใจและไปต่อบทถัดไป"
-    bodyTh: "จบเสาหลักการออกแบบและการเทสแล้ว! ไปต่อกันที่เสาหลักความปลอดภัย: Injection Attacks"
-    stagePreset: mastery
+    headingTh: "Integration Test กับ Test DB จริง = คุ้มที่สุด"
+    bodyTh: "ในแนวคิด Testing Trophy เราให้น้ำหนักแกนหลักกับ Integration Test ที่ยิงผ่าน API เข้า Test DB จริง\n\nรันจบในหลักสิบวินาที แต่ตรวจครบทั้ง Routing, Validation, AuthZ และ SQL จริงในรอบเดียว (Mock เฉพาะ API นอกอย่าง Stripe)"
+    callout:
+      tone: good
+      labelTh: "เกร็ดน่ารู้"
+      textTh: "Integration Test ให้ความมั่นใจต่อเวลาที่ใช้เขียนและรัน (ROI) สูงที่สุดสำหรับเว็บ Backend"
+    changes:
+      - kind: add
+        textTh: "Integration Test ต่อ Test DB จริงเป็นแกนหลัก"
+      - kind: update
+        textTh: "จับบั๊กจริงเพิ่มจาก 12% → 91%"
+    stagePreset: integration_core
+  - id: step-7-e2e-thin
+    eyebrowTh: "TECHNIQUE"
+    headingTh: "E2E บางๆ คัดเฉพาะเส้นทางทำเงิน 5–15 เคส"
+    bodyTh: "เราไม่ต้องตัด E2E ทิ้งทั้งหมด แค่คัดเฉพาะ Critical Journeys เช่น สมัครสมาชิก, ล็อกอิน และจ่ายเงิน\n\nCI จะรันจบไวใน ~2 นาที และลดโอกาส Flaky เหลือต่ำสุด"
+    callout:
+      tone: info
+      labelTh: "แก่นสำคัญ"
+      textTh: "ย้าย Edge Case ย่อยๆ ของฟอร์มลงไปเทสที่ชั้น Unit หรือ Integration แทน"
+    stagePreset: e2e_thin
+  - id: step-8-behavior-test
+    eyebrowTh: "TECHNIQUE"
+    headingTh: "เทสพฤติกรรม (Input → Output) ไม่ใช่ไส้ใน"
+    bodyTh: "ถ้าเทสจับผิดว่าต้องเรียกฟังก์ชันย่อยชื่ออะไรกี่ครั้ง (toHaveBeenCalled) แค่เราเปลี่ยนชื่อหรือจัดโค้ดใหม่ เทสก็พังทันที\n\nให้ตรวจจากผลลัพธ์ภายนอกหรือสถานะจริงใน DB แทน เราจะได้ Refactor โค้ดได้สบายใจ"
+    callout:
+      tone: good
+      labelTh: "เกร็ดน่ารู้"
+      textTh: "กติกาเช็กง่ายๆ: ถ้าจัดโค้ดใหม่แล้วพฤติกรรมเหมือนเดิม เทสต้องยังเขียวอยู่"
+    stagePreset: behavior_test
+  - id: step-9-mutation-test
+    eyebrowTh: "SOLUTION"
+    headingTh: "Mutation Testing: แกล้งใส่บั๊กเช็กว่าเทสจับได้จริงไหม"
+    bodyTh: "ลองจินตนาการว่ามีคนแกล้งแก้เงื่อนไขในโค้ดจาก age >= 18 เป็น age > 18 — ชุดเทสของเราต้องร้องแดงทันที!\n\nถ้ามันยังเขียวอยู่ทั้งที่ Coverage 100% แปลว่าเราขาด Boundary Test (เช่น เทสทั้ง 17 และ 18)"
+    callout:
+      tone: good
+      labelTh: "เกร็ดน่ารู้"
+      textTh: "Mutant ตาย (เทสแดง) = เทสแข็งแรง | Mutant รอด (เทสเขียว) = มีจุดบอดที่ต้องเติมเคส"
+    stagePreset: mutation_test
+  - id: step-10-recap
+    eyebrowTh: "RECAP"
+    headingTh: "สรุปกลยุทธ์การเทสใน 1 หน้า"
+    bodyTh: "จำหลัก 5 ข้อนี้ไว้สร้างชุดเทสที่จับบั๊กจริงได้คุ้มเวลา:"
+    recapBullets:
+      - "ไม่ไล่ตาม 100% Coverage ด้วย Mock หมด เพราะเขียวปลอมแต่หลุดบั๊ก SQL/Contract"
+      - "Unit Test ใช้กับ Pure Logic และ Edge Case ที่รันไวใน 1 ms"
+      - "Integration Test กับ Test DB จริงคือแกนหลักที่คุ้มเวลาที่สุด (Testing Trophy)"
+      - "E2E คัดเฉพาะ Critical Path 5–15 เคส เพื่อกัน CI ช้าและ Flaky"
+      - "เทสพฤติกรรมแทนไส้ใน และตรวจจุดบอดด้วย Mutation / Boundary Testing"
+    callout:
+      tone: next
+      labelTh: "บทถัดไป"
+      textTh: "Injection Attacks — จบเสาหลักการออกแบบและการเทสแล้ว ไปลุยความปลอดภัยกันต่อ"
+    stagePreset: recap
 scenarioId: p09-testing-strategy-pyramid
 ---
 

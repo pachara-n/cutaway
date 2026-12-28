@@ -50,73 +50,121 @@ interviewPhrasing:
   th: "Concurrency คือการสลับจัดการหลายงานในช่วงเวลาเดียวกันซึ่งเกิดได้แม้มี CPU แกนเดียว ต่างจาก Parallelism ที่รันพร้อมกันจริงหลายแกน ส่วน Race Condition มักโผล่ในท่า Read → Check → Write ที่ไม่ได้จบในคำสั่งเดียว ถ้าสองคำขอเข้ามาอ่านยอดเดิมพร้อมกันก่อนอีกฝั่งบันทึกเสร็จ ก็จะผ่านเงื่อนไขทั้งคู่จนเกิด Double-Spend ทางแก้ที่ใช้จริงในระบบหลายเครื่องคือย้ายไปทำเป็น Atomic Conditional Update ในฐานข้อมูล (WHERE balance >= 800) หรือใช้ Row Lock"
   en: "Concurrency is structuring and interleaving multiple tasks over overlapping time—even on one core—while parallelism executes them simultaneously across cores. Race conditions commonly arise from non-atomic check-then-act sequences (read, check, write). Across multiple app instances, I prevent double-spends at the shared database layer using an atomic conditional update (UPDATE ... WHERE balance >= amount) or row-level locking."
 studioSteps:
-  - id: step-1-lucky
+  - id: step-1-conc-vs-par
+    eyebrowTh: "INSIGHT"
+    headingTh: "Concurrency กับ Parallelism ต่างกันยังไง?"
+    bodyTh: "Concurrency คือพ่อครัว 1 คนที่สลับต้มน้ำกับหั่นผักในช่วงเวลาเดียวกัน (เกิดได้แม้บน CPU แกนเดียว)\n\nส่วน Parallelism คือมีพ่อครัว 2 คนทำคนละจานพร้อมกันจริงๆ บนหลายแกน CPU"
+    callout:
+      tone: info
+      labelTh: "แก่นสำคัญ"
+      textTh: "แค่สลับงานกันไปมา (Concurrency) ก็เกิด Race Condition ได้แล้ว ไม่จำเป็นต้องมีหลายแกน"
+    stagePreset: conc_vs_par
+  - id: step-2-serial-safe
     eyebrowTh: "PROBLEM"
     headingTh: "ทำไมเทสในเครื่องผ่านหมด แต่ขึ้นเว็บจริงแล้วเงินหาย?"
-    bodyTh: "สมมติบัญชีมีเงิน 1,000 บาท แล้วลูกค้ากดถอน 800 บาท 2 ครั้ง ตอนเทสในเครื่องเรามักกดทีละครั้ง (เครื่อง B มาช้ากว่าที่ T+3) เครื่อง A เลยอ่าน 1,000 → หักเหลือ 200 เสร็จก่อนที่เครื่อง B จะเริ่มอ่าน เครื่อง B จึงเห็น 200 และถูกปฏิเสธ โค้ดเลยดูเหมือนปลอดภัย 100%"
-    predictPromptTh: "สังเกตแถบด้านบน: เครื่อง A จ่าย 800 บาท, เครื่อง B ถูกปฏิเสธ แต่ที่รอดเป็นเพราะมาคนละเวลา ไม่ใช่เพราะโค้ดปลอดภัย!"
-    subSteps:
-      - labelTh: "เครื่อง A จบครบ Read → Check → Write"
-        detailTh: "ตู้เซฟอัปเดตยอดคงเหลือเป็น 200 บาทเรียบร้อยที่ T2"
-        metric: "DB = 200"
-      - labelTh: "เครื่อง B มาอ่านทีหลังจึงเห็นยอดจริง"
-        detailTh: "เงื่อนไข 200 >= 800 ไม่ผ่าน จึงถูกปฏิเสธอย่างปลอดภัย"
-        metric: "REJECT"
+    bodyTh: "สมมติบัญชีมีเงิน 1,000 บาท แล้วลูกค้ากดถอน 800 บาท 2 ครั้ง ตอนเทสในเครื่องเรามักกดทีละครั้ง (เครื่อง B มาช้ากว่าที่ T+3)\n\nเครื่อง A เลยหักเหลือ 200 เสร็จก่อน เครื่อง B มาเห็น 200 จึงโดนปฏิเสธ โค้ดเลยดูเหมือนรอดทั้งที่มีรูรั่ว!"
+    callout:
+      tone: warn
+      labelTh: "ระวัง"
+      textTh: "ที่รอดเป็นเพราะมาคนละเวลา ไม่ใช่เพราะโค้ดปลอดภัย"
     stagePreset: serial_safe
-  - id: step-2-interleave
-    eyebrowTh: "CONCEPT"
-    headingTh: "แค่เครื่อง B กดเร็วขึ้นนิดเดียว เงิน 1,000 ก็ถูกถอน 1,600!"
-    bodyTh: "เมื่อเครื่อง B กดถอนเข้ามาแทรกกลางที่ T+1 (หลังเครื่อง A อ่านยอด 1,000 ไปแล้วแต่ยังหักเงินไม่เสร็จ) เครื่อง B ก็จะอ่านได้ยอด 1,000 เหมือนกัน! ทั้งคู่จึงผ่านเงื่อนไข if (1000 >= 800) และอนุมัติจ่ายเงินคนละ 800 บาท รวมเป็น 1,600 บาททันที"
-    predictPromptTh: "ดูบนเวที 2.5 มิติ: ทั้งเครื่อง A และเครื่อง B ต่างเห็น 1,000 บาท ทำให้ตู้เซฟจ่ายเงินเกินยอดจริง!"
-    subSteps:
-      - labelTh: "ช่องว่างระหว่าง READ กับ WRITE"
-        detailTh: "แค่เสี้ยววินาทีที่คำขอแรกยังไม่บันทึก อีกคำขอก็แทรกเข้ามาอ่านยอดเก่าได้"
-        metric: "T0 & T1"
-      - labelTh: "อนุมัติจ่ายซ้ำ (Double-Spend)"
-        detailTh: "เงินต้นมีแค่ 1,000 แต่ระบบยอมจ่ายออกถึง 1,600 บาท"
-        metric: "1,600 ฿"
-    stagePreset: race_interleave
-  - id: step-3-same-tick
-    eyebrowTh: "DEEP DIVE"
-    headingTh: "กดพร้อมกันเป๊ะ (T+0): ทั้งจ่ายซ้ำแถมเขียนทับยอดกันเอง"
-    bodyTh: "ไม่ว่าจะมาก่อนกันนิดเดียวหรือกดพร้อมกันเป๊ะที่ T+0 ตราบใดที่การอ่านของเครื่องที่สองเกิดก่อนการเขียนของเครื่องแรก บั๊กจะเกิดเสมอ แถมเครื่อง B ยังเอา 1,000 - 800 = 200 ไปเขียนทับยอด 200 ของเครื่อง A ทำให้ในบัญชีดูเหมือนเงินหายไปแค่ก้อนเดียว (Lost Update)"
-    predictPromptTh: "ลองลากแถบ 'B มาช้า T+0..T+3' ด้านล่าง แล้วดูว่าพังทุกจังหวะที่ T+0, T+1, T+2 และรอดแค่ T+3 เท่านั้น"
-    subSteps:
-      - labelTh: "เขียนทับข้อมูลกันเอง (Lost Update)"
-        detailTh: "ทั้งสองเครื่องต่างคำนวณจากยอด 1,000 แล้วเขียนเลข 200 ทับกัน"
-        metric: "DB = 200"
-      - labelTh: "ยอดในบัญชีไม่ตรงกับเงินที่จ่ายจริง"
-        detailTh: "เงินออก 1,600 แต่ในฐานข้อมูลหายไปแค่ 800 บาท"
-        metric: "-800 ฿"
+  - id: step-3-rcw-gap
+    eyebrowTh: "INSIGHT"
+    headingTh: "กับดัก 3 จังหวะ: Read → Check → Write"
+    bodyTh: "โค้ดที่อ่านดูเรียบง่ายอย่างดึงยอดมาเช็ก if (balance >= 800) แล้วค่อยเขียนยอดใหม่ จริงๆ แยกทำงานคนละจังหวะ\n\nช่องว่างเสี้ยววินาทีระหว่าง READ กับ WRITE คือจุดที่คำขออื่นแทรกกลางเข้ามาได้เสมอ"
+    callout:
+      tone: warn
+      labelTh: "ระวัง"
+      textTh: "find → if → save คือแพตเทิร์นบั๊กยอดฮิตอันดับต้นๆ ที่ AI มักเจนให้"
+    stagePreset: rcw_gap
+  - id: step-4-interleave
+    eyebrowTh: "PROBLEM"
+    headingTh: "แค่เครื่อง B กดแทรกที่ T+1 เงิน 1,000 ถูกถอน 1,600!"
+    bodyTh: "เมื่อเครื่อง B กดเข้ามาที่ T+1 (หลัง A อ่าน 1,000 ไปแล้วแต่ยังไม่ทันบันทึก 200) เครื่อง B จะอ่านได้ 1,000 เหมือนกัน\n\nทั้งคู่จึงผ่าน if (1000 >= 800) และจ่ายเงินออกคนละ 800 บาท รวมเป็น 1,600 บาททันที (Double-Spend)!"
+    callout:
+      tone: warn
+      labelTh: "ระวัง"
+      textTh: "เงินต้นมีแค่ 1,000 บาท แต่ตู้เซฟยอมจ่ายออกถึง 1,600 บาท"
+    changes:
+      - kind: add
+        textTh: "เครื่อง B แทรกเข้ามาอ่านยอดเก่า 1,000 ฿"
+      - kind: update
+        textTh: "ยอดจ่ายออกรวมพุ่ง 800 → 1,600 ฿"
+    stagePreset: interleave
+  - id: step-5-same-tick
+    eyebrowTh: "PROBLEM"
+    headingTh: "กดพร้อมกันเป๊ะ T+0: Double-Spend แถม Lost Update"
+    bodyTh: "ถ้ากดพร้อมกันเป๊ะที่ T+0 ทั้งสองเครื่องจะเอา 1,000 − 800 = 200 ไปเขียนทับกันเอง\n\nทำให้เงินสดออกจริง 1,600 บาท แต่ในบัญชีกลับโชว์หายไปแค่ 800 บาท (Lost Update) ตรวจเจอย้อนหลังยากมาก!"
+    callout:
+      tone: info
+      labelTh: "แก่นสำคัญ"
+      textTh: "ในระบบนี้จังหวะ T+0, T+1 และ T+2 พังหมด รอดแค่ T+3 เท่านั้น"
+    changes:
+      - kind: remove
+        textTh: "เขียนเลข 200 ทับกันเองจนยอดบัญชีหลอกตา"
     stagePreset: same_tick
-  - id: step-4-atomic
-    eyebrowTh: "EXPERIMENT"
-    headingTh: "เปิดโล่ Atomic Lock: รอด 100% ไม่ว่าจะกดพร้อมกันแค่ไหน"
-    bodyTh: "วิธีแก้ที่ทำงานได้จริงแม้มี App Server หลายเครื่องคือยุบ Read + Check + Write เป็นคำสั่งเดียวในฐานข้อมูล (UPDATE ... WHERE balance >= 800) ฐานข้อมูลจะล็อกแถวบัญชีนั้นไว้ชั่วคราว คำขอ B จึงต้องรอจน A จบ แล้วค่อยเห็นยอด 200 จริงและถูกปฏิเสธทุกจังหวะเวลา!"
-    predictPromptTh: "ลองลากแถบ 'B มาช้า T+0..T+3' ตอนเปิดโหมด Atomic CAS ดูว่าจ่ายออกรวมอยู่ที่ 800 บาทปลอดภัยทุกค่า"
-    subSteps:
-      - labelTh: "ยุบ 3 ขั้นตอนเป็นคำสั่งเดียว (Atomic)"
-        detailTh: "Database ล็อกแถวบัญชีระหว่างหักยอด ไม่มีใครแทรกกลางได้"
-        metric: "Atomic"
-      - labelTh: "ใช้ได้จริงแม้มีหลาย App Server"
-        detailTh: "เพราะตัวคุมคิวอยู่ที่ฐานข้อมูลกลาง ไม่ใช่ตัวแปรในเครื่องเดียว"
-        metric: "0 Race"
-    stagePreset: atomic_guard
-  - id: step-5-scenario
-    eyebrowTh: "SCENARIO"
-    headingTh: "ซ้อมแก้เหตุจริง: ระบบขายตั๋วคอนเสิร์ตขายเกินสต็อกบน 4 Server"
-    bodyTh: "ลองไล่จับต้นตอ Race Condition และเลือกวิธีป้องกันที่ทำงานข้ามเซิร์ฟเวอร์ 4 เครื่องได้จริง"
-    stagePreset: scenario
-  - id: step-6-rubric
-    eyebrowTh: "SUMMARY"
-    headingTh: "เช็กความเข้าใจและจุดตายโค้ดจาก AI"
-    bodyTh: "ทวน 4 ข้อหลัก เปรียบเทียบคำตอบระดับ Junior vs Solid Mid และฝึกประโยคอธิบายทั้งไทย/อังกฤษ"
-    stagePreset: rubric
-  - id: step-7-mastery
-    eyebrowTh: "MASTERY"
-    headingTh: "บันทึกความมั่นใจของบทนี้"
-    bodyTh: "เลือกสถานะความคล่องของคุณ หรือกดไปเรียนบทถัดไปในหลักสูตรได้ทันที"
-    stagePreset: mastery
+  - id: step-6-local-lock
+    eyebrowTh: "PROBLEM"
+    headingTh: "ใส่ล็อกในตัวแปร RAM ไม่พอเมื่อมีหลาย App Server"
+    bodyTh: "หลายคนแก้ด้วยการสร้างตัวแปร Mutex/Lock ไว้ในโค้ดฝั่ง Backend ซึ่งช่วยได้แค่ตอนรันเครื่องเดียว\n\nพอขึ้น Production ที่มี 2–4 App Servers แต่ละเครื่องถือ RAM แยกกัน ล็อกของเครื่อง #1 จึงกันเครื่อง #2 ไม่ได้เลย"
+    callout:
+      tone: warn
+      labelTh: "ระวัง"
+      textTh: "ตัวคุมคิวต้องอยู่ที่จุดกลางที่ทุกเครื่องมองเห็นร่วมกัน (เช่น Database)"
+    stagePreset: local_lock_fail
+  - id: step-7-atomic-cas
+    eyebrowTh: "SOLUTION"
+    headingTh: "ยุบ 3 ขั้นเป็นคำสั่งเดียวด้วย Atomic Conditional Update"
+    bodyTh: "วิธีแก้ที่คมและปลอดภัยที่สุดคือย้ายเงื่อนไขไปอยู่ในคำสั่ง UPDATE เดียวจบของ Database: WHERE balance >= 800\n\nDatabase จะล็อกแถวนั้นให้ชั่วคราว คำขอ B จึงต้องรอ A จบ แล้วเห็นยอด 200 จริงและถูกปฏิเสธ 100% ทุกจังหวะ!"
+    callout:
+      tone: good
+      labelTh: "เกร็ดน่ารู้"
+      textTh: "หลังรัน UPDATE ให้เช็ก rowCount === 1 ถ้าเป็น 0 แปลว่ายอดไม่พอหรือโดนคนอื่นหักไปแล้ว"
+    changes:
+      - kind: remove
+        textTh: "เลิกแยก SELECT แล้ว if แล้วค่อย UPDATE"
+      - kind: add
+        textTh: "Atomic SQL: WHERE balance >= 800"
+      - kind: update
+        textTh: "จ่ายออกรวมกลับมานิ่ง 800 ฿ ทุกจังหวะ"
+    stagePreset: atomic_cas
+  - id: step-8-row-lock
+    eyebrowTh: "TECHNIQUE"
+    headingTh: "หรือใช้ Database Row Lock เมื่อมีหลายขั้นตอน"
+    bodyTh: "ถ้างานนั้นต้องเช็กหลายตารางหรือบันทึกบัญชีคู่ (Ledger) ใน Transaction เดียวกัน ให้ใช้ SELECT ... FOR UPDATE\n\nฐานข้อมูลจะล็อกเฉพาะแถวบัญชี id = 1 ให้เครื่อง B ต่อคิวรอจน A สั่ง COMMIT โดยไม่ขวางลูกค้าคนอื่น"
+    callout:
+      tone: info
+      labelTh: "แก่นสำคัญ"
+      textTh: "แก้คอลัมน์เดียวจบ → Atomic UPDATE | ต้องเช็กหลายเงื่อนไข/ตาราง → SELECT FOR UPDATE"
+    stagePreset: row_lock
+  - id: step-9-test-concurrent
+    eyebrowTh: "TECHNIQUE"
+    headingTh: "Unit Test ยิงทีละเส้นไม่เจอ ต้องยิงพร้อมกันจริง"
+    bodyTh: "เทสปกติมักยิงทีละคำขอ ทำให้ไม่มีวันเจอ Race Condition\n\nสำหรับจุดที่เกี่ยวกับเงิน สต็อก หรือโควตา ให้เขียน Integration Test ยิงพร้อมกันหลายคำขอด้วย Promise.all() แล้วตรวจว่าสำเร็จได้แค่จำนวนที่ถูก"
+    callout:
+      tone: good
+      labelTh: "เกร็ดน่ารู้"
+      textTh: "ลองยิงถอน 800 พร้อมกัน 10 คำขอจากบัญชี 1,000 บาท — ต้องสำเร็จแค่ 1 คำขอเท่านั้น"
+    changes:
+      - kind: add
+        textTh: "Concurrent Integration Test ด้วย Promise.all()"
+    stagePreset: test_concurrent
+  - id: step-10-recap
+    eyebrowTh: "RECAP"
+    headingTh: "สรุป Concurrency & Race Condition ใน 1 หน้า"
+    bodyTh: "จำหลัก 6 ข้อนี้ไว้กันบั๊กเงินหายและขายเกินสต็อก:"
+    recapBullets:
+      - "Concurrency คือสลับงานในช่วงเวลาเดียวกัน (1 แกนก็ทำได้) · Parallelism คือรันพร้อมกันจริงหลายแกน"
+      - "Race Condition เกิดบ่อยสุดจากท่า Read → Check → Write ที่แยกคนละจังหวะ"
+      - "ถ้าคำขอ B เข้ามาอ่านก่อน A เขียนเสร็จ จะเกิดทั้ง Double-Spend และ Lost Update"
+      - "ล็อกด้วยตัวแปรใน RAM กันข้ามเครื่องไม่ได้เมื่อมีหลาย App Servers"
+      - "แก้ที่ Database กลางด้วย Atomic Conditional Update (WHERE balance >= 800) หรือ Row Lock"
+      - "พิสูจน์ด้วย Concurrent Integration Test (Promise.all) ไม่ใช่แค่เทสทีละคำขอ"
+    callout:
+      tone: next
+      labelTh: "บทถัดไป"
+      textTh: "Event Loop vs Thread Pool — มาดูว่าเซิร์ฟเวอร์รับลูกค้าพร้อมกันเป็นพันคนได้ยังไงโดยไม่ค้าง"
+    stagePreset: recap
 scenarioId: p01-concurrency-race-conditions
 ---
 

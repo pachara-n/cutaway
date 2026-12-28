@@ -2,7 +2,7 @@ import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
 
 const pillarIdEnum = z.enum([
-  'p01', 'p02', 'p03', 'p04', 'p05', 'p06',
+  'p00', 'p01', 'p02', 'p03', 'p04', 'p05', 'p06',
   'p07', 'p08', 'p09', 'p10', 'p11', 'p12',
 ]);
 
@@ -19,7 +19,7 @@ const pillars = defineCollection({
   schema: z.object({
     id: pillarIdEnum,
     slug: z.string().min(1),
-    order: z.number().int().min(1).max(12),
+    order: z.number().int().min(0).max(12),
     layer: z.enum(['foundations', 'web-storage', 'production', 'delivery-ai']),
     titleTh: z.string().max(60),
     titleEn: z.string().min(1),
@@ -43,6 +43,8 @@ const baseLessonFields = {
   prerequisites: z.array(z.string()).default([]),
   relatedLessons: z.array(z.string()).default([]),
   tracks: z.array(trackIdEnum).default([]),
+  importance: z.enum(['core', 'interview', 'deep']).optional(),
+  whyItMattersTh: z.string().optional(),
 };
 
 const plannedLessonSchema = z.object({

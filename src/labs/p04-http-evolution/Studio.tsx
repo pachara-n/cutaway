@@ -1,45 +1,45 @@
 import type { BaseStudioProps } from '@/lib/studioTypes';
 import {
-  InteractiveDioramaStudio,
-  type InteractiveDioramaConfig,
-} from '@/components/diorama/InteractiveDioramaStudio';
-import { simulateHttpEvolution, type HttpEvolutionMode } from './logic';
+  GuidedStoryStudio,
+  type GuidedStoryConfig,
+} from '@/components/diorama/GuidedStoryStudio';
+import { renderHttpEvolutionStoryStep } from './story';
 
-const CONFIG: InteractiveDioramaConfig<HttpEvolutionMode> = {
+const CONFIG: GuidedStoryConfig = {
   meta: {
-    breadcrumb: '04. เน็ตเวิร์กและเว็บ / บทที่ 4 จาก 5',
+    breadcrumb: '01. Networking & Web / บทที่ 3 จาก 4',
     titleTh: 'HTTP/1.1 → HTTP/2 → HTTP/3: แก้คอขวด Head-of-Line ยังไง',
-    subtitleTh: 'เปรียบเทียบท่อเดี่ยว, HTTP/2 Multiplexing, จุดตาย TCP HoL ตอนเน็ตหลุด และ QUIC บน UDP ใน HTTP/3',
+    subtitleTh: 'ดูวิวัฒนาการจากท่อต่อแถว, Multiplexing บน TCP ไปสู่ QUIC บน UDP ที่ไม่ติดคิวข้ามสาย',
     durationLabel: '10 นาที',
-    engineLabel: 'Intermediate',
+    engineLabel: 'Guided Story',
   },
-  stepShortLabels: ['HTTP/1.1 คิวตัน', 'HTTP/2 Mux', 'จุดตาย TCP HoL', 'HTTP/3 QUIC', 'ซ้อมแก้จริง', 'Rubric', 'สรุป'],
+  stepShortLabels: [
+    'ต่อแถว',
+    '6 ท่อ',
+    'H2 Mux',
+    'HPACK',
+    'H2 ค้าง',
+    'HTTP/3',
+    'ไม่หลุด',
+    'อย่าฝืน',
+    'Methods',
+    'สรุป',
+  ],
   legend: [
-    { label: 'ส่งหลาย Stream ฉลุย', color: '#2dd4bf' },
-    { label: 'QUIC (UDP)', color: '#10b981' },
-    { label: 'ติด Head-of-Line', color: '#fb7185' },
+    { label: 'HTTP/1.1 ช้า', color: '#fb7185' },
+    { label: 'HTTP/2 Mux', color: '#38bdf8' },
+    { label: 'HTTP/3 QUIC', color: '#10b981' },
+    { label: 'Connection ID', color: '#8b5cf6' },
   ],
-  modes: [
-    { id: 'http1_hol', label: 'HTTP/1.1 (ต่อแถว)' },
-    { id: 'http2_mux', label: 'HTTP/2 (Multiplex)' },
-    { id: 'http2_tcp_hol', label: 'HTTP/2 + เน็ตหลุด' },
-    { id: 'http3_quic', label: 'HTTP/3 (QUIC/UDP)' },
+  objectives: [
+    { id: 'h1-hol', labelTh: 'เข้าใจ Application-level HoL ของ HTTP/1.1', unlockStep: 1 },
+    { id: 'h2-mux', labelTh: 'รู้ว่า HTTP/2 Multiplexing + HPACK ช่วยอะไร', unlockStep: 3 },
+    { id: 'tcp-hol', labelTh: 'อธิบายได้ว่าทำไม HTTP/2 ยังค้างตอนเน็ตหลุด', unlockStep: 4 },
+    { id: 'h3-quic', labelTh: 'เข้าใจ HTTP/3 (QUIC บน UDP) และกฎ Methods', unlockStep: 8 },
   ],
-  defaultMode: 'http1_hol',
-  toggle: {
-    labelOff: 'เน็ตนิ่ง (0% Loss)',
-    labelOn: 'เน็ตมือถือหลุด (2% Loss)',
-    defaultOn: false,
-  },
-  presetToMode: {
-    http1_hol: { mode: 'http1_hol', toggle: false },
-    http2_mux: { mode: 'http2_mux', toggle: false },
-    http2_tcp_hol: { mode: 'http2_tcp_hol', toggle: true },
-    http3_quic: { mode: 'http3_quic', toggle: true },
-  },
-  simulate: simulateHttpEvolution,
+  renderStep: renderHttpEvolutionStoryStep,
 };
 
 export default function HttpEvolutionStudio(props: BaseStudioProps) {
-  return <InteractiveDioramaStudio {...props} config={CONFIG} />;
+  return <GuidedStoryStudio {...props} config={CONFIG} />;
 }

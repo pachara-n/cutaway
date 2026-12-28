@@ -50,73 +50,129 @@ interviewPhrasing:
   th: "ต้นตอของ SQL, NoSQL และ Command Injection เหมือนกันหมดคือข้อมูลผู้ใช้หลุดไปปนกับโครงสร้างคำสั่ง ทางแก้จึงไม่ใช่การไล่ลบคำต้องห้าม แต่ต้องแยก Data ออกจาก Code ให้ขาด: SQL ใช้ Parameterized Query คู่กับ Allowlist สำหรับชื่อคอลัมน์, NoSQL ใช้ Schema Validation บังคับชนิดข้อมูลกัน Operator อย่าง $ne, และงาน OS Command ใช้ execFile แบบไม่เปิด Shell พร้อมส่งอาร์กิวเมนต์เป็น Array"
   en: "SQL, NoSQL, and command injection share one root cause: untrusted data crossing into command syntax. Instead of brittle blocklists, I enforce separation of code and data—parameterized queries plus strict allowlists for dynamic SQL identifiers, schema validation rejecting operator objects in NoSQL, and shell-free execFile with argument arrays for OS commands."
 studioSteps:
-  - id: step-1-sqli
+  - id: step-1-concat
     eyebrowTh: "PROBLEM"
-    headingTh: "SQL Injection: แค่เครื่องหมาย ' ตัวเดียวก็เปลี่ยนทั้งคำสั่งได้"
-    bodyTh: "เมื่อเรานำค่าที่ผู้ใช้พิมพ์มาต่อสตริงเข้ากับคำสั่ง SQL ตรงๆ ตัวฐานข้อมูลจะแยกไม่ออกว่าตรงไหนคือคำสั่งของเรา และตรงไหนคือข้อความของผู้ใช้ พอผู้โจมตีกรอก ' OR '1'='1' -- เครื่องหมาย ' จะไปปิดข้อความเดิม เติมเงื่อนไขที่เป็นจริงเสมอ และตัดเช็กรหัสผ่านด้านหลังทิ้งทันที!"
-    predictPromptTh: "ลองสลับสวิตช์ อินพุตปกติ / Payload โจมตี ด้านล่าง แล้วกดดู Code เพื่อเห็นคำสั่ง SQL ที่ถูกเปลี่ยนโครงสร้าง"
-    subSteps:
-      - labelTh: "Data กลายเป็น Code"
-        detailTh: "SQL Parser อ่าน ' OR '1'='1' เป็นไวยากรณ์จริง ไม่ใช่ชื่ออีเมล"
-        metric: "ล็อกอินทะลุ"
-      - labelTh: "Blocklist ลบคำว่า DROP เอาไม่อยู่"
-        detailTh: "ผู้โจมตีพลิกแพลงคำสั่งและอักขระหนี Regex ได้นับร้อยวิธี"
-        metric: "ห้ามใช้ Blocklist"
+    headingTh: "เอาค่าผู้ใช้ไปต่อสตริงใน SQL ดูเหมือนจะไม่มีปัญหา"
+    bodyTh: "เมื่อรับอีเมลจากหน้าเว็บมาต่อเข้าคำสั่ง SQL ตรงๆ ถ้าผู้ใช้พิมพ์ mint@example.com ทุกอย่างก็จะทำงานได้ปกติ\n\nแต่ความจริงโค้ดแบบนี้แอบซ่อนช่องโหว่ใหญ่เอาไว้ เพราะฐานข้อมูลแยกไม่ออกว่าส่วนไหนคือคำสั่งและส่วนไหนคือข้อมูล"
+    callout:
+      tone: warn
+      labelTh: "ระวัง"
+      textTh: "โค้ดที่ทำงานผ่านกับอินพุตปกติ ไม่ได้แปลว่าปลอดภัยเมื่อเจออินพุตที่ไม่คาดคิด"
     stagePreset: sqli_concat
-  - id: step-2-nosqli
+  - id: step-2-payload
     eyebrowTh: "PROBLEM"
-    headingTh: "NoSQL Injection: ไม่ใช่ SQL ก็โดนได้ด้วย Operator ($ne)"
-    bodyTh: "หลายคนคิดว่าเปลี่ยนไปใช้ MongoDB แล้วจะรอดจาก Injection แต่ถ้า API รับ req.body เป็น JSON แล้วโยนเข้า findOne() โดยไม่ตรวจชนิดข้อมูล ผู้โจมตีสามารถส่ง {\"password\": {\"$ne\": \"\"}} (ไม่เท่ากับค่าว่าง) แทนที่จะส่ง String ทำให้ฐานข้อมูลตีความ $ne เป็นคำสั่งเปรียบเทียบและคืนบัญชี Admin ออกมา!"
-    predictPromptTh: "ดูบนเวที: แค่ส่ง JSON Object แทน String ก็หลอก MongoDB ให้เงื่อนไขเป็นจริงได้"
-    subSteps:
-      - labelTh: "JSON Object แฝง Operator"
-        detailTh: "คีย์ขึ้นต้นด้วย $ อย่าง $ne, $gt, $regex เปลี่ยนเงื่อนไขค้นหาได้ทันที"
-        metric: "$ne Bypass"
-      - labelTh: "ต้อง Validate Type ที่ขอบ API เสมอ"
-        detailTh: "บังคับผ่าน Schema (เช่น Zod) ว่าต้องเป็น string เท่านั้นก่อนส่งเข้า Query"
-        metric: "Strict Schema"
-    stagePreset: nosql_operator
-  - id: step-3-cmd
+    headingTh: "แค่เครื่องหมาย ' ตัวเดียวก็ล็อกอินทะลุได้"
+    bodyTh: "ถ้าผู้โจมตีพิมพ์ ' OR '1'='1' -- เครื่องหมาย quote จะปิดข้อความเดิม แล้วเติมเงื่อนไขที่เป็นจริงเสมอเข้าไปแทน\n\nเครื่องหมาย -- ด้านหลังจะตัดส่วนตรวจรหัสผ่านทิ้งทั้งดุ้น ทำให้ล็อกอินเข้าบัญชี Admin ได้ทันที"
+    callout:
+      tone: warn
+      labelTh: "ระวัง"
+      textTh: "นี่คือ SQL Injection — ข้อมูลจากผู้ใช้กระโดดไปเปลี่ยนความหมายของคำสั่ง SQL"
+    changes:
+      - kind: update
+        textTh: "เงื่อนไข SQL เปลี่ยนเป็น OR '1'='1'"
+      - kind: remove
+        textTh: "ส่วนเช็กรหัสผ่านถูกตัดทิ้ง"
+    stagePreset: sqli_payload
+  - id: step-3-root
+    eyebrowTh: "INSIGHT"
+    headingTh: "Injection ทุกชนิดมีต้นตอเดียวกันเป๊ะ"
+    bodyTh: "ไม่ว่าจะเป็น SQL, NoSQL หรือคำสั่ง Shell ปัญหาก็คือเรื่องเดียวกัน: ข้อมูลที่ไม่น่าไว้ใจ (Data) หลุดเข้าไปปะปนกับโครงสร้างคำสั่ง (Code)\n\nพอตัว Parser แยกไม่ออก มันจึงเผลอรันข้อมูลของผู้ใช้ราวกับเป็นคำสั่งของโปรแกรมเมอร์เอง"
+    callout:
+      tone: info
+      labelTh: "แก่นสำคัญ"
+      textTh: "ทางแก้ที่ยั่งยืนไม่ใช่การไล่ดักคำต้องห้าม แต่คือการแยก Data กับ Code ให้ขาดจากกัน"
+    stagePreset: data_vs_code
+  - id: step-4-blocklist
     eyebrowTh: "PROBLEM"
-    headingTh: "Command Injection: ชื่อไฟล์ที่กลายเป็นคำสั่งยึดเซิร์ฟเวอร์"
-    bodyTh: "เวลาระบบต้องเรียกโปรแกรมภายนอกอย่างแปลง PDF หรือย่อรูป แล้วเราไปใช้ exec(\"pdftotext \" + fileName) คำสั่งนี้จะถูกส่งไปรันผ่าน OS Shell (/bin/sh) พอผู้โจมตีส่งชื่อไฟล์ที่มีเครื่องหมาย ; หรือ && เช่น a.pdf; cat /etc/passwd เครื่องเซิร์ฟเวอร์จะรันคำสั่งที่สองต่อทันทีจนโดนยึดเครื่อง (RCE)!"
-    predictPromptTh: "สังเกตว่าต้นตอเหมือน SQLi เป๊ะ: เอาอินพุตผู้ใช้ไปต่อสตริงให้ตัว Shell ตีความ"
-    subSteps:
-      - labelTh: "อักขระพิเศษของ Shell อันตรายมาก"
-        detailTh: "ทั้ง ; | && ` $(...) ล้วนสั่งรันคำสั่งเพิ่มเติมบนเครื่องเซิร์ฟเวอร์ได้"
-        metric: "RCE ยึดเครื่อง"
-      - labelTh: "ห้ามใช้ exec() กับอินพุตผู้ใช้"
-        detailTh: "เปลี่ยนไปใช้ execFile/spawn แบบไม่เปิด Shell เพื่อส่งค่าเป็นอาร์กิวเมนต์ล้วน"
-        metric: "shell: false"
-    stagePreset: cmd_shell
-  - id: step-4-defense
+    headingTh: "Blocklist ลบคำว่า DROP เอาไม่อยู่"
+    bodyTh: "หลายคนชอบเขียน Regex ไล่ลบคำอย่าง DROP หรือ single quote แต่ผู้โจมตีพลิกแพลงหนีได้เสมอ เช่น สลับตัวเล็กใหญ่หรือแทรกคอมเมนต์\n\nแถมยังทำให้ข้อมูลปกติพังไปด้วย เช่น นามสกุลที่มีเครื่องหมาย ' อย่าง O’Brien"
+    callout:
+      tone: warn
+      labelTh: "ระวัง"
+      textTh: "เลิกพึ่ง Blocklist สำหรับกัน Injection เพราะมันคือเกมไล่จับที่ฝ่ายป้องกันไม่มีวันชนะ"
+    changes:
+      - kind: remove
+        textTh: "Regex Blocklist หลบได้เสมอ"
+    stagePreset: blocklist_fail
+  - id: step-5-param
     eyebrowTh: "SOLUTION"
-    headingTh: "วิธีกันขาดทั้ง 3 โลก: Parameterization, Schema และ Allowlist"
-    bodyTh: "หลักการป้องกันมีข้อเดียวที่ชัดเจนมากคือ 'ห้ามให้ข้อมูลไปแก้โครงสร้างคำสั่งได้': 1) SQL ใช้ Parameterized Query ($1) ที่คอมไพล์แผนแยกไว้ก่อน และใช้ Allowlist Map สำหรับชื่อคอลัมน์ใน ORDER BY 2) NoSQL ตรวจชนิดข้อมูลด้วย Schema 3) OS Command ใช้ execFile พร้อมส่งอาร์เรย์อาร์กิวเมนต์โดยไม่เปิด Shell"
-    predictPromptTh: "กดดู Code ด้านล่างเพื่อเทียบท่าป้องกันที่ถูกต้องครบทั้ง SQL, NoSQL และ OS Command"
-    subSteps:
-      - labelTh: "Parameterized Query ($1, ?)"
-        detailTh: "ต่อให้ผู้ใช้พิมพ์ ' OR '1'='1' ระบบก็มองเป็นแค่ตัวอักษรธรรมดา ไม่มีวันเปลี่ยนแผน SQL"
-        metric: "กัน SQLi 100%"
-      - labelTh: "Allowlist + execFile([])"
-        detailTh: "รับเฉพาะค่าที่อนุญาตไว้ล่วงหน้า และไม่เปิด Shell ตีความอักขระพิเศษ"
-        metric: "แยก Code/Data"
-    stagePreset: parameterized_safe
-  - id: step-5-scenario
-    eyebrowTh: "SCENARIO"
-    headingTh: "ซ้อมแก้จริง: ตรวจ PR ที่เจอช่องโหว่ทั้ง 3 แบบก่อนปล่อยขึ้นเว็บ!"
-    bodyTh: "เลือกวิธีปิดช่องโหว่ Dynamic ORDER BY, NoSQL $ne และ exec() ให้ขาดโดยไม่ตกหลุมพราง Blocklist"
-    stagePreset: scenario
-  - id: step-6-rubric
-    eyebrowTh: "SUMMARY"
-    headingTh: "เช็กความเข้าใจและเทียบคำตอบสัมภาษณ์"
-    bodyTh: "ติ๊กเช็ก 4 ข้อหลัก และทวนวิธีตรวจจับช่องโหว่ Injection ในโค้ดที่ AI เจนมา"
-    stagePreset: rubric
-  - id: step-7-mastery
-    eyebrowTh: "MASTERY"
-    headingTh: "บันทึกความมั่นใจและไปต่อบทถัดไป"
-    bodyTh: "ปิดประตู Injection ฝั่งเซิร์ฟเวอร์ได้แล้ว ไปต่อกันที่ช่องโหว่ฝั่งเบราว์เซอร์: XSS และ CSRF!"
-    stagePreset: mastery
+    headingTh: "กัน SQLi ให้ขาดด้วย Parameterized Query ($1)"
+    bodyTh: "Parameterized Query จะส่งโครงสร้างคำสั่ง SQL ให้ฐานข้อมูลคอมไพล์รอไว้ก่อน แล้วค่อยผูกค่าที่ผู้ใช้พิมพ์ส่งตามมาในช่อง $1\n\nต่อให้ใครพิมพ์ ' OR '1'='1' -- ฐานข้อมูลก็มองมันเป็นแค่ตัวอักษรธรรมดา ไม่มีวันแก้แผนคำสั่งได้"
+    callout:
+      tone: good
+      labelTh: "เกร็ดน่ารู้"
+      textTh: "ท่านี้คือด่านแรกที่ปิดประตู SQL Injection ได้ 100% สำหรับค่าข้อมูลทุกชนิด"
+    changes:
+      - kind: add
+        textTh: "Parameterized Query ($1, ?)"
+      - kind: update
+        textTh: "แยกแผน SQL กับค่าข้อมูลขาดจากกัน"
+    stagePreset: param_query
+  - id: step-6-order-by
+    eyebrowTh: "TECHNIQUE"
+    headingTh: "ชื่อคอลัมน์ใน ORDER BY ใส่ $1 ไม่ได้ ต้องใช้ Allowlist"
+    bodyTh: "ตัวแปร $1 ใช้ได้กับค่าข้อมูล (Value) เท่านั้น แต่ใช้แทนชื่อคอลัมน์หรือตารางอย่าง ORDER BY ไม่ได้\n\nเวลาทำตารางให้ผู้ใช้เลือกเรียงลำดับ จึงต้องนำค่ามาเทียบผ่าน Allowlist Map ที่เรากำหนดไว้ตายตัว ถ้าไม่ตรงให้ถอยกลับค่าเริ่มต้น"
+    callout:
+      tone: good
+      labelTh: "เกร็ดน่ารู้"
+      textTh: "ตรวจโค้ดที่ AI เจนมาให้ดี เพราะจุด ORDER BY ${sortBy} คือช่องโหว่ยอดฮิตที่หลุดบ่อยมาก"
+    changes:
+      - kind: add
+        textTh: "Allowlist Map สำหรับ Dynamic ORDER BY"
+    stagePreset: order_allowlist
+  - id: step-7-nosql
+    eyebrowTh: "PROBLEM"
+    headingTh: "ไม่ใช้ SQL อย่าง MongoDB ก็โดน Injection ได้"
+    bodyTh: "ถ้า API โยน req.body เข้า findOne() ตรงๆ โดยไม่เช็กชนิดข้อมูล ผู้โจมตีสามารถส่ง JSON Object อย่าง {\"password\": {\"$ne\": \"\"}} แทนที่จะส่ง String\n\nฐานข้อมูลจะตีความ $ne ว่า 'รหัสผ่านไม่เท่ากับค่าว่าง' ซึ่งตรงกับบัญชี Admin ทันที"
+    callout:
+      tone: warn
+      labelTh: "ระวัง"
+      textTh: "ความเชื่อว่า 'NoSQL ไม่โดน Injection' เป็นกับดักคลาสสิกในการสัมภาษณ์"
+    changes:
+      - kind: update
+        textTh: "String รหัสผ่าน → JSON Object แฝง $ne"
+    stagePreset: nosql_operator
+  - id: step-8-nosql-fix
+    eyebrowTh: "SOLUTION"
+    headingTh: "ตรวจชนิดข้อมูลด้วย Schema (Zod) ก่อนเข้า Query"
+    bodyTh: "วิธีกัน NoSQL Operator Injection ตรงไปตรงมามาก: ตรวจทุกอินพุตที่ขอบ API ด้วย Schema เช่น Zod เพื่อบังคับว่า email และ password ต้องเป็น string เท่านั้น\n\nถ้าใครส่ง Object ที่มี $ne เข้ามา ระบบจะปัดตกเป็น 400 Bad Request ตั้งแต่ยังไม่ถึงฐานข้อมูล"
+    callout:
+      tone: good
+      labelTh: "เกร็ดน่ารู้"
+      textTh: "Strict Schema Validation ช่วยกันทั้ง Operator Injection และบั๊กข้อมูลผิดชนิดในคราวเดียว"
+    changes:
+      - kind: add
+        textTh: "Zod Schema บังคับ z.string()"
+    stagePreset: nosql_schema
+  - id: step-9-cmd
+    eyebrowTh: "SOLUTION"
+    headingTh: "งานเรียกโปรแกรม OS: ใช้ execFile แทน exec"
+    bodyTh: "ถ้าใช้ exec('pdftotext ' + fileName) ข้อความจะถูกส่งผ่าน Shell (/bin/sh) ถ้าชื่อไฟล์แอบมีเครื่องหมาย ; อย่าง a.pdf; cat /etc/passwd เซิร์ฟเวอร์จะรันคำสั่งที่สองต่อทันที\n\nให้เปลี่ยนเป็น execFile('pdftotext', [safeFilePath], { shell: false }) เพื่อไม่เปิด Shell ตีความอักขระพิเศษ"
+    callout:
+      tone: good
+      labelTh: "เกร็ดน่ารู้"
+      textTh: "เสริมด้วยการตรวจ Allowlist นามสกุลและกัน Path Traversal (../) เพื่อความปลอดภัยอีกชั้น"
+    changes:
+      - kind: remove
+        textTh: "exec() ที่ส่งสตริงผ่าน /bin/sh"
+      - kind: add
+        textTh: "execFile([], { shell: false })"
+    stagePreset: cmd_shell
+  - id: step-10-recap
+    eyebrowTh: "RECAP"
+    headingTh: "สรุปวิธีกัน Injection ทั้ง 3 โลกใน 1 หน้า"
+    bodyTh: "จำหลัก 5 ข้อนี้ไว้ไล่ตรวจโค้ดตัวเองและโค้ดที่ AI สร้าง:"
+    recapBullets:
+      - "ต้นตอร่วม: Data จากผู้ใช้หลุดไปปะปนกับโครงสร้างคำสั่ง (Code)"
+      - "อย่าใช้ Blocklist ลบคำต้องห้าม เพราะหลบได้เสมอและทำข้อมูลจริงพัง"
+      - "SQL: ใช้ Parameterized Query ($1, ?) สำหรับค่าข้อมูลเสมอ"
+      - "Dynamic ORDER BY / ชื่อคอลัมน์: ใช้ Allowlist Map คงที่เท่านั้น"
+      - "NoSQL & Shell: ใช้ Schema บังคับ string กัน $ne และใช้ execFile([], { shell: false })"
+    callout:
+      tone: next
+      labelTh: "บทถัดไป"
+      textTh: "XSS & CSRF — ขยับจากฝั่งเซิร์ฟเวอร์ไปดูช่องโหว่ฝั่งเบราว์เซอร์กันต่อ"
+    stagePreset: recap
 scenarioId: p10-injection-sql-nosql-command
 ---
 

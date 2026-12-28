@@ -50,73 +50,124 @@ interviewPhrasing:
   th: "ต้นไม้แต่ละแบบแก้คอขวดคนละจุด: ใน RAM เราใช้ Balanced BST (สูงราว 20 ชั้นสำหรับ 1 ล้านข้อมูล) เพื่อกันต้นไม้เอียงเป็น O(n) แต่บนดิสก์การอ่าน 20 รอบถือว่าช้าเกินไป ฐานข้อมูลจึงใช้ B+Tree ที่แตกได้หลายร้อยกิ่งต่อ 1 หน้าดิสก์จนเหลือแค่ 3 ชั้น พร้อมเชื่อมโหนดใบสำหรับกวาดช่วงข้อมูล ส่วนงาน Autocomplete ใช้ Trie เพราะเดินตามตัวอักษรจบใน O(ความยาวคำ)"
   en: "Each tree solves a different bottleneck: balanced BSTs (~20 levels for 1M items) work great in RAM, whereas databases on disk need B+Trees with huge fan-out per disk page to collapse height to 3–4 disk reads plus linked leaves for range scans. For prefix search and autocomplete, a Trie matches in O(prefix length) regardless of total dictionary size."
 studioSteps:
-  - id: step-1-unbalanced
+  - id: step-1-bst-intro
+    eyebrowTh: "INSIGHT"
+    headingTh: "รู้จัก BST: น้อยไปซ้าย มากไปขวา"
+    bodyTh: "Binary Search Tree (BST) คือโครงสร้างต้นไม้ที่วางค่าน้อยกว่าไว้กิ่งซ้าย และค่ามากกว่าไว้กิ่งขวา\n\nทุกครั้งที่เดินลง 1 ชั้น เราจึงตัดพื้นที่ค้นหาทิ้งไปครึ่งหนึ่งคล้าย Binary Search"
+    callout:
+      tone: info
+      labelTh: "แก่นสำคัญ"
+      textTh: "ข้อดีของต้นไม้เทียบกับ Hash Table คือมันรักษา 'ลำดับ' ของข้อมูลไว้ได้ในตัว"
+    stagePreset: bst_intro
+  - id: step-2-unbalanced
     eyebrowTh: "PROBLEM"
-    headingTh: "BST ที่ไม่สมดุล: ใส่เลขเรียง 1, 2, 3... ต้นไม้ล้มเป็นเส้นตรง!"
-    bodyTh: "Binary Search Tree (BST) วางค่าน้อยไว้ซ้าย ค่ามากไว้ขวา แต่ถ้าเราใส่ข้อมูลที่เรียงมาแล้ว (เช่น Auto-increment ID 1, 2, 3...) ทุกตัวจะต่อลงกิ่งขวาฝั่งเดียวจนกลายเป็นแถวตรงๆ ช้าพังเป็น O(n)!"
-    predictPromptTh: "ดูบนเวทีสีแดง: ต้นไม้เอียงไปฝั่งเดียวจนต้องเดินไล่ทีละขั้นเหมือน Linked List"
-    subSteps:
-      - labelTh: "ข้อมูลเรียงมา = เคสแย่สุดของ BST ธรรมดา"
-        detailTh: "ความสูงพุ่งเท่าจำนวนข้อมูล (O(n))"
-        metric: "พัง O(n)"
-      - labelTh: "ต้องหมุนกิ่งปรับสมดุล (Self-Balancing)"
-        detailTh: "เช่น Red-Black Tree หรือ AVL เพื่อให้ซ้าย-ขวาเท่ากันเสมอ"
-        metric: "Rotate"
+    headingTh: "ใส่เลขเรียง 1, 2, 3... ต้นไม้ล้มเป็นเส้นตรง!"
+    bodyTh: "ถ้าเราใส่ข้อมูลที่เรียงลำดับอยู่แล้ว (เช่น Auto-increment ID 1, 2, 3...) เข้า BST ธรรมดา ทุกตัวจะไปต่อลงกิ่งขวาฝั่งเดียว\n\nต้นไม้จะกลายสภาพเป็น Linked List ที่สูงเท่า N และค้นหาช้าพังเป็น O(n)!"
+    callout:
+      tone: warn
+      labelTh: "ระวัง"
+      textTh: "ความเร็ว O(log n) ของ BST จะเป็นจริงก็ต่อเมื่อต้นไม้ไม่เอียงไปฝั่งเดียวเท่านั้น"
+    changes:
+      - kind: remove
+        textTh: "BST ธรรมดาเอียงเป็นเส้นตรง O(n)"
     stagePreset: unbalanced_bst
-  - id: step-2-balanced
-    eyebrowTh: "CONCEPT"
-    headingTh: "Balanced BST: เร็วมากใน RAM (ล้านตัวสูงแค่ 20 ชั้น)"
-    bodyTh: "พอต้นไม้ปรับสมดุลอัตโนมัติ (อย่าง TreeMap ใน Java หรือ std::map ใน C++) ข้อมูล 1,000,000 ตัวจะสูงแค่ 20 ชั้น ค้นหาใน RAM จบในไม่กี่ไมโครวินาที แต่ถ้าเอาไปวางบนดิสก์ อ่าน 20 รอบถือว่าช้าเกินไป!"
-    predictPromptTh: "ดูตัวเลขด้านบน: 1 ล้านแถวสูง 20 ชั้น — ดีมากใน RAM แต่ยังไม่พอสำหรับ Database บนดิสก์"
-    subSteps:
-      - labelTh: "แตกได้ 2 กิ่งต่อโหนด (Binary)"
-        detailTh: "ความสูง = log₂(1,000,000) ≈ 20 ชั้น"
-        metric: "20 ชั้น"
-      - labelTh: "เหมาะกับข้อมูลเรียงลำดับใน RAM"
-        detailTh: "ได้ทั้งค้นไว O(log n) และดึงค่าต่ำสุด/สูงสุดได้ทันที"
-        metric: "In-Memory"
+  - id: step-3-balanced
+    eyebrowTh: "SOLUTION"
+    headingTh: "Balanced BST: ปรับสมดุลอัตโนมัติใน RAM"
+    bodyTh: "ต้นไม้อย่าง AVL หรือ Red-Black Tree จะหมุนกิ่งปรับสมดุลเองเมื่อฝั่งใดเริ่มยาวเกินไป ทำให้ความสูงของซ้ายและขวาใกล้กันเสมอ\n\nข้อมูล 1,000,000 ตัวจึงสูงแค่ ~20 ชั้น ค้นหาใน RAM ได้ไวมาก (ใช้ใน TreeMap / std::map)"
+    callout:
+      tone: good
+      labelTh: "เกร็ดน่ารู้"
+      textTh: "20 ชั้นใน RAM ใช้เวลาแค่ไม่กี่ไมโครวินาที — แต่เรื่องจะเปลี่ยนทันทีเมื่อย้ายไปอยู่บนดิสก์"
+    changes:
+      - kind: add
+        textTh: "หมุนกิ่งสมดุล (Self-Balancing)"
+      - kind: update
+        textTh: "ความสูงลดเหลือ ~20 ชั้น"
     stagePreset: balanced_bst
-  - id: step-3-btree
-    eyebrowTh: "DEEP DIVE"
-    headingTh: "B+Tree: แตกกิ่งกว้าง 500 กิ่ง ย่อล้านแถวเหลือ 3 ชั้น!"
-    bodyTh: "Database อ่านดิสก์ทีละหน้า (Page 4–16 KB) จึงออกแบบ B+Tree ให้ 1 โหนดจุป้ายบอกทางได้หลายร้อยกิ่ง (High Fan-out) ต้นไม้ล้านแถวจึงเตี้ยเหลือแค่ 3 ชั้น อ่านดิสก์แค่ 3 รอบจบ แถมใบด้านล่างยังเชื่อมกันเป็นแถวให้กวาดช่วงวันที่ได้ทันที"
-    predictPromptTh: "สังเกตเส้นประ 'Linked Leaf' ด้านล่าง — อ่านดิสก์ลดจาก 20 รอบเหลือแค่ 3 รอบ!"
-    subSteps:
-      - labelTh: "High Fan-out (~500 กิ่งต่อหน้าดิสก์)"
-        detailTh: "500 × 500 × 500 = 125 ล้านแถวในแค่ 3 ชั้น!"
-        metric: "3 รอบดิสก์"
-      - labelTh: "Linked Leaves กวาดช่วงข้อมูลต่อเนื่อง"
-        detailTh: "คำสั่ง BETWEEN และ ORDER BY วิ่งไล่ใบถัดไปได้เลย"
-        metric: "Range Scan"
-    stagePreset: btree_db
-  - id: step-4-trie
-    eyebrowTh: "EXPERIMENT"
-    headingTh: "Trie: ต้นไม้ค้นคำนำหน้า สำหรับช่อง Autocomplete"
-    bodyTh: "เวลาคุณพิมพ์คำว่า 'sho' ในช่องค้นหา แล้วเว็บแนะนำ 'shop', 'shoe' ขึ้นมาทันที เบื้องหลังใช้ Trie ที่แตกกิ่งตามทีละตัวอักษร (s → h → o) ใช้เวลาเดินตามความยาวคำที่พิมพ์ O(L) ต่อให้มีคำศัพท์ 10 ล้านคำก็เร็วเท่าเดิม!"
-    predictPromptTh: "ลองกดสลับต้นไม้ทั้ง 4 แบบด้านล่างเพื่อเทียบความสูงและจำนวนรอบอ่านดิสก์"
-    subSteps:
-      - labelTh: "เดินตามตัวอักษรทีละขั้น (s → h → o)"
-        detailTh: "ความเร็วขึ้นกับความยาวคำที่พิมพ์ (เช่น 5 ตัวอักษร = 5 ก้าว)"
-        metric: "O(L)"
-      - labelTh: "แชร์คำนำหน้าร่วมกันประหยัดการค้น"
-        detailTh: "ถึงโหนด 'sho' ปุ๊บ เห็นลูกหลานทุกคำที่ขึ้นต้นด้วยคำนี้ทันที"
-        metric: "Autocomplete"
-    stagePreset: trie_prefix
-  - id: step-5-scenario
-    eyebrowTh: "SCENARIO"
-    headingTh: "ซ้อมตอบสัมภาษณ์: เลือกต้นไม้ให้ถูกกับ Database vs Autocomplete"
-    bodyTh: "ฝึกตัดสินใจเลือกโครงสร้างต้นไม้ให้ตรงโจทย์จริงทั้งฝั่งฐานข้อมูลและช่องค้นหา"
-    stagePreset: scenario
-  - id: step-6-rubric
-    eyebrowTh: "SUMMARY"
-    headingTh: "เช็กความเข้าใจและเทียบคำตอบสัมภาษณ์"
-    bodyTh: "ติ๊กเช็ก 4 ข้อหลัก และทวนจุดต่างระหว่าง BST, B+Tree และ Trie"
-    stagePreset: rubric
-  - id: step-7-mastery
-    eyebrowTh: "MASTERY"
-    headingTh: "บันทึกความมั่นใจและไปบทถัดไป"
-    bodyTh: "เลือกสถานะความคล่องของคุณ หรือกดไปต่อเสา Networking บท TCP vs UDP"
-    stagePreset: mastery
+  - id: step-4-disk
+    eyebrowTh: "PROBLEM"
+    headingTh: "บนดิสก์ อ่าน 20 ชั้น = อ่าน 20 รอบ ซึ่งช้าเกินไป"
+    bodyTh: "ฐานข้อมูลเก็บข้อมูลจริงไว้บนดิสก์และอ่านทีละหน้า (Disk Page ขนาด 4–16 KB) การวิ่งอ่าน 20 หน้าต่อการค้นหา 1 แถวจึงแพงและช้ามาก\n\nเราต้องการต้นไม้ที่ 'อ้วนและเตี้ย' เพื่อลดจำนวนรอบอ่านดิสก์ให้เหลือน้อยที่สุด"
+    callout:
+      tone: warn
+      labelTh: "ระวัง"
+      textTh: "คอขวดของฐานข้อมูลไม่ได้อยู่ที่ CPU แต่อยู่ที่จำนวนรอบอ่านหน้าดิสก์ (Disk I/O)"
+    stagePreset: disk_bottleneck
+  - id: step-5-btree-fanout
+    eyebrowTh: "SOLUTION"
+    headingTh: "B+Tree แตกได้ ~500 กิ่งต่อโหนด เหลือแค่ 3 ชั้น!"
+    bodyTh: "B+Tree ออกแบบให้ 1 โหนดตรงกับ 1 หน้าดิสก์ จุป้ายบอกทางได้หลายร้อยกิ่ง (High Fan-out)\n\nข้อมูล 1,000,000 แถวจึงสูงแค่ 3 ชั้น (500³ = 125 ล้านแถว!) ลดรอบอ่านดิสก์จาก 20 รอบเหลือแค่ 3 รอบเท่านั้น"
+    callout:
+      tone: good
+      labelTh: "เกร็ดน่ารู้"
+      textTh: "นี่คือเหตุผลหลักที่ PostgreSQL และ MySQL ต่างก็เลือกใช้ B+Tree เป็น Index หลัก"
+    changes:
+      - kind: add
+        textTh: "High Fan-out (~500 กิ่งต่อ Disk Page)"
+      - kind: update
+        textTh: "อ่านดิสก์ลด 20 → 3 รอบ"
+    stagePreset: btree_fanout
+  - id: step-6-btree-leaves
+    eyebrowTh: "TECHNIQUE"
+    headingTh: "โหนดใบเชื่อมกันเป็นแถว กวาดช่วงข้อมูลได้ทันที"
+    bodyTh: "จุดเด็ดอีกอย่างของ B+Tree คือข้อมูลจริงอยู่ที่โหนดใบ (Leaf Pages) ด้านล่าง และทุกใบเชื่อมกันเป็น Linked List\n\nเวลาสั่ง BETWEEN หรือ ORDER BY ฐานข้อมูลแค่ลงมาที่ใบเริ่มต้นแล้ววิ่งกวาดไปทางขวาเรื่อยๆ โดยไม่ต้องปีนกลับขึ้นไปชั้นบน"
+    callout:
+      tone: good
+      labelTh: "เกร็ดน่ารู้"
+      textTh: "กดดูโค้ด SQL ตัวอย่างด้านล่างเพื่อเห็นคิวรีที่ B+Tree Linked Leaves ช่วยให้เร็วมาก"
+    changes:
+      - kind: add
+        textTh: "Linked Leaves สำหรับ Range Scan"
+    stagePreset: btree_leaves
+  - id: step-7-trie
+    eyebrowTh: "TECHNIQUE"
+    headingTh: "Trie: ต้นไม้ค้นคำนำหน้าสำหรับช่อง Autocomplete"
+    bodyTh: "เวลาผู้ใช้พิมพ์ 'sho' ในช่องค้นหา เราอยากได้คำแนะนำ 'shop', 'shoe' ขึ้นมาทันที\n\nTrie แตกกิ่งตามทีละตัวอักษร (s → h → o) จึงใช้เวลาค้นแค่ O(L) ตามความยาวคำที่พิมพ์ ไม่ว่าคลังศัพท์จะมี 10 ล้านคำก็ยังไวเท่าเดิม!"
+    callout:
+      tone: good
+      labelTh: "เกร็ดน่ารู้"
+      textTh: "ข้อแลกเปลี่ยนของ Trie คือใช้ RAM เยอะกว่าต้นไม้แบบอื่น แต่แลกมาด้วยความเร็วค้นคำนำหน้าที่เหนือชั้น"
+    changes:
+      - kind: add
+        textTh: "Trie เดินตามตัวอักษรใน O(L)"
+    stagePreset: trie_intro
+  - id: step-8-like-trap
+    eyebrowTh: "PROBLEM"
+    headingTh: "ระวังกับดัก LIKE '%keyword%' ที่พัง Index!"
+    bodyTh: "AI ชอบเขียนคิวรี Autocomplete ด้วย WHERE name LIKE '%shoe%' ซึ่งมีเครื่องหมาย % นำหน้าคำ\n\nB+Tree Index ใช้ได้เฉพาะตอนรู้จุดเริ่มต้น (เช่น 'shoe%') พอใส่ % นำหน้า ฐานข้อมูลจะทิ้ง Index แล้วไล่อ่านทั้งตาราง (Seq Scan)"
+    callout:
+      tone: warn
+      labelTh: "ระวัง"
+      textTh: "ถ้าต้องค้นหาคำที่อยู่กลางประโยค ให้ใช้ Full-Text Search หรือ Trigram Index แทน LIKE '%...%'"
+    changes:
+      - kind: remove
+        textTh: "เลี่ยง LIKE '%keyword%' บนตารางใหญ่"
+    stagePreset: like_trap
+  - id: step-9-choose
+    eyebrowTh: "INSIGHT"
+    headingTh: "เลือกต้นไม้ให้ถูกกับคอขวดของงาน"
+    bodyTh: "ไม่มีต้นไม้แบบเดียวที่เก่งสุดในทุกงาน ให้ดูว่าคอขวดของเราอยู่ที่ไหน:\n\nเรียงข้อมูลใน RAM ใช้ Balanced BST · ทำ Index บนดิสก์และกวาดช่วงใช้ B+Tree · ทำค้นคำนำหน้าใช้ Trie"
+    callout:
+      tone: info
+      labelTh: "แก่นสำคัญ"
+      textTh: "ตอบสัมภาษณ์ให้เชื่อมโยง 'โครงสร้าง' กับ 'ฮาร์ดแวร์/โจทย์จริง' เสมอ แล้วคำตอบจะเหนือกว่าคนท่องจำทันที"
+    stagePreset: choose_tree
+  - id: step-10-recap
+    eyebrowTh: "RECAP"
+    headingTh: "สรุปต้นไม้ 3 แบบใน 1 หน้า"
+    bodyTh: "จำหลัก 5 ข้อนี้ไว้เลือกต้นไม้ให้ตรงงานจริง:"
+    recapBullets:
+      - "BST ธรรมดาใส่เลขเรียงจะเอียงเป็นเส้นตรง O(n) ต้องใช้ Self-Balancing"
+      - "Balanced BST (AVL / Red-Black) สูง ~20 ชั้นสำหรับล้านแถว เหมาะกับ RAM"
+      - "B+Tree มี High Fan-out (~500 กิ่ง/Page) ย่อ 1 ล้านแถวเหลือแค่ 3 รอบดิสก์"
+      - "โหนดใบของ B+Tree เชื่อมกันเป็นแถว ทำให้ BETWEEN และ ORDER BY ไวมาก"
+      - "Trie เดินตามตัวอักษรจบใน O(L) เหมาะกับ Autocomplete (เลี่ยง LIKE '%...%')"
+    callout:
+      tone: next
+      labelTh: "บทถัดไป"
+      textTh: "TCP vs UDP — ไปต่อเสา Networking เพื่อเข้าใจพื้นฐานการรับส่งข้อมูลบนอินเทอร์เน็ต"
+    stagePreset: recap
 scenarioId: p02-trees-bst-btree-trie
 ---
 

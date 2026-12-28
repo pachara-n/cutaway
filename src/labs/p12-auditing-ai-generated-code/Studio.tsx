@@ -1,65 +1,46 @@
-import {
-  InteractiveDioramaStudio,
-  type InteractiveDioramaConfig,
-} from '@/components/diorama/InteractiveDioramaStudio';
 import type { BaseStudioProps } from '@/lib/studioTypes';
-import { simulateAudit, type AuditMode } from './logic';
+import {
+  GuidedStoryStudio,
+  type GuidedStoryConfig,
+} from '@/components/diorama/GuidedStoryStudio';
+import { renderAuditingStoryStep } from './story';
 
-const CONFIG: InteractiveDioramaConfig<AuditMode> = {
+const CONFIG: GuidedStoryConfig = {
   meta: {
-    breadcrumb: 'P12 · Software Engineering in the Agentic AI Era',
+    breadcrumb: '09. AI-Era Engineering / บทที่ 3 จาก 4',
     titleTh: 'จับผิดโค้ดที่ AI เขียน: 6 จุดตายที่ AI ชอบพลาด',
-    subtitleTh: 'ล่า 6 จุดตายยอดฮิต: Race Condition, N+1, IDOR, Swallowed Errors, API หลอน และ Over-Mocked Tests',
+    subtitleTh: 'ฝึกสแกน Race, N+1, IDOR, Error กลืนเงียบ, API หลอน และเทสเขียวปลอมก่อน Merge',
     durationLabel: '10 นาที',
-    engineLabel: '2.5D Diorama',
+    engineLabel: 'Guided Story',
   },
   stepShortLabels: [
-    'Race & N+1',
-    'IDOR รั่ว',
-    'Error & API',
-    'Over-Mock',
-    'ซ้อมแก้จริง',
-    'Rubric',
+    'ดูสวย',
+    'Race',
+    'N+1',
+    'แก้ SQL',
+    'IDOR',
+    'catch{}',
+    'API หลอน',
+    'Mock',
+    '3 นาที',
     'สรุป',
   ],
   legend: [
     { label: 'ผ่าน Audit', color: '#2dd4bf' },
+    { label: 'ผิวหน้า/AI', color: '#8b5cf6' },
     { label: 'เขียวลวงตา', color: '#f59e0b' },
     { label: 'จุดตาย AI', color: '#fb7185' },
   ],
-  modes: [
-    { id: 'race_and_n1', label: '1. Race & N+1' },
-    { id: 'idor_security', label: '2. IDOR' },
-    { id: 'swallowed_hallucinated', label: '3. Error & API' },
-    { id: 'over_mocked', label: '4. Over-Mock' },
+  objectives: [
+    { id: 'race-n1', labelTh: 'จับ Race Condition และ N+1 Query ในโค้ด AI ได้ไว', unlockStep: 3 },
+    { id: 'idor', labelTh: 'เช็ก Ownership (AuthZ) จาก Session ไม่ใช่แค่ล็อกอิน', unlockStep: 4 },
+    { id: 'silent-hallu', labelTh: 'ไม่ปล่อยผ่าน catch กลืน Error และ API หลอน', unlockStep: 6 },
+    { id: 'overmock', labelTh: 'แยก Over-Mocked Tests ออกจากเทสที่ตรวจของจริง', unlockStep: 7 },
+    { id: 'checklist', labelTh: 'ใช้เช็กลิสต์ Audit PR 3 นาทีก่อนกด Approve', unlockStep: 8 },
   ],
-  defaultMode: 'race_and_n1',
-  presetToMode: {
-    race_and_n1: { mode: 'race_and_n1', slider: 60, toggle: false },
-    idor_security: { mode: 'idor_security', slider: 50, toggle: false },
-    swallowed_hallucinated: { mode: 'swallowed_hallucinated', slider: 50, toggle: false },
-    over_mocked: { mode: 'over_mocked', slider: 50, toggle: false },
-    scenario: { mode: 'idor_security', slider: 60, toggle: false },
-    rubric: { mode: 'race_and_n1', slider: 60, toggle: true },
-    mastery: { mode: 'over_mocked', slider: 50, toggle: true },
-  },
-  slider: {
-    labelPrefix: 'โหลดพร้อมกัน:',
-    unit: 'req',
-    min: 10,
-    max: 200,
-    step: 10,
-    defaultValue: 50,
-  },
-  toggle: {
-    labelOff: 'โค้ด AI ดิบ',
-    labelOn: 'หลัง Audit แก้แล้ว',
-    defaultOn: false,
-  },
-  simulate: ({ mode, sliderValue, toggleOn }) =>
-    simulateAudit({ mode, sliderValue, toggleOn }),
+  renderStep: renderAuditingStoryStep,
 };
 
 export default function AuditingAiCodeStudio(props: BaseStudioProps) {
-  return <InteractiveDioramaStudio {...props} config={CONFIG} />;
+  return <GuidedStoryStudio {...props} config={CONFIG} />;
 }

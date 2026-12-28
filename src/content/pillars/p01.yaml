@@ -1,6 +1,6 @@
 id: p01
 slug: os-runtime
-order: 1
+order: 10
 layer: foundations
 titleTh: ระบบปฏิบัติการ หน่วยความจำ และ Runtime
 titleEn: OS, Memory & Runtime Internals

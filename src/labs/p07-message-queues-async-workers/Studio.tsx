@@ -1,53 +1,46 @@
 import type { BaseStudioProps } from '@/lib/studioTypes';
 import {
-  InteractiveDioramaStudio,
-  type InteractiveDioramaConfig,
-} from '@/components/diorama/InteractiveDioramaStudio';
-import { simulateQueuePipeline, type QueueMode } from './logic';
+  GuidedStoryStudio,
+  type GuidedStoryConfig,
+} from '@/components/diorama/GuidedStoryStudio';
+import { renderQueueStoryStep } from './story';
 
-const CONFIG: InteractiveDioramaConfig<QueueMode> = {
+const CONFIG: GuidedStoryConfig = {
   meta: {
-    breadcrumb: '7. สถาปัตยกรรมหลังบ้าน Cache และ Scaling / บทที่ 4 จาก 5',
+    breadcrumb: '02. Backend & Scaling / บทที่ 4 จาก 5',
     titleTh: 'Message Queue & Workers: At-Least-Once, Idempotency และ DLQ',
-    subtitleTh: 'ใช้คิวกันกระแทกโหลด เข้าใจ ACK/Visibility Timeout, บังคับ Idempotent Consumer และแยก Poison Pill ลง DLQ',
+    subtitleTh: 'แยกงานช้าออกนอก API ให้ตอบไว รับมืองานส่งซ้ำ และกันงานเสียขวางคิว',
     durationLabel: '10 นาที',
-    engineLabel: 'Interactive 2.5D',
+    engineLabel: 'Guided Story',
   },
-  stepShortLabels: ['Sync ล่ม', 'Queue บัฟเฟอร์', 'At-Least-Once', 'DLQ', 'ซ้อมแก้จริง', 'Rubric', 'สรุป'],
+  stepShortLabels: [
+    '504 ล่ม',
+    'รอช้า',
+    'ใส่คิว',
+    'ACK',
+    'ส่งซ้ำ',
+    'กันซ้ำ',
+    'งานเสีย',
+    'DLQ',
+    'คิวบวม',
+    'สรุป',
+  ],
   legend: [
-    { label: 'ปลอดภัย / ผ่านปกติ', color: '#2dd4bf' },
-    { label: 'คิวรอทำ / แยก DLQ', color: '#f59e0b' },
-    { label: 'Timeout / ซ้ำ / วนพัง', color: '#fb7185' },
+    { label: 'คิว / บัฟเฟอร์', color: '#f59e0b' },
+    { label: 'ปลอดภัย / ผ่าน', color: '#2dd4bf' },
+    { label: 'งานเสร็จ / DB', color: '#34d399' },
+    { label: 'Timeout / ซ้ำ / เสีย', color: '#fb7185' },
   ],
-  modes: [
-    { id: 'sync_overload', label: 'Sync (ไม่มีคิว)' },
-    { id: 'queue_buffer', label: 'Queue + Workers' },
-    { id: 'at_least_once_dup', label: 'At-Least-Once' },
-    { id: 'dlq_poison_pill', label: 'Poison Pill & DLQ' },
+  objectives: [
+    { id: 'load-level', labelTh: 'แยกงานช้าไป Queue + Worker เพื่อทำ Load Leveling', unlockStep: 2 },
+    { id: 'ack-vis', labelTh: 'เข้าใจ ACK หลังทำเสร็จ และ Visibility Timeout', unlockStep: 3 },
+    { id: 'idem-consumer', labelTh: 'กันงานซ้ำจาก At-Least-Once ด้วย UNIQUE(event_id)', unlockStep: 5 },
+    { id: 'dlq-guard', labelTh: 'แยก Poison Pill ลง DLQ พร้อม Alert และ Replay', unlockStep: 7 },
+    { id: 'backpressure', labelTh: 'เฝ้าดู Queue Age เพื่อรับมือ Backpressure', unlockStep: 8 },
   ],
-  defaultMode: 'sync_overload',
-  presetToMode: {
-    sync_overload: { mode: 'sync_overload', slider: 800, toggle: true },
-    queue_buffer: { mode: 'queue_buffer', slider: 800, toggle: true },
-    at_least_once_dup: { mode: 'at_least_once_dup', slider: 800, toggle: false },
-    dlq_poison_pill: { mode: 'dlq_poison_pill', slider: 800, toggle: true },
-  },
-  slider: {
-    labelPrefix: 'โหลดกระแทก:',
-    unit: 'req/s',
-    min: 100,
-    max: 2000,
-    step: 100,
-    defaultValue: 800,
-  },
-  toggle: {
-    labelOff: 'ปิดเกราะ (Idempotency / DLQ)',
-    labelOn: 'เปิดเกราะ (Idempotency / DLQ)',
-    defaultOn: true,
-  },
-  simulate: simulateQueuePipeline,
+  renderStep: renderQueueStoryStep,
 };
 
 export default function Studio(props: BaseStudioProps) {
-  return <InteractiveDioramaStudio {...props} config={CONFIG} />;
+  return <GuidedStoryStudio {...props} config={CONFIG} />;
 }

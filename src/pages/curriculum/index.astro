@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { LEARNING_TRACKS } from '../../data/tracks';
 import { getPillarFolderStyle } from '../../data/pillarVisuals';
+import { getLessonImportance, IMPORTANCE_BADGE } from '../../data/lessonImportance';
 
 const pillars = (await getCollection('pillars')).sort((a, b) => a.data.order - b.data.order);
 const lessons = await getCollection('lessons');
@@ -18,10 +19,11 @@ for (const [, list] of lessonsByPillar) {
 }
 
 const publishedCount = lessons.filter((l) => l.data.publishStatus === 'published').length;
+const coreCount = lessons.filter((l) => getLessonImportance(l.id).level === 'core').length;
 ---
 <BaseLayout
-  title="หลักสูตรทั้งหมด 50 บทเรียน · 12 เสาวิศวกรรมซอฟต์แวร์"
-  description="สำรวจหลักสูตร Cutaway v1 Core ครบ 50 บทเรียน 12 เสา ตั้งแต่ OS & Memory, Data Structures, Networking, Databases, Security ไปจนถึง AI-Era Engineering"
+  title={`หลักสูตรทั้งหมด ${lessons.length} บทเรียน · Foundations + 12 เสาวิศวกรรมซอฟต์แวร์`}
+  description={`สำรวจหลักสูตร Cutaway ครบ ${lessons.length} บทเรียน เริ่มจาก 00. Foundations แล้วไล่ต่อ 12 เสา พร้อมป้ายบอกความจำเป็นสำหรับ Junior SWE`}
   keywords={['Software Engineering Curriculum', 'System Design Course', 'CS Fundamentals', 'Cutaway Studio']}
 >
   <main class="max-w-5xl w-full mx-auto px-5 sm:px-8 py-10 space-y-10">
@@ -55,14 +57,33 @@ const publishedCount = lessons.filter((l) => l.data.publishStatus === 'published
       </div>
       <p data-backup-toast class="hidden text-[12.5px] font-medium" style="color: var(--brand-ink);"></p>
       <p class="text-[15.5px] max-w-2xl leading-[1.75]" style="color: var(--ink-2);">
-        ครอบคลุม 12 เสาหลัก 50 บทเรียน เรียงตามลำดับพื้นฐานที่ต่อยอดกัน กรองตามเส้นทางหรือสถานะความคล่องของคุณได้ทันที
+        ครบ {lessons.length} บทเรียน เริ่มจากหมวด <strong>00. Foundations</strong> (3 บทปูพื้น) แล้วเลือกกรองเฉพาะ <strong>ต้องรู้ ({coreCount} บท)</strong>, <strong>ไว้สัมภาษณ์</strong> หรือ <strong>รู้เสริม</strong> ได้ทันที
       </p>
     </header>
 
     <!-- Borderless Hairline Filter Toolbar -->
     <section class="border-y py-4 space-y-3" style="border-color: var(--line);" aria-label="ตัวกรองหลักสูตร">
       <div class="flex flex-wrap items-center gap-2">
-        <span class="text-[12.5px] font-semibold mr-2 w-14 shrink-0" style="color: var(--muted);">เส้นทาง</span>
+        <span class="text-[12.5px] font-semibold mr-2 w-16 shrink-0" style="color: var(--muted);">ความสำคัญ</span>
+        {[
+          { id: 'all', label: 'ทั้งหมด' },
+          { id: 'core', label: `ต้องรู้ (${coreCount})` },
+          { id: 'interview', label: 'ไว้สัมภาษณ์' },
+          { id: 'deep', label: 'รู้เสริม' },
+        ].map((lvl) => (
+          <button
+            type="button"
+            data-importance-filter={lvl.id}
+            aria-pressed={lvl.id === 'all' ? 'true' : 'false'}
+            class="hw-radio px-3 py-1.5 text-[12.5px] cursor-pointer"
+          >
+            {lvl.label}
+          </button>
+        ))}
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 pt-3 border-t" style="border-color: var(--line-soft);">
+        <span class="text-[12.5px] font-semibold mr-2 w-16 shrink-0" style="color: var(--muted);">เส้นทาง</span>
         <button
           type="button"
           data-track-filter="all"
@@ -131,12 +152,15 @@ const publishedCount = lessons.filter((l) => l.data.publishStatus === 'published
             <div class="divide-y" style="border-color: var(--line-soft);">
               {pillarLessons.map((lesson) => {
                 const isPublished = lesson.data.publishStatus === 'published';
+                const imp = getLessonImportance(lesson.id);
+                const impBadge = IMPORTANCE_BADGE[imp.level];
                 return (
                   <a
                     href={`/learn/${lesson.id}`}
                     data-lesson-card
                     data-slug={lesson.id}
                     data-tracks={lesson.data.tracks.join(',')}
+                    data-importance={imp.level}
                     data-mastery="not_started"
                     class="group flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-4 px-3 -mx-3 rounded-[10px] transition-colors hover:bg-[var(--ctrl-bg)]"
                     style="border-color: var(--line-soft);"
@@ -146,11 +170,19 @@ const publishedCount = lessons.filter((l) => l.data.publishStatus === 'published
                         {pNum}.{String(lesson.data.orderInPillar).padStart(2, '0')}
                       </span>
                       <div class="min-w-0 space-y-0.5">
-                        <h3 class="text-[15.5px] font-bold leading-snug transition-colors group-hover:text-[var(--brand-ink)]" style="color: var(--ink);">
-                          {lesson.data.titleTh}
-                        </h3>
-                        <p class="text-[13.5px] leading-relaxed line-clamp-1" style="color: var(--muted);">
-                          {lesson.data.summaryTh}
+                        <div class="flex flex-wrap items-center gap-2">
+                          <h3 class="text-[15.5px] font-bold leading-snug transition-colors group-hover:text-[var(--brand-ink)]" style="color: var(--ink);">
+                            {lesson.data.titleTh}
+                          </h3>
+                          <span
+                            class="text-[10.5px] font-semibold px-2 py-0.5 rounded-full border shrink-0"
+                            style={`color: ${impBadge.color}; background: ${impBadge.bg}; border-color: ${impBadge.border};`}
+                          >
+                            {impBadge.labelTh}
+                          </span>
+                        </div>
+                        <p class="text-[13px] leading-relaxed line-clamp-1" style="color: var(--muted);">
+                          รู้ไปทำไม: {imp.whyTh}
                         </p>
                       </div>
                     </div>
@@ -201,10 +233,12 @@ const publishedCount = lessons.filter((l) => l.data.publishStatus === 'published
     const sections = Array.from(document.querySelectorAll<HTMLElement>('[data-pillar-section]'));
     const trackBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-track-filter]'));
     const statusBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-status-filter]'));
+    const impBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-importance-filter]'));
     const countEl = document.querySelector<HTMLElement>('[data-visible-count]');
 
     let activeTrack = 'all';
     let activeStatus = 'all';
+    let activeImportance = 'all';
 
     const syncProgressAndFilter = () => {
       const lessonsStore = $progress.get().lessons;
@@ -225,7 +259,8 @@ const publishedCount = lessons.filter((l) => l.data.publishStatus === 'published
         const tracks = (card.dataset.tracks ?? '').split(',').filter(Boolean);
         const matchTrack = activeTrack === 'all' || tracks.includes(activeTrack);
         const matchStatus = activeStatus === 'all' || status === activeStatus;
-        const show = matchTrack && matchStatus;
+        const matchImp = activeImportance === 'all' || card.dataset.importance === activeImportance;
+        const show = matchTrack && matchStatus && matchImp;
         card.style.display = show ? '' : 'none';
         if (show) visible += 1;
       }
@@ -256,6 +291,16 @@ const publishedCount = lessons.filter((l) => l.data.publishStatus === 'published
       const handler = () => {
         activeStatus = btn.dataset.statusFilter ?? 'all';
         for (const b of statusBtns) b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+        syncProgressAndFilter();
+      };
+      btn.addEventListener('click', handler);
+      cleanups.push(() => btn.removeEventListener('click', handler));
+    }
+
+    for (const btn of impBtns) {
+      const handler = () => {
+        activeImportance = btn.dataset.importanceFilter ?? 'all';
+        for (const b of impBtns) b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
         syncProgressAndFilter();
       };
       btn.addEventListener('click', handler);

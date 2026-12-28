@@ -45,78 +45,125 @@ rubricCheckpoints:
     detailTh: "ใช้ 0.0.0.0 ใน Container, ใช้ ss -tulpn / lsof หา PID ที่จองพอร์ต, รันแอป non-root บนพอร์ต >=1024 และใช้ chmod 600 แทน 777"
 answerComparison:
   juniorTh: "เวลาจะปิดแอปก็สั่ง kill ได้เลย ถ้าพอร์ตเข้าไม่ได้ให้เช็ก Firewall หรือรันเป็น root แล้วถ้า Container ตาย Exit 137 ก็ลองเพิ่ม try-catch ในโค้ด"
-  solidMidTh: "SIGTERM (15) คือสัญญาณขอปิดอย่างสุภาพที่แอปควรดักจับเพื่อทำ Graceful Shutdown: หยุดรับงานใหม่ รอคำขอเก่าจบ ปิด DB Pool แล้ว Exit 0 เพื่อกัน 502 ส่วน SIGKILL (9) ดักจับไม่ได้และให้ Exit Code 137 (128+9) ซึ่งบน Docker/K8s มักแปลว่าโดน OOMKilled หรือเคลียร์งานไม่ทัน Grace Period และใน Container แอปต้อง Bind 0.0.0.0 ไม่ใช่ 127.0.0.1 เพื่อให้ทราฟฟิกจากภายนอกเข้าถึงได้"
+  solidMidTh: "SIGTERM (15) คือสัญญาณขอปิดอย่างสุภาพที่แอปควรดักจับเพื่อทำ Graceful Shutdown: หยุดรับงานใหม่ รอคำขอเก่าจบ ปิด DB Pool แล้ว Exit 0 เพื่อไม่ให้ลูกค้าเจอ 502 ส่วน SIGKILL (9) ดักจับไม่ได้และให้ Exit Code 137 (128+9) ซึ่งบน Docker/K8s มักแปลว่าโดน OOMKilled หรือเคลียร์งานไม่ทัน Grace Period และใน Container แอปต้อง Bind 0.0.0.0 ไม่ใช่ 127.0.0.1 เพื่อให้ทราฟฟิกจากภายนอกเข้าถึงได้"
 interviewPhrasing:
   th: "SIGTERM คือการขอปิดดีๆ ที่แอปดักจับเพื่อทำ Graceful Shutdown ได้ โดยหยุดรับคำขอใหม่ เคลียร์งานค้าง ปิด DB Pool แล้วออกด้วย Exit 0 เพื่อไม่ให้ลูกค้าเจอ 502 ตอน Deploy ส่วน SIGKILL คือการชักปลั๊กที่ดักไม่ได้และออกมาเป็น Exit Code 137 (128+9) ซึ่งบน Production มักชี้ไปที่ OOMKilled หรือ Grace Period หมดเวลา และใน Container ต้อง Bind 0.0.0.0 แทน 127.0.0.1 เพื่อให้ Load Balancer เชื่อมต่อเข้ามาได้"
   en: "SIGTERM (15) lets an app perform a graceful shutdown—stop accepting new requests, drain in-flight work, close DB pools, and exit 0—avoiding 502s during deploys. SIGKILL (9) terminates immediately and produces exit code 137 (128+9), most commonly signaling an OOM kill or exceeded grace period. Inside containers, apps must bind 0.0.0.0 rather than 127.0.0.1 so external traffic and health checks can reach them."
 studioSteps:
-  - id: step-1-sigkill
+  - id: step-1-502
     eyebrowTh: "PROBLEM"
-    headingTh: "SIGKILL & Exit Code 137: ชักปลั๊กกลางอากาศจนงานหลุด 502!"
-    bodyTh: "เมื่อ Linux Kernel ส่งสัญญาณ SIGKILL (หมายเลข 9) โปรเซสจะถูกยุติทันทีโดยไม่มีโอกาสได้รันโค้ดเคลียร์งานใดๆ คำขอที่กำลังประมวลผลค้างอยู่จะขาดกลางคันเป็น 502 Bad Gateway และระบบจะรายงาน Exit Code 137 (มาจากสูตร 128 + 9) ซึ่งบน Docker/Kubernetes สาเหตุยอดฮิตอันดับหนึ่งคือแอปใช้ RAM เกินลิมิตจนโดน OOM Killer สังหาร!"
-    predictPromptTh: "จำสูตรนี้ไว้ใช้ตลอดชีวิตการทำงาน: Exit Code 137 = 128 + 9 (SIGKILL) → เช็ก OOMKilled เป็นอย่างแรก!"
-    subSteps:
-      - labelTh: "SIGKILL (-9) ดักจับไม่ได้"
-        detailTh: "ต่อให้เขียน process.on('SIGKILL') โค้ดนั้นก็จะไม่มีวันถูกรัน เพราะ Kernel ฆ่าทันที"
-        metric: "Exit 137"
-      - labelTh: "OOM Killer ตัวการยอดฮิต"
-        detailTh: "เมื่อ Container กิน RAM ทะลุเพดาน Kernel จะยิง SIGKILL ทันทีเพื่อปกป้องเครื่องโฮสต์"
-        metric: "OOMKilled"
+    headingTh: "ทำไมแค่สั่ง Deploy ลูกค้าถึงเจอ 502?"
+    bodyTh: "เมื่อระบบปิดเครื่องเก่าทิ้งทั้งที่ยังมีคำขอของลูกค้ารันค้างอยู่ 30 เส้น สายการเชื่อมต่อจะขาดกลางอากาศทันที\n\nLoad Balancer เลยส่ง 502 Bad Gateway กลับไปหาลูกค้า แถม Database อาจมีงานค้างครึ่งๆ กลางๆ อีกด้วย"
+    callout:
+      tone: warn
+      labelTh: "ระวัง"
+      textTh: "การปิดโปรเซสแบบไม่บอกล่วงหน้าเป็นสาเหตุหลักของอาการเว็บสะดุดทุกครั้งที่อัปเดตโค้ด"
+    stagePreset: deploy_502
+  - id: step-2-sigkill
+    eyebrowTh: "PROBLEM"
+    headingTh: "SIGKILL (9): คำสั่งชักปลั๊กที่ดักจับไม่ได้เลย"
+    bodyTh: "สัญญาณ SIGKILL (หมายเลข 9 หรือ kill -9) สั่งให้ Linux Kernel ฆ่าโปรเซสทิ้งทันทีโดยไม่ถามความเห็น\n\nต่อให้เราเขียนโค้ดดักจับไว้ใน try-catch หรือ process.on โค้ดนั้นก็จะไม่มีวันถูกรัน"
+    callout:
+      tone: warn
+      labelTh: "ระวัง"
+      textTh: "ใช้ SIGKILL เป็นทางเลือกสุดท้ายเท่านั้น เมื่อโปรแกรมค้างจนไม่ยอมปิดตัวเองจริงๆ"
+    changes:
+      - kind: remove
+        textTh: "SIGKILL ตัดไฟทันที ไม่มีเวลาเคลียร์งาน"
     stagePreset: sigkill_crash
-  - id: step-2-graceful
+  - id: step-3-exit-137
+    eyebrowTh: "INSIGHT"
+    headingTh: "Exit Code 137 = 128 + 9 (มักแปลว่า RAM เต็ม!)"
+    bodyTh: "บน Linux เมื่อโปรเซสตายจากสัญญาณ Exit Code จะเท่ากับ 128 + เลขสัญญาณ ดังนั้น 137 จึงเท่ากับ 128 + 9 (SIGKILL)\n\nบน Docker หรือ Kubernetes เจอ 137 เมื่อไร ให้สงสัยอย่างแรกว่าแอปกิน RAM ทะลุเพดานจนโดน OOM Killer สังหาร หรือปิดตัวช้าเกิน Grace Period"
+    callout:
+      tone: info
+      labelTh: "แก่นสำคัญ"
+      textTh: "จำสูตร 137 = 128 + 9 ไว้ใช้ตลอดชีวิตการดีบักบน Production"
+    stagePreset: exit_137
+  - id: step-4-sigterm
     eyebrowTh: "SOLUTION"
-    headingTh: "SIGTERM & Graceful Shutdown: ปิดเครื่องยังไงไม่ให้ลูกค้าเจอ 502"
-    bodyTh: "ก่อนจะปิด Container ตอน Deploy ตัว Docker/Kubernetes จะส่ง SIGTERM (หมายเลข 15) มาเตือนล่วงหน้าพร้อมให้เวลาพัก (Grace Period เช่น 15-30 วินาที) แอปที่ดีต้องดักจับ SIGTERM เพื่อ 1) หยุดรับคำขอใหม่ 2) รอคำขอที่ทำค้างอยู่ส่งคำตอบจนครบ 3) ปิด DB Connection Pool แล้วจึงออกด้วย Exit Code 0"
-    predictPromptTh: "ลองเลื่อนสไลเดอร์ Grace Period ลงต่ำกว่า 10 วิ จะเห็นว่าถ้าเคลียร์งานไม่ทันก็โดน SIGKILL (137) อยู่ดี!"
-    subSteps:
-      - labelTh: "ลำดับ Graceful Shutdown 4 ขั้น"
-        detailTh: "หยุดรับใหม่ → Drain คำขอค้าง → ปิด DB Pool/Queue → Exit 0"
-        metric: "Zero 502"
-      - labelTh: "ระวัง PID 1 ใน Dockerfile"
-        detailTh: "ใช้ Exec Form (CMD [\"node\", \"app.js\"]) เพื่อให้แอปรับ SIGTERM ตรงๆ ไม่ถูก /bin/sh กลืน"
-        metric: "Exec Form"
-    stagePreset: graceful_sigterm
-  - id: step-3-bind
+    headingTh: "SIGTERM (15): ขอให้ปิดดีๆ พร้อมเวลาเคลียร์งาน"
+    bodyTh: "เวลาสั่ง Deploy หรือหยุด Container ตัว Docker/Kubernetes จะส่ง SIGTERM (หมายเลข 15) มาเตือนก่อน พร้อมให้เวลา Grace Period (เช่น 15–30 วินาที)\n\nแอปสามารถดักจับ SIGTERM เพื่อเคลียร์งานที่ค้างอยู่ให้เรียบร้อยแล้วปิดตัวด้วย Exit Code 0"
+    callout:
+      tone: good
+      labelTh: "เกร็ดน่ารู้"
+      textTh: "ถ้าครบ Grace Period แล้วแอปยังไม่ยอมจบ ระบบจึงจะตามมาชักปลั๊กด้วย SIGKILL (137)"
+    changes:
+      - kind: add
+        textTh: "ดักจับ SIGTERM พร้อม Grace Period"
+    stagePreset: sigterm_graceful
+  - id: step-5-graceful-order
+    eyebrowTh: "TECHNIQUE"
+    headingTh: "ลำดับ Graceful Shutdown 4 ขั้นที่ควรจำ"
+    bodyTh: "เมื่อได้รับ SIGTERM ให้ทำตามลำดับนี้เป๊ะๆ: 1) แจ้ง LB หยุดส่งคำขอใหม่และเรียก server.close() 2) รอคำขอที่ทำค้างอยู่ส่งคำตอบจนครบ (Drain)\n\n3) ปิด DB Connection Pool และ Flush Log ที่ค้างอยู่ 4) จบด้วย process.exit(0)"
+    callout:
+      tone: good
+      labelTh: "เกร็ดน่ารู้"
+      textTh: "การปิดตามลำดับนี้ทำให้ Deploy กี่รอบลูกค้าก็ไม่เจอ 502 Bad Gateway"
+    changes:
+      - kind: update
+        textTh: "หยุดรับใหม่ → Drain → ปิด Pool → Exit 0"
+    stagePreset: graceful_order
+  - id: step-6-pid1
     eyebrowTh: "PROBLEM"
-    headingTh: "127.0.0.1 vs 0.0.0.0: แอปรันขึ้นไม่มี Error แต่ทำไมข้างนอกเข้าไม่ได้?"
-    bodyTh: "ปัญหาคลาสสิกของมือใหม่ตอนนำเว็บขึ้น Docker: Log บอกชัดเจนว่า 'Listening on 127.0.0.1:3000' แต่พอเปิดเบราว์เซอร์หรือให้ Load Balancer ยิงเข้ามาดันขึ้น Connection Refused! เพราะ 127.0.0.1 (Loopback) อนุญาตเฉพาะการคุยกันภายใน Container ตัวเองเท่านั้น ต้องเปลี่ยนมา Bind ที่ 0.0.0.0 เพื่อรับทราฟฟิกจากทุก Network Interface"
-    predictPromptTh: "ลองกดสวิตช์ Bind: 127.0.0.1 / 0.0.0.0 ด้านล่างดูเส้นทางทราฟฟิกที่ทะลุผ่านเข้า Container ได้ทันที!"
-    subSteps:
-      - labelTh: "127.0.0.1 = วงในเท่านั้น (Loopback)"
-        detailTh: "เหมาะสำหรับรันทดสอบในเครื่องตัวเองที่ไม่ต้องการให้ใครในวง LAN เข้าถึง"
-        metric: "Refused"
-      - labelTh: "0.0.0.0 = ทุก Network Interface"
-        detailTh: "จำเป็นสำหรับ Container และเซิร์ฟเวอร์ที่ต้องรับคำขอจาก Host หรือ Load Balancer"
-        metric: "200 OK"
+    headingTh: "ระวังกับดัก PID 1 ใน Dockerfile!"
+    bodyTh: "ถ้าเขียน Dockerfile แบบ Shell Form เช่น CMD node server.js ตัว /bin/sh จะกลายเป็น PID 1 แทนแอปของเรา\n\nพอ Docker ส่ง SIGTERM เข้ามา ตัว /bin/sh มักไม่ส่งต่อให้ Node ทำให้แอปรอนิ่งๆ จนโดน SIGKILL (137) เสมอ ให้เปลี่ยนเป็น Exec Form คือ CMD [\"node\", \"server.js\"]"
+    callout:
+      tone: warn
+      labelTh: "ระวัง"
+      textTh: "AI ชอบเจน CMD แบบไม่มีวงเล็บก้ามปูซึ่งสร้างบั๊กนี้บ่อยมาก"
+    changes:
+      - kind: update
+        textTh: "Shell Form → Exec Form [\"node\", \"server.js\"]"
+    stagePreset: pid1_trap
+  - id: step-7-loopback
+    eyebrowTh: "PROBLEM"
+    headingTh: "Log บอกรันขึ้นแล้ว แต่ข้างนอกเข้า Container ไม่ได้!"
+    bodyTh: "ปัญหาคลาสสิกตอนเอาเว็บใส่ Docker คือแอปแสดงว่า Listening on 127.0.0.1:3000 ไม่มี Error สักตัว แต่เปิดจากเครื่อง Host หรือ Load Balancer กลับขึ้น Connection Refused\n\nเพราะ 127.0.0.1 (Loopback) อนุญาตให้คุยกันเฉพาะภายใน Container เดียวกันเท่านั้น"
+    callout:
+      tone: warn
+      labelTh: "ระวัง"
+      textTh: "ถ้าเข้าแอปใน Docker ไม่ได้ ให้เช็กก่อนเลยว่าแอปกำลังฟังอยู่บน 127.0.0.1 หรือเปล่า"
     stagePreset: bind_loopback
-  - id: step-4-ports-perms
-    eyebrowTh: "EXPERIMENT"
-    headingTh: "พอร์ตชนกัน (EADDRINUSE) และสิทธิ์ Linux ที่ห้ามแก้ด้วย chmod 777"
-    bodyTh: "บน Linux 1 พอร์ตบน IP เดียวกันจะมีโปรเซสเปิดฟังได้แค่ตัวเดียว ถ้าเจอ EADDRINUSE ให้ใช้ ss -tulpn หรือ lsof -i :3000 หา PID ที่จองค้างอยู่ นอกจากนี้พอร์ต 1-1023 เป็น Privileged Ports จึงนิยมรันแอปด้วยผู้ใช้ non-root บนพอร์ต 3000/8080 หลัง Nginx และตั้งสิทธิ์ไฟล์ลับอย่าง .env เป็น chmod 600 ไม่ใช่ 777!"
-    predictPromptTh: "กดปุ่ม Code ด้านล่างดูคำสั่ง ss -tulpn และ chmod 600 ที่ใช้จริงในหน้างาน Production"
-    subSteps:
-      - labelTh: "จับโปรเซสยึดพอร์ตใน 5 วินาที"
-        detailTh: "ใช้ ss -tulpn | grep :3000 เพื่อดูชื่อโปรเซสและ PID ที่เปิดพอร์ตอยู่"
-        metric: "ss -tulpn"
-      - labelTh: "Least Privilege: Non-Root + chmod 600"
-        detailTh: "รันแอปบนพอร์ต >=1024 และห้ามใช้ chmod 777 ที่เปิดให้ทุกคนบนเครื่องแก้ไฟล์ได้"
-        metric: "ปลอดภัย"
-    stagePreset: port_conflict
-  - id: step-5-scenario
-    eyebrowTh: "SCENARIO"
-    headingTh: "ซ้อมแก้จริง: Container เข้าไม่ได้ + Deploy เจอ 502 + ตาย Exit 137!"
-    bodyTh: "ไล่แก้ปัญหา Linux/Container สุดคลาสสิกทั้ง 3 เคสบน Production ให้ครบจบ"
-    stagePreset: scenario
-  - id: step-6-rubric
-    eyebrowTh: "SUMMARY"
-    headingTh: "เช็กความเข้าใจและเทียบคำตอบสัมภาษณ์"
-    bodyTh: "ติ๊กเช็ก 4 หัวใจหลักของ Linux Process/Signals/Ports และทวนจุดที่ AI ชอบพลาดใน Dockerfile"
-    stagePreset: rubric
-  - id: step-7-mastery
-    eyebrowTh: "MASTERY"
-    headingTh: "บันทึกความมั่นใจและไปต่อบทถัดไป"
-    bodyTh: "เข้าใจ Linux Process และ Signals ชัดแล้ว ไปต่อกันที่เบื้องหลัง VM vs Containers และ Docker Layers!"
-    stagePreset: mastery
+  - id: step-8-bind-all
+    eyebrowTh: "SOLUTION"
+    headingTh: "Bind 0.0.0.0 เพื่อให้ทราฟฟิกภายนอกเข้าถึงได้"
+    bodyTh: "ในสภาพแวดล้อม Container ให้สั่ง app.listen(3000, '0.0.0.0') เพื่อเปิดรับการเชื่อมต่อจากทุก Network Interface\n\nทีนี้ทั้ง Host, Load Balancer และ Health Check ก็สามารถยิงเข้ามาหาแอปเราได้ปกติ"
+    callout:
+      tone: good
+      labelTh: "เกร็ดน่ารู้"
+      textTh: "บนเครื่องส่วนตัวเวลาเทสใช้ 127.0.0.1 ได้ปลอดภัยกว่า แต่ใน Container ต้องใช้ 0.0.0.0"
+    changes:
+      - kind: update
+        textTh: "127.0.0.1 → 0.0.0.0 ใน Container"
+    stagePreset: bind_all
+  - id: step-9-ports
+    eyebrowTh: "TECHNIQUE"
+    headingTh: "แก้พอร์ตชนด้วย ss -tulpn และห้ามใช้ chmod 777"
+    bodyTh: "บน Linux 1 พอร์ตต่อ 1 IP มีโปรเซสฟังได้แค่ตัวเดียว ถ้าเจอ EADDRINUSE ให้รัน ss -tulpn | grep :3000 หรือ lsof -i :3000 เพื่อหา PID ที่ค้างอยู่\n\nส่วนการรันแอปควรใช้ผู้ใช้ non-root บนพอร์ต 1024 ขึ้นไป (เช่น 3000/8080) และตั้งสิทธิ์ไฟล์ลับอย่าง .env เป็น chmod 600 ห้ามใช้ chmod 777 เด็ดขาด"
+    callout:
+      tone: good
+      labelTh: "เกร็ดน่ารู้"
+      textTh: "chmod 777 เปิดสิทธิ์อ่านเขียนให้ทุกคนบนเครื่อง ซึ่งเป็นอันตรายมากใน Production"
+    changes:
+      - kind: add
+        textTh: "Non-root Port >=1024 + chmod 600"
+    stagePreset: port_perms
+  - id: step-10-recap
+    eyebrowTh: "RECAP"
+    headingTh: "สรุป Linux Process, Signals และ Ports ใน 1 หน้า"
+    bodyTh: "จำหลัก 5 ข้อนี้ไว้ใช้หน้างานและตอบสัมภาษณ์:"
+    recapBullets:
+      - "SIGTERM (15) ดักจับเพื่อปิดอย่างสุภาพได้ | SIGKILL (9) ชักปลั๊กทันที ดักไม่ได้"
+      - "Exit Code 137 = 128 + 9 (SIGKILL) — เช็ก OOMKilled กับ Grace Period เป็นอย่างแรก"
+      - "Graceful Shutdown: หยุดรับใหม่ → Drain งานค้าง → ปิด DB Pool → Exit 0"
+      - "ใน Dockerfile ใช้ Exec Form (CMD [\"node\", \"app.js\"]) เพื่อให้แอปรับ SIGTERM ตรงๆ"
+      - "ใน Container ให้ Bind 0.0.0.0, หาพอร์ตชนด้วย ss -tulpn และใช้ chmod 600 แทน 777"
+    callout:
+      tone: next
+      labelTh: "บทถัดไป"
+      textTh: "Docker & Layers — มาผ่าโครงสร้าง Container, Namespaces/cgroups และ Multi-Stage Build กัน"
+    stagePreset: recap
 scenarioId: p11-linux-processes-signals-ports
 ---
 

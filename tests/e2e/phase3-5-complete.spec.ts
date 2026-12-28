@@ -1,6 +1,9 @@
 import { test, expect } from '@playwright/test';
 
 const PHASE3_AND_4_SLUGS = [
+  // 00. Foundations (new)
+  'p00-client-server-api-db',
+  'p00-napkin-math-junior',
   // Phase 3 (17 lessons)
   'p03-two-pointers',
   'p03-sliding-window',

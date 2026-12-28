@@ -1,53 +1,46 @@
 import type { BaseStudioProps } from '@/lib/studioTypes';
 import {
-  InteractiveDioramaStudio,
-  type InteractiveDioramaConfig,
-} from '@/components/diorama/InteractiveDioramaStudio';
-import { simulateStateMachine, type FsmMode } from './logic';
+  GuidedStoryStudio,
+  type GuidedStoryConfig,
+} from '@/components/diorama/GuidedStoryStudio';
+import { renderStateMachineStoryStep } from './story';
 
-const CONFIG: InteractiveDioramaConfig<FsmMode> = {
+const CONFIG: GuidedStoryConfig = {
   meta: {
-    breadcrumb: '9. ออกแบบซอฟต์แวร์ การเทส และงานคราฟต์ / บทที่ 2 จาก 4',
+    breadcrumb: '07. Design & Testing / บทที่ 2 จาก 4',
     titleTh: 'Finite State Machines: ออกแบบ Model กันสถานะที่เป็นไปไม่ได้',
-    subtitleTh: 'แทนที่กอง Boolean Flags ด้วย Finite State Machine, Discriminated Union และ Atomic State Transition ใน DB',
+    subtitleTh: 'แทนที่กอง boolean ที่สร้างสถานะผีด้วย FSM, Discriminated Union และ Atomic SQL',
     durationLabel: '10 นาที',
-    engineLabel: 'Interactive 2.5D',
+    engineLabel: 'Guided Story',
   },
-  stepShortLabels: ['Boolean Soup', 'FSM', 'Union Type', 'Atomic DB', 'ซ้อมแก้จริง', 'Rubric', 'สรุป'],
+  stepShortLabels: [
+    'ธงเยอะ',
+    'สถานะผี',
+    'FSM',
+    'ตารางกฎ',
+    'Union',
+    'never',
+    'ชนกัน',
+    'Atomic',
+    'ปลายทาง',
+    'สรุป',
+  ],
   legend: [
-    { label: 'สถานะถูกต้อง / Atomic', color: '#2dd4bf' },
-    { label: 'รอตรวจ / Terminal', color: '#f59e0b' },
-    { label: 'สถานะผี / 409 Conflict', color: '#fb7185' },
+    { label: 'เส้นทางถูก', color: '#2dd4bf' },
+    { label: 'Type Safety', color: '#8b5cf6' },
+    { label: 'รอ/เตือน', color: '#f59e0b' },
+    { label: 'สถานะผี', color: '#fb7185' },
   ],
-  modes: [
-    { id: 'boolean_soup', label: 'Boolean Soup!' },
-    { id: 'explicit_fsm', label: 'Finite State Machine' },
-    { id: 'discriminated_union', label: 'Discriminated Union' },
-    { id: 'atomic_transition', label: 'Atomic Transition' },
+  objectives: [
+    { id: 'state-explosion', labelTh: 'เห็นปัญหา State Explosion (2^N) จากกอง boolean flags', unlockStep: 1 },
+    { id: 'fsm-table', labelTh: 'วางสถานะเดียวพร้อม Whitelist Transition Table', unlockStep: 3 },
+    { id: 'union-never', labelTh: 'ใช้ Discriminated Union และ never ดักบั๊กตอนคอมไพล์', unlockStep: 5 },
+    { id: 'atomic-cas', labelTh: 'กัน Race Condition ด้วย UPDATE ... WHERE status = $expected', unlockStep: 7 },
+    { id: 'terminal', labelTh: 'ล็อก Terminal States และเก็บประวัติแยกไม่เขียนย้อนหลัง', unlockStep: 8 },
   ],
-  defaultMode: 'boolean_soup',
-  presetToMode: {
-    boolean_soup: { mode: 'boolean_soup', slider: 4, toggle: true },
-    explicit_fsm: { mode: 'explicit_fsm', slider: 4, toggle: true },
-    discriminated_union: { mode: 'discriminated_union', slider: 4, toggle: true },
-    atomic_transition: { mode: 'atomic_transition', slider: 4, toggle: true },
-  },
-  slider: {
-    labelPrefix: 'จำนวน Boolean:',
-    unit: 'ตัว',
-    min: 2,
-    max: 6,
-    step: 1,
-    defaultValue: 4,
-  },
-  toggle: {
-    labelOff: 'จำลองเหตุการณ์: เส้นทางปกติ',
-    labelOn: 'จำลองเหตุการณ์: กดข้ามขั้น / วิ่งชน!',
-    defaultOn: true,
-  },
-  simulate: simulateStateMachine,
+  renderStep: renderStateMachineStoryStep,
 };
 
 export default function Studio(props: BaseStudioProps) {
-  return <InteractiveDioramaStudio {...props} config={CONFIG} />;
+  return <GuidedStoryStudio {...props} config={CONFIG} />;
 }

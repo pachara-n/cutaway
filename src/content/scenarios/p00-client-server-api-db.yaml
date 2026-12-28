@@ -1,0 +1,68 @@
+lessonSlug: p00-client-server-api-db
+mode: production-incident
+titleTh: "ลูกค้ากดซื้อแล้วเห็นราคาผิด แก้ที่ฝั่งไหน?"
+briefingTh: "พบว่าผู้ใช้สามารถเปิด DevTools แก้ราคารองเท้าจาก 1,990 บาทเป็น 1 บาทแล้วกดสั่งซื้อสำเร็จ ลองเลือกวิธีแก้ให้ถูกชั้น"
+startNodeId: n1
+nodes:
+  - id: n1
+    contextTh: "ทำไมผู้ใช้ถึงแก้ราคาส่งมาซื้อในราคา 1 บาทได้?"
+    evidenceSnippet: "POST /orders  { productId: 42, price: 1 }"
+    options:
+      - id: trust_server
+        labelTh: "Server เชื่อค่า price ที่ Client ส่งมาแทนที่จะดึงราคาจริงจาก Database เอง"
+        outcomeQuality: optimal
+        consequenceTh: "ถูกต้อง! โค้ดฝั่ง Client ถูกแก้ได้เสมอ กฎสำคัญคือ Server ต้องคำนวณราคาและตรวจสิทธิ์จาก Database เองทุกครั้ง"
+        telemetryDelta:
+          - metric: ความปลอดภัย
+            value: "อุดรูรั่วได้"
+            tone: hit
+        nextNodeId: n2
+      - id: hide_js
+        labelTh: "แค่ย่อโค้ด JavaScript ฝั่งหน้าบ้านให้อ่านยากขึ้นก็พอ"
+        outcomeQuality: pitfall
+        consequenceTh: "ไม่พอเลย เพราะคนโจมตีใช้ curl หรือ Postman ยิง POST /orders ตรงๆ โดยไม่ผ่านหน้าเว็บก็ได้"
+        telemetryDelta:
+          - metric: ความเสี่ยง
+            value: "ยังโดนแก้ได้"
+            tone: fault
+        nextNodeId: null
+        endingType: dead_end
+  - id: n2
+    contextTh: "ถ้าคำขอส่งมาไม่ครบหรือไม่ถูกต้อง ควรตอบ HTTP Status Code กลุ่มไหนกลับไป?"
+    options:
+      - id: code_4xx
+        labelTh: "กลุ่ม 4xx เช่น 400 (ข้อมูลไม่ถูกต้อง) หรือ 403 (ไม่มีสิทธิ์)"
+        outcomeQuality: optimal
+        consequenceTh: "ตรงจุด! 4xx แปลว่าฝั่งคำขอผิดพลาด ไม่ใช่เซิร์ฟเวอร์พัง ส่วน 5xx เก็บไว้ใช้เมื่อระบบหลังบ้านเกิดข้อผิดพลาดจริง"
+        telemetryDelta:
+          - metric: การไล่บั๊ก
+            value: "แยกชัดขึ้น"
+            tone: hit
+        nextNodeId: n3
+      - id: code_200
+        labelTh: "ตอบ 200 OK เสมอแล้วค่อยแนบข้อความ error ไว้ใน JSON"
+        outcomeQuality: suboptimal
+        consequenceTh: "ทำให้ระบบติดตาม Error และ Frontend จับปัญหาได้ยาก เพราะมองเผินๆ เหมือนสำเร็จทุกครั้ง"
+        telemetryDelta:
+          - metric: Monitoring
+            value: "พลาดแจ้งเตือน"
+            tone: warn
+        nextNodeId: n3
+  - id: n3
+    contextTh: "ถ้ารีสตาร์ท Server แล้วข้อมูลออเดอร์หายหมด แปลว่าลืมเก็บไว้ที่ไหน?"
+    options:
+      - id: save_db
+        labelTh: "ลืมบันทึกลง Database (เก็บไว้ในตัวแปร RAM ของแอปอย่างเดียว)"
+        outcomeQuality: optimal
+        consequenceTh: "เยี่ยม! RAM ของแอปหายทุกครั้งที่รีสตาร์ท ข้อมูลสำคัญต้องลง Database ส่วน Cache ใช้แค่จำสำเนาเพื่อความเร็ว"
+        nextNodeId: null
+        endingType: resolved
+      - id: more_ram
+        labelTh: "เพิ่ม RAM ให้ Server เยอะขึ้น"
+        outcomeQuality: pitfall
+        consequenceTh: "ต่อให้มี RAM 1 TB ถ้ารีสตาร์ทหรือเครื่องดับ ข้อมูลก็หายเกลี้ยงอยู่ดี"
+        nextNodeId: null
+        endingType: dead_end
+debrief:
+  optimalPathSummaryTh: "ห้ามเชื่อข้อมูลสำคัญจาก Client, ตอบ Status Code ให้ตรงความหมาย (2xx/4xx/5xx), และเก็บข้อมูลจริงไว้ใน Database เสมอ"
+  keyLessonTh: "Client มีไว้แสดงผล · Server/API มีไว้ตรวจกฎ · Database มีไว้เก็บความจริง"

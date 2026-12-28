@@ -51,72 +51,132 @@ interviewPhrasing:
   en: "Before scaling horizontally behind a load balancer, the app tier must be truly stateless: move sessions and rate limits to Redis, user uploads to object storage like S3, and scheduled jobs to a central scheduler or distributed lock rather than relying on sticky sessions. Pair that with readiness probes and graceful SIGTERM draining for automatic failover and zero-downtime deploys."
 studioSteps:
   - id: step-1-scale-up
-    eyebrowTh: "BASELINE"
-    headingTh: "Scale Up (ขยายแนวตั้ง): ง่ายวันแรก แต่ชนเพดานและเป็นจุดดับเดียว (SPOF)"
-    bodyTh: "วิธีขยายที่ง่ายที่สุดคืออัปเกรดเซิร์ฟเวอร์เครื่องเดิมให้ CPU/RAM ใหญ่ขึ้น (Vertical Scaling) ไม่ต้องแก้โค้ดเลย แต่มี 3 ขีดจำกัดใหญ่: ราคาพุ่งทวีคูณ, มีเพดานฮาร์ดแวร์ และเป็น Single Point of Failure — แค่เครื่องนั้นพังหรือรีบูต เว็บก็ดับ 100%!"
-    predictPromptTh: "ดูบนเวทีเมื่อสวิตช์จำลองเครื่องล่มเปิดอยู่: เครื่องเดียวพัง = ผู้ใช้ทั้งหมดเข้าเว็บไม่ได้ทันที"
-    subSteps:
-      - labelTh: "Single Point of Failure (SPOF)"
-        detailTh: "ไม่มีเครื่องสำรอง เวลารีบูตหรืออัปเกรดเกิด Downtime ทันที"
-        metric: "ล่ม 100%"
-      - labelTh: "ชนเพดานฮาร์ดแวร์และแพงเร็ว"
-        detailTh: "เครื่องใหญ่ขึ้น 2 เท่ามักแพงกว่าเครื่องเล็ก 2 ตัว"
-        metric: "Scale Up"
-    stagePreset: vertical_limit
-  - id: step-2-stateful-trap
     eyebrowTh: "PROBLEM"
-    headingTh: "กับดัก Stateful: เพิ่มเครื่องหลัง Load Balancer ปุ๊บ พัง 3 จุดพร้อมกัน!"
-    bodyTh: "แค่ก๊อปปี้โค้ดเดิมไปรัน 2 เครื่องหลัง Load Balancer มักเจอหายนะทันที 3 เรื่อง: 1) ล็อกอินที่เครื่อง A แต่คำขอถัดไปโดนส่งมาเครื่อง B เลยหลุด 401, 2) อัปโหลดรูปลงดิสก์เครื่อง A แล้วเครื่อง B หาไม่เจอ (404), และ 3) Cron Job ในโค้ดรันซ้ำพร้อมกันทุกเครื่อง!"
-    predictPromptTh: "ดูบนเวที: Request #1 ล็อกอินบน A แต่ Load Balancer สลับส่ง Request #2 ไป B -> 401 ทันที!"
-    subSteps:
-      - labelTh: "Session ใน RAM & ไฟล์ใน Local Disk"
-        detailTh: "ข้อมูลติดอยู่ในเครื่อง A ทำให้เครื่อง B มองไม่เห็น"
-        metric: "401 / 404"
-      - labelTh: "Cron ฝังใน Web Process"
-        detailTh: "ขยายเป็น 4 เครื่อง = อีเมลหรือบิลถูกส่งซ้ำ 4 รอบ!"
-        metric: "รันซ้ำ N รอบ"
-    stagePreset: stateful_trap
-  - id: step-3-stateless
-    eyebrowTh: "ARCHITECTURE"
-    headingTh: "Stateless Scale Out: ย้าย State ออกไป Redis / S3 แล้วขยายได้ดั่งใจ"
-    bodyTh: "ทางแก้ที่แท้จริงคือทำให้ App Server เป็น 'เครื่องไร้ความจำ' (Stateless): ย้าย Session ไป Redis กลาง, ย้ายไฟล์อัปโหลดไป Object Storage (S3/R2) และแยก Cron ออกไปรันที่ Scheduler กลาง ตอนนี้ไม่ว่าผู้ใช้จะวิ่งเข้าเครื่องไหนก็เห็นข้อมูลตรงกันเป๊ะ และเลื่อนเพิ่มเป็น 8 เครื่องได้ทันที!"
-    predictPromptTh: "ลองเลื่อนสไลเดอร์จำนวนเครื่องจาก 1 ถึง 8 เครื่อง เพื่อดูกำลังรับโหลดที่โตแบบเส้นตรง!"
-    subSteps:
-      - labelTh: "แยก Shared State ออกนอก App"
-        detailTh: "Session -> Redis, Uploads -> S3, Cron -> Central Scheduler"
-        metric: "Stateless"
-      - labelTh: "ขยายและหดเครื่องตามโหลดได้ (Autoscale)"
-        detailTh: "เพิ่มเครื่องช่วงพีค และลดเครื่องตอนดึกประหยัดค่าคลาวด์"
-        metric: "Linear Scale"
+    headingTh: "Scale Up: ง่ายวันแรก แต่แพงเร็วและชนเพดาน"
+    bodyTh: "การขยายแบบแรกที่หลายคนทำคืออัปเกรดเครื่องเดิมให้ CPU และ RAM ใหญ่ขึ้น (Vertical Scaling) เพราะไม่ต้องแก้โค้ดเลย\n\nแต่พอโตไปเรื่อยๆ จะชนเพดานฮาร์ดแวร์ และเครื่องที่แรงขึ้น 2 เท่ามักแพงกว่าเครื่องเล็ก 2 ตัวรวมกัน"
+    callout:
+      tone: info
+      labelTh: "แก่นสำคัญ"
+      textTh: "Scale Up เหมาะกับช่วงเริ่มต้นหรือฐานข้อมูลที่แยกยาก แต่ไม่ตอบโจทย์ความทนทานเมื่อระบบโต"
+    stagePreset: vertical_limit
+  - id: step-2-spof
+    eyebrowTh: "PROBLEM"
+    headingTh: "จุดดับเดียว (SPOF): เครื่องเดียวพัง = เว็บดับ 100%"
+    bodyTh: "ปัญหาใหญ่ที่สุดของการมีเซิร์ฟเวอร์เครื่องเดียวคือ Single Point of Failure (SPOF)\n\nแค่เครื่องนั้นแฮงก์ รีบูต หรือกำลัง Deploy โค้ดใหม่ ผู้ใช้ทั้งหมดจะเข้าเว็บไม่ได้พร้อมกันทันที"
+    callout:
+      tone: warn
+      labelTh: "ระวัง"
+      textTh: "ถ้าไม่มีเครื่องสำรอง จะไม่มีทางทำ Zero-Downtime Deploy หรือ Auto-Failover ได้เลย"
+    changes:
+      - kind: update
+        textTh: "เครื่องเดียวล่ม → Uptime เหลือ 0%"
+    stagePreset: spof_down
+  - id: step-3-add-lb
+    eyebrowTh: "INSIGHT"
+    headingTh: "วาง Load Balancer แจกงานให้หลายเครื่อง"
+    bodyTh: "ทางเลือกที่ยืดหยุ่นกว่าคือ Scale Out (Horizontal Scaling) ด้วยการเพิ่ม App Server หลายเครื่อง แล้ววาง Load Balancer อย่าง Nginx หรือ ALB ไว้หน้าสุดคอยแจกงาน\n\nแต่แค่ก๊อปปี้โค้ดไปรัน 2 เครื่องเฉยๆ มักพังทันทีถ้าในโค้ดยังมีข้อมูลแอบซ่อนอยู่ในเครื่องตัวเอง"
+    callout:
+      tone: info
+      labelTh: "แก่นสำคัญ"
+      textTh: "ก่อนจะเพิ่มเครื่องเป็น 2, 4 หรือ 8 ตัว ต้องเช็กก่อนว่าแอปไม่มี State ผูกติดเครื่องใดเครื่องหนึ่ง"
+    changes:
+      - kind: add
+        textTh: "Load Balancer แจกงานให้ App A & B"
+    stagePreset: add_lb
+  - id: step-4-trap-session
+    eyebrowTh: "PROBLEM"
+    headingTh: "กับดัก 1: Session ใน RAM → หลุดล็อกอิน 401"
+    bodyTh: "ถ้าแอปเก็บ Session หรือ Rate-Limit Counter ไว้ในตัวแปร RAM ของเครื่องตัวเอง ลูกค้าที่ล็อกอินกับ App A จะผ่านปกติ\n\nแต่พอคำขอถัดไปถูก Load Balancer ส่งไป App B ที่ RAM ว่างเปล่า ลูกค้าจะเด้งหลุดไปหน้า Login ด้วย 401 ทันที"
+    callout:
+      tone: warn
+      labelTh: "ระวัง"
+      textTh: "ในเครื่อง dev มีแค่ Process เดียวเลยไม่เจอปัญหานี้ แต่ขึ้น Production หลายเครื่องเมื่อไรพังทันที"
+    changes:
+      - kind: update
+        textTh: "Request #1 (A) → 200 | Request #2 (B) → 401!"
+    stagePreset: stateful_trap_session
+  - id: step-5-trap-disk-cron
+    eyebrowTh: "PROBLEM"
+    headingTh: "กับดัก 2 & 3: ไฟล์บน Disk หาย + Cron รันซ้ำ"
+    bodyTh: "ถ้าเซฟรูปอัปโหลดลง ./uploads บนเครื่อง A พอผู้ใช้เปิดรูปผ่านเครื่อง B จะเจอ 404 ทันทีเพราะดิสก์คนละลูก\n\nและถ้าฝัง node-cron ไว้ในไฟล์ server.ts พอขยายเป็น 4 เครื่อง อีเมลแจ้งบิลจะถูกส่งซ้ำ 4 รอบพร้อมกัน!"
+    callout:
+      tone: warn
+      labelTh: "ระวัง"
+      textTh: "3 จุดตายยอดฮิตเวลาขยายเครื่อง: Session ใน RAM, ไฟล์บน Local Disk และ Cron ใน Web Process"
+    changes:
+      - kind: remove
+        textTh: "ไฟล์หายข้ามเครื่อง (404)"
+      - kind: add
+        textTh: "Cron ทำงานซ้ำทุกเครื่อง"
+    stagePreset: stateful_trap_disk_cron
+  - id: step-6-sticky
+    eyebrowTh: "INSIGHT"
+    headingTh: "Sticky Session เป็นแค่ทางลัดที่แก้ปัญหาไม่จบ"
+    bodyTh: "หลายคนแก้ขัดด้วยการเปิด Sticky Session เพื่อให้ลูกค้าคนเดิมวิ่งเข้าเครื่องเดิมตลอด\n\nแต่มันทำให้โหลดเอียงไปกองเครื่องเดียว แถมพอเครื่องนั้นรีบูตหรือ Deploy ใหม่ ข้อมูลใน RAM ก็หายเกลี้ยงอยู่ดี"
+    callout:
+      tone: warn
+      labelTh: "ระวัง"
+      textTh: "อย่าใช้ Sticky Session มาปิดบังโค้ดที่ยังมี State — ให้แยก State ออกไปให้ถูกที่ตั้งแต่แรก"
+    changes:
+      - kind: update
+        textTh: "โหลดเอียง 85% / 15% และเสี่ยงหายตอนรีบูต"
+    stagePreset: sticky_warning
+  - id: step-7-stateless
+    eyebrowTh: "SOLUTION"
+    headingTh: "ทำให้ Stateless แท้: ย้าย 3 อย่างออกนอก App"
+    bodyTh: "ทางแก้ถาวรคือย้าย State ออกไปอยู่ที่เก็บกลาง: Session/Rate Limit → Redis, ไฟล์อัปโหลด → Object Storage (S3/R2) และ Cron → Scheduler กลางหรือ Distributed Lock\n\nตอนนี้ App Server ทุกเครื่องหน้าตาเหมือนกันหมด ผู้ใช้เข้าเครื่องไหนก็ได้ และเพิ่ม-ลดเครื่องตามโหลดได้ดั่งใจ"
+    callout:
+      tone: good
+      labelTh: "เกร็ดน่ารู้"
+      textTh: "Stateless App ช่วยให้เปิด Autoscale เพิ่มเครื่องช่วงพีค และลดเครื่องตอนดึกเพื่อประหยัดค่าคลาวด์ได้ง่าย"
+    changes:
+      - kind: add
+        textTh: "Shared State กลาง (Redis, S3, Scheduler)"
+      - kind: update
+        textTh: "App Server กลายเป็น Stateless 100%"
     stagePreset: stateless_scale_out
-  - id: step-4-health-check
-    eyebrowTh: "RESILIENCE"
-    headingTh: "Health Check + Graceful Shutdown: เครื่องพังหรือ Deploy ก็ 0 Downtime!"
-    bodyTh: "Load Balancer จะคอยยิง Health Check (/readyz) ทุกไม่กี่วินาที ถ้า App B พังหรือได้รับสัญญาณ SIGTERM ตอน Deploy ใหม่ มันจะตอบ 503 เพื่อบอก Load Balancer ให้หยุดส่งงานใหม่ แล้วรอเคลียร์งานค้างให้จบก่อนปิดเครื่อง ลูกค้าจึงใช้งานต่อบน App A ได้ไร้ 502!"
-    predictPromptTh: "ลองสลับสวิตช์จำลอง App B ล่ม เพื่อดู Load Balancer คัดเครื่องออกและโอนทราฟฟิกอัตโนมัติ"
-    subSteps:
-      - labelTh: "Readiness Probe (/readyz)"
-        detailTh: "เช็กว่าเครื่องพร้อมรับงานจริงไหม ก่อนและระหว่างส่งทราฟฟิก"
-        metric: "Auto-Failover"
-      - labelTh: "Graceful Shutdown (SIGTERM)"
-        detailTh: "หยุดรับงานใหม่แต่เคลียร์ Request ที่ค้างอยู่ให้จบ กัน Error 502"
-        metric: "0 Downtime"
-    stagePreset: health_check_failover
-  - id: step-5-scenario
-    eyebrowTh: "SCENARIO"
-    headingTh: "ซ้อมแก้เหตุจริง: ขยายเป็น 4 เครื่องปุ๊บ ลูกค้าเด้งออก รูปหาย อีเมลเบิ้ล!"
-    bodyTh: "รื้อจุด Stateful ทั้ง 3 อย่างและวาง Graceful Shutdown ให้ระบบ Scale Out ได้จริง"
-    stagePreset: scenario
-  - id: step-6-rubric
-    eyebrowTh: "SUMMARY"
-    headingTh: "เช็กความเข้าใจและเทียบคำตอบสัมภาษณ์"
-    bodyTh: "ติ๊กเช็ก 4 ข้อหลักของ Load Balancing, Stateless Design และ Health Checks"
-    stagePreset: rubric
-  - id: step-7-mastery
-    eyebrowTh: "MASTERY"
-    headingTh: "บันทึกความมั่นใจและก้าวสู่ Pillar 9: Software Design"
-    bodyTh: "จบ Pillar 7 แล้ว! ไปต่อ Pillar 9 เรื่องการออกแบบโครงสร้างโค้ดให้แก้ง่ายด้วย Coupling & Cohesion"
-    stagePreset: mastery
+  - id: step-8-health-check
+    eyebrowTh: "SOLUTION"
+    headingTh: "Readiness Probe (/readyz): เครื่องพังก็คัดออกเอง"
+    bodyTh: "Load Balancer จะคอยยิงเช็ก /readyz ทุกไม่กี่วินาที ถ้าเครื่อง B ต่อ DB ไม่ได้หรือพังแล้วตอบ 503\n\nLoad Balancer จะหยุดส่งงานใหม่ไปเครื่อง B แล้วโอนทราฟฟิกทั้งหมดไปเครื่อง A อัตโนมัติ (Auto-Failover) โดยลูกค้าไม่รู้ตัว"
+    callout:
+      tone: good
+      labelTh: "เกร็ดน่ารู้"
+      textTh: "แยก /healthz (Process ยังอยู่ไหม) ออกจาก /readyz (พร้อมรับงานจริงไหม) เพื่อให้ LB ตัดสินใจแม่น"
+    changes:
+      - kind: add
+        textTh: "Readiness Check (/readyz) ทุก 5 วิ"
+      - kind: update
+        textTh: "Auto-Failover เมื่อเครื่อง B ตอบ 503"
+    stagePreset: health_check
+  - id: step-9-sigterm
+    eyebrowTh: "TECHNIQUE"
+    headingTh: "Graceful Shutdown (SIGTERM): Deploy ไร้ 502"
+    bodyTh: "ตอน Deploy เวอร์ชันใหม่ ถ้าสั่งฆ่า Process เก่าทิ้งทันที ลูกค้าที่คำขอกำลังประมวลผลอยู่จะเจอ Error 502 ทันที\n\nให้ดักสัญญาณ SIGTERM แล้วเปลี่ยน /readyz เป็น 503 เพื่อหยุดรับงานใหม่ จากนั้นรอเคลียร์งานค้างให้จบก่อนค่อยปิด DB Pool แล้วออก"
+    callout:
+      tone: good
+      labelTh: "เกร็ดน่ารู้"
+      textTh: "Graceful Shutdown คู่กับ /readyz คือหัวใจของการ Deploy วันละหลายสิบรอบแบบ Zero-Downtime"
+    changes:
+      - kind: add
+        textTh: "ดัก SIGTERM เคลียร์งานค้างก่อนปิด"
+    stagePreset: graceful_shutdown
+  - id: step-10-recap
+    eyebrowTh: "RECAP"
+    headingTh: "สรุป Load Balancing & Scaling ใน 1 หน้า"
+    bodyTh: "จำหลัก 6 ข้อนี้ไว้ใช้งานจริงและตอบสัมภาษณ์ได้ครบ:"
+    recapBullets:
+      - "Scale Up ง่ายแต่แพงเร็ว ชนเพดาน และเป็นจุดดับเดียว (SPOF)"
+      - "Scale Out เพิ่มเครื่องหลัง Load Balancer เพื่อทนเครื่องพังและขยายตามโหลดได้"
+      - "ก่อน Scale Out ต้องกำจัด 3 กับดัก: Session ใน RAM, ไฟล์บน Disk และ Cron ในแอป"
+      - "ย้ายไป Redis, Object Storage (S3/R2) และ Central Scheduler แทนการพึ่ง Sticky Session"
+      - "ใช้ /readyz (Readiness Probe) คัดเครื่องที่พังออกอัตโนมัติ (Auto-Failover)"
+      - "รับสัญญาณ SIGTERM ทำ Graceful Shutdown เคลียร์งานค้างให้จบ กัน Error 502 ตอน Deploy"
+    callout:
+      tone: next
+      labelTh: "บทถัดไป"
+      textTh: "Coupling & Cohesion — จบ Pillar 7 แล้ว! ไปต่อเสาการออกแบบซอฟต์แวร์ให้โค้ดแก้ง่าย"
+    stagePreset: recap
 scenarioId: p07-load-balancing-scaling
 ---
 

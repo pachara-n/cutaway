@@ -1,48 +1,43 @@
 import type { BaseStudioProps } from '@/lib/studioTypes';
 import {
-  InteractiveDioramaStudio,
-  type InteractiveDioramaConfig,
-} from '@/components/diorama/InteractiveDioramaStudio';
-import { simulateTwoPointers, type TwoPointersMode } from './logic';
+  GuidedStoryStudio,
+  type GuidedStoryConfig,
+} from '@/components/diorama/GuidedStoryStudio';
+import { renderTwoPointersStoryStep } from './story';
 
-const CONFIG: InteractiveDioramaConfig<TwoPointersMode> = {
+const CONFIG: GuidedStoryConfig = {
   meta: {
-    breadcrumb: '03. แพตเทิร์นอัลกอริทึม / บทที่ 1 จาก 3',
+    breadcrumb: '12. Algorithm Patterns / บทที่ 1 จาก 3',
     titleTh: 'Two Pointers: ลดลูปซ้อน O(n²) เหลือรอบเดียวด้วยตัวชี้สองฝั่ง',
-    subtitleTh: 'ใช้เงื่อนไขบังคับ (Invariant) ตัดพื้นที่คำตอบทิ้งทั้งแถว ทั้งแบบวิ่งสวนกันและ Fast-Slow โดยใช้ RAM แค่ O(1)',
+    subtitleTh: 'ใช้ Invariant ตัดพื้นที่คำตอบทิ้งทั้งแถว ทั้งแบบวิ่งสวนและ Fast-Slow ด้วย RAM แค่ O(1)',
     durationLabel: '10 นาที',
-    engineLabel: 'Beginner',
+    engineLabel: 'Guided Story',
   },
-  stepShortLabels: ['ลูปซ้อน O(n²)', 'วิ่งสวน L↔R', 'Fast-Slow', 'กับดักไม่เรียง', 'ซ้อมแก้จริง', 'Rubric', 'สรุป'],
+  stepShortLabels: [
+    'ลูปซ้อน',
+    'วิ่งสวน',
+    'ตัดแถว',
+    'ไม่เรียง',
+    'HashMap',
+    '1×/2×',
+    'Cycle',
+    'In-place',
+    'สรุป',
+  ],
   legend: [
     { label: 'Pointer ซ้าย / Slow', color: '#2dd4bf' },
     { label: 'Pointer ขวา / Fast', color: '#f59e0b' },
-    { label: 'คอขวด / ผิดเงื่อนไข', color: '#fb7185' },
+    { label: 'ผิดเงื่อนไข / ช้า', color: '#fb7185' },
   ],
-  modes: [
-    { id: 'brute_nested', label: 'ลูปซ้อน O(n²)' },
-    { id: 'opposite_end', label: 'วิ่งสวน L↔R' },
-    { id: 'fast_slow', label: 'Fast-Slow (1x/2x)' },
-    { id: 'unsorted_pitfall', label: 'กับดัก: ข้อมูลไม่เรียง' },
+  objectives: [
+    { id: 'invariant', labelTh: 'อธิบายเหตุผลที่ขยับ L หรือ R แล้วไม่พลาดคำตอบ', unlockStep: 2 },
+    { id: 'unsorted', labelTh: 'รู้ข้อจำกัดข้อมูลไม่เรียงและเลือก HashMap แทนได้', unlockStep: 4 },
+    { id: 'fast-slow', labelTh: 'เข้าใจ Fast-Slow (1× vs 2×) ตรวจ Cycle ใน O(1) RAM', unlockStep: 6 },
+    { id: 'in-place', labelTh: 'รู้จัก Read/Write Pointers แก้ Array แบบ In-place', unlockStep: 7 },
   ],
-  defaultMode: 'brute_nested',
-  slider: {
-    labelPrefix: 'ขนาดข้อมูล n =',
-    unit: 'ตัว',
-    min: 100,
-    max: 10000,
-    step: 100,
-    defaultValue: 1000,
-  },
-  presetToMode: {
-    brute_nested: { mode: 'brute_nested', slider: 1000 },
-    opposite_end: { mode: 'opposite_end', slider: 1000 },
-    fast_slow: { mode: 'fast_slow', slider: 1000 },
-    unsorted_pitfall: { mode: 'unsorted_pitfall', slider: 1000 },
-  },
-  simulate: simulateTwoPointers,
+  renderStep: renderTwoPointersStoryStep,
 };
 
 export default function TwoPointersStudio(props: BaseStudioProps) {
-  return <InteractiveDioramaStudio {...props} config={CONFIG} />;
+  return <GuidedStoryStudio {...props} config={CONFIG} />;
 }

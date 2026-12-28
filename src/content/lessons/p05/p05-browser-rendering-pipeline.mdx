@@ -51,73 +51,114 @@ interviewPhrasing:
   th: "การวาดหน้าจอของเบราว์เซอร์วิ่งผ่าน 5 ขั้นตอนคือ Style, Layout, Paint และ Composite ภายใต้งบประมาณ 16.6 มิลลิวินาทีสำหรับจอ 60Hz หรือ 8.3 มิลลิวินาทีสำหรับ 120Hz การขยับด้วย top หรือ width จะกระตุ้นตั้งแต่ขั้น Layout ซึ่งมีต้นทุนสูง ต่างจาก transform และ opacity ที่ข้ามไปจบที่ขั้น Composite ได้ทันที นอกจากนี้ต้องระวัง Layout Thrashing จากการเขียนสไตล์สลับกับอ่าน offsetHeight ในลูปด้วย"
   en: "Browsers turn DOM and CSSOM into pixels via Style, Layout, Paint, and Composite within a strict 16.6ms budget at 60Hz—or 8.3ms at 120Hz. Animating geometric properties like top or width triggers expensive Layout and Paint every frame, whereas transform and opacity run directly on the compositor. We also batch DOM reads before writes to prevent forced synchronous layouts (layout thrashing)."
 studioSteps:
-  - id: step-1-jank
+  - id: step-1-budget
     eyebrowTh: "PROBLEM"
-    headingTh: "ทำไมแอนิเมชันง่ายๆ ถึงกระตุกทั้งที่ไม่ได้เรียก API เลย?"
-    bodyTh: "จอ 60Hz ต้องวาดภาพใหม่ให้ทันทุก 16.6 มิลลิวินาที และจอมือถือ 120Hz เหลือเวลาแค่ 8.3 มิลลิวินาที ถ้าโค้ดของเราบังคับให้เบราว์เซอร์คำนวณขนาดและตำแหน่งกล่องใหม่ทั้งหน้าในทุกเฟรม เวลาจะล้นงบทันทีจนผู้ใช้เห็นหน้าจอกระตุก"
-    predictPromptTh: "ลองสลับปุ่ม 'จอ 60Hz' เป็น 'จอ 120Hz' แล้วดูว่างบเวลาหดลงครึ่งหนึ่งจนเฟรมเรตตกทันทีเมื่อยังใช้ width/top"
-    subSteps:
-      - labelTh: "งบเวลาต่อเฟรมสั้นกว่าที่คิด"
-        detailTh: "60Hz มีแค่ 16.6 ms ส่วน 120Hz เหลือเพียง 8.3 ms เท่านั้น"
-        metric: "16.6 / 8.3 ms"
-      - labelTh: "Reflow หนักเกินงบ = เฟรมหลุดทันที"
-        detailTh: "ถ้าวาดไม่ทันรอบจอ เบราว์เซอร์จะค้างเฟรมเดิมไว้จนดูสะดุด"
-        metric: "Jank"
-    stagePreset: overview
-  - id: step-2-pipeline
-    eyebrowTh: "CONCEPT"
-    headingTh: "5 ด่านของเบราว์เซอร์กว่าโค้ดจะกลายเป็นพิกเซลบนจอ"
-    bodyTh: "ทุกครั้งที่หน้าเว็บเปลี่ยน เบราว์เซอร์จะไล่งานเป็นสายพาน: รวม HTML เป็น DOM และ CSS เป็น CSSOM → คำนวณขนาดและพิกัดใน Layout → ระบายสีและเงาใน Paint → สุดท้ายเอาแต่ละแผ่นเลเยอร์มาซ้อนกันใน GPU Composite"
-    predictPromptTh: "สังเกตสายพานบนเวที: ในโหมด color (Paint) โหนด Layout จะจางลงเพราะไม่ต้องคำนวณขนาดใหม่ ข้ามไป Paint แล้วส่งต่อ GPU เลย"
-    subSteps:
-      - labelTh: "DOM + CSSOM รวมกันเป็น Render Tree"
-        detailTh: "คัดเฉพาะชิ้นที่มองเห็นจริงบนหน้าจอ (ไม่นับ display: none)"
-        metric: "Stage 1-2"
-      - labelTh: "Layout → Paint → Composite"
-        detailTh: "ยิ่งเริ่มจากด่านต้นสายเท่าไร ยิ่งต้องทำด่านที่เหลือตามมาครบชุด"
-        metric: "Stage 3-5"
-    stagePreset: pipeline_stages
-  - id: step-3-gpu-composite
-    eyebrowTh: "DEEP DIVE"
-    headingTh: "ทำไม transform และ opacity ถึงข้ามด่านได้ไวกว่าหลายเท่า?"
-    bodyTh: "เมื่อขยับกล่องด้วย transform หรือปรับความโปร่งใสด้วย opacity กล่องอื่นรอบข้างไม่ขยับตามและเนื้อสีข้างในไม่เปลี่ยน เบราว์เซอร์จึงข้ามทั้ง Layout และ Paint ส่งแผ่นภาพเดิมไปให้ GPU เลื่อนตำแหน่งหรือซ้อนทับทันที"
-    predictPromptTh: "กดสลับระหว่าง 'transform (GPU)' กับ 'width/top (Reflow)' แล้วลากจำนวนกล่องขึ้นเป็น 360 ชิ้น เทียบเวลาต่อเฟรมดู"
-    subSteps:
-      - labelTh: "width / top กระตุ้นครบ 3 ด่าน"
-        detailTh: "ต้องคำนวณตำแหน่งเพื่อนบ้านใหม่หมด (Layout) แล้ววาดพิกเซลใหม่ (Paint)"
-        metric: "Reflow + Paint"
-      - labelTh: "transform / opacity ข้ามตรงถึง GPU"
-        detailTh: "ไม่แตะ Main Thread Layout ทำให้ลื่นนิ่งแม้มีกล่องหลายร้อยชิ้น"
-        metric: "Composite Only"
-    stagePreset: composite_vs_reflow
-  - id: step-4-thrashing
-    eyebrowTh: "EXPERIMENT"
-    headingTh: "กับดัก Layout Thrashing: เขียนแล้วอ่านสลับในลูปจนจอค้าง"
-    bodyTh: "ปกติเบราว์เซอร์ฉลาดพอจะรวบการแก้ style หลายบรรทัดไปคำนวณ Layout ทีเดียวตอนจบเฟรม แต่ถ้าคุณแก้ style แล้วรีบอ่านค่าขนาดอย่าง offsetHeight ทันทีในลูป เบราว์เซอร์จะถูกบังคับให้หยุดคำนวณ Layout ทันทีทุกรอบจนเฟรมพังยับ"
-    predictPromptTh: "สังเกตเส้นสีแดงที่เด้งไปมาระหว่าง JS Loop กับ Layout ในโหมด Layout Thrashing — นี่คือ Forced Synchronous Layout ซ้ำหลายสิบรอบในเฟรมเดียว"
-    subSteps:
-      - labelTh: "Write → Read ซ้ำในลูป = Forced Reflow"
-        detailTh: "เบราว์เซอร์ต้องคำนวณเรขาคณิตใหม่กลางอากาศเพื่อให้ค่า offsetHeight ถูกต้อง"
-        metric: "40x+ Reflow"
-      - labelTh: "วิธีแก้: Batch Read ก่อน แล้วค่อย Batch Write"
-        detailTh: "อ่านขนาดทุกกล่องเก็บลงตัวแปรให้ครบก่อน แล้วค่อยวนเขียน style รวดเดียว"
-        metric: "1x Layout"
-    stagePreset: thrashing_lab
-  - id: step-5-scenario
-    eyebrowTh: "SCENARIO"
-    headingTh: "ซ้อมแก้เหตุจริง: หน้าตะกร้าสินค้ากระตุกเหลือ 18 FPS"
-    bodyTh: "ลองสวมบทบาทไล่แก้ปัญหาหน้าเว็บกระตุกบนมือถือจากร่องรอยใน DevTools Performance โดยไม่สร้างปัญหาหน่วยความจำตามมา"
-    stagePreset: scenario
-  - id: step-6-rubric
-    eyebrowTh: "SUMMARY"
-    headingTh: "เช็กความเข้าใจและเทียบคำตอบสัมภาษณ์"
-    bodyTh: "ตรวจเช็ก 4 จุดสำคัญของ Rendering Pipeline เทียบคำตอบระดับทั่วไปกับ Solid Mid และทวนจุดที่ AI มักพลาด"
-    stagePreset: rubric
-  - id: step-7-mastery
-    eyebrowTh: "MASTERY"
-    headingTh: "บันทึกความมั่นใจและไปบทถัดไป"
-    bodyTh: "เลือกสถานะความเข้าใจของคุณเพื่อเก็บลงประวัติการเรียน แล้วไปต่อเรื่อง Browser Event Loop ได้เลย"
-    stagePreset: mastery
+    headingTh: "งบเวลาต่อ 1 เฟรมมีจำกัดมาก!"
+    bodyTh: "จอ 60Hz ต้องวาดภาพใหม่ให้ทันทุก 16.6 มิลลิวินาที และจอมือถือ 120Hz เหลือเวลาแค่ 8.3 มิลลิวินาทีต่อเฟรมเท่านั้น\n\nถ้าโค้ดของเราทำให้งานวาดจอเกินงบนี้แม้แต่นิดเดียว เฟรมจะหลุดทันทีจนผู้ใช้เห็นอาการกระตุก (Jank)"
+    callout:
+      tone: warn
+      labelTh: "ระวัง"
+      textTh: "เว็บที่ลื่นบนโน้ตบุ๊ก 60Hz อาจกระตุกหนักบนมือถือ 120Hz ที่มีงบเวลาหดลงครึ่งหนึ่ง"
+    stagePreset: frame_budget
+  - id: step-2-dom-cssom
+    eyebrowTh: "INSIGHT"
+    headingTh: "ด่านแรก: DOM + CSSOM → Render Tree"
+    bodyTh: "ก่อนจะวาดพิกเซลได้ เบราว์เซอร์จะแปลง HTML เป็น DOM และแปลง CSS เป็น CSSOM แล้วจับมารวมกันเป็น Render Tree\n\nRender Tree จะคัดเฉพาะองค์ประกอบที่มองเห็นจริงบนจอ (ของที่ใส่ display: none จะไม่ถูกนับเข้ามา)"
+    callout:
+      tone: info
+      labelTh: "แก่นสำคัญ"
+      textTh: "ยิ่ง DOM ใหญ่และมี CSS selector ซับซ้อน ขั้นสร้าง Render Tree ก็ยิ่งกินเวลานาน"
+    stagePreset: dom_cssom
+  - id: step-3-layout
+    eyebrowTh: "TECHNIQUE"
+    headingTh: "ด่าน Layout (Reflow): คำนวณขนาดและพิกัด"
+    bodyTh: "ขั้น Layout จะคำนวณว่าแต่ละกล่องกว้างเท่าไร สูงเท่าไร และวางอยู่ที่พิกัด x, y ไหนของหน้าจอ\n\nเป็นขั้นที่แพงมาก เพราะการเปลี่ยนขนาดกล่องเดียวอาจทำให้กล่องข้างเคียงต้องขยับคำนวณใหม่ทั้งแถว"
+    callout:
+      tone: warn
+      labelTh: "ระวัง"
+      textTh: "เวลาเรียกชื่อในห้องสัมภาษณ์ Layout กับ Reflow คือเรื่องเดียวกัน"
+    stagePreset: layout_step
+  - id: step-4-paint
+    eyebrowTh: "TECHNIQUE"
+    headingTh: "ด่าน Paint: ระบายสี เงา และตัวอักษร"
+    bodyTh: "เมื่อรู้ตำแหน่งครบแล้ว เบราว์เซอร์จะระบายสีพื้นหลัง เส้นขอบ ตัวอักษร และเงาลงบนแผ่นภาพ\n\nถ้าเราเปลี่ยนแค่ color หรือ background-color โดยไม่เปลี่ยนขนาด เบราว์เซอร์จะข้ามขั้น Layout มาเริ่มที่ Paint ได้เลย"
+    callout:
+      tone: info
+      labelTh: "แก่นสำคัญ"
+      textTh: "ยิ่งเริ่มจากด่านต้นสายเท่าไร ก็ต้องทำด่านปลายสายที่เหลือตามมาครบชุด"
+    stagePreset: paint_step
+  - id: step-5-composite
+    eyebrowTh: "SOLUTION"
+    headingTh: "ด่าน Composite: ซ้อนเลเยอร์บน GPU"
+    bodyTh: "ขั้นสุดท้ายเบราว์เซอร์จะเอาแผ่นภาพแต่ละเลเยอร์มาซ้อนทับและเลื่อนตำแหน่งบน GPU เพื่อแสดงผลขึ้นหน้าจอ\n\nเหมือนเลื่อนแผ่นใสที่วาดรูปเสร็จเรียบร้อยแล้ว จึงเร็วมากใช้เวลาเพียง 1–2 มิลลิวินาที"
+    callout:
+      tone: good
+      labelTh: "เกร็ดน่ารู้"
+      textTh: "เป้าหมายของการทำแอนิเมชันให้ลื่นคือ 'ให้งานจบที่ขั้น Composite เท่านั้น'"
+    stagePreset: composite_step
+  - id: step-6-reflow-cost
+    eyebrowTh: "PROBLEM"
+    headingTh: "แก้ top / width ทำให้วิ่งครบ 3 ด่านทุกเฟรม"
+    bodyTh: "เมื่อแอนิเมตกล่องด้วย top, left, width หรือ height ตำแหน่งและขนาดของกล่องเปลี่ยนทุกเฟรม\n\nเบราว์เซอร์จึงถูกบังคับให้ทำครบ Layout → Paint → Composite ซ้ำทุกเฟรมจนล้นงบ 16.6 ms"
+    callout:
+      tone: warn
+      labelTh: "ระวัง"
+      textTh: "หน้าตาบนจออาจดูคล้ายกัน แต่ต้นทุนบนเครื่องผู้ใช้ต่างกันหลายสิบเท่า"
+    changes:
+      - kind: remove
+        textTh: "แอนิเมต width / top → เวลาพุ่ง 24 ms"
+    stagePreset: reflow_cost
+  - id: step-7-gpu-props
+    eyebrowTh: "SOLUTION"
+    headingTh: "ใช้ transform และ opacity เพื่อข้ามตรงถึง GPU"
+    bodyTh: "การเลื่อนด้วย transform หรือปรับความโปร่งใสด้วย opacity ไม่กระทบเพื่อนบ้านรอบข้างและไม่ต้องระบายสีข้างในใหม่\n\nเบราว์เซอร์จึงข้ามทั้ง Layout และ Paint ส่งไปให้ GPU Composite จัดการได้ทันทีใน ~1.8 ms"
+    callout:
+      tone: good
+      labelTh: "เกร็ดน่ารู้"
+      textTh: "กดปุ่ม 'ดูโค้ดตัวอย่าง' ด้านล่างเพื่อเทียบโค้ด style.left กับ transform: translate3d()"
+    changes:
+      - kind: update
+        textTh: "เปลี่ยนเป็น transform / opacity (~1.8 ms)"
+    stagePreset: gpu_props
+  - id: step-8-thrashing
+    eyebrowTh: "PROBLEM"
+    headingTh: "กับดัก Layout Thrashing: อ่านสลับเขียนในลูป"
+    bodyTh: "ปกติเบราว์เซอร์จะรวบการแก้ style หลายบรรทัดไปคำนวณ Layout ทีเดียวตอนจบเฟรม\n\nแต่ถ้าคุณแก้ style.height แล้วรีบอ่าน offsetHeight ทันทีในลูป เบราว์เซอร์จะถูกบังคับให้คำนวณ Layout ซ้ำทันทีทุกรอบจนจอกระตุกหนัก"
+    callout:
+      tone: warn
+      labelTh: "ระวัง"
+      textTh: "AI ชอบเขียน pattern แบบเขียนแล้วอ่าน getBoundingClientRect/offsetHeight ในลูปเดียวกัน"
+    changes:
+      - kind: add
+        textTh: "Forced Synchronous Layout 40x ในเฟรมเดียว"
+    stagePreset: thrashing
+  - id: step-9-batch
+    eyebrowTh: "SOLUTION"
+    headingTh: "วิธีแก้: Batch Read ก่อน แล้วค่อย Batch Write"
+    bodyTh: "แก้ Layout Thrashing ได้ง่ายมาก: วนลูปอ่านค่า offsetHeight ทั้งหมดเก็บลง Array ให้เสร็จก่อน\n\nจากนั้นค่อยวนลูปแก้ style รวดเดียวตอนท้าย เบราว์เซอร์จะคำนวณ Layout แค่ครั้งเดียวจบ"
+    callout:
+      tone: good
+      labelTh: "เกร็ดน่ารู้"
+      textTh: "ลดจำนวน Reflow จาก 40 ครั้งลงเหลือ 1 ครั้ง เวลาลดฮวบกว่า 10 เท่า"
+    changes:
+      - kind: update
+        textTh: "Forced Reflow 40x → เหลือ 1x (3.2 ms)"
+    stagePreset: batch_rw
+  - id: step-10-recap
+    eyebrowTh: "RECAP"
+    headingTh: "สรุป Rendering Pipeline ใน 1 หน้า"
+    bodyTh: "จำหลัก 5 ข้อนี้ไว้ทำหน้าเว็บให้ลื่นทั้งมือถือและเดสก์ท็อป:"
+    recapBullets:
+      - "สายพานวาดจอ: DOM + CSSOM → Render Tree → Layout → Paint → Composite"
+      - "งบเฟรม: 60Hz มี 16.6 ms และ 120Hz เหลือแค่ 8.3 ms เกินนี้คือกระตุก (Jank)"
+      - "width / top / left กระตุ้นครบ Layout + Paint + Composite"
+      - "transform และ opacity ข้ามไปจบที่ GPU Composite ทันที"
+      - "กัน Layout Thrashing ด้วยการ Batch Read ให้ครบก่อนค่อย Batch Write"
+    callout:
+      tone: next
+      labelTh: "บทถัดไป"
+      textTh: "Browser Event Loop — มาดูกันว่าทำไมงาน JS หนักๆ และ Promise ถึงทำให้ปุ่มกดไม่ติด"
+    stagePreset: recap
 scenarioId: p05-browser-rendering-pipeline
 ---
 
