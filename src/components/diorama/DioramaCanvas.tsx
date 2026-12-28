@@ -8,6 +8,7 @@ export interface DioramaCanvasProps {
   isPaused?: boolean;
   replayNonce?: number;
   transparent?: boolean;
+  showIsoGrid?: boolean;
 }
 
 interface BurstItem {
@@ -58,6 +59,7 @@ export function DioramaCanvas({
   isPaused = false,
   replayNonce = 0,
   transparent = false,
+  showIsoGrid = false,
 }: DioramaCanvasProps) {
   const uid = useId().replace(/:/g, '');
   const resolved = useMemo(() => resolveDioramaLayout(scene), [scene]);
@@ -303,10 +305,29 @@ export function DioramaCanvas({
       className="relative w-full h-full flex items-center justify-center overflow-hidden select-none p-2"
       style={{ background: transparent ? 'transparent' : 'var(--diorama-bg)' }}
     >
+      {showIsoGrid && (
+        <svg
+          className="pointer-events-none absolute inset-0 w-full h-full"
+          aria-hidden="true"
+          style={{ opacity: 0.55 }}
+        >
+          <defs>
+            <pattern id={`iso-grid-${uid}`} width="64" height="37" patternUnits="userSpaceOnUse">
+              <path
+                d="M 0 18.5 L 32 0 L 64 18.5 L 32 37 Z"
+                fill="none"
+                stroke="var(--hero-iso-stroke)"
+                strokeWidth="0.8"
+              />
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill={`url(#iso-grid-${uid})`} />
+        </svg>
+      )}
       <svg
         viewBox={vbString}
         preserveAspectRatio="xMidYMid meet"
-        className="w-full h-full max-w-[960px] max-h-[520px]"
+        className="relative z-10 w-full h-full max-w-[960px] max-h-[520px]"
         role="img"
         aria-label={resolved.ariaLabel}
       >
@@ -404,7 +425,7 @@ export function DioramaCanvas({
               />
 
               {l.arrow !== false && draw > 0.94 && (
-                <g transform={`translate(${l.to.x}, ${l.to.y}) rotate(${angle})`}>
+                <g transform={`translate(${l.to.x}, ${l.to.y}) rotate(${angle.toFixed(2)})`}>
                   <polygon points="0,0 -10,-4.5 -10,4.5" fill={strokeColor} />
                 </g>
               )}

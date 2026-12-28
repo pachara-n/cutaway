@@ -84,13 +84,23 @@ const publishedLessonSchema = z.object({
     headingTh: z.string().min(5),
     bodyTh: z.string().min(15),
     predictPromptTh: z.string().optional(),
+    callout: z.object({
+      tone: z.enum(['warn', 'info', 'good', 'next']),
+      labelTh: z.string().min(2),
+      textTh: z.string().min(5),
+    }).optional(),
+    changes: z.array(z.object({
+      kind: z.enum(['add', 'update', 'remove']),
+      textTh: z.string().min(2),
+    })).optional(),
+    recapBullets: z.array(z.string().min(5)).optional(),
     subSteps: z.array(z.object({
       labelTh: z.string().min(3),
       detailTh: z.string().optional(),
       metric: z.string().optional(),
     })).optional(),
     stagePreset: z.string().min(1),
-  })).min(5).max(8),
+  })).min(5).max(16),
   scenarioId: z.string().min(1),
 });
 

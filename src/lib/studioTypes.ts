@@ -4,12 +4,26 @@ export interface StudioStepSubItem {
   metric?: string;
 }
 
+export interface StudioStepCallout {
+  tone: 'warn' | 'info' | 'good' | 'next';
+  labelTh: string;
+  textTh: string;
+}
+
+export interface StudioStepChange {
+  kind: 'add' | 'update' | 'remove';
+  textTh: string;
+}
+
 export interface StudioStep {
   id: string;
   eyebrowTh: string;
   headingTh: string;
   bodyTh: string;
   predictPromptTh?: string;
+  callout?: StudioStepCallout;
+  changes?: StudioStepChange[];
+  recapBullets?: string[];
   subSteps?: StudioStepSubItem[];
   stagePreset: string;
 }
