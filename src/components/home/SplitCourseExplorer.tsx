@@ -464,7 +464,7 @@ export default function SplitCourseExplorer() {
       </div>
 
       {/* Right: Live 2.5D Preview Canvas + 1-line Thai context & Direct Open CTA */}
-      <div className="flex flex-col min-w-0" style={{ background: '#0b0d12' }}>
+      <div className="flex flex-col min-w-0" style={{ background: 'var(--diorama-bg)' }}>
         <div className="h-[300px] sm:h-[340px] w-full">
           <DioramaCanvas key={active.slug} scene={active.scene} />
         </div>

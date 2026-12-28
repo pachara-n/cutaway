@@ -76,16 +76,16 @@ export function StepController({
                   style={{
                     width: isActive ? 9 : 8,
                     height: isActive ? 9 : 8,
-                    background: isActive ? '#f2f4f7' : isDone ? '#9ca3af' : 'transparent',
-                    border: isActive ? '2px solid #ffffff' : isDone ? '1.5px solid #9ca3af' : '1.5px solid #525866',
-                    boxShadow: isActive ? '0 0 8px rgba(255, 255, 255, 0.55)' : 'none',
+                    background: isActive ? 'var(--ink)' : isDone ? 'var(--muted)' : 'transparent',
+                    border: isActive ? '2px solid var(--ink)' : isDone ? '1.5px solid var(--muted)' : '1.5px solid var(--line-strong)',
+                    boxShadow: isActive ? 'var(--stepper-glow)' : 'none',
                   }}
                 />
               </button>
               {idx < steps.length - 1 && (
                 <span
                   className="w-3.5 h-px block"
-                  style={{ background: idx < activeIndex ? '#9ca3af' : '#323741' }}
+                  style={{ background: idx < activeIndex ? 'var(--muted)' : 'var(--line-strong)' }}
                   aria-hidden="true"
                 />
               )}
@@ -112,7 +112,7 @@ export function StepController({
       <section className="hw-deck p-4 space-y-3">
         <div
           className="inline-block px-2 py-0.5 rounded-[4px] font-mono text-[10px] tracking-wider uppercase"
-          style={{ background: '#21252c', color: '#9ca3af', border: '1px solid #2e333d' }}
+          style={{ background: 'var(--ctrl-bg)', color: 'var(--muted)', border: '1px solid var(--line)' }}
         >
           {activeStep.eyebrowTh}
         </div>
@@ -124,8 +124,8 @@ export function StepController({
           <div
             className="rounded-[7px] border px-3 py-2.5 text-xs flex items-start gap-2.5"
             style={{
-              background: '#101216',
-              borderColor: '#292e37',
+              background: 'var(--recessed)',
+              borderColor: 'var(--line)',
               color: 'var(--ink-primary)',
             }}
           >

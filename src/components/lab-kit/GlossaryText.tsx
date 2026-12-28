@@ -104,9 +104,9 @@ function GlossaryPopoverTerm({ text, entry }: { text: string; entry: GlossaryEnt
           role="tooltip"
           className="block my-2.5 p-3.5 rounded-[12px] border text-left space-y-1.5 shadow-xl"
           style={{
-            background: 'var(--paper)',
+            background: 'var(--sheet-elevated)',
             borderColor: 'var(--brand-border)',
-            boxShadow: '0 10px 28px rgba(0, 0, 0, 0.34)',
+            boxShadow: 'var(--popover-shadow)',
           }}
         >
           <span className="flex items-center justify-between gap-2">

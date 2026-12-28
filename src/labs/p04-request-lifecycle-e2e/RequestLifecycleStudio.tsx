@@ -123,9 +123,9 @@ export default function RequestLifecycleStudio({
         { label: 'รวม', value: totalVal, tone: fault !== 'healthy' ? 'fault' : 'flow' },
       ]}
       legend={[
-        { label: 'คำขอ (request)', color: '#f3b47f' },
-        { label: 'ข้อมูลตอบกลับ (response)', color: '#89e091' },
-        { label: 'ทักทาย/เข้ารหัส', color: '#f4fbef' },
+        { label: 'คำขอ (request)', color: 'var(--eng-warn)' },
+        { label: 'ข้อมูลตอบกลับ (response)', color: 'var(--eng-hit)' },
+        { label: 'ทักทาย/เข้ารหัส', color: 'var(--eng-flow)' },
       ]}
       narratorCaption={narratorCaption}
       nextLesson={nextLesson}

@@ -25,15 +25,15 @@ for (const lesson of lessons) {
   <main class="flex-1 w-full">
     <!-- ==================== 1. DIRECTION A — CENTERED MONUMENTAL HERO + BORDERLESS 2.5D STAGE ==================== -->
     <section
-      class="relative overflow-hidden"
-      style="background-color: #0b0d12; background-image: radial-gradient(circle, rgba(148, 163, 184, 0.12) 1px, transparent 1px); background-size: 24px 24px;"
+      class="relative overflow-hidden border-b"
+      style="background-color: var(--hero-bg); background-image: radial-gradient(circle, var(--hero-dot) 1px, transparent 1px); background-size: 24px 24px; border-color: var(--line);"
     >
-      <div class="max-w-5xl mx-auto px-5 sm:px-8 pt-14 sm:pt-18 pb-10 flex flex-col items-center text-center">
-        <h1 class="cutaway-enter text-[34px] sm:text-[46px] lg:text-[52px] font-bold leading-[1.15] text-[#f8fafc]">
-          วิศวกรรมซอฟต์แวร์ <span style="color: #2dd4bf;">แบบเห็นภาพจริง</span>
+      <div class="max-w-5xl mx-auto px-5 sm:px-8 pt-14 sm:pt-18 pb-12 flex flex-col items-center text-center">
+        <h1 class="cutaway-enter text-[34px] sm:text-[46px] lg:text-[52px] font-bold leading-[1.15]" style="color: var(--ink);">
+          วิศวกรรมซอฟต์แวร์ <span style="color: var(--brand-ink);">แบบเห็นภาพจริง</span>
         </h1>
 
-        <p class="cutaway-enter-1 mt-4 text-[15.5px] sm:text-[17px] leading-[1.7] max-w-2xl text-[#94a0b5]">
+        <p class="cutaway-enter-1 mt-4 text-[15.5px] sm:text-[17px] leading-[1.7] max-w-2xl" style="color: var(--muted);">
           จำลองการทำงานจริงของระบบตั้งแต่หน่วยความจำ เครือข่าย ฐานข้อมูล ไปจนถึง AI Agent กดปรับค่าและลองแก้เหตุการณ์จริงได้ครบทั้ง 50 บทเรียน
         </p>
 
@@ -48,11 +48,11 @@ for (const lesson of lessons) {
           <a
             data-home-resume
             href="/learn/p04-request-lifecycle-e2e"
-            class="hidden h-11 px-4 rounded-[11px] border text-[13.5px] font-semibold items-center gap-2 transition-colors hover:border-[#2dd4bf]"
-            style="background: rgba(255,255,255,0.04); border-color: rgba(255,255,255,0.14); color: #e2e8f0;"
+            class="hidden h-11 px-4 rounded-[11px] border text-[13.5px] font-semibold items-center gap-2 transition-colors hover:border-[var(--brand-solid)]"
+            style="background: var(--sheet); border-color: var(--line-strong); color: var(--ink-2);"
           >
             <span>เรียนต่อ:</span>
-            <span data-home-resume-title style="color: #5eead4;"></span>
+            <span data-home-resume-title style="color: var(--brand-ink);"></span>
             <span aria-hidden="true">→</span>
           </a>
         </div>
@@ -62,17 +62,10 @@ for (const lesson of lessons) {
           <HeroDioramaPreview client:visible />
         </div>
       </div>
-
-      <!-- Subtle bottom fade transitioning cleanly into the Split Explorer -->
-      <div
-        class="h-10 w-full pointer-events-none"
-        style="background: linear-gradient(to bottom, transparent, var(--paper));"
-        aria-hidden="true"
-      />
     </section>
 
     <!-- ==================== 2. UNIFIED SPLIT COURSE EXPLORER (LIVE 2.5D PREVIEWS) ==================== -->
-    <section class="max-w-5xl mx-auto px-5 sm:px-8 pt-2 pb-14">
+    <section class="max-w-5xl mx-auto px-5 sm:px-8 pt-10 pb-14">
       <SplitCourseExplorer client:visible />
     </section>
 

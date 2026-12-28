@@ -135,7 +135,7 @@ function AnimatedMetricCell({ chip }: { chip: TelemetryChip }) {
   return (
     <div
       key={flashNonce > 0 ? `flash-${flashNonce}` : 'init'}
-      className={`px-3 py-1.5 flex items-center gap-2 whitespace-nowrap ${flashNonce > 0 && !isPlaceholder ? 'anim-chip-flash' : ''}`}
+      className={`px-2.5 py-1 flex items-center gap-1.5 whitespace-nowrap ${flashNonce > 0 && !isPlaceholder ? 'anim-chip-flash' : ''}`}
       style={{ borderColor: 'var(--line-soft)' }}
     >
       <span
@@ -145,12 +145,12 @@ function AnimatedMetricCell({ chip }: { chip: TelemetryChip }) {
         }}
         aria-hidden="true"
       />
-      <span className="text-[12px] font-medium" style={{ color: 'var(--muted)' }}>
+      <span className="text-[11.5px] font-medium" style={{ color: 'var(--muted)' }}>
         {chip.label}
       </span>
       <span
         key={isPlaceholder ? 'dash' : `val-${flashNonce}`}
-        className={`font-mono text-[12.5px] font-semibold ${!isPlaceholder && flashNonce > 0 ? 'anim-value-in' : ''}`}
+        className={`font-mono text-[12px] font-semibold ${!isPlaceholder && flashNonce > 0 ? 'anim-value-in' : ''}`}
         style={{ color: isPlaceholder ? 'var(--muted-2)' : 'var(--ink)' }}
       >
         {display}
@@ -222,37 +222,18 @@ export function LabFrame({
         style={{ background: 'var(--paper)' }}
       >
         {/* Lesson Title + Unified Telemetry Bar + Quiet Ghost Controls */}
-        <header className="space-y-3 shrink-0">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <header className="space-y-2.5 shrink-0">
+          <div className="flex flex-wrap items-center justify-between gap-2 min-w-0">
             <h1
-              className="text-[20px] sm:text-[23px] font-bold leading-snug truncate"
+              className="text-[20px] sm:text-[23px] font-bold leading-snug truncate min-w-0 flex-1"
               style={{ color: 'var(--ink)' }}
             >
               {meta.titleTh}
             </h1>
-            <span className="text-[12.5px] font-medium shrink-0" style={{ color: 'var(--muted)' }}>
-              {meta.durationLabel} · {meta.engineLabel}
-            </span>
-          </div>
-
-          <div className="flex items-center justify-between gap-2.5 min-w-0">
-            {/* Single Unified Recessed Telemetry Bar (scrolls internally so Replay/Pause NEVER clip!) */}
-            {hud.length > 0 && (
-              <div
-                className="inline-flex items-center divide-x rounded-[10px] border min-w-0 overflow-x-auto dts-scroll"
-                style={{
-                  background: 'var(--sheet)',
-                  borderColor: 'var(--line-soft)',
-                }}
-              >
-                {hud.slice(0, 4).map((chip) => (
-                  <AnimatedMetricCell key={chip.label} chip={chip} />
-                ))}
-              </div>
-            )}
-
-            {/* Borderless Quiet Playback Controls (Always 100% Visible) */}
-            <div className="flex items-center gap-1.5 shrink-0">
+            <div className="flex items-center gap-2 shrink-0">
+              <span className="hidden sm:inline text-[12px] font-medium whitespace-nowrap" style={{ color: 'var(--muted)' }}>
+                {meta.durationLabel} · {meta.engineLabel}
+              </span>
               {onReplay && (
                 <button
                   type="button"
@@ -286,6 +267,26 @@ export function LabFrame({
               )}
             </div>
           </div>
+
+          {hud.length > 0 && (
+            <div
+              className="flex flex-wrap items-center rounded-[10px] border w-fit max-w-full"
+              style={{
+                background: 'var(--sheet)',
+                borderColor: 'var(--line-soft)',
+              }}
+            >
+              {hud.slice(0, 4).map((chip, idx) => (
+                <div
+                  key={chip.label}
+                  className={idx > 0 ? 'border-l' : ''}
+                  style={{ borderColor: 'var(--line-soft)' }}
+                >
+                  <AnimatedMetricCell chip={chip} />
+                </div>
+              ))}
+            </div>
+          )}
         </header>
 
         {/* Matte Diorama / Interactive Stage Viewport */}
@@ -378,7 +379,7 @@ export function LabFrame({
                           ? {
                               background: 'var(--brand-solid)',
                               color: 'var(--brand-on-solid)',
-                              boxShadow: '0 0 0 4px var(--tint-brand), 0 0 14px rgba(20, 184, 166, 0.35)',
+                              boxShadow: 'var(--stepper-glow)',
                               transform: 'scale(1.06)',
                             }
                           : isDone

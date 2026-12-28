@@ -9,6 +9,7 @@ export interface TilePalette {
   rightB: string;
   stroke: string;
   glow: string;
+  linkColor: string;
   text: string;
 }
 
@@ -22,7 +23,8 @@ export const COLOR_PALETTE: Record<DioramaColor, TilePalette> = {
     rightB: '#134e4a',
     stroke: '#042f2e',
     glow: '#14b8a6',
-    text: '#99f6e4',
+    linkColor: 'var(--diorama-link-teal)',
+    text: 'var(--diorama-label-teal)',
   },
   amber: {
     topA: '#fde68a',
@@ -33,7 +35,8 @@ export const COLOR_PALETTE: Record<DioramaColor, TilePalette> = {
     rightB: '#78350f',
     stroke: '#451a03',
     glow: '#f59e0b',
-    text: '#fde68a',
+    linkColor: 'var(--diorama-link-amber)',
+    text: 'var(--diorama-label-amber)',
   },
   blue: {
     topA: '#bae6fd',
@@ -44,7 +47,8 @@ export const COLOR_PALETTE: Record<DioramaColor, TilePalette> = {
     rightB: '#1e3a8a',
     stroke: '#0f172a',
     glow: '#38bdf8',
-    text: '#bae6fd',
+    linkColor: 'var(--diorama-link-blue)',
+    text: 'var(--diorama-label-blue)',
   },
   violet: {
     topA: '#e9d5ff',
@@ -55,7 +59,8 @@ export const COLOR_PALETTE: Record<DioramaColor, TilePalette> = {
     rightB: '#3b0764',
     stroke: '#2e1065',
     glow: '#a78bfa',
-    text: '#ddd6fe',
+    linkColor: 'var(--diorama-link-violet)',
+    text: 'var(--diorama-label-violet)',
   },
   rose: {
     topA: '#fecdd3',
@@ -66,7 +71,8 @@ export const COLOR_PALETTE: Record<DioramaColor, TilePalette> = {
     rightB: '#4c0519',
     stroke: '#4c0519',
     glow: '#fb7185',
-    text: '#fda4af',
+    linkColor: 'var(--diorama-link-rose)',
+    text: 'var(--diorama-label-rose)',
   },
   emerald: {
     topA: '#a7f3d0',
@@ -77,7 +83,8 @@ export const COLOR_PALETTE: Record<DioramaColor, TilePalette> = {
     rightB: '#064e3b',
     stroke: '#022c22',
     glow: '#34d399',
-    text: '#a7f3d0',
+    linkColor: 'var(--diorama-link-emerald)',
+    text: 'var(--diorama-label-emerald)',
   },
   slate: {
     topA: '#cbd5e1',
@@ -88,7 +95,8 @@ export const COLOR_PALETTE: Record<DioramaColor, TilePalette> = {
     rightB: '#0f172a',
     stroke: '#0f172a',
     glow: '#64748b',
-    text: '#e2e8f0',
+    linkColor: 'var(--diorama-link-slate)',
+    text: 'var(--diorama-label-slate)',
   },
 };
 
@@ -125,34 +133,34 @@ export function DioramaPill({
   const width = measurePillWidth(text);
   const bg =
     tone === 'fault'
-      ? '#2d1419'
+      ? 'var(--diorama-pill-fault-bg)'
       : tone === 'teal'
-        ? '#0f2928'
+        ? 'var(--diorama-pill-teal-bg)'
         : tone === 'amber'
-          ? '#2a200e'
+          ? 'var(--diorama-pill-amber-bg)'
           : tone === 'violet'
-            ? '#221736'
-            : 'rgba(18, 22, 31, 0.96)';
+            ? 'var(--diorama-pill-violet-bg)'
+            : 'var(--diorama-pill-neutral-bg)';
   const border =
     tone === 'fault'
-      ? '#fb7185'
+      ? 'var(--diorama-pill-fault-border)'
       : tone === 'teal'
-        ? '#2dd4bf'
+        ? 'var(--diorama-pill-teal-border)'
         : tone === 'amber'
-          ? '#f59e0b'
+          ? 'var(--diorama-pill-amber-border)'
           : tone === 'violet'
-            ? '#a78bfa'
-            : 'rgba(148, 163, 184, 0.34)';
+            ? 'var(--diorama-pill-violet-border)'
+            : 'var(--diorama-pill-neutral-border)';
   const fg =
     tone === 'fault'
-      ? '#fecdd3'
+      ? 'var(--diorama-pill-fault-fg)'
       : tone === 'teal'
-        ? '#5eead4'
+        ? 'var(--diorama-pill-teal-fg)'
         : tone === 'amber'
-          ? '#fde68a'
+          ? 'var(--diorama-pill-amber-fg)'
           : tone === 'violet'
-            ? '#ddd6fe'
-            : '#f1f5f9';
+            ? 'var(--diorama-pill-violet-fg)'
+            : 'var(--diorama-pill-neutral-fg)';
 
   return (
     <g transform={`translate(${x}, ${y})`} opacity={opacity}>

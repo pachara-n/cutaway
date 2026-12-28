@@ -29,14 +29,14 @@ const searchItems = lessons
 <div
   id="cutaway-search-modal"
   class="fixed inset-0 z-50 hidden items-start justify-center pt-[10vh] px-4"
-  style="background: rgba(5, 6, 9, 0.62); backdrop-filter: blur(3px);"
+  style="background: var(--modal-backdrop); backdrop-filter: blur(3px);"
   role="dialog"
   aria-modal="true"
   aria-label="ค้นหาบทเรียนและคอนเซปต์"
 >
   <div
     class="w-full max-w-[720px] rounded-[14px] border overflow-hidden flex flex-col max-h-[76vh]"
-    style="background: var(--card); border-color: var(--line-strong); box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);"
+    style="background: var(--sheet-elevated); border-color: var(--line-strong); box-shadow: var(--modal-shadow);"
   >
     <!-- Input Row -->
     <div class="flex items-center gap-3 px-4 py-3 border-b" style="border-color: var(--line);">
@@ -186,7 +186,7 @@ const searchItems = lessons
                     ? '<span class="px-1.5 py-0.5 rounded-[4px] border" style="background: var(--green-soft); border-color: var(--green-border); color: var(--green-ink);">READY</span>'
                     : '<span class="px-1.5 py-0.5 rounded-[4px] border" style="border-color: var(--line); color: var(--muted);">Planned</span>'
                 }
-                ${isSelected ? '<span class="px-1.5 py-0.5 rounded-[4px]" style="background: rgba(0,0,0,0.22);">↵</span>' : ''}
+                ${isSelected ? '<span class="px-1.5 py-0.5 rounded-[4px]" style="background: var(--ctrl-hover);">↵</span>' : ''}
               </div>
             </a>
           `;

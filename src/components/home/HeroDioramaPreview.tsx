@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type CSSProperties } from 'react';
 import { DioramaCanvas } from '@/components/diorama/DioramaCanvas';
 import type { DioramaSceneSpec } from '@/components/diorama/types';
 
@@ -130,7 +130,7 @@ export default function HeroDioramaPreview() {
               <path
                 d="M 24 0 L 48 14 L 24 28 L 0 14 Z"
                 fill="none"
-                stroke="rgba(148, 163, 184, 0.16)"
+                style={{ stroke: 'var(--hero-iso-stroke)' }}
                 strokeWidth="0.8"
               />
             </pattern>
@@ -146,7 +146,7 @@ export default function HeroDioramaPreview() {
           <rect width="920" height="360" fill="url(#hero-iso-grid)" mask="url(#hero-iso-mask)" />
         </svg>
 
-        <div className="relative z-10 w-full h-full">
+        <div className="relative z-10 w-full h-full" style={{ '--diorama-halo': 'var(--hero-bg)' } as CSSProperties}>
           <DioramaCanvas scene={scene} transparent />
         </div>
       </div>
@@ -155,8 +155,8 @@ export default function HeroDioramaPreview() {
       <div
         className="relative z-10 -mt-2 inline-flex items-center gap-1 p-1 rounded-[12px] border"
         style={{
-          background: 'rgba(17, 20, 28, 0.88)',
-          borderColor: 'rgba(255, 255, 255, 0.12)',
+          background: 'var(--hero-tab-bg)',
+          borderColor: 'var(--hero-tab-border)',
           backdropFilter: 'blur(10px)',
         }}
         role="tablist"
@@ -175,13 +175,13 @@ export default function HeroDioramaPreview() {
               style={
                 active
                   ? {
-                      background: 'rgba(20, 184, 166, 0.18)',
-                      color: '#5eead4',
-                      border: '1px solid rgba(45, 212, 191, 0.42)',
+                      background: 'var(--tint-brand)',
+                      color: 'var(--brand-ink)',
+                      border: '1px solid var(--brand-border)',
                     }
                   : {
                       background: 'transparent',
-                      color: '#94a0b5',
+                      color: 'var(--muted)',
                       border: '1px solid transparent',
                     }
               }

@@ -301,7 +301,7 @@ export function DioramaCanvas({
   return (
     <div
       className="relative w-full h-full flex items-center justify-center overflow-hidden select-none p-2"
-      style={{ background: transparent ? 'transparent' : '#0b0d12' }}
+      style={{ background: transparent ? 'transparent' : 'var(--diorama-bg)' }}
     >
       <svg
         viewBox={vbString}
@@ -313,7 +313,7 @@ export function DioramaCanvas({
         <defs>
           {(Object.keys(COLOR_PALETTE) as Array<keyof typeof COLOR_PALETTE>).map((c) => (
             <radialGradient key={c} id={`glow-${c}-${uid}`} cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor={COLOR_PALETTE[c].glow} stopOpacity="0.26" />
+              <stop offset="0%" stopColor={COLOR_PALETTE[c].glow} style={{ stopOpacity: 'var(--diorama-glow-opacity)' }} />
               <stop offset="100%" stopColor={COLOR_PALETTE[c].glow} stopOpacity="0" />
             </radialGradient>
           ))}
@@ -358,12 +358,12 @@ export function DioramaCanvas({
                   rx="68"
                   ry="28"
                   fill="none"
-                  stroke={pal.glow}
+                  style={{ stroke: pal.linkColor }}
                   strokeWidth="2"
                   className="anim-floor-spot"
                 />
               )}
-              <ellipse cx="0" cy="38" rx="60" ry="24" fill="rgba(0,0,0,0.46)" />
+              <ellipse cx="0" cy="38" rx="60" ry="24" style={{ fill: 'var(--diorama-shadow)' }} />
             </g>
           );
         })}
@@ -374,7 +374,7 @@ export function DioramaCanvas({
           if (!l.visible || draw <= 0.01) return null;
           const ctrl = l.resolvedControl;
           const d = `M ${l.from.x} ${l.from.y} Q ${ctrl.x} ${ctrl.y} ${l.to.x} ${l.to.y}`;
-          const strokeColor = l.fault ? '#fb7185' : COLOR_PALETTE[l.color].glow;
+          const strokeColor = l.fault ? 'var(--diorama-link-rose)' : COLOR_PALETTE[l.color].linkColor;
           const angle = quadTangentAngle(l.from, ctrl, l.to, 0.98);
           const speed = l.packet?.speed ?? 1;
           const fwdT = (snap.packetPhase * speed) % 1;
@@ -415,7 +415,7 @@ export function DioramaCanvas({
                   cy={packetPos.y}
                   r="5.6"
                   fill={packetFill}
-                  stroke="#0b0d12"
+                  style={{ stroke: 'var(--diorama-halo)' }}
                   strokeWidth="1.6"
                 />
               )}
@@ -495,9 +495,8 @@ export function DioramaCanvas({
                   x="0"
                   y="62"
                   textAnchor="middle"
-                  fill={pal.text}
-                  stroke="#0b0d12"
-                  strokeWidth="4.5"
+                  style={{ fill: pal.text, stroke: 'var(--diorama-halo)' }}
+                  strokeWidth="3.2"
                   strokeLinejoin="round"
                   paintOrder="stroke"
                   fontSize="13"
@@ -511,9 +510,8 @@ export function DioramaCanvas({
                     x="0"
                     y="78"
                     textAnchor="middle"
-                    fill="#9aa6bc"
-                    stroke="#0b0d12"
-                    strokeWidth="4"
+                    style={{ fill: 'var(--diorama-sublabel)', stroke: 'var(--diorama-halo)' }}
+                    strokeWidth="2.8"
                     strokeLinejoin="round"
                     paintOrder="stroke"
                     fontSize="11"

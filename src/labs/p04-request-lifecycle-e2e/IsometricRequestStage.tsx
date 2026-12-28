@@ -99,37 +99,37 @@ function DioramaPill({
   const width = Math.max(88, text.length * 7.6 + 26);
   const bg =
     tone === 'fault'
-      ? '#2d1419'
+      ? 'var(--diorama-pill-fault-bg)'
       : tone === 'teal'
-        ? '#0f2928'
+        ? 'var(--diorama-pill-teal-bg)'
         : tone === 'amber'
-          ? '#2a200e'
-          : 'rgba(22, 26, 36, 0.94)';
+          ? 'var(--diorama-pill-amber-bg)'
+          : 'var(--diorama-pill-neutral-bg)';
   const border =
     tone === 'fault'
-      ? '#fb7185'
+      ? 'var(--diorama-pill-fault-border)'
       : tone === 'teal'
-        ? '#2dd4bf'
+        ? 'var(--diorama-pill-teal-border)'
         : tone === 'amber'
-          ? '#f59e0b'
-          : 'rgba(148, 163, 184, 0.28)';
+          ? 'var(--diorama-pill-amber-border)'
+          : 'var(--diorama-pill-neutral-border)';
   const fg =
     tone === 'fault'
-      ? '#fecdd3'
+      ? 'var(--diorama-pill-fault-fg)'
       : tone === 'teal'
-        ? '#5eead4'
+        ? 'var(--diorama-pill-teal-fg)'
         : tone === 'amber'
-          ? '#fde68a'
-          : '#f1f5f9';
+          ? 'var(--diorama-pill-amber-fg)'
+          : 'var(--diorama-pill-neutral-fg)';
 
   return (
     <g transform={`translate(${x}, ${y})`} opacity={opacity}>
-      <rect x={-width / 2} y={-14} width={width} height={28} rx={9} fill={bg} stroke={border} strokeWidth="1.2" />
+      <rect x={-width / 2} y={-14} width={width} height={28} rx={9} style={{ fill: bg, stroke: border }} strokeWidth="1.2" />
       <text
         x="0"
         y="4.5"
         textAnchor="middle"
-        fill={fg}
+        style={{ fill: fg }}
         fontSize="12"
         fontWeight="600"
         fontFamily="JetBrains Mono, Anuphan, sans-serif"
@@ -457,7 +457,7 @@ export function IsometricRequestStage({
   return (
     <div
       className="relative w-full h-full flex items-center justify-center overflow-hidden select-none"
-      style={{ background: '#0b0d12' }}
+      style={{ background: 'var(--diorama-bg)' }}
     >
       <svg
         viewBox={vbString}
@@ -468,23 +468,23 @@ export function IsometricRequestStage({
         <defs>
           {/* Ambient Spotlight Glow Halos (Concept D plain matte stage — zero grid lines!) */}
           <radialGradient id={`glow-teal-${uid}`} cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#14b8a6" stopOpacity="0.22" />
+            <stop offset="0%" stopColor="#14b8a6" style={{ stopOpacity: 'var(--diorama-glow-opacity)' }} />
             <stop offset="100%" stopColor="#14b8a6" stopOpacity="0" />
           </radialGradient>
           <radialGradient id={`glow-amber-${uid}`} cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#f59e0b" stopOpacity="0.3" />
+            <stop offset="0%" stopColor="#f59e0b" style={{ stopOpacity: 'var(--diorama-glow-opacity)' }} />
             <stop offset="100%" stopColor="#f59e0b" stopOpacity="0" />
           </radialGradient>
           <radialGradient id={`glow-blue-${uid}`} cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.26" />
+            <stop offset="0%" stopColor="#38bdf8" style={{ stopOpacity: 'var(--diorama-glow-opacity)' }} />
             <stop offset="100%" stopColor="#38bdf8" stopOpacity="0" />
           </radialGradient>
           <radialGradient id={`glow-violet-${uid}`} cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#a78bfa" stopOpacity="0.28" />
+            <stop offset="0%" stopColor="#a78bfa" style={{ stopOpacity: 'var(--diorama-glow-opacity)' }} />
             <stop offset="100%" stopColor="#a78bfa" stopOpacity="0" />
           </radialGradient>
           <radialGradient id={`glow-red-${uid}`} cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#fb7185" stopOpacity="0.34" />
+            <stop offset="0%" stopColor="#fb7185" style={{ stopOpacity: 'var(--diorama-glow-opacity)' }} />
             <stop offset="100%" stopColor="#fb7185" stopOpacity="0" />
           </radialGradient>
 
@@ -753,7 +753,7 @@ export function IsometricRequestStage({
               className="anim-floor-spot"
             />
           )}
-          <ellipse cx="0" cy="40" rx="80" ry="30" fill="rgba(0,0,0,0.48)" />
+          <ellipse cx="0" cy="40" rx="80" ry="30" style={{ fill: 'var(--diorama-shadow)' }} />
           <g transform={`translate(0, ${-tileLift(frame.nodeProg.laptop)})`}>
             <path d="M -64 4 L -64 14 C -64 20 -58 26 -50 30 L -8 50 C -2 53 2 53 8 50 L 50 30 C 58 26 64 20 64 14 L 64 4 Z" fill="#1e2430" stroke="#2dd4bf" strokeOpacity="0.4" strokeWidth="1.2" />
             <path d="M -56 -2 L -8 -26 C -2 -29 2 -29 8 -26 L 56 -2 C 64 2 64 8 56 12 L 8 36 C 2 39 -2 39 -8 36 L -56 12 C -64 8 -64 2 -56 -2 Z" fill="#283040" stroke="#3b4559" strokeWidth="1.1" />
@@ -816,7 +816,7 @@ export function IsometricRequestStage({
                 className="anim-floor-spot"
               />
             )}
-            <ellipse cx="0" cy="40" rx="64" ry="26" fill="rgba(0,0,0,0.42)" />
+            <ellipse cx="0" cy="40" rx="64" ry="26" style={{ fill: 'var(--diorama-shadow)' }} />
             <g transform={`translate(0, ${-tileLift(frame.nodeProg.dns)})`}>
               <path
                 d="M -54 0 L -54 14 C -54 20 -49 25 -42 29 L -8 45 C -2 48 2 48 8 45 L 42 29 C 49 25 54 20 54 14 L 54 0 Z"
@@ -848,7 +848,7 @@ export function IsometricRequestStage({
                   <path d="M -20 -80 A 22 22 0 0 0 -20 -52 M 20 -80 A 22 22 0 0 1 20 -52" fill="none" stroke="#fbbf24" strokeWidth="1.5" strokeLinecap="round" opacity="0.55" />
                 </>
               )}
-              <text x="0" y="64" textAnchor="middle" fill={dnsBroken ? '#fda4af' : '#fde68a'} fontSize="13" fontWeight="700" fontFamily="Plus Jakarta Sans, Anuphan, sans-serif">
+              <text x="0" y="64" textAnchor="middle" style={{ fill: dnsBroken ? 'var(--diorama-label-rose)' : 'var(--diorama-label-amber)', stroke: 'var(--diorama-halo)' }} strokeWidth="4" strokeLinejoin="round" paintOrder="stroke" fontSize="13" fontWeight="700" fontFamily="Plus Jakarta Sans, Anuphan, sans-serif">
                 DNS · สมุดโทรศัพท์
               </text>
             </g>
@@ -871,7 +871,7 @@ export function IsometricRequestStage({
                 className="anim-floor-spot"
               />
             )}
-            <ellipse cx="0" cy="48" rx="68" ry="28" fill="rgba(0,0,0,0.46)" />
+            <ellipse cx="0" cy="48" rx="68" ry="28" style={{ fill: 'var(--diorama-shadow)' }} />
             <g transform={`translate(0, ${-tileLift(frame.nodeProg.server)})`}>
               <path
                 d="M -58 6 L -58 18 C -58 24 -53 29 -45 33 L -8 51 C -2 54 2 54 8 51 L 45 33 C 53 29 58 24 58 18 L 58 6 Z"
@@ -909,15 +909,19 @@ export function IsometricRequestStage({
                     width="80"
                     height="28"
                     rx="14"
-                    fill={serverBroken ? '#2d1419' : '#0f2928'}
-                    stroke={serverBroken ? '#fb7185' : '#2dd4bf'}
+                    style={{
+                      fill: serverBroken ? 'var(--diorama-pill-fault-bg)' : 'var(--diorama-pill-teal-bg)',
+                      stroke: serverBroken ? 'var(--diorama-pill-fault-border)' : 'var(--diorama-pill-teal-border)',
+                    }}
                     strokeWidth="1.4"
                   />
                   <text
                     x="0"
                     y="4.5"
                     textAnchor="middle"
-                    fill={serverBroken ? '#fecdd3' : '#5eead4'}
+                    style={{
+                      fill: serverBroken ? 'var(--diorama-pill-fault-fg)' : 'var(--diorama-pill-teal-fg)',
+                    }}
                     fontSize="12"
                     fontWeight="700"
                     fontFamily="JetBrains Mono, sans-serif"
@@ -927,7 +931,7 @@ export function IsometricRequestStage({
                 </g>
               )}
 
-              <text x="0" y="72" textAnchor="middle" fill={serverBroken ? '#fda4af' : '#bae6fd'} fontSize="13" fontWeight="700" fontFamily="Plus Jakarta Sans, Anuphan, sans-serif">
+              <text x="0" y="72" textAnchor="middle" style={{ fill: serverBroken ? 'var(--diorama-label-rose)' : 'var(--diorama-label-blue)', stroke: 'var(--diorama-halo)' }} strokeWidth="4" strokeLinejoin="round" paintOrder="stroke" fontSize="13" fontWeight="700" fontFamily="Plus Jakarta Sans, Anuphan, sans-serif">
                 Web Server
               </text>
             </g>
@@ -950,7 +954,7 @@ export function IsometricRequestStage({
                 className="anim-floor-spot"
               />
             )}
-            <ellipse cx="0" cy="40" rx="60" ry="24" fill="rgba(0,0,0,0.45)" />
+            <ellipse cx="0" cy="40" rx="60" ry="24" style={{ fill: 'var(--diorama-shadow)' }} />
             <g transform={`translate(0, ${-tileLift(frame.nodeProg.db)})`}>
               <path
                 d="M -52 2 L -52 14 C -52 20 -47 25 -40 28 L -8 44 C -2 47 2 47 8 44 L 40 28 C 47 25 52 20 52 14 L 52 2 Z"
@@ -989,7 +993,7 @@ export function IsometricRequestStage({
                 <DioramaPill x={0} y={-76} text="504 · ค้าง 30 วิ" tone="fault" />
               )}
 
-              <text x="0" y="64" textAnchor="middle" fill={dbBroken ? '#fda4af' : '#ddd6fe'} fontSize="13" fontWeight="700" fontFamily="Plus Jakarta Sans, Anuphan, sans-serif">
+              <text x="0" y="64" textAnchor="middle" style={{ fill: dbBroken ? 'var(--diorama-label-rose)' : 'var(--diorama-label-violet)', stroke: 'var(--diorama-halo)' }} strokeWidth="4" strokeLinejoin="round" paintOrder="stroke" fontSize="13" fontWeight="700" fontFamily="Plus Jakarta Sans, Anuphan, sans-serif">
                 Database · คลังสินค้า
               </text>
             </g>
