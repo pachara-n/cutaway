@@ -1,0 +1,103 @@
+/* 2.5D stage. Motion budget: leave 0-200ms, arrive 120-600ms, wires 260-900ms, dots after that. */
+:root {
+  --st-ease: cubic-bezier(0.22, 0.8, 0.24, 1);
+  --st-slab: #1a2030;
+  --st-slab-edge: #0c0f17;
+  --st-slab-line: rgba(255, 255, 255, 0.16);
+  --st-cell: #242c40;
+  --st-cell-empty: #151a27;
+  --st-lane: rgba(255, 255, 255, 0.05);
+  --st-ink: #e8edf6;
+  --st-muted: #9aa6bc;
+}
+html[data-theme='light'] {
+  --st-slab: #f3f5f9;
+  --st-slab-edge: #a7b2c2;
+  --st-slab-line: rgba(15, 23, 42, 0.24);
+  --st-cell: #dfe5ee;
+  --st-cell-empty: #edf0f5;
+  --st-lane: rgba(15, 23, 42, 0.07);
+  --st-ink: #161e2b;
+  --st-muted: #4d5a6e;
+}
+.st-root { position: relative; width: 100%; height: 100%; display: flex; overflow: hidden; user-select: none; background: var(--diorama-bg); }
+.st-root svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.st-root text { font-family: 'JetBrains Mono', 'Anuphan', ui-monospace, monospace; }
+.st-root .st-label { font-family: 'Plus Jakarta Sans', 'Anuphan', sans-serif; }
+.st-grid { fill: none; stroke: var(--hero-iso-stroke); stroke-width: 0.8; }
+.st-camera { transition: transform 620ms var(--st-ease); }
+.st-move { transition: transform 520ms var(--st-ease); }
+
+[data-tone='teal'] { --tone: var(--diorama-link-teal); --tone-ink: var(--diorama-label-teal); }
+[data-tone='amber'] { --tone: var(--diorama-link-amber); --tone-ink: var(--diorama-label-amber); }
+[data-tone='blue'] { --tone: var(--diorama-link-blue); --tone-ink: var(--diorama-label-blue); }
+[data-tone='violet'] { --tone: var(--diorama-link-violet); --tone-ink: var(--diorama-label-violet); }
+[data-tone='rose'] { --tone: var(--diorama-link-rose); --tone-ink: var(--diorama-label-rose); }
+[data-tone='emerald'] { --tone: var(--diorama-link-emerald); --tone-ink: var(--diorama-label-emerald); }
+[data-tone='slate'] { --tone: var(--diorama-link-slate); --tone-ink: var(--diorama-label-slate); }
+
+.st-actor { opacity: 1; transform: none; transition: opacity 380ms ease var(--d), transform 520ms var(--st-ease) var(--d); outline: none; }
+.st-actor[data-on='false'] { opacity: 0; transform: translateY(-22px); pointer-events: none; transition-duration: 180ms; transition-delay: 0ms; }
+.st-actor[data-dim='true'][data-on='true'] { opacity: 0.4; }
+.st-actor[role='button'] { cursor: pointer; }
+.st-ring { fill: none; stroke: transparent; stroke-width: 2; transition: stroke 160ms ease; }
+.st-actor[role='button']:hover .st-ring { stroke: color-mix(in srgb, var(--tone) 50%, transparent); }
+.st-actor[role='button']:focus-visible .st-ring, .st-actor[data-selected] .st-ring { stroke: var(--tone); }
+.st-floor { fill: var(--tone); opacity: 0.13; }
+.st-label { fill: var(--tone-ink); stroke: var(--diorama-halo); stroke-width: 3.5; paint-order: stroke; stroke-linejoin: round; }
+.st-sub { fill: var(--diorama-sublabel); stroke: var(--diorama-halo); stroke-width: 3; paint-order: stroke; stroke-linejoin: round; }
+
+.st-slab { fill: var(--st-slab); stroke: color-mix(in srgb, var(--tone) 60%, var(--st-slab-line)); stroke-width: 1.4; transition: stroke 300ms ease; }
+.st-slab-edge { fill: color-mix(in srgb, var(--tone) 38%, var(--st-slab-edge)); transition: fill 300ms ease; }
+.st-rule { stroke: var(--st-slab-line); stroke-width: 1; }
+.st-ink, .st-row-ink { fill: var(--st-ink); }
+.st-muted { fill: var(--st-muted); }
+.st-accent-ink { fill: var(--tone-ink); }
+.st-cell { fill: var(--st-cell); stroke: var(--st-slab-line); stroke-width: 1; transition: fill 320ms ease, stroke 320ms ease, opacity 320ms ease; }
+.st-cell-solid { stroke: color-mix(in srgb, var(--tone) 60%, transparent); stroke-width: 1.4; }
+.st-cell-ink { fill: var(--st-ink); transition: fill 320ms ease, opacity 320ms ease; }
+[data-s='empty'] .st-cell { fill: var(--st-cell-empty); stroke-dasharray: 3 3; }
+[data-s='hot'] .st-cell { fill: var(--tone); stroke: var(--tone); }
+[data-s='hot'] .st-cell-ink { fill: var(--diorama-bg); }
+[data-tone='slate'] [data-s='hot'] .st-cell { fill: var(--ink-2); stroke: var(--ink-2); }
+[data-s='ok'] .st-cell { fill: color-mix(in srgb, var(--diorama-link-emerald) 30%, var(--st-cell)); stroke: var(--diorama-link-emerald); }
+[data-s='bad'] .st-cell { fill: color-mix(in srgb, var(--diorama-link-rose) 34%, var(--st-cell)); stroke: var(--diorama-link-rose); }
+[data-s='dim'] .st-cell, [data-s='dim'] .st-cell-ink, [data-s='dim'] .st-row-ink { opacity: 0.34; }
+.st-row { fill: transparent; transition: fill 300ms ease; }
+[data-s='hot'] > .st-row { fill: color-mix(in srgb, var(--tone) 24%, transparent); }
+[data-s='bad'] > .st-row { fill: color-mix(in srgb, var(--diorama-link-rose) 24%, transparent); }
+.st-part { cursor: pointer; }
+.st-part:hover > .st-row, .st-part:hover > .st-cell { fill: color-mix(in srgb, var(--tone) 32%, var(--st-cell)); }
+.st-branch { fill: none; stroke: var(--st-slab-line); stroke-width: 2; transition: stroke 300ms ease; }
+.st-branch[data-s='hot'] { stroke: var(--tone); stroke-width: 3; }
+.st-lane { fill: var(--st-lane); }
+.st-item-ink { fill: var(--diorama-bg); }
+.st-bar { transition: width 640ms var(--st-ease), fill 300ms ease; }
+.st-axis { fill: none; stroke: var(--st-muted); stroke-width: 1.5; }
+.st-button { fill: var(--tone); }
+.st-button-ink { fill: var(--diorama-bg); }
+.st-pointer { fill: var(--diorama-link-amber); }
+.st-pointer-ink { fill: var(--diorama-bg); }
+.st-cursor { stroke: var(--diorama-link-amber); stroke-width: 2; stroke-dasharray: 4 4; }
+
+.st-pill rect { fill: color-mix(in srgb, var(--tone) 16%, var(--diorama-bg)); stroke: var(--tone); stroke-width: 1.2; }
+.st-pill text { fill: var(--tone-ink); }
+
+.st-wire-line { fill: none; stroke: var(--tone); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 1; animation: st-draw 480ms var(--st-ease) var(--d) both; }
+.st-wire-line[data-dashed] { stroke-dasharray: 0.02 0.025; animation: st-fade 300ms ease var(--d) both; }
+.st-wire-tip { fill: var(--tone); animation: st-fade 200ms ease calc(var(--d) + 380ms) both; }
+.st-wire-x { fill: none; stroke: var(--diorama-link-rose); stroke-width: 4; stroke-linecap: round; }
+.st-packet { fill: var(--diorama-label-amber); stroke: var(--diorama-halo); stroke-width: 1.6; animation: st-fade 260ms ease calc(var(--d) + 480ms) both; }
+.st-wire-label { animation: st-pop 320ms var(--st-ease) var(--d) both; transform-box: fill-box; transform-origin: center; }
+.st-swap { animation: st-fade 340ms ease both; }
+
+@keyframes st-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes st-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes st-pop { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: none; } }
+
+[data-still] *, html[data-reduced-motion='true'] .st-root * { animation: none !important; transition: none !important; }
+html[data-reduced-motion='true'] .st-packet { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .st-root * { animation: none !important; transition: none !important; }
+  .st-packet { display: none; }
+}
