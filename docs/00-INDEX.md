@@ -1,5 +1,7 @@
 # 00 — สารบัญกลางเอกสาร Blueprint ของ Cutaway
 
+> **ปรับทิศทางเมื่อ 2026-12-29:** Cutaway เป็นเว็บอ่านแล้ว เอกสาร 01 ถึง 11 และ `curriculum/` เป็นแผนเดิม เก็บไว้อ้างอิง ของที่ใช้จริงคือ [12-stage-authoring.md](./12-stage-authoring.md) และ [แผนปรับโฉม](./plans/2026-12-29-reference-teardown-and-redesign.md)
+
 **ชื่อโปรเจกต์:** `Cutaway` (*Software Engineering, Cut Open.*)  
 **ที่ตั้งโปรเจกต์:** `C:\Users\Pachara Nokroy\Desktop\learning\mastery\cutaway`  
 **สถานะเอกสาร:** Blueprint ฉบับปรับปรุงหลังรอบ Scrutinize ทั้ง 3 มิติ (ภาษาไทย · สถาปัตยกรรม · ความแม่นยำหลักสูตร)  

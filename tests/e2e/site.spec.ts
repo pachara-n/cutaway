@@ -1,0 +1,90 @@
+import { expect, test, type Page } from '@playwright/test';
+
+const LESSON = '/learn/p02-hash-tables-collisions';
+const ready = (page: Page) => expect(page.locator('[data-reader-ready]')).toBeVisible();
+
+test('main pages load without console errors, on desktop and phone', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  page.on('pageerror', (e) => errors.push(e.message));
+  for (const size of [{ width: 1440, height: 900 }, { width: 375, height: 812 }]) {
+    await page.setViewportSize(size);
+    for (const path of ['/', LESSON, '/practice', '/practice/p00-homework-night', '/cheatsheets', '/cheatsheets/p02']) {
+      await page.goto(path, { waitUntil: 'networkidle' });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${path} scrolls sideways at ${size.width}`).toBeLessThanOrEqual(0);
+    }
+  }
+  expect(errors).toEqual([]);
+});
+
+test('a lesson can be read to the end with the keyboard and is then marked as read', async ({ page }) => {
+  await page.goto(LESSON);
+  await ready(page);
+  const total = await page.locator('.rd-rail li').count();
+  for (let i = 1; i < total; i++) await page.keyboard.press('ArrowRight');
+  await expect(page.locator('.rd-bullets li').first()).toBeVisible();
+  await expect(page).toHaveURL(new RegExp(`#${total}$`));
+  expect(await page.evaluate(() => localStorage.getItem('cutaway:v1:progress'))).toContain('p02-hash-tables-collisions');
+  await page.reload();
+  await ready(page);
+  await expect(page.locator('.rd-rail li[data-state="now"]')).toHaveCount(1);
+  await expect(page.locator('.rd-bullets li').first()).toBeVisible();
+});
+
+test('a read mark can be undone, one lesson at a time or all at once', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(LESSON);
+  await ready(page);
+  const total = await page.locator('.rd-rail li').count();
+  for (let i = 1; i < total; i++) await page.keyboard.press('ArrowRight');
+  const mark = page.locator('.rd-read');
+  const tick = page.locator('[data-tick="p02-hash-tables-collisions"]');
+  await expect(tick).toHaveAttribute('aria-pressed', 'true');
+  await mark.click();
+  await expect(tick).toHaveAttribute('aria-pressed', 'false');
+  await page.reload();
+  await ready(page);
+  await expect(mark).toHaveAttribute('aria-pressed', 'false');
+  await tick.click();
+  await expect(mark).toHaveAttribute('aria-pressed', 'true');
+  const clear = page.locator('[data-clear]');
+  await clear.click();
+  await expect(tick).toHaveAttribute('aria-pressed', 'false');
+  await clear.click();
+  await expect(tick).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('a wrong answer shows what happens and another one can be tried', async ({ page }) => {
+  await page.goto('/practice/p05-ticket-button');
+  await expect(page.locator('[data-practice-ready]')).toBeVisible();
+  const choices = page.locator('.pr-choice');
+  for (let i = 0; i < await choices.count(); i++) {
+    await choices.nth(i).click();
+    await expect(page.locator('.pr-fb')).toBeVisible();
+  }
+});
+
+test('search finds a step and opens it', async ({ page }) => {
+  await page.goto('/');
+  await page.waitForLoadState('networkidle');
+  await page.keyboard.press('Control+k');
+  await page.locator('#search-q').fill('hash');
+  await expect(page.locator('#search-list a').first()).toBeVisible();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/\/learn\/p02-hash/);
+});
+
+test('theme choice survives moving to another page', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.locator('[data-theme-toggle]').first().click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await page.goto('/practice');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+});
+
+test('text can be read without JavaScript', async ({ browser }) => {
+  const page = await (await browser.newContext({ javaScriptEnabled: false })).newPage();
+  await page.goto(LESSON);
+  await expect(page.locator('.rd-step h2')).toBeVisible();
+  await expect(page.locator('.rd-stage > svg, .rd-stage svg[role="group"]').first()).toBeVisible();
+});
