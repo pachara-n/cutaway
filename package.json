@@ -11,25 +11,20 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "verify:graph": "tsx scripts/verify-graph.ts",
-    "check": "npm run typecheck && npm run verify:graph && npm run test"
+    "check": "npm run typecheck && npm run verify:content && npm run test",
+    "verify:content": "tsx scripts/verify-content.ts"
   },
   "dependencies": {
-    "@astrojs/mdx": "^4.0.0",
     "@astrojs/react": "^4.0.0",
     "@fontsource/anuphan": "^6.0.0",
-    "@fontsource/ibm-plex-sans-thai": "^5.1.0",
-    "@fontsource/ibm-plex-sans-thai-looped": "^5.1.0",
     "@fontsource/jetbrains-mono": "^5.1.0",
     "@fontsource/plus-jakarta-sans": "^6.0.0",
     "@tailwindcss/vite": "^4.0.0",
     "astro": "^5.5.0",
-    "motion": "^12.0.0",
     "nanostores": "^0.11.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "tailwindcss": "^4.0.0",
-    "three": "^0.174.0",
     "zod": "^3.24.0"
   },
   "devDependencies": {
@@ -39,7 +34,6 @@
     "@types/node": "^22.0.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
-    "@types/three": "^0.174.0",
     "js-yaml": "^4.1.0",
     "tsx": "^4.19.0",
     "typescript": "^5.8.0",
