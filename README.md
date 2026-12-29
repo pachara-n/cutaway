@@ -1,45 +1,99 @@
+<div align="center">
+
+<img src="public/favicon.svg" width="64" height="64" alt="Cutaway" />
+
 # Cutaway
 
-เว็บอ่านพื้นฐานวิศวกรรมซอฟต์แวร์ภาษาไทย เล่าด้วยภาพ 2.5D ทีละขั้น สำหรับนักพัฒนาที่เพิ่งเริ่มงาน
+**เรียนพื้นฐานวิศวกรรมซอฟต์แวร์จากภาพ 2.5D ทีละขั้น เป็นภาษาไทย**
 
-- **Learn** 52 บทใน 13 หมวด แต่ละบทมีราว 12 ขั้น ภาพ ข้อความ และตัวเลขเปลี่ยนไปพร้อมกัน
-- **Practice** 39 ชุด มี 4 แบบ คือ แก้ให้หาย หาจุดผิด ไล่ทีละขั้น และถามตอบ เลือกผิดก็เห็นผลในภาพ
-- **Cheatsheet** 13 หน้า หมวดละหนึ่งหน้า พิมพ์ลงกระดาษได้
+<img src="docs/images/badges.svg" width="421" height="26" alt="" />
 
-ไม่มี backend และไม่มีบัญชีผู้ใช้ ความคืบหน้าอยู่ใน `localStorage` ของเบราว์เซอร์
+[จุดเด่น](#จุดเด่น) · [เนื้อหา](#เนื้อหา) · [เริ่มต้นใช้งาน](#เริ่มต้นใช้งาน) · [โครงสร้างโปรเจกต์](#โครงสร้างโปรเจกต์)
 
-## เริ่มใช้งาน
+<br />
+
+<img src="docs/images/lesson.png" alt="หน้าบทเรียน Index ของ Cutaway แสดงภาพ 2.5D คู่กับคำอธิบายทีละขั้น" width="880" />
+
+</div>
+
+หลายเรื่องในงานเขียนโค้ดเข้าใจยากเพราะมองไม่เห็นภาพ เช่น Index ช่วยให้ค้นเร็วขึ้นอย่างไร หรือทำไม Request ที่เข้ามาพร้อมกันถึงทำให้ยอดเงินเพี้ยน **Cutaway** จึงจำลองกลไกเบื้องหลังออกมาเป็นภาพ 2.5D แล้วเล่าทีละขั้น เหมาะกับคนที่เคยทำแอปเล็กๆ มาแล้วและอยากเข้าใจการทำงานข้างในให้ชัดขึ้น
+
+## จุดเด่น
+
+- **Learn (`52 บท · 617 ขั้น`)** — เริ่มจากสถานการณ์จริง กดถัดไปแล้วภาพ 2.5D คำอธิบาย และตัวเลขจะเปลี่ยนไปพร้อมกัน มีป้ายแยกเรื่อง `พื้นฐาน` กับ `ต่อยอด` พร้อมลิงก์อ่านต่อท้ายบท
+- **Practice (`39 ชุด`)** — โจทย์สั้น 4 รูปแบบ (`แก้ให้หาย`, `หาจุดผิด`, `ไล่ทีละขั้น`, `ถามตอบ`) ตอบแล้วเห็นผลในภาพทันที พร้อมคำอธิบายเหตุผลเมื่อตอบผิด
+- **Cheatsheet (`13 หน้า`)** — สรุปหมวดละหนึ่งหน้าพร้อมตารางเทียบกรณีใช้งาน เปิดทวนเร็วๆ หรือพิมพ์ลงกระดาษได้
+- **Static & Local-first** — ไม่มี backend และไม่ต้องสมัครสมาชิก ความคืบหน้าทั้งหมดเก็บใน `localStorage` พร้อมโหมดมืด/สว่าง และค้นหาเร็วด้วย <kbd>Ctrl</kbd>+<kbd>K</kbd>
+
+## เนื้อหา
+
+ครอบคลุม 52 บทเรียนใน 13 หมวด ไล่ตั้งแต่พื้นฐาน Client–Server, ระบบปฏิบัติการและหน่วยความจำ, โครงสร้างข้อมูลและอัลกอริทึม, เครือข่าย, เบราว์เซอร์, ฐานข้อมูล, การดีบัก, การออกแบบและเทสต์, ความปลอดภัย, การขยายระบบ, Linux/Container/CI ไปจนถึง AI ในงานพัฒนาซอฟต์แวร์
+
+<details>
+<summary>ดูรายชื่อเนื้อหาทั้ง 13 หมวด (52 บท)</summary>
+
+| # | หมวด | ตัวอย่างหัวข้อ | บท |
+|---:|---|---|---:|
+| 1 | ปูพื้นก่อนเริ่ม | Client, Server, API และฐานข้อมูล | 2 |
+| 2 | เครื่องรันโค้ดของเราอย่างไร | Stack กับ Heap, Thread, Race Condition | 5 |
+| 3 | เลือกที่เก็บข้อมูลให้ถูก | Big-O, Array, Hash Table, Tree | 4 |
+| 4 | แก้โจทย์โดยไม่วนลูปซ้อน | Two Pointers, Sliding Window, Binary Search | 3 |
+| 5 | ข้อมูลเดินทางบนเว็บอย่างไร | HTTP, TCP, TLS, CORS และ Cookie | 5 |
+| 6 | ในเบราว์เซอร์เกิดอะไรขึ้น | Rendering Pipeline, Event Loop, Hydration | 3 |
+| 7 | เก็บและค้นข้อมูลในฐานข้อมูล | JOIN, Index, EXPLAIN, Transaction | 6 |
+| 8 | หาสาเหตุเมื่อระบบมีปัญหา | Stack Trace, Log, การไล่หาบั๊ก | 4 |
+| 9 | เขียนโค้ดที่แก้ต่อได้ | การแบ่งโมดูล, Test, Timeout และ Retry | 4 |
+| 10 | กันช่องโหว่ที่เจอบ่อย | Injection, XSS, CSRF, IDOR | 4 |
+| 11 | เบื้องหลังระบบที่มีคนใช้เยอะ | Cache, Queue, Load Balancer, OAuth | 5 |
+| 12 | พาโค้ดขึ้นเครื่องจริง | Linux, Container, CI/CD | 3 |
+| 13 | AI ในงานพัฒนาซอฟต์แวร์ | LLM, Agent, การตรวจโค้ดจาก AI | 4 |
+
+</details>
+
+## เริ่มต้นใช้งาน
+
+ต้องมี **Node.js 22** ขึ้นไป
 
 ```bash
+git clone https://github.com/pachara-n/cutaway.git
+cd cutaway
 npm install
-npm run dev              # http://localhost:4321
-npm run check            # types, เนื้อหา และ unit tests
-npm run build            # ไฟล์ static ใน dist/
-npm run test:e2e         # ต้อง build ก่อน
+npm run dev
 ```
 
-## เนื้อหาอยู่ที่ไหน
+เปิด <http://localhost:4321> ในเบราว์เซอร์
 
-| ส่วน | ไฟล์ |
+**คีย์ลัดในหน้าบทเรียน:** <kbd>←</kbd> <kbd>→</kbd> เปลี่ยนขั้น · <kbd>Space</kbd> หยุด/เล่นต่อ · <kbd>R</kbd> เล่นซ้ำ · <kbd>F</kbd> ขยายเต็มจอ · <kbd>Ctrl</kbd>+<kbd>K</kbd> ค้นหา
+
+| คำสั่ง | หน้าที่ |
 |---|---|
-| ข้อความของบท | `src/content/lessons/pXX/<slug>.yaml` |
-| ภาพของบท | `src/stories/<slug>.ts` |
-| ชุดฝึก | `src/practice/pXX.ts` |
-| ใบสรุป | `src/cheatsheets/pXX.ts` |
-| ตัววาดภาพ | `src/stage/` |
+| `npm run dev` | เปิดเซิร์ฟเวอร์พัฒนาที่ `http://localhost:4321` |
+| `npm run check` | ตรวจ types, ความถูกต้องของเนื้อหา และ unit tests |
+| `npm run build` | สร้างไฟล์ static ลงใน `dist/` (ตั้ง `SITE_URL` ได้ตอน build) |
+| `npm run preview` | ทดลองเปิดไฟล์ที่ build แล้ว |
+| `npm run test:e2e` | รัน Playwright E2E tests (ต้อง build ก่อน) |
 
-วิธีเขียนบทใหม่อยู่ใน [docs/12-stage-authoring.md](docs/12-stage-authoring.md)
+## โครงสร้างโปรเจกต์
+
+สร้างด้วย **Astro 5**, **React 19**, **TypeScript** และ **Tailwind CSS 4** โดยภาพในบทเรียนเป็น SVG 2.5D ที่วาดจากโค้ด
+
+| โฟลเดอร์ | หน้าที่ |
+|---|---|
+| [`src/content/lessons`](src/content/lessons) | ข้อความและลำดับขั้นของแต่ละบทเรียน (YAML) |
+| [`src/stories`](src/stories) | นิยามภาพประกอบและสถานะของแต่ละบท |
+| [`src/stage`](src/stage) | Engine วาดภาพ 2.5D SVG |
+| [`src/practice`](src/practice) | ชุดโจทย์ฝึก 4 รูปแบบ |
+| [`src/cheatsheets`](src/cheatsheets) | หน้าสรุปประจำหมวด |
+
+<details>
+<summary>เครื่องมือสำหรับผู้เขียนบทและผู้ร่วมพัฒนา</summary>
+
+ดูแนวทางการเขียนบทและวาดภาพได้ที่ [docs/12-stage-authoring.md](docs/12-stage-authoring.md)
 
 ```bash
-npm run verify:content -- p02                               # ตรวจเฉพาะหมวด
-npx tsx scripts/shoot.tsx p02-big-o-intuition out.png light  # ดูทุกภาพของบทในแผ่นเดียว
-npx tsx scripts/og.tsx                                       # วาดรูปแชร์ใหม่
+npm run verify:content -- p02                               # ตรวจเนื้อหาเฉพาะหมวด
+npx tsx scripts/shoot.tsx p02-big-o-intuition out.png light  # เรนเดอร์ทุกขั้นของบทเป็นภาพเดียว
+npx tsx scripts/og.tsx                                       # สร้างรูป Open Graph ใหม่
 ```
 
-## ก่อนเผยแพร่
-
-ตั้งตัวแปร `SITE_URL` เป็นโดเมนจริงตอน build ค่าเริ่มต้น `https://cutaway.example` เป็นค่าชั่วคราว
-
-## ที่มา
-
-แนวทางเล่าเรื่องด้วยภาพได้แรงบันดาลใจจาก [Designed to Scale](https://designed-to-scale.vercel.app/) โดย Dilum Sanjaya เนื้อหาและภาพทำขึ้นใหม่ทั้งหมด
+</details>
