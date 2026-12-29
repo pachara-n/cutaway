@@ -3,6 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import PracticeRunner from '../../practice/PracticeRunner';
 import { getPractice } from '../../practice/catalog';
 import { getLessons } from '../../lesson/catalog';
+import { breadcrumbLd, providerLd, siteOriginFrom } from '../../lib/seo';
 import { singleFrame } from '../../stage/single';
 
 export async function getStaticPaths() {
@@ -18,8 +19,35 @@ const pictures = set.type === 'quiz' ? set.questions.map((q) => {
   const l = lessons.find((x) => x.slug === q.link.lesson);
   return l?.story.steps[q.link.step] ? { story: singleFrame(l.story, q.link.step), step: q.link.step } : null;
 }) : undefined;
+const origin = siteOriginFrom(Astro.site);
 ---
-<BaseLayout title={set.titleTh} description={set.hookTh} fixedShell={true}>
+<BaseLayout
+  title={set.titleTh}
+  description={set.hookTh}
+  ogType="article"
+  keywords={[pillar.data.titleTh, pillar.data.titleEn, set.titleTh, 'แบบฝึกหัดเขียนโค้ด', 'Debugging', 'Cutaway Studio']}
+  jsonLd={[
+    {
+      '@context': 'https://schema.org',
+      '@type': 'LearningResource',
+      name: set.titleTh,
+      description: set.hookTh,
+      inLanguage: 'th',
+      isAccessibleForFree: true,
+      learningResourceType: 'Interactive practice exercise',
+      timeRequired: `PT${set.minutes}M`,
+      about: pillar.data.titleEn,
+      provider: providerLd(origin),
+      url: `${origin}/practice/${set.id}`,
+    },
+    breadcrumbLd(origin, [
+      { name: 'หน้าแรก', path: '/' },
+      { name: 'Practice', path: '/practice' },
+      { name: set.titleTh, path: `/practice/${set.id}` },
+    ]),
+  ]}
+  fixedShell={true}
+>
   <main class="flex-1 min-h-0 flex flex-col lg:overflow-hidden">
     <PracticeRunner client:load set={set} crumb={pillar.data.titleTh} titles={titles} pictures={pictures} next={next && { href: `/practice/${next.set.id}`, title: next.set.titleTh }} />
   </main>

@@ -3,14 +3,61 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import HeroStage from '../components/home/HeroStage';
 import { getPillarFolderStyle } from '../data/pillarVisuals';
 import { getCatalog } from '../lesson/catalog';
+import { providerLd, siteOriginFrom } from '../lib/seo';
 import { Stage } from '../stage/Stage';
 
 const pillars = (await getCatalog()).filter((p) => p.lessons.length);
 const lessons = pillars.flatMap((p) => p.lessons);
 const first = lessons[0]!;
 const titles = Object.fromEntries(lessons.map((l) => [l.slug, { t: l.data.shortTitleTh, n: l.data.steps.length }]));
+const origin = siteOriginFrom(Astro.site);
+const description = `เรียนพื้นฐานที่คนเขียนโค้ดควรรู้จากภาพ มี ${lessons.length} บท ตั้งแต่หน้าเว็บไปจนถึงฐานข้อมูล ภาษาไทย อ่านฟรี`;
 ---
-<BaseLayout title="Cutaway · พื้นฐานคนเขียนโค้ด เรียนจากภาพ" description={`เรียนพื้นฐานที่คนเขียนโค้ดควรรู้จากภาพ มี ${lessons.length} บท ตั้งแต่หน้าเว็บไปจนถึงฐานข้อมูล ภาษาไทย อ่านฟรี`}>
+<BaseLayout
+  title="Cutaway · พื้นฐานคนเขียนโค้ด เรียนจากภาพ"
+  description={description}
+  keywords={[
+    'พื้นฐานเขียนโค้ด',
+    'วิศวกรรมซอฟต์แวร์',
+    'Software Engineering',
+    'System Design',
+    'Data Structures',
+    'Database Index',
+    'Web Security',
+    'Interactive Learning',
+    'Cutaway Studio',
+  ]}
+  jsonLd={[
+    {
+      '@context': 'https://schema.org',
+      '@type': 'Course',
+      name: 'Cutaway · พื้นฐานคนเขียนโค้ด เรียนจากภาพ',
+      description,
+      url: `${origin}/`,
+      inLanguage: 'th',
+      isAccessibleForFree: true,
+      educationalLevel: 'Beginner',
+      provider: providerLd(origin),
+      hasCourseInstance: {
+        '@type': 'CourseInstance',
+        courseMode: 'online',
+        inLanguage: 'th',
+      },
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'ItemList',
+      name: 'หมวดบทเรียนทั้งหมดใน Cutaway',
+      numberOfItems: pillars.length,
+      itemListElement: pillars.map((p, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        name: p.data.titleTh,
+        url: `${origin}/learn/${p.lessons[0]!.slug}`,
+      })),
+    },
+  ]}
+>
   <main>
     <section class="hero">
       <div class="hero-in">
@@ -28,7 +75,7 @@ const titles = Object.fromEntries(lessons.map((l) => [l.slug, { t: l.data.shortT
 
     <section class="pg map" id="map">
       <header class="pg-head">
-        <h1 role="heading" aria-level="2">อ่านไล่ตามนี้ หรือเลือกเรื่องที่อยากรู้ก่อนก็ได้</h1>
+        <h2>อ่านไล่ตามนี้ หรือเลือกเรื่องที่อยากรู้ก่อนก็ได้</h2>
         <p>ช่วงแรกเป็นเรื่องที่ได้ใช้บ่อย ช่วงหลังเป็นเรื่องของระบบที่ใหญ่ขึ้น บทที่มีป้าย "ต่อยอด" ข้ามไปก่อนได้</p>
       </header>
       {pillars.map((p) => {
@@ -87,7 +134,7 @@ const titles = Object.fromEntries(lessons.map((l) => [l.slug, { t: l.data.shortT
   .hs-cap { display: flex; justify-content: center; align-items: baseline; gap: 14px; margin-top: 6px; font-size: 16px; line-height: 1.6; animation: guide-in 380ms var(--st-ease) both; }
   .hs-cap a { font-weight: 600; color: var(--brand-ink); text-decoration: underline; text-underline-offset: 4px; }
   .map { padding-top: 64px; scroll-margin-top: 50px; }
-  .map .pg-head h1 { font-size: clamp(25px, 3vw, 34px); }
+  .map .pg-head h2 { font-size: clamp(25px, 3vw, 34px); line-height: 1.25; }
   .map-row { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 36px; padding: 36px 0; border-bottom: 1px solid var(--line); scroll-margin-top: 80px; }
   .map-side .pg-thumb { display: block; border-radius: 15px; border: 1px solid var(--line); margin-bottom: 14px; }
   .map-side .pg-thumb:hover > * { transform: scale(1.045); }

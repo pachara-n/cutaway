@@ -12,7 +12,7 @@ const story = defineStory({
   steps: { lost: { show: ['you', 'server', 'pages'], wires: { a: { from: 'you', to: 'server', color: 'amber' }, b: { from: 'server', to: 'pages', color: 'rose' } } } },
 });
 ---
-<BaseLayout title="ไม่พบหน้านี้">
+<BaseLayout title="ไม่พบหน้านี้" description="ไม่พบหน้าที่ต้องการบน Cutaway Studio" noindex={true}>
   <main class="nf">
     <div class="nf-pic"><Stage story={story} step="lost" thumb /></div>
     <h1>หาหน้านี้ไม่เจอ</h1>

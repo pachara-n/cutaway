@@ -3,13 +3,36 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getPillarFolderStyle } from '../../data/pillarVisuals';
 import { getPractice } from '../../practice/catalog';
 import { TYPE_LABEL } from '../../practice/PracticeRunner';
+import { breadcrumbLd, providerLd, siteOriginFrom } from '../../lib/seo';
 import { Stage } from '../../stage/Stage';
 
 const entries = await getPractice();
 const pillars = [...new Map(entries.map((e) => [e.pillar.id, e.pillar])).values()];
 const TYPES = Object.entries(TYPE_LABEL);
+const origin = siteOriginFrom(Astro.site);
+const description = 'โจทย์สั้นๆ จากปัญหาที่เจอตอนทำงาน ตอบแล้วเห็นผลในภาพเลย ผิดก็ลองใหม่ได้';
 ---
-<BaseLayout title="Practice · โจทย์สั้นๆ ให้ลองทำ" description="โจทย์สั้นๆ จากปัญหาที่เจอตอนทำงาน ตอบแล้วเห็นผลในภาพเลย ผิดก็ลองใหม่ได้" keywords={['Practice', 'แบบฝึก', 'Debugging', 'Cutaway Studio']}>
+<BaseLayout
+  title="Practice · โจทย์สั้นๆ ให้ลองทำ"
+  description={description}
+  keywords={['Practice', 'แบบฝึกหัดเขียนโค้ด', 'Debugging', 'โจทย์ปัญหา', 'Cutaway Studio']}
+  jsonLd={[
+    {
+      '@context': 'https://schema.org',
+      '@type': 'CollectionPage',
+      name: 'Practice · โจทย์สั้นๆ ให้ลองทำ',
+      description,
+      url: `${origin}/practice`,
+      inLanguage: 'th',
+      isAccessibleForFree: true,
+      publisher: providerLd(origin),
+    },
+    breadcrumbLd(origin, [
+      { name: 'หน้าแรก', path: '/' },
+      { name: 'Practice', path: '/practice' },
+    ]),
+  ]}
+>
   <main class="pg">
     <header class="pg-head">
       <h1>ลองทำโจทย์</h1>

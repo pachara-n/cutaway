@@ -2,10 +2,33 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getPillarFolderStyle } from '../../data/pillarVisuals';
 import { getSheets } from '../../cheatsheets/catalog';
+import { breadcrumbLd, providerLd, siteOriginFrom } from '../../lib/seo';
 import { Stage } from '../../stage/Stage';
 const sheets = await getSheets();
+const origin = siteOriginFrom(Astro.site);
+const description = 'สรุปพื้นฐานเขียนโค้ดหมวดละหน้า เจอปัญหาแบบไหนควรใช้อะไร พร้อมตารางเทียบและลิงก์ไปบทเรียน';
 ---
-<BaseLayout title="Cheatsheet · สรุปไว้เปิดดูตอนทำงาน" description="สรุปพื้นฐานเขียนโค้ดหมวดละหน้า เจอปัญหาแบบไหนควรใช้อะไร พร้อมตารางเทียบและลิงก์ไปบทเรียน">
+<BaseLayout
+  title="Cheatsheet · สรุปไว้เปิดดูตอนทำงาน"
+  description={description}
+  keywords={['Cheatsheet', 'สรุปพื้นฐานเขียนโค้ด', 'System Design Cheatsheet', 'Database Cheatsheet', 'Cutaway Studio']}
+  jsonLd={[
+    {
+      '@context': 'https://schema.org',
+      '@type': 'CollectionPage',
+      name: 'Cheatsheet · สรุปไว้เปิดดูตอนทำงาน',
+      description,
+      url: `${origin}/cheatsheets`,
+      inLanguage: 'th',
+      isAccessibleForFree: true,
+      publisher: providerLd(origin),
+    },
+    breadcrumbLd(origin, [
+      { name: 'หน้าแรก', path: '/' },
+      { name: 'Cheatsheet', path: '/cheatsheets' },
+    ]),
+  ]}
+>
   <main class="pg">
     <header class="pg-head">
       <h1>สรุปไว้เปิดดูตอนทำงาน</h1>

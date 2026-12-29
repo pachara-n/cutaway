@@ -3,6 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import CourseSidebar from '../../components/layout/CourseSidebar.astro';
 import LessonReader from '../../lesson/LessonReader';
 import { getLessons } from '../../lesson/catalog';
+import { breadcrumbLd, providerLd, siteOriginFrom } from '../../lib/seo';
 
 export async function getStaticPaths() {
   const all = await getLessons();
@@ -10,26 +11,40 @@ export async function getStaticPaths() {
 }
 const { l, next } = Astro.props;
 const { data, pillar } = l;
-const url = new URL(`/learn/${l.slug}`, Astro.site).href;
+const origin = siteOriginFrom(Astro.site);
+const url = `${origin}/learn/${l.slug}`;
 const { titleTh, summaryTh, steps, objectives, sources, estimatedMinutes, level } = data;
+const keywords = [...data.keywords, data.titleEn, pillar.data.titleTh, 'Cutaway Studio'];
 ---
 <BaseLayout
   title={titleTh}
   description={summaryTh}
-  keywords={[...data.keywords, data.titleEn]}
+  keywords={keywords}
   ogType="article"
-  jsonLd={[{
-    '@context': 'https://schema.org',
-    '@type': 'LearningResource',
-    name: titleTh,
-    alternateName: data.titleEn,
-    description: summaryTh,
-    inLanguage: 'th',
-    learningResourceType: 'Illustrated lesson',
-    educationalLevel: 'Beginner',
-    timeRequired: `PT${estimatedMinutes}M`,
-    url,
-  }]}
+  jsonLd={[
+    {
+      '@context': 'https://schema.org',
+      '@type': 'LearningResource',
+      name: titleTh,
+      alternateName: data.titleEn,
+      description: summaryTh,
+      inLanguage: 'th',
+      isAccessibleForFree: true,
+      learningResourceType: 'Interactive illustrated lesson',
+      educationalLevel: level === 'next' ? 'Intermediate' : 'Beginner',
+      timeRequired: `PT${estimatedMinutes}M`,
+      about: pillar.data.titleEn,
+      teaches: objectives.map((o) => o.textTh),
+      keywords: keywords.join(', '),
+      provider: providerLd(origin),
+      url,
+    },
+    breadcrumbLd(origin, [
+      { name: 'หน้าแรก', path: '/' },
+      { name: pillar.data.titleTh, path: `/#${pillar.id}` },
+      { name: titleTh, path: `/learn/${l.slug}` },
+    ]),
+  ]}
   showSidebarToggle={true}
   fixedShell={true}
 >
