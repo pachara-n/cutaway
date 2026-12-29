@@ -12,6 +12,61 @@
 @import "./reader.css";
 @import "./pages.css";
 
+@font-face {
+  font-family: "Plus Jakarta Sans Fallback";
+  src: local("Arial"), local("Liberation Sans"), local("DejaVu Sans"), local("Helvetica Neue");
+  font-style: normal;
+  font-weight: 400 600;
+  size-adjust: 104.8%;
+  ascent-override: 98%;
+  descent-override: 24%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Plus Jakarta Sans Fallback";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Segoe UI Bold"), local("Liberation Sans Bold"), local("DejaVu Sans Bold"), local("Arial");
+  font-style: normal;
+  font-weight: 700;
+  size-adjust: 103.2%;
+  ascent-override: 98%;
+  descent-override: 24%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Anuphan Fallback";
+  src: local("Leelawadee UI"), local("Noto Sans Thai"), local("Thonburi");
+  font-style: normal;
+  font-weight: 400 500;
+  size-adjust: 100%;
+  ascent-override: 100%;
+  descent-override: 35%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Anuphan Fallback";
+  src: local("Leelawadee UI"), local("Noto Sans Thai"), local("Thonburi");
+  font-style: normal;
+  font-weight: 600;
+  size-adjust: 103.5%;
+  ascent-override: 97%;
+  descent-override: 34%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Anuphan Fallback";
+  src: local("Leelawadee UI Bold"), local("Leelawadee UI"), local("Noto Sans Thai Bold"), local("Thonburi");
+  font-style: normal;
+  font-weight: 700;
+  size-adjust: 100%;
+  ascent-override: 100%;
+  descent-override: 35%;
+  line-gap-override: 0%;
+}
+
 /* ==========================================================================
    Cutaway — Apple-Grade Editorial Restraint × Playful Diorama Studio
    Typography: Plus Jakarta Sans + Anuphan (max weight 700, Thai-safe tracking)
@@ -296,11 +351,15 @@ html[data-theme="light"] {
 }
 
 @layer base {
+  html {
+    scrollbar-gutter: stable;
+  }
+
   html,
   body {
     background-color: var(--paper);
     color: var(--ink);
-    font-family: "Plus Jakarta Sans", "Anuphan", system-ui, -apple-system, sans-serif;
+    font-family: "Plus Jakarta Sans", "Plus Jakarta Sans Fallback", "Anuphan", "Anuphan Fallback", system-ui, -apple-system, sans-serif;
     font-size: 15px;
     line-height: 1.72;
     -webkit-font-smoothing: antialiased;
@@ -312,7 +371,7 @@ html[data-theme="light"] {
   h2,
   h3,
   h4 {
-    font-family: "Plus Jakarta Sans", "Anuphan", system-ui, sans-serif;
+    font-family: "Plus Jakarta Sans", "Plus Jakarta Sans Fallback", "Anuphan", "Anuphan Fallback", system-ui, sans-serif;
     font-weight: 700;
     letter-spacing: 0;
     text-wrap: balance;
@@ -384,11 +443,12 @@ html[data-theme="light"] {
   align-items: center;
   gap: 8px;
   height: 40px;
-  padding: 0 15px;
+  padding: 0 16px;
   border-radius: 11px;
   border: 1.5px solid transparent;
   font-size: 14.5px;
   font-weight: 600;
+  white-space: nowrap;
   color: var(--ink-2);
   transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease;
 }
@@ -401,8 +461,34 @@ html[data-theme="light"] {
   border-color: var(--brand-solid);
   color: var(--brand-ink);
   font-weight: 700;
-  padding: 0 18px;
   box-shadow: var(--nav-active-shadow);
+}
+/* Reserve bold label width on inactive nav tabs so switching routes does not shift <nav>. */
+.dts-nav-label {
+  display: inline-grid;
+}
+.dts-nav-label::after {
+  content: attr(data-text);
+  grid-area: 1 / 1;
+  font-weight: 700;
+  height: 0;
+  visibility: hidden;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+.dts-nav-label > span {
+  grid-area: 1 / 1;
+  text-align: center;
+}
+html[data-theme="light"] [data-icon-sun] {
+  display: none;
+}
+html[data-theme="light"] [data-icon-moon] {
+  display: block;
+}
+html:not([data-theme="light"]) [data-icon-moon] {
+  display: none;
 }
 .dts-theme-btn {
   background: color-mix(in srgb, var(--brand-solid) 14%, var(--paper));

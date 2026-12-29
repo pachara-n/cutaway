@@ -17,7 +17,7 @@ const total = pillars.reduce((n, p) => n + p.lessons.length, 0);
           <summary>
             <i aria-hidden="true" />
             <span>{style.shortLabel}</span>
-            <small data-count={p.lessons.map((l) => l.slug).join(',')}>{p.lessons.length}</small>
+            <small data-count={p.lessons.map((l) => l.slug).join(',')}>0/{p.lessons.length}</small>
           </summary>
           <ol>
             {p.lessons.map((l) => (
@@ -39,6 +39,33 @@ const total = pillars.reduce((n, p) => n + p.lessons.length, 0);
     <div><i data-bar></i></div>
     <button type="button" data-clear hidden>ล้างที่อ่านไว้ทั้งหมด</button>
   </div>
+  <script is:inline data-astro-rerun>
+    try {
+      var sb = document.querySelector('.sb');
+      var pRaw = localStorage.getItem('cutaway:v1:progress');
+      if (sb && pRaw) {
+        var p = JSON.parse(pRaw);
+        var done = function (s) { return p && p.lessons && p.lessons[s] && p.lessons[s].status === 'mastered'; };
+        var n = 0;
+        sb.querySelectorAll('[data-tick]').forEach(function (b) {
+          var d = !!done(b.dataset.tick);
+          if (d) n++;
+          b.setAttribute('aria-pressed', String(d));
+        });
+        sb.querySelectorAll('[data-count]').forEach(function (c) {
+          var s = (c.dataset.count || '').split(',');
+          c.textContent = s.filter(done).length + '/' + s.length;
+        });
+        var total = Number(sb.dataset.total || 0);
+        var clr = sb.querySelector('[data-clear]');
+        if (clr) clr.hidden = n === 0;
+        var rd = sb.querySelector('[data-read]');
+        if (rd) rd.textContent = n + ' / ' + total + ' บท';
+        var bar = sb.querySelector('[data-bar]');
+        if (bar && total > 0) bar.style.width = (n / total) * 100 + '%';
+      }
+    } catch {}
+  </script>
 </aside>
 <style>
   .sb { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--line); background: var(--paper); }

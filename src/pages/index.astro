@@ -59,13 +59,36 @@ const description = `เรียนพื้นฐานที่คนเข�
   ]}
 >
   <main>
+    <script type="application/json" id="titles" set:html={JSON.stringify(titles)} />
     <section class="hero">
       <div class="hero-in">
         <div class="hero-text">
           <h1>กดปุ่มทีเดียว<br />หลังบ้านทำอะไรบ้าง</h1>
           <p>เรียนพื้นฐานที่คนเขียนโค้ดควรรู้ โดยดูภาพไปทีละขั้น มี {lessons.length} บท อ่านบทละไม่กี่นาที เพิ่งหัดเขียนโค้ดก็อ่านได้</p>
           <div class="hero-cta">
-            <a class="dts-btn-pop" href={`/learn/${first.slug}`} data-start>เริ่มบทแรก</a>
+            <a class="dts-btn-pop" href={`/learn/${first.slug}`} data-start>เริ่มบทแรก</a><script is:inline data-astro-rerun>
+              try {
+                var s = document.querySelector('[data-start]');
+                var r = document.getElementById('titles');
+                var pRaw = localStorage.getItem('cutaway:v1:progress');
+                if (s && r && pRaw) {
+                  var p = JSON.parse(pRaw);
+                  var titles = JSON.parse(r.textContent || '{}');
+                  var order = Object.keys(titles);
+                  var last = p && p.lastActiveSlug;
+                  if (last && titles[last]) {
+                    var done = function (k) { return p.lessons && p.lessons[k] && p.lessons[k].status === 'mastered'; };
+                    var idx = order.indexOf(last);
+                    var next = done(last) ? order.slice(idx + 1).find(function (k) { return !done(k); }) || last : last;
+                    var stRaw = localStorage.getItem('cutaway:v1:steps');
+                    var steps = stRaw ? JSON.parse(stRaw) : {};
+                    var at = done(next) ? 0 : (Number.isInteger(steps[next]) ? steps[next] : 0);
+                    s.textContent = (next === last ? 'อ่านต่อ: ' : 'บทถัดไป: ') + titles[next].t;
+                    s.href = '/learn/' + next + (at ? '#' + (at + 1) : '');
+                  }
+                }
+              } catch {}
+            </script>
             <a class="hero-alt" href="#map" data-alt>ดูทุกบท</a>
           </div>
         </div>
@@ -110,7 +133,6 @@ const description = `เรียนพื้นฐานที่คนเข�
       <p>ได้ไอเดียการสอนด้วยภาพมาจาก <a href="https://designed-to-scale.vercel.app/" target="_blank" rel="noreferrer">Designed to Scale</a> โดย Dilum Sanjaya ส่วนเนื้อหาและภาพในเว็บนี้ทำขึ้นใหม่ทั้งหมด</p>
     </footer>
   </main>
-  <script type="application/json" id="titles" set:html={JSON.stringify(titles)} />
 </BaseLayout>
 <style is:global>
   .hero { border-bottom: 1px solid var(--line); background: var(--hero-bg); overflow: hidden; }

@@ -4,7 +4,14 @@ import HeadBootstrap from '../components/layout/HeadBootstrap.astro';
 import Header from '../components/layout/Header.astro';
 import SearchModal from '../components/layout/SearchModal.astro';
 import { providerLd, siteOriginFrom } from '../lib/seo';
+import jakarta600Url from '@fontsource/plus-jakarta-sans/files/plus-jakarta-sans-latin-600-normal.woff2?url';
+import jakarta700Url from '@fontsource/plus-jakarta-sans/files/plus-jakarta-sans-latin-700-normal.woff2?url';
+import anuphan400Url from '@fontsource/anuphan/files/anuphan-thai-400-normal.woff2?url';
+import anuphan600Url from '@fontsource/anuphan/files/anuphan-thai-600-normal.woff2?url';
+import anuphan700Url from '@fontsource/anuphan/files/anuphan-thai-700-normal.woff2?url';
 import '../styles/global.css';
+
+const preloadFonts = [jakarta600Url, jakarta700Url, anuphan400Url, anuphan600Url, anuphan700Url];
 
 interface Props {
   title: string;
@@ -115,6 +122,11 @@ const structuredData = jsonLd
 
     <!-- JSON-LD Structured Data -->
     <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+
+    <!-- Preload critical header and hero fonts so cached/fast loads decode before first paint -->
+    {preloadFonts.map((href) => (
+      <link rel="preload" as="font" type="font/woff2" href={href} crossorigin="anonymous" />
+    ))}
 
     <HeadBootstrap />
     <ClientRouter />

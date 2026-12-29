@@ -15,7 +15,7 @@ const NAV = [
 ];
 ---
 <header
-  class="sticky top-0 z-40 h-[66px] flex items-center justify-between md:grid md:grid-cols-[1fr_auto_1fr] gap-4 px-4 sm:px-6 border-b shrink-0"
+  class="sticky top-0 z-40 h-[66px] flex items-center justify-between lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] gap-2 lg:gap-4 px-4 lg:px-6 border-b shrink-0"
   style="background: color-mix(in srgb, var(--sheet) 94%, transparent); backdrop-filter: saturate(175%) blur(16px); border-color: var(--line-strong);"
 >
   <!-- Left Zone: Mobile Toggle + Bold Two-Tone Cutaway Brand -->
@@ -64,17 +64,17 @@ const NAV = [
     {NAV.map((n) => (
       <a href={n.href} class="dts-nav-link" data-active={n.on ? 'true' : 'false'} {...(n.learn ? { 'data-nav-learn': '' } : {})}>
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={n.d} /></svg>
-        <span>{n.label}</span>
+        <span class="dts-nav-label" data-text={n.label}><span>{n.label}</span></span>
       </a>
     ))}
   </nav>
 
   <!-- Right Zone: Crisp Search Command Bar + Vibrant Teal Theme Toggle -->
-  <div class="flex items-center justify-end gap-2.5 shrink-0">
+  <div class="flex items-center justify-end gap-2.5 shrink-0 min-w-0">
     <button
       type="button"
       data-search-open
-      class="h-[40px] px-3.5 sm:w-[228px] lg:w-[266px] rounded-[11px] border flex items-center justify-between gap-2 text-[13.5px] cursor-pointer transition-colors hover:border-[var(--stroke-hi)]"
+      class="h-[40px] px-3 lg:px-3.5 lg:w-[216px] xl:w-[266px] rounded-[11px] border flex items-center justify-between gap-2 text-[13.5px] cursor-pointer transition-colors hover:border-[var(--stroke-hi)]"
       style="background: var(--paper); border-color: var(--line-strong); color: var(--ink-2);"
       aria-label="ค้นหาบทเรียนและคอนเซปต์ (Ctrl K)"
     >
@@ -83,10 +83,10 @@ const NAV = [
           <circle cx="11" cy="11" r="8" />
           <path d="m21 21-4.3-4.3" />
         </svg>
-        <span class="hidden sm:inline truncate" style="color: var(--muted);">ค้นหาบทเรียนและหัวข้อ...</span>
+        <span class="hidden lg:inline truncate" style="color: var(--muted);">ค้นหาบทเรียนและหัวข้อ...</span>
       </span>
       <kbd
-        class="hidden sm:inline-block px-2 py-0.5 font-mono text-[10.5px] font-semibold rounded-[6px] border shrink-0"
+        class="hidden lg:inline-block px-2 py-0.5 font-mono text-[10.5px] font-semibold rounded-[6px] border shrink-0"
         style="background: var(--sheet); border-color: var(--line-strong); color: var(--ink-2);"
       >
         Ctrl K
