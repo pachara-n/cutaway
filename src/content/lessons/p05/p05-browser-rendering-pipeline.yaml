@@ -1,0 +1,125 @@
+pillarId: p05
+orderInPillar: 1
+level: basic
+titleTh: "จาก HTML เป็นภาพบนจอ: เบราว์เซอร์ทำอะไรบ้าง"
+shortTitleTh: จาก HTML เป็นภาพ
+titleEn: "Browser Rendering Pipeline: Style, Layout, Paint, Composite"
+summaryTh: เบราว์เซอร์เปลี่ยน HTML กับ CSS เป็นภาพอย่างไร ทำไมแก้ CSS บางตัวแล้วลื่น บางตัวแล้วกระตุก และโค้ดแบบไหนทำให้คำนวณซ้ำโดยไม่จำเป็น
+keywords: [dom, cssom, layout, reflow, paint, composite, transform, jank, layout thrashing, เรนเดอร์]
+estimatedMinutes: 8
+relatedLessons: [p05-browser-event-loop-microtasks, p05-rendering-modes-hydration, p04-request-lifecycle-e2e]
+cover: composite
+objectives:
+  - { textTh: ข้อความ HTML กลายเป็นปุ่มบนจอได้อย่างไร, step: dom }
+  - { textTh: แก้ CSS แต่ละตัว เบราว์เซอร์ต้องทำงานใหม่แค่ไหน, step: cost }
+  - { textTh: ทำไมแอนิเมชันถึงกระตุก และแก้อย่างไร, step: slide-left }
+  - { textTh: โค้ดที่อ่านสลับเขียนทำให้หน้าช้าได้อย่างไร, step: read-write }
+steps:
+  - id: text-to-page
+    kind: problem
+    shortTh: ข้อความกับภาพ
+    headingTh: เซิร์ฟเวอร์ส่งมาแค่ข้อความ แล้วปุ่มมาจากไหน
+    bodyTh: |-
+      น้ำฝนเปิดเว็บร้านชาของตัวเอง สิ่งที่วิ่งมาถึงเครื่องคือข้อความ HTML ไม่กี่บรรทัด แต่บนจอกลับเป็นหัวข้อ ราคา และปุ่มให้กด
+
+      ระหว่างสองอย่างนี้ เบราว์เซอร์ทำงานหลายขั้น เราจะเดินดูทีละขั้น
+  - id: dom
+    kind: how
+    shortTh: อ่านเป็นต้นไม้
+    headingTh: อ่านแท็ก แล้วต่อเป็นต้นไม้
+    bodyTh: |-
+      เบราว์เซอร์อ่าน HTML จากบนลงล่าง แล้วเก็บเป็นโครงสร้างว่าอะไรอยู่ในอะไร เรียกว่า DOM (Document Object Model)
+
+      เวลา JavaScript สั่งเพิ่มหรือลบอะไรในหน้า ก็คือแก้ต้นไม้ต้นนี้ ไม่ได้แก้ไฟล์ HTML
+  - id: style
+    kind: how
+    shortTh: จับคู่สไตล์
+    headingTh: จับคู่ CSS แล้วเหลือเฉพาะสิ่งที่ต้องวาด
+    bodyTh: |-
+      ขั้นต่อมาคือหาว่ากฎ CSS ข้อไหนใช้กับกล่องไหน
+
+      กล่อง .sold ถูกสั่ง display: none จึงไม่อยู่ในรายการที่จะวาด แต่ยังอยู่ใน DOM ให้ JavaScript หาเจอ
+    deep:
+      titleTh: แล้ว visibility hidden ต่างกันอย่างไร
+      bodyTh: "กล่องที่ตั้ง visibility: hidden มองไม่เห็นเหมือนกัน แต่ยังกินที่อยู่ เบราว์เซอร์จึงยังต้องคำนวณตำแหน่งให้มัน"
+  - id: layout
+    kind: how
+    shortTh: จัดตำแหน่ง
+    headingTh: กล่องแต่ละใบกว้างเท่าไร วางตรงไหน
+    bodyTh: |-
+      รู้แล้วว่าจะวาดอะไร ก็ต้องคำนวณขนาดและตำแหน่งของทุกกล่อง ขั้นนี้เรียกว่า การจัดตำแหน่ง (layout)
+
+      กล่องส่งผลถึงกัน ถ้าหัวข้อสูงขึ้น 20 พิกเซล ราคาและปุ่มข้างล่างก็ต้องเลื่อนลงตาม
+  - id: paint
+    kind: how
+    shortTh: ลงสี
+    headingTh: รู้ตำแหน่งแล้วจึงลงสี
+    bodyTh: |-
+      เบราว์เซอร์วาดตัวหนังสือ สีพื้น เส้นขอบ และเงา ตามตำแหน่งที่คำนวณไว้ ขั้นนี้เรียกว่า การลงสี (paint)
+
+      ถ้าเปลี่ยนแค่สีปุ่ม ตำแหน่งยังเหมือนเดิม จึงลงสีใหม่ได้เลยโดยไม่ต้องจัดตำแหน่งซ้ำ
+  - id: composite
+    kind: how
+    shortTh: ซ้อนชั้น
+    headingTh: บางส่วนวาดแยกเป็นแผ่น แล้วค่อยซ้อนกัน
+    bodyTh: |-
+      เมนูที่เลื่อนออกมาทับหน้าเว็บ อาจถูกวาดแยกไว้บนแผ่นของตัวเอง ขั้นสุดท้ายคือนำแผ่นมาซ้อนให้ถูกลำดับ (composite)
+
+      ถ้าเมนูแค่ขยับ ก็เลื่อนแผ่นเดิมได้ ไม่ต้องวาดใหม่
+  - id: cost
+    kind: idea
+    shortTh: แก้อะไรทำแค่ไหน
+    headingTh: แก้ CSS ต่างตัว งานที่ต้องทำใหม่ก็ต่างกัน
+    bodyTh: |-
+      ขั้นตอนเรียงต่อกันเป็นสาย แก้ที่ขั้นไหน ก็ต้องทำใหม่ตั้งแต่ขั้นนั้นไปจนจบ
+
+      แก้ left เริ่มที่จัดตำแหน่ง แก้ color เริ่มที่ลงสี ส่วน transform กับ opacity ข้ามไปที่ซ้อนชั้นได้ เมื่อกล่องนั้นมีแผ่นของตัวเอง
+  - id: slide-left
+    kind: watch
+    shortTh: เฟรมหลุด
+    headingTh: เมนูเลื่อนด้วย left แล้วกระตุก
+    bodyTh: |-
+      จอทั่วไปเปลี่ยนภาพ 60 ครั้งต่อวินาที แต่ละภาพเรียกว่า เฟรม (frame) มีเวลาเตรียมราว 16.7 มิลลิวินาที (ms)
+
+      สมมติว่าเลื่อนด้วย left แล้วใช้เฟรมละ 22 ms ก็ส่งภาพไม่ทันรอบถัดไป คนดูจึงเห็นเมนูสะดุด
+  - id: slide-transform
+    kind: example
+    shortTh: เลื่อนทั้งแผ่น
+    headingTh: เปลี่ยนมาใช้ transform แล้วทันทุกเฟรม
+    bodyTh: |-
+      ภาพที่เห็นเหมือนเดิม แต่คราวนี้เบราว์เซอร์แค่เลื่อนแผ่นที่วาดไว้แล้ว ในตัวอย่างนี้เหลือเฟรมละ 3 ms
+
+      จอ 120 ครั้งต่อวินาทีมีเวลาแค่ราว 8.3 ms ก็ยังทัน
+    tip: { tone: watch, textTh: "แผ่นแยกแต่ละแผ่นกินหน่วยความจำ แยกเฉพาะชิ้นที่ขยับจริงก็พอ" }
+  - id: read-write
+    kind: watch
+    shortTh: อ่านสลับเขียน
+    headingTh: การ์ด 30 ใบ แต่จัดตำแหน่งตั้ง 30 รอบ
+    bodyTh: |-
+      ปกติเบราว์เซอร์รอรวมการแก้หลายครั้ง แล้วจัดตำแหน่งทีเดียว แต่ถ้าเราเพิ่งแก้ความสูง แล้วถาม offsetHeight ทันที มันต้องคำนวณเดี๋ยวนั้นเพื่อตอบให้ถูก
+
+      ลูปนี้ถามสลับแก้ทุกใบ จึงโดนบังคับคำนวณซ้ำ (layout thrashing)
+  - id: batch
+    kind: how
+    shortTh: อ่านให้จบก่อน
+    headingTh: ย้ายการอ่านออกมาบรรทัดเดียว เหลือรอบเดียว
+    bodyTh: |-
+      อ่านความสูงไว้ในตัวแปรก่อนเข้าลูป แล้วในลูปเขียนอย่างเดียว ระหว่างนั้นไม่มีใครถามขนาด
+
+      เบราว์เซอร์จึงรอจนโค้ดจบ แล้วจัดตำแหน่งให้การ์ดทั้ง 30 ใบในรอบเดียว
+    tip: { tone: key, textTh: "จำสั้นๆ ว่า อ่านให้ครบก่อน แล้วค่อยเขียน" }
+  - id: recap
+    kind: recap
+    shortTh: สรุป
+    headingTh: สรุปขั้นตอนจาก HTML ถึงภาพบนจอ
+    bodyTh: ยิ่งแก้ที่ขั้นท้ายๆ เบราว์เซอร์ยิ่งมีงานต้องทำใหม่น้อย
+    bullets:
+      - ลำดับคือ อ่าน HTML จับคู่สไตล์ จัดตำแหน่ง ลงสี แล้วซ้อนชั้น
+      - แก้ขนาดหรือตำแหน่ง ต้องจัดตำแหน่งใหม่ แก้สี เริ่มที่ลงสี
+      - แอนิเมชันที่ใช้ transform และ opacity มักลื่นกว่า left หรือ width
+      - อ่านขนาดให้เสร็จก่อนแล้วค่อยเขียน อย่าทำสลับกันในลูป
+sources:
+  - { title: "MDN: How browsers work", url: "https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/How_browsers_work" }
+  - { title: "web.dev: Rendering performance", url: "https://web.dev/articles/rendering-performance" }
+  - { title: "web.dev: Avoid large, complex layouts and layout thrashing", url: "https://web.dev/articles/avoid-large-complex-layouts-and-layout-thrashing" }
+  - { title: "web.dev: Stick to compositor-only properties", url: "https://web.dev/articles/stick-to-compositor-only-properties-and-manage-layer-count" }

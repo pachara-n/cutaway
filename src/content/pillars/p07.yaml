@@ -1,8 +1,6 @@
 id: p07
 slug: backend-scaling
-order: 2
-layer: production
-titleTh: สถาปัตยกรรมหลังบ้าน Cache และ Scaling
+order: 10
+titleTh: เบื้องหลังระบบที่มีคนใช้เยอะ
 titleEn: Backend Architecture, Caching & Scaling
-taglineTh: ออกแบบ API ที่ทนมือ, ระบบ Auth/JWT, Caching, Message Queue และ Stateless Scaling
-accentRole: hit
+taglineTh: ออกแบบ API ยืนยันตัวตน จำคำตอบไว้ใช้ซ้ำ และแบ่งงานให้หลายเครื่อง

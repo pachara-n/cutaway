@@ -1,0 +1,128 @@
+pillarId: p08
+orderInPillar: 1
+level: basic
+titleTh: "ข้อความแดงเต็มจอ และหน้าเว็บที่โหลดช้า อ่านตรงไหนก่อน"
+shortTitleTh: อ่าน error และหน้าช้า
+titleEn: Reading Stack Traces and Network Waterfalls
+summaryTh: อ่านข้อความ error ให้เจอบรรทัดที่ควรเปิดดู และอ่านแท็บ Network ให้รู้ว่าหน้าเว็บเสียเวลารออะไร
+keywords: [stack trace, error, traceback, devtools, network, waterfall, ttfb, har, ดีบัก]
+estimatedMinutes: 8
+relatedLessons: [p08-systematic-bug-triage, p08-three-pillars-observability, p04-request-lifecycle-e2e]
+cover: address
+objectives:
+  - { textTh: ข้อความ error แต่ละบรรทัดบอกอะไร, step: calls }
+  - { textTh: ควรเปิดไฟล์ไหนก่อน, step: our-line }
+  - { textTh: ทำไมบรรทัดที่พังอาจไม่ใช่ต้นเหตุ, step: cause }
+  - { textTh: หน้าเว็บช้าเพราะรออะไร, step: phases }
+steps:
+  - id: red-wall
+    kind: problem
+    shortTh: ข้อความแดง
+    headingTh: เปิดใบเสร็จไม่ได้ มีแต่ข้อความยาวๆ
+    bodyTh: |-
+      ปิ่นดูแลเว็บเช่าจักรยาน เช้านี้ลูกค้าเปิดใบเสร็จหมายเลข 88 ไม่ได้ และในเทอร์มินัลมีข้อความหกบรรทัด
+
+      ข้อความนี้ดูน่ากลัว แต่มันบอกทั้งสิ่งที่เกิดขึ้นและที่อยู่ของโค้ด
+  - id: calls
+    kind: idea
+    shortTh: ใครเรียกใคร
+    headingTh: มันคือรายชื่อว่าใครเรียกใคร
+    bodyTh: |-
+      Express ซึ่งเป็นไลบรารีเรียก showReceipt แล้ว showReceipt เรียก rentalFee โปรแกรมหยุดระหว่างที่ rentalFee ยังทำงานไม่จบ
+
+      ข้อความจึงไล่ชื่อฟังก์ชันที่ค้างอยู่ เราเรียกรายการนี้ว่า สแตกเทรซ (stack trace)
+  - id: message
+    kind: how
+    shortTh: เกิดอะไรขึ้น
+    headingTh: อ่านบรรทัดที่บอกว่าเกิดอะไรขึ้น
+    bodyTh: |-
+      ใน Node.js บรรทัดนี้มักอยู่บนสุด มีชนิดของ error ตามด้วยคำอธิบาย
+
+      ข้อความนี้แปลว่า โค้ดพยายามอ่าน perHour จากค่าที่เป็น undefined คือยังไม่มีอะไรอยู่ในนั้นเลย
+  - id: address
+    kind: how
+    shortTh: อยู่บรรทัดไหน
+    headingTh: ท้ายบรรทัดคือที่อยู่ของโค้ด
+    bodyTh: |-
+      `src/fee.js:2:22` อ่านว่า ไฟล์ fee.js บรรทัดที่ 2 ตัวอักษรที่ 22
+
+      เปิดไปตามนั้นจะเจอ `rental.bike.perHour` แสดงว่าสิ่งที่ว่างอยู่คือ `rental.bike`
+    tip: { tone: good, textTh: "ในโปรแกรมแก้โค้ดหลายตัว กด Ctrl หรือ Cmd ค้างแล้วคลิกที่อยู่นี้ จะเปิดไฟล์ให้ทันที" }
+  - id: our-line
+    kind: how
+    shortTh: โค้ดของเรา
+    headingTh: เริ่มจากบรรทัดที่เป็นโค้ดของเรา
+    bodyTh: |-
+      บรรทัดที่มี node_modules เป็นโค้ดของไลบรารี ข้ามไปก่อนได้ ให้หาไฟล์ในโปรเจกต์ของเราที่อยู่ใกล้จุดพังที่สุด
+
+      ถ้าจุดพังอยู่ในไลบรารี ก็มักเป็นเพราะเราส่งค่าที่มันใช้ไม่ได้เข้าไป
+  - id: cause
+    kind: watch
+    shortTh: ย้อนหาต้นเหตุ
+    headingTh: จุดที่พัง อาจไม่ใช่จุดที่ผิด
+    bodyTh: |-
+      fee.js พังเพราะได้ค่าว่างมา ปิ่นจึงย้อนไปดูคนเรียก คือ receipt.js
+
+      บรรทัดที่ 3 ค้นจักรยานหมายเลข 31 ซึ่งถูกลบจากตารางไปแล้ว จึงได้ undefined ต้นเหตุอยู่ตรงนี้
+    tip: { tone: key, textTh: "ถามว่าค่าที่ผิดมาจากไหน แล้วเดินย้อนตามรายชื่อฟังก์ชันไปทีละขั้น" }
+    deep:
+      titleTh: ถ้าเจอคำว่า cause หรือ Caused by
+      bodyTh: แปลว่ามี error เดิมซ่อนอยู่ข้างใน โค้ดจับ error แรกไว้แล้วโยนอันใหม่ออกมา ให้อ่านส่วนนั้นด้วย เพราะมักใกล้ต้นเหตุกว่า Node.js แสดงเป็น [cause] ส่วน Java แสดงเป็น Caused by
+  - id: python
+    kind: watch
+    shortTh: ภาษาอื่นกลับด้าน
+    headingTh: Python เอาคำตอบไว้ล่างสุด
+    bodyTh: |-
+      เรื่องเดียวกัน แต่ Python เรียงกลับกัน บรรทัดแรกบอกไว้ว่า most recent call last คือฟังก์ชันที่ถูกเรียกหลังสุดอยู่ล่าง
+
+      จึงควรมองหาชนิดของ error ก่อน แล้วไล่จากฝั่งนั้น แทนการจำว่าต้องอ่านจากบน
+  - id: slow-page
+    kind: problem
+    shortTh: ช้าแต่ไม่พัง
+    headingTh: ไม่มี error แต่ลูกค้ารอนาน
+    bodyTh: |-
+      หน้ารายการจักรยานใช้เวลา 3.2 วินาที แต่ไม่มีข้อความแดงให้อ่าน
+
+      ปิ่นกด F12 เปิดแท็บ Network แล้วโหลดหน้าใหม่ แต่ละแถวคือไฟล์หรือข้อมูลที่เบราว์เซอร์ขอ พร้อมเวลาที่ใช้
+  - id: waterfall
+    kind: how
+    shortTh: แถบเวลา
+    headingTh: แถบเวลาบอกว่าใครรอใคร
+    bodyTh: |-
+      ช่อง Waterfall วาดแต่ละคำขอเป็นแถบ ซ้ายคือเริ่มก่อน ยาวคือใช้เวลานาน
+
+      รูปเริ่มโหลดหลัง api/bikes เสร็จ เพราะหน้าเว็บต้องรู้รายการจักรยานก่อน แถบยาวแถบเดียวจึงทำให้ทั้งหน้าช้า
+  - id: phases
+    kind: how
+    shortTh: ช้าช่วงไหน
+    headingTh: หนึ่งแถบแบ่งได้เป็นหลายช่วง
+    bodyTh: |-
+      คลิกแถวนั้นแล้วเปิดแท็บ Timing จะเห็นช่วงรอคิวในเบราว์เซอร์ ช่วงรอคำตอบไบต์แรก (TTFB) และช่วงรับข้อมูล
+
+      api/bikes ใช้ 1.4 จาก 2 วินาทีไปกับช่วงรอคำตอบ จึงควรไปดูฝั่งเซิร์ฟเวอร์ต่อ
+    deep:
+      titleTh: TTFB คือเวลาของเซิร์ฟเวอร์ทั้งหมดไหม
+      bodyTh: ไม่ทั้งหมด มันรวมเวลาเดินทางไปกลับหนึ่งรอบด้วย ถ้าทุกคำขอมี TTFB สูงใกล้กัน แม้เป็นไฟล์เล็กๆ ระยะทางหรือเครือข่ายอาจเป็นสาเหตุ
+  - id: which-part
+    kind: example
+    shortTh: สามแบบที่เจอ
+    headingTh: ช่วงที่ยาวต่างกัน พาไปดูคนละที่
+    bodyTh: |-
+      แถบแรกรอคำตอบนาน ให้ดูโค้ดเซิร์ฟเวอร์และการค้นข้อมูล แถบที่สองรับข้อมูลนาน ให้ดูขนาดไฟล์
+
+      แถบที่สามรอคิวนาน มักเพราะหน้านั้นขอหลายไฟล์พร้อมกัน
+    tip: { tone: watch, textTh: "ไฟล์ HAR ที่ส่งออกจากแท็บนี้อาจมีคุกกี้และโทเคนล็อกอิน เลือกแบบที่ตัดข้อมูลลับออก (sanitized) และตรวจก่อนส่งให้คนอื่น" }
+  - id: recap
+    kind: recap
+    shortTh: สรุป
+    headingTh: สรุปวิธีอ่าน error และแถบเวลา
+    bodyTh: ทั้งสองอย่างบอกที่อยู่ของปัญหา ขอแค่รู้ว่าจะมองตรงไหนก่อน
+    bullets:
+      - หาชนิดของ error และคำอธิบายก่อน ตำแหน่งต่างกันตามภาษา
+      - เปิดไฟล์ของเราที่ใกล้จุดพังที่สุด แล้วย้อนหาว่าค่าผิดมาจากไหน
+      - หน้าช้าให้ดู Waterfall หาแถบที่ยาวหรือทำให้แถบอื่นต้องรอ
+      - เปิด Timing ดูว่าช้าที่คิว ที่รอคำตอบ หรือที่รับข้อมูล
+sources:
+  - { title: "V8: Stack trace API", url: "https://v8.dev/docs/stack-trace-api" }
+  - { title: "Python Tutorial: Errors and Exceptions", url: "https://docs.python.org/3/tutorial/errors.html" }
+  - { title: "Chrome DevTools: Network features reference", url: "https://developer.chrome.com/docs/devtools/network/reference" }

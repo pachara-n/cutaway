@@ -1,0 +1,124 @@
+pillarId: p02
+orderInPillar: 2
+level: basic
+titleTh: "Array กับ Linked List: วางของติดกันหรือแยกกันอยู่"
+shortTitleTh: Array และ Linked List
+titleEn: Arrays, Linked Lists and CPU Cache
+summaryTh: เห็นว่าข้อมูลวางอยู่ในหน่วยความจำอย่างไร งานไหน Array เร็ว งานไหนช้า และทำไมของที่อยู่ติดกันอ่านได้เร็วกว่า
+keywords: [array, linked list, memory, cache, pointer, shift, queue, หน่วยความจำ]
+estimatedMinutes: 8
+relatedLessons: [p02-big-o-intuition, p02-hash-tables-collisions, p01-memory-stack-heap]
+cover: address
+objectives:
+  - { textTh: ทำไมหยิบช่องไหนของ Array ก็เร็วเท่ากัน, step: address }
+  - { textTh: ทำไมแทรกที่หัวแถวจึงช้า, step: insert-front }
+  - { textTh: Linked List ร้อยข้อมูลที่อยู่คนละที่อย่างไร, step: chain }
+  - { textTh: ทำไมข้อมูลที่อยู่ติดกันอ่านเร็วกว่า, step: cache }
+steps:
+  - id: playlist
+    kind: problem
+    shortTh: เพลงที่ 6
+    headingTh: กดเพลงที่ 6 แล้วแอปรู้ได้อย่างไรว่าอยู่ตรงไหน
+    bodyTh: |-
+      ฟ้าทำแอปฟังเพลง เพลย์ลิสต์มี 8 เพลง เก็บไว้ใน Array พอผู้ใช้กดเพลงที่ 6 โค้ดก็เรียก songs[5] เพราะนับช่องแรกเป็น 0
+
+      คอมพิวเตอร์หยิบเพลงนั้นได้ทันที โดยไม่ไล่ดูห้าเพลงแรกก่อน
+  - id: address
+    kind: idea
+    shortTh: คำนวณที่อยู่
+    headingTh: ของวางติดกัน จึงคำนวณที่อยู่ได้
+    bodyTh: |-
+      หน่วยความจำเหมือนถนนที่มีบ้านเลขที่ Array วางทุกช่องติดกันและกว้างเท่ากัน ในตัวอย่างนี้ช่องละ 8 ไบต์ เริ่มที่ 1024
+
+      ช่อง 5 จึงอยู่ที่ 1024 + 5 × 8 = 1064 คิดเลขครั้งเดียวก็ถึง
+    tip: { tone: key, textTh: "Array ยาวแค่ไหนก็คิดเลขครั้งเดียว การหยิบตามเลขช่องจึงเป็น O(1) คือจำนวนก้าวไม่เพิ่มตามข้อมูล" }
+    deep:
+      titleTh: เพลงแต่ละเพลงใหญ่ไม่เท่ากัน ทำไมช่องยังกว้างเท่ากัน
+      bodyTh: ใน list ของ Python แต่ละช่องเก็บที่อยู่ของ object ส่วนตัว object อยู่ที่อื่น ที่อยู่มีขนาดเท่ากันหมด ช่องจึงกว้างเท่ากัน
+  - id: full
+    kind: how
+    shortTh: ช่องเต็ม
+    headingTh: ช่องเต็มแล้ว แต่ยังอยากเพิ่มเพลง
+    bodyTh: |-
+      พื้นที่ข้างๆ อาจมีคนใช้อยู่ ภาษาจึงจองที่ใหม่ที่กว้างกว่า ย้ายของเดิมไป แล้ววางเพลงใหม่ต่อท้าย
+
+      ครั้งที่ย้ายจะช้า แต่ที่ว่างที่เผื่อไว้ทำให้หลายครั้งถัดไปเร็ว เฉลี่ยแล้วการเพิ่มท้ายแถวยังเป็น O(1)
+    deep:
+      titleTh: ขยายทีละเท่าไร
+      bodyTh: แล้วแต่ภาษา ในภาพขยาย 4 เป็น 8 เพื่อให้เห็นง่าย ส่วน list ของ CPython เผื่อเพิ่มราวหนึ่งในแปดของขนาดเดิม
+  - id: insert-front
+    kind: watch
+    shortTh: แทรกหัวแถว
+    headingTh: อยากให้เพลงใหม่เล่นเป็นเพลงแรก
+    bodyTh: |-
+      ช่องต้องติดกันเสมอ ถ้าแทรกที่หัวแถว อีก 8 เพลงต้องเลื่อนไปคนละหนึ่งช่อง มีหมื่นเพลงก็เลื่อนหมื่นเพลง
+
+      เอาตัวแรกออกด้วย shift ก็เหมือนกัน ทุกตัวที่เหลือต้องเลื่อนกลับมา
+    tip: { tone: good, textTh: "เพิ่มและลบที่ท้ายแถวด้วย push กับ pop ไม่ต้องเลื่อนใคร" }
+  - id: chain
+    kind: idea
+    shortTh: ร้อยเป็นสาย
+    headingTh: ถ้าไม่ต้องอยู่ติดกัน แค่จำว่าใครอยู่ถัดไปล่ะ
+    bodyTh: |-
+      ให้แต่ละเพลงอยู่ตรงไหนก็ได้ แล้วจดที่อยู่ของเพลงถัดไปไว้กับตัว ที่อยู่ที่จดไว้นี้เรียกว่า ตัวชี้ (pointer)
+
+      ข้อมูลที่ร้อยกันเป็นสายแบบนี้เรียกว่า Linked List
+  - id: relink
+    kind: how
+    shortTh: เปลี่ยนลูกศร
+    headingTh: แทรกเพลงได้ โดยไม่มีใครต้องเลื่อน
+    bodyTh: |-
+      วางเพลง "ไฟ" ไว้ตรงที่ว่างที่ไหนก็ได้ แล้วจดที่อยู่ใหม่แค่สองจุด คือ "ฟ้า" ชี้ไปที่ "ไฟ" และ "ไฟ" ชี้ไปที่ "ลม"
+
+      เพลงอื่นอยู่ที่เดิมทั้งหมด จะมีสิบเพลงหรือหมื่นเพลงก็แก้สองจุด
+  - id: walk
+    kind: watch
+    shortTh: ต้องเดินไป
+    headingTh: แต่จะไปเพลงที่ 4 ต้องเดินผ่านทุกเพลงก่อนหน้า
+    bodyTh: |-
+      ที่อยู่ไม่ได้เรียงกัน จึงคำนวณล่วงหน้าไม่ได้ ต้องเริ่มที่เพลงแรก อ่านตัวชี้ แล้วเดินต่อทีละเพลง
+
+      เพลงที่หมื่นก็ต้องเดินหมื่นก้าว การแทรกจึงเร็วเฉพาะตอนที่เรายืนอยู่ตรงนั้นแล้ว
+  - id: cache
+    kind: how
+    shortTh: หยิบเป็นก้อน
+    headingTh: CPU ไม่ได้หยิบของจาก RAM ทีละชิ้น
+    bodyTh: |-
+      ไปหยิบจาก RAM ใช้เวลานาน CPU จึงมีที่พักของใกล้ตัว เรียกว่า แคช (cache) ไปครั้งหนึ่งก็ยกมาทั้งก้อน มักเป็น 64 ไบต์
+
+      Array ช่องละ 8 ไบต์ ไปรอบเดียวจึงได้ 8 ช่อง อีก 7 ช่องถัดไปรออยู่ใกล้มือแล้ว
+  - id: scattered
+    kind: watch
+    shortTh: วิ่งหลายรอบ
+    headingTh: ของที่กระจายกันอยู่ ต้องไปหยิบหลายรอบ
+    bodyTh: |-
+      เพลงใน Linked List อาจอยู่คนละก้อน ก้อนที่ยกมาจึงไม่มีเพลงถัดไปติดมาด้วย อ่าน 8 เพลงอาจต้องไป RAM ถึง 8 รอบ
+
+      ทั้งสองแบบอ่านครบเป็น O(n) เท่ากัน คือจำนวนก้าวโตตามจำนวนเพลง แต่ Array มักเสร็จก่อน
+    tip: { tone: key, textTh: "Big-O นับจำนวนก้าว ไม่ได้บอกว่าแต่ละก้าวใช้เวลาเท่ากัน" }
+  - id: choose
+    kind: example
+    shortTh: เลือกใช้
+    headingTh: งานทั่วไปเริ่มที่ Array คิวยาวใช้ของที่เหมาะกว่า
+    bodyTh: |-
+      งานส่วนใหญ่คือหยิบ วนอ่าน และเพิ่มท้ายแถว ซึ่ง Array ทำได้ดี
+
+      ถ้าทำคิวยาวที่ต้องเอาตัวแรกออกบ่อยๆ ใช้โครงสร้างที่ทำมาเพื่องานนี้ เช่น deque ใน Python ซึ่งเพิ่มและลบได้เร็วทั้งสองปลาย
+    deep:
+      titleTh: Linked List ใช้จริงที่ไหน
+      bodyTh: มักอยู่ข้างในเครื่องมืออื่น เช่น LinkedHashMap ของ Java ใช้ Hash Table หาของ และใช้ Linked List จำลำดับที่ใส่เข้ามา
+  - id: recap
+    kind: recap
+    shortTh: สรุป
+    headingTh: สรุปเรื่อง Array กับ Linked List
+    bodyTh: ความต่างทั้งหมดมาจากเรื่องเดียว คือของอยู่ติดกันหรือแยกกันอยู่
+    bullets:
+      - Array วางติดกัน คำนวณที่อยู่ได้ จึงหยิบช่องไหนก็เร็ว
+      - แทรกหรือลบที่หัวแถวของ Array ทุกตัวที่เหลือต้องเลื่อน
+      - Linked List แทรกโดยเปลี่ยนตัวชี้ แต่ต้องเดินไปให้ถึงก่อน
+      - CPU หยิบข้อมูลเป็นก้อน ของที่อยู่ติดกันจึงอ่านต่อได้เร็ว
+sources:
+  - { title: "Python FAQ: How are lists implemented in CPython?", url: "https://docs.python.org/3/faq/design.html#how-are-lists-implemented-in-cpython" }
+  - { title: "MDN: Array.prototype.shift()", url: "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/shift" }
+  - { title: "Python docs: collections.deque", url: "https://docs.python.org/3/library/collections.html#collections.deque" }
+  - { title: "LWN: Memory part 2, CPU caches", url: "https://lwn.net/Articles/252125/" }

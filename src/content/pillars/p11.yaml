@@ -1,8 +1,6 @@
 id: p11
 slug: linux-containers-delivery
-order: 8
-layer: delivery-ai
-titleTh: Linux, Containers และการส่งมอบระบบ
+order: 11
+titleTh: พาโค้ดขึ้นเครื่องจริง
 titleEn: Linux, Containers & Delivery
-taglineTh: เข้าใจ Signals, Graceful Shutdown, Docker Layers และ Zero-Downtime Deployment บนเครื่องจริง
-accentRole: warn
+taglineTh: โปรแกรมบน Linux, Container และการปล่อยเวอร์ชันใหม่โดยผู้ใช้ไม่สะดุด

@@ -1,0 +1,128 @@
+pillarId: p05
+orderInPillar: 2
+level: basic
+titleTh: "Event Loop: เบราว์เซอร์เลือกอย่างไรว่าจะทำอะไรก่อน"
+shortTitleTh: Event Loop
+titleEn: "Browser Event Loop: Tasks, Microtasks and Rendering"
+summaryTh: ทำไมโค้ดบางบรรทัดรันทีหลังทั้งที่เขียนไว้ก่อน หน้าจอถูกวาดตอนไหน และงานหนักทำให้ปุ่มกดไม่ติดได้อย่างไร
+keywords: [event loop, task, microtask, promise, settimeout, requestanimationframe, main thread, long task, คิว]
+estimatedMinutes: 9
+relatedLessons: [p05-browser-rendering-pipeline, p01-event-loop-vs-thread-pool, p01-process-vs-thread]
+cover: loop
+objectives:
+  - { textTh: ทำไม setTimeout 0 ยังรันทีหลัง Promise, step: drain }
+  - { textTh: เบราว์เซอร์ได้วาดหน้าจอตอนไหน, step: loop }
+  - { textTh: ทำไมใส่ async แล้วหน้าเว็บยังค้าง, step: long-task }
+  - { textTh: แบ่งงานหนักให้จอยังขยับได้อย่างไร, step: split }
+steps:
+  - id: guess
+    kind: problem
+    shortTh: ลำดับที่แปลก
+    headingTh: เขียน A B C D แต่คอนโซลขึ้น A D C B
+    bodyTh: |-
+      ต้นรันโค้ดสี่บรรทัดนี้ printB กับ printC เป็นฟังก์ชันที่พิมพ์ตัวอักษรเฉยๆ และ setTimeout ก็ตั้งเวลาไว้ 0
+
+      B กับ C ถูกเลื่อนไปไว้ทีหลัง แถมยังสลับที่กันเองด้วย เราจะไล่ดูว่าใครเป็นคนจัดลำดับ
+  - id: one-worker
+    kind: idea
+    shortTh: คนงานคนเดียว
+    headingTh: งานเกือบทั้งหมดในหน้าเว็บใช้คนงานคนเดียว
+    bodyTh: |-
+      JavaScript การตอบสนองคลิก และการจัดหน้าจอ ใช้คนงานคนเดียวกัน เรียกว่า เธรดหลัก (main thread)
+
+      เขาทำทีละอย่าง และทำอย่างนั้นให้จบก่อน ระหว่างรันโค้ด คลิกที่เข้ามาก็ต้องรอ
+  - id: task-queue
+    kind: how
+    shortTh: คิวงาน
+    headingTh: setTimeout ฝากงานไว้ในคิว
+    bodyTh: |-
+      บรรทัด 1 พิมพ์ A ทันที บรรทัด 2 แค่ฝาก printB ไว้ พอครบเวลา มันจะไปรอในคิวงาน (task queue)
+
+      เลข 0 จึงแปลว่า ไม่ต้องหน่วงเพิ่ม แต่ยังต้องรอให้งานที่ทำอยู่เสร็จก่อน
+  - id: micro-queue
+    kind: how
+    shortTh: คิวด่วน
+    headingTh: Promise ฝากไว้คนละคิว
+    bodyTh: |-
+      บรรทัด 3 ฝาก printC ไว้เหมือนกัน แต่ฟังก์ชันใน .then ของ Promise ที่เสร็จแล้ว จะไปรอในคิวด่วน (microtask queue)
+
+      ตอนนี้มีสองคิว คิวละหนึ่งรายการ และยังไม่มีใครได้รัน เพราะสคริปต์ยังไม่จบ
+  - id: drain
+    kind: how
+    shortTh: ทำคิวด่วนก่อน
+    headingTh: จบงานหนึ่งชิ้น ก็ล้างคิวด่วนก่อนเสมอ
+    bodyTh: |-
+      บรรทัด 4 พิมพ์ D แล้วสคริปต์ก็จบ เมื่อจบงานหนึ่งชิ้น เบราว์เซอร์ทำทุกอย่างในคิวด่วนให้หมดก่อน C จึงออกมา
+
+      ถ้าระหว่างนั้นมีงานด่วนเพิ่ม ก็ทำต่อในรอบเดียวกันเลย
+    tip: { tone: key, textTh: "คิวด่วนทำจนหมด ส่วนคิวงานหยิบทีละหนึ่งชิ้น" }
+  - id: next-task
+    kind: how
+    shortTh: หยิบงานถัดไป
+    headingTh: คิวด่วนว่างแล้ว จึงถึงตา B
+    bodyTh: |-
+      เมื่อคิวด่วนไม่เหลืออะไร เบราว์เซอร์กลับไปหยิบงานชิ้นถัดไปจากคิวงาน ได้ printB คอนโซลจึงเป็น A D C B
+
+      สคริปต์ตอนแรกก็นับเป็นงานหนึ่งชิ้น เช่นเดียวกับการคลิกหนึ่งครั้ง
+  - id: loop
+    kind: idea
+    shortTh: วงรอบ
+    headingTh: ทำงาน ล้างคิวด่วน แล้วอาจได้วาดจอ
+    bodyTh: |-
+      วงรอบนี้เรียกว่า Event Loop หยิบงานหนึ่งชิ้น ทำคิวด่วนจนหมด แล้วถ้าถึงรอบของจอก็วาดภาพใหม่
+
+      คำว่า "ถ้า" สำคัญ จอ 60 ครั้งต่อวินาทีขอภาพทุกราว 16.7 ms งานสั้นๆ หลายชิ้นจึงเสร็จได้ก่อนวาดหนึ่งครั้ง
+  - id: raf
+    kind: how
+    shortTh: ก่อนวาดภาพ
+    headingTh: requestAnimationFrame รันก่อนวาด ไม่ได้รันทุกวงรอบ
+    bodyTh: |-
+      ถ้าโค้ดจะขยับสิ่งของ ให้ฝากไว้กับ requestAnimationFrame (rAF) เบราว์เซอร์จะเรียกก่อนวาดภาพครั้งถัดไป
+
+      ในภาพ คลิกและ setTimeout เสร็จไปก่อนแล้ว rAF จึงรันเมื่อถึงรอบจอ แต่บางครั้งรอบจอมาถึงก่อน อย่าเดาลำดับของสองตัวนี้
+    deep:
+      titleTh: ถ้าสลับไปดูแท็บอื่นล่ะ
+      bodyTh: เบราว์เซอร์ส่วนใหญ่หยุดเรียก rAF ของแท็บที่อยู่เบื้องหลัง เพื่อประหยัดแบตเตอรี่ งานที่ต้องทำต่อแม้ไม่มีใครดู จึงไม่ควรฝากไว้กับ rAF
+  - id: starve
+    kind: watch
+    shortTh: คิวไม่ยอมหมด
+    headingTh: คิวด่วนที่เติมตัวเอง ทำให้จอไม่ได้วาด
+    bodyTh: |-
+      ฟังก์ชันนี้รันแล้วฝากตัวเองกลับเข้าคิวด่วน (queueMicrotask คือคำสั่งฝากงานเข้าคิวด่วนโดยตรง)
+
+      กติกาบอกให้ทำจนหมด แต่คิวไม่มีวันหมด คลิกของผู้ใช้กับการวาดจอจึงรออยู่อย่างนั้น
+  - id: long-task
+    kind: watch
+    shortTh: async ก็ยังค้าง
+    headingTh: ใส่ await แล้ว ทำไมตัวหมุนยังไม่ขึ้น
+    bodyTh: |-
+      ต้นอยากให้ตัวหมุนขึ้นก่อนสร้างรายงานที่ใช้ 200 ms แต่โค้ดหลัง await ไปต่อในคิวด่วน ซึ่งมาก่อนการวาดจอ
+
+      คนงานยังเป็นคนเดิม ผู้ใช้จึงเห็นจอนิ่งจนรายงานเสร็จ งานที่ยาวเกิน 50 ms แบบนี้เรียกว่า งานยาว (long task)
+  - id: split
+    kind: example
+    shortTh: แบ่งเป็นก้อน
+    headingTh: แบ่งรายงานเป็นก้อน แล้วเว้นช่องให้จอ
+    bodyTh: |-
+      แบ่งเป็น 8 ก้อน ก้อนละ 25 ms ระหว่างก้อนรอ nextTask() ซึ่งใช้ setTimeout ให้ก้อนถัดไปเป็นงานชิ้นใหม่
+
+      เวลารวมนานขึ้นนิดหน่อย แต่มีช่องให้วาดตัวหมุนและรับคลิก
+    tip: { tone: good, textTh: "เบราว์เซอร์รุ่นใหม่บางตัวมี scheduler.yield() ไว้เว้นช่องโดยตรง ควรมี setTimeout สำรองไว้" }
+    deep:
+      titleTh: ถ้าแบ่งก้อนไม่ได้ล่ะ
+      bodyTh: ย้ายการคำนวณไปที่ Web Worker ซึ่งรันบนเธรดอื่นได้ แต่ Worker แก้หน้าเว็บเองไม่ได้ ต้องส่งผลลัพธ์กลับมาให้เธรดหลักแสดง
+  - id: recap
+    kind: recap
+    shortTh: สรุป
+    headingTh: สรุปเรื่อง Event Loop
+    bodyTh: เวลาสงสัยว่าอะไรรันก่อน ให้ถามว่ามันรออยู่ในคิวไหน
+    bullets:
+      - หยิบงานหนึ่งชิ้น ทำคิวด่วนจนหมด แล้ววาดจอถ้าถึงรอบ
+      - ".then และโค้ดหลัง await อยู่คิวด่วน ส่วน setTimeout กับคลิกอยู่คิวงาน"
+      - rAF รันก่อนวาดภาพ จึงเหมาะกับการขยับสิ่งของ แต่ไม่ได้รันทุกวงรอบ
+      - Promise ไม่ได้ทำให้งานหนักเบาลง ต้องแบ่งก้อนหรือย้ายไป Web Worker
+sources:
+  - { title: "HTML Standard: Event loops", url: "https://html.spec.whatwg.org/multipage/webappapis.html#event-loops" }
+  - { title: "MDN: Using microtasks in JavaScript", url: "https://developer.mozilla.org/en-US/docs/Web/API/HTML_DOM_API/Microtask_guide" }
+  - { title: "MDN: requestAnimationFrame()", url: "https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame" }
+  - { title: "web.dev: Optimize long tasks", url: "https://web.dev/articles/optimize-long-tasks" }

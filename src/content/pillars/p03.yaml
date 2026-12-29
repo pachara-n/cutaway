@@ -1,8 +1,6 @@
 id: p03
 slug: algorithm-patterns
-order: 12
-layer: foundations
-titleTh: แพตเทิร์นอัลกอริทึมแบบเห็นภาพ
+order: 3
+titleTh: แก้โจทย์โดยไม่วนลูปซ้อน
 titleEn: Algorithm Patterns Visualized
-taglineTh: จับแก่น Two Pointers, Sliding Window และ Binary Search ให้มองโจทย์ออกโดยไม่ต้องท่องจำ
-accentRole: flow
+taglineTh: สามวิธีไล่ดูข้อมูล ที่ไม่ต้องลองครบทุกคู่ ทุกช่วง หรือทุกค่า

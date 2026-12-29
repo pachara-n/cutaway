@@ -1,0 +1,129 @@
+pillarId: p10
+orderInPillar: 2
+level: basic
+titleTh: "เมื่อข้อความจากผู้ใช้กลายเป็นคำสั่ง"
+shortTitleTh: กันคำสั่งแทรก
+titleEn: SQL, NoSQL and Command Injection
+summaryTh: เข้าใจว่าทำไมการต่อข้อความเข้าคำสั่งจึงเสี่ยง และวิธีส่งค่าแยกจากคำสั่งใน SQL, MongoDB และการเรียกโปรแกรมอื่น
+keywords: [sql injection, injection, parameterized query, prepared statement, nosql, command injection, allowlist, แทรกคำสั่ง]
+estimatedMinutes: 9
+relatedLessons: [p10-xss-and-csrf, p10-broken-access-control-idor, p06-sql-semantics-joins-windows]
+cover: mixed
+objectives:
+  - { textTh: ข้อความที่พิมพ์กลายเป็นคำสั่งได้อย่างไร, step: glue }
+  - { textTh: ทำไมการลบอักขระต้องห้ามจึงไม่พอ, step: blocklist }
+  - { textTh: ส่งค่าแยกจากคำสั่ง SQL อย่างไร, step: params }
+  - { textTh: MongoDB และการเรียกโปรแกรมอื่นต้องระวังอะไร, step: mongo }
+steps:
+  - id: odd-title
+    kind: problem
+    shortTh: ค้นแล้ว error
+    headingTh: ค้น Rock 'n' Roll แล้วหน้าเว็บขึ้น error
+    bodyTh: |-
+      น้ำตาลดูแลเว็บร้านแผ่นเสียง ลูกค้าค้นชื่ออื่นได้ปกติ แต่พอค้น Rock 'n' Roll เซิร์ฟเวอร์กลับตอบ 500
+
+      ชื่อนี้ต่างจากชื่ออื่นแค่ตรงที่มีเครื่องหมาย ' อยู่ข้างใน
+  - id: glue
+    kind: how
+    shortTh: ต่อข้อความ
+    headingTh: เครื่องหมาย ' ไปปิดข้อความก่อนเวลา
+    bodyTh: |-
+      โค้ดนำคำค้นไปต่อกับคำสั่ง SQL เป็นข้อความเดียว ใน SQL เครื่องหมาย ' ใช้บอกจุดเริ่มและจุดจบของข้อความ
+
+      ฐานข้อมูลจึงคิดว่าชื่อจบแค่ Rock แล้วอ่าน n ต่อเป็นคำสั่ง ซึ่งไม่มีความหมาย
+  - id: injected
+    kind: watch
+    shortTh: แทรกเงื่อนไข
+    headingTh: ถ้าคนพิมพ์ตั้งใจล่ะ
+    bodyTh: |-
+      มีคนพิมพ์คำค้นที่ปิดเครื่องหมาย ' แล้วเติมเงื่อนไขที่จริงเสมอ ร้านตั้งใจโชว์เฉพาะแผ่นที่เปิดขาย แต่ทุกแถวหลุดออกมา
+
+      เหตุการณ์นี้เรียกว่า การแทรกคำสั่ง (injection)
+    tip: { tone: watch, textTh: "คำสั่งที่แก้หรือลบข้อมูลก็ถูกแทรกได้เหมือนกัน ไม่ได้มีแค่การค้นหา" }
+  - id: mixed
+    kind: idea
+    shortTh: ปนกัน
+    headingTh: ฐานข้อมูลไม่รู้ว่าส่วนไหนมาจากผู้ใช้
+    bodyTh: |-
+      เราตั้งใจให้ช่องกลางเป็นแค่ข้อมูล แต่พอต่อเป็นข้อความเดียว ก็ไม่มีอะไรบอกว่าส่วนไหนคือคำสั่ง ส่วนไหนคือข้อมูล
+
+      ต้นเหตุแบบเดียวกันนี้เกิดกับ MongoDB และการเรียกโปรแกรมอื่นได้ด้วย
+  - id: blocklist
+    kind: watch
+    shortTh: ลบอักขระ
+    headingTh: ลบเครื่องหมาย ' ทิ้งก็จบไหม
+    bodyTh: |-
+      ลบแล้วลูกค้าก็ค้น Rock 'n' Roll ไม่เจอ เพราะชื่อที่ใช้ค้นไม่ตรงกับของจริง
+
+      และถ้าช่องนั้นเป็นตัวเลข เช่น id = 5 การแทรก OR 1=1 ก็ไม่ต้องใช้เครื่องหมาย ' เลย รายการต้องห้ามจึงตามไม่ทัน
+  - id: params
+    kind: how
+    shortTh: ส่งแยกกัน
+    headingTh: ส่งคำสั่งกับค่าไปคนละช่อง
+    bodyTh: |-
+      เขียนคำสั่งโดยเว้นที่ไว้เป็น $1 แล้วส่งค่าไปต่างหาก ฐานข้อมูลอ่านโครงสร้างคำสั่งจากส่วนแรกเท่านั้น
+
+      วิธีนี้เรียกว่า คำสั่งแบบมีพารามิเตอร์ (parameterized query) ไลบรารีฐานข้อมูลส่วนใหญ่รองรับ
+    tip: { tone: watch, textTh: "ORM มักทำแบบนี้ให้ แต่ถ้าเขียน SQL เองแล้วต่อข้อความ ก็กลับไปเสี่ยงเหมือนเดิม" }
+  - id: literal
+    kind: how
+    shortTh: เป็นแค่ชื่อ
+    headingTh: ข้อความแปลกๆ กลายเป็นชื่อที่หาไม่เจอ
+    bodyTh: |-
+      ค้น Rock 'n' Roll ก็เจอ 1 แผ่นตามปกติ ส่วนข้อความที่ตั้งใจแทรก ถูกใช้หาแผ่นที่ชื่อแบบนั้นจริงๆ ซึ่งไม่มี
+
+      เราไม่ต้องเดาว่าใครประสงค์ร้าย เพราะทุกค่าเป็นได้แค่ข้อมูล
+    deep:
+      titleTh: ควรมีด่านสำรองอีกไหม
+      bodyTh: ควรมี ให้บัญชีฐานข้อมูลที่เว็บใช้ทำได้เท่าที่จำเป็น เช่น หน้าค้นหาไม่ต้องลบตารางได้ ถ้ามีโค้ดพลาดสักจุด ความเสียหายจะแคบลง
+  - id: order-by
+    kind: how
+    shortTh: เลือกคอลัมน์
+    headingTh: ชื่อคอลัมน์ใส่เป็น $1 ไม่ได้
+    bodyTh: |-
+      ให้ลูกค้าเลือกเรียงตามราคาหรือความใหม่ ต้องเปลี่ยนชื่อคอลัมน์ในคำสั่ง แต่ $1 ใช้แทนได้เฉพาะค่า
+
+      ให้เราเขียนรายการที่อนุญาต (allowlist) ไว้เอง แล้วใช้คำของลูกค้าแค่เลือกจากรายการ
+  - id: mongo
+    kind: watch
+    shortTh: ฝั่ง MongoDB
+    headingTh: ไม่ได้ใช้ SQL ก็เจอเรื่องเดียวกันได้
+    bodyTh: |-
+      ร้านค้นคูปองจากรหัสที่ลูกค้าส่งมา แต่มีคนส่ง Object { "$ne": "" } มาแทนข้อความ
+
+      ใน MongoDB คำนี้แปลว่า ไม่เท่ากับ จึงกลายเป็นขอคูปองใดก็ได้ที่รหัสไม่ว่าง เขาได้ส่วนลดโดยไม่รู้รหัสเลย
+  - id: type-check
+    kind: how
+    shortTh: ตรวจชนิดก่อน
+    headingTh: รับเฉพาะข้อความ ก่อนนำไปค้น
+    bodyTh: |-
+      เช็กว่าค่าที่ได้เป็นข้อความจริง ถ้าเป็น Object ก็ตอบ 400 กลับไปเลย คำสั่งพิเศษจึงไปไม่ถึงฐานข้อมูล
+
+      ถ้ามีหลายช่อง ใช้ไลบรารีตรวจรูปแบบอย่าง Zod กำหนดชนิดทุกช่องไว้ที่เดียวได้
+  - id: shell
+    kind: example
+    shortTh: เรียกโปรแกรมอื่น
+    headingTh: ชื่อไฟล์ก็กลายเป็นคำสั่งได้
+    bodyTh: |-
+      ร้านย่อรูปปกด้วยโปรแกรม magick ถ้าใช้ exec ของ Node.js ข้อความทั้งบรรทัดจะถูกเชลล์ (shell ตัวอ่านคำสั่งของระบบ) อ่าน เครื่องหมาย ; ในชื่อไฟล์จึงเริ่มคำสั่งใหม่
+
+      execFile เรียกโปรแกรมตรงๆ และส่งชื่อไฟล์เป็นค่าแยก โดยปกติไม่ผ่านเชลล์
+    tip: { tone: good, textTh: "ตั้งชื่อไฟล์ที่อัปโหลดใหม่เองบนเซิร์ฟเวอร์ และถ้ามีไลบรารีที่ทำงานเดียวกันได้ ก็ไม่ต้องเรียกโปรแกรมภายนอก" }
+    deep:
+      titleTh: ใช้ execFile แล้วยังต้องระวังอะไร
+      bodyTh: ชื่อที่ขึ้นต้นด้วยขีด เช่น -help อาจถูกโปรแกรมอ่านเป็นตัวเลือก จึงควรกำหนดชื่อไฟล์เอง หรือตรวจรูปแบบก่อนส่ง
+  - id: recap
+    kind: recap
+    shortTh: สรุป
+    headingTh: สรุปวิธีกันคำสั่งแทรก
+    bodyTh: หลักเดียวใช้ได้ทุกที่ คือส่งข้อมูลแยกจากคำสั่ง
+    bullets:
+      - อย่าต่อข้อความจากผู้ใช้เข้ากับคำสั่ง
+      - ค่าใน SQL ใช้ $1 ส่วนชื่อคอลัมน์ให้เลือกจากรายการของเรา
+      - ก่อนค้นใน MongoDB ตรวจว่าค่าเป็นชนิดที่ต้องการ
+      - เรียกโปรแกรมอื่นด้วย execFile และส่งค่าเป็นรายการ
+sources:
+  - { title: "OWASP: SQL Injection Prevention Cheat Sheet", url: "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html" }
+  - { title: "OWASP: NoSQL Security Cheat Sheet", url: "https://cheatsheetseries.owasp.org/cheatsheets/NoSQL_Security_Cheat_Sheet.html" }
+  - { title: "OWASP: OS Command Injection Defense Cheat Sheet", url: "https://cheatsheetseries.owasp.org/cheatsheets/OS_Command_Injection_Defense_Cheat_Sheet.html" }
+  - { title: "Node.js: Child process", url: "https://nodejs.org/api/child_process.html" }

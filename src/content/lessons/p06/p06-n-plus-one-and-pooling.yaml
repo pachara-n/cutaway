@@ -1,0 +1,130 @@
+pillarId: p06
+orderInPillar: 4
+level: basic
+titleTh: "N+1 และ Connection Pool: คุยกับฐานข้อมูลให้น้อยรอบ"
+shortTitleTh: N+1 และ Pool
+titleEn: The N+1 Problem and Connection Pooling
+summaryTh: ทำไมโค้ดวนลูปธรรมดาถึงส่งคำสั่งหลายสิบครั้ง และการแบ่งกันใช้สายเชื่อมต่อทำงานอย่างไร
+keywords: [n+1, orm, eager loading, lazy loading, join, connection pool, transaction]
+estimatedMinutes: 8
+relatedLessons: [p06-query-plans-explain, p06-acid-isolation-levels, p09-resilience-timeouts-retries]
+cover: pool
+objectives:
+  - { textTh: ทำไมดึง 20 รายการถึงมีคำสั่ง 21 ครั้ง, step: loop-code }
+  - { textTh: รวบคำถามให้เหลือสองรอบทำอย่างไร, step: batch }
+  - { textTh: Connection Pool ช่วยเรื่องอะไร, step: pool }
+  - { textTh: ทำไมสายเต็มทั้งที่ฐานข้อมูลยังว่าง, step: slow-hold }
+steps:
+  - id: many-queries
+    kind: problem
+    shortTh: คำสั่ง 21 ครั้ง
+    headingTh: หน้าเดียวแสดง 20 ออเดอร์ แต่ log มี 21 คำสั่ง
+    bodyTh: |-
+      หน้าแอดมินแสดงออเดอร์ล่าสุด 20 ใบ พร้อมชื่อลูกค้า พอเปิดบันทึกคำสั่ง (log) ของฐานข้อมูลดู กลับเจอคำสั่งยาวเหยียด
+
+      คำสั่งแรกดึงออเดอร์ อีก 20 คำสั่งถามชื่อลูกค้าทีละคน หน้าตาเกือบเหมือนกันหมด
+  - id: loop-code
+    kind: idea
+    shortTh: มาจากลูป
+    headingTh: ต้นเหตุคือคำสั่งที่อยู่ในลูป
+    bodyTh: |-
+      โค้ดดึงออเดอร์มา 1 ครั้ง แล้ววนทีละใบเพื่อถามชื่อลูกค้า มี N ใบก็ถามอีก N ครั้ง
+
+      ปัญหานี้จึงมีชื่อว่า N+1 โค้ดทำงานถูกต้อง แค่ถามบ่อยเกินไป
+  - id: round-trip
+    kind: how
+    shortTh: เวลาเดินทาง
+    headingTh: ทุกคำสั่งต้องเดินทางไปและกลับ
+    bodyTh: |-
+      สมมติหนึ่งรอบใช้ 2 มิลลิวินาที ตอนพัฒนามี 5 ออเดอร์ รวม 12 มิลลิวินาที แทบไม่รู้สึก
+
+      แต่ถ้าหน้าเดียวมี 200 ออเดอร์ ก็กลายเป็น 402 มิลลิวินาที ทั้งที่แต่ละคำสั่งเร็วมาก
+    tip: { tone: key, textTh: "ปัญหานี้มักไม่โผล่ในเครื่องเรา เพราะข้อมูลทดสอบมีน้อย" }
+  - id: hidden
+    kind: watch
+    shortTh: ซ่อนใน ORM
+    headingTh: บางทีเรามองไม่เห็นคำสั่งในลูป
+    bodyTh: |-
+      ORM คือเครื่องมือที่ให้เราใช้ตารางเหมือนเป็น Object ในโค้ด บางตัวจะไปดึงข้อมูลลูกค้าก็ต่อเมื่อเราเรียกใช้ (lazy loading)
+
+      แค่เขียน order.customer.name ในลูป ก็อาจมีคำสั่งถูกส่งออกไปทุกครั้ง
+    tip: { tone: good, textTh: "เปิดให้ ORM พิมพ์คำสั่ง SQL ออกมาตอนพัฒนา จะเห็นคำสั่งซ้ำๆ ได้ง่าย" }
+  - id: batch
+    kind: how
+    shortTh: ถามรวดเดียว
+    headingTh: รวมรหัสลูกค้าแล้วถามครั้งเดียว
+    bodyTh: |-
+      ดึงออเดอร์มาก่อน เก็บรหัสลูกค้าทั้งหมดที่ไม่ซ้ำ แล้วส่งไปถามพร้อมกันด้วย IN
+
+      ได้ชื่อกลับมาครบในรอบเดียว จากนั้นจับคู่กันในโค้ด ไม่ว่าจะมี 20 หรือ 200 ออเดอร์ก็ยังเป็น 2 รอบ
+  - id: include
+    kind: example
+    shortTh: บอก ORM
+    headingTh: ใน ORM ให้บอกล่วงหน้าว่าต้องใช้อะไร
+    bodyTh: |-
+      ORM ส่วนใหญ่มีคำสั่งให้ดึงข้อมูลที่เกี่ยวข้องมาพร้อมกัน (eager loading) เช่น include ใน Prisma หรือ includes ใน Rails
+
+      ORM จะรวบคำถามให้ หรือใช้ JOIN เราไม่ต้องจับคู่เอง
+    deep:
+      titleTh: JOIN หรือ IN ดีกว่ากัน
+      bodyTh: ออเดอร์หนึ่งใบมีลูกค้าคนเดียว ใช้ JOIN ได้สบาย แต่ถ้าหนึ่งแถวมีลูกหลายแถว เช่น โพสต์กับคอมเมนต์ JOIN จะส่งข้อมูลโพสต์ซ้ำทุกแถว การแยกถามด้วย IN อาจส่งข้อมูลน้อยกว่า
+  - id: connect
+    kind: problem
+    shortTh: ต่อสายใหม่
+    headingTh: การต่อสายใหม่ใช้เวลานานกว่าคำสั่งเสียอีก
+    bodyTh: |-
+      ก่อนส่งคำสั่งแรก แอปต้องเปิดสายเชื่อมต่อ (connection) ตั้งค่าการเข้ารหัส และเข้าสู่ระบบ
+
+      ในตัวอย่างนี้ขั้นเตรียมใช้ 30 มิลลิวินาที แต่คำสั่งจริงใช้แค่ 2 ถ้าเปิดใหม่ทุกครั้ง เวลาส่วนใหญ่ก็หมดไปกับการเตรียม
+  - id: pool
+    kind: idea
+    shortTh: ยืมแล้วคืน
+    headingTh: เปิดสายเก็บไว้ แล้วแบ่งกันใช้
+    bodyTh: |-
+      แอปเก็บสายที่เปิดแล้วไว้กลุ่มหนึ่ง เรียกว่า connection pool ใครจะใช้ก็ยืมไปหนึ่งสาย เสร็จแล้วคืน
+
+      คล้ายร้านที่มีรถเข็นไว้ให้ลูกค้า ไม่ต้องซื้อคันใหม่ทุกครั้งที่มา
+  - id: queue
+    kind: how
+    shortTh: สายหมดก็รอ
+    headingTh: ถ้าสายถูกยืมหมด คำขอถัดไปต้องรอ
+    bodyTh: |-
+      ในภาพมี 3 สาย แต่มีคำขอ 5 รายการ สามรายการแรกได้สายไปใช้ อีกสองรายการยืนรอ
+
+      ถ้าทุกคนใช้เร็วและคืนเร็ว การรอก็สั้นมาก pool เล็กๆ จึงรับงานได้เยอะกว่าที่คิด
+    deep:
+      titleTh: ตั้ง pool ใหญ่ๆ ไปเลยได้ไหม
+      bodyTh: ฐานข้อมูลก็รับสายได้จำกัด PostgreSQL ตั้งค่าเริ่มต้นไว้ราว 100 สาย ถ้ามีแอป 10 เครื่อง เครื่องละ 20 สาย รวมเป็น 200 ก็เกินแล้ว ให้คูณจำนวนเครื่องก่อนเพิ่มเสมอ
+  - id: slow-hold
+    kind: watch
+    shortTh: ถือสายค้าง
+    headingTh: ถือสายไว้ระหว่างรอส่งอีเมล
+    bodyTh: |-
+      โค้ดเริ่ม transaction (ชุดคำสั่งที่ต้องสำเร็จด้วยกัน) บันทึกออเดอร์ แล้วรอส่งอีเมล 3 วินาทีก่อนจบงาน สายเส้นนี้จึงว่างงานแต่คนอื่นใช้ไม่ได้
+
+      ให้บันทึกและคืนสายก่อน แล้วค่อยส่งอีเมล เวลาที่ถือสายเหลือไม่กี่มิลลิวินาที
+    tip: { tone: key, textTh: "ระหว่างถือสาย ทำเฉพาะงานของฐานข้อมูล งานที่ต้องรอที่อื่นให้ย้ายออกไป" }
+  - id: release
+    kind: watch
+    shortTh: ลืมคืนสาย
+    headingTh: พอเกิด error สายก็ไม่ได้คืน
+    bodyTh: |-
+      ถ้ายืมสายเองแล้วโค้ดพังก่อนถึงบรรทัดคืนสาย สายเส้นนั้นจะหายไปจาก pool เกิดซ้ำไม่กี่ครั้ง สายก็หมด
+
+      ใส่บรรทัดคืนสายไว้ใน finally เพราะส่วนนี้ทำงานทั้งตอนสำเร็จและตอนพัง
+    tip: { tone: good, textTh: "ถ้ามีแค่คำสั่งเดียว ใช้ pool.query() ของ node-postgres ได้เลย มันยืมและคืนให้เอง" }
+  - id: recap
+    kind: recap
+    shortTh: สรุป
+    headingTh: สรุปวิธีคุยกับฐานข้อมูล
+    bodyTh: ถามให้น้อยรอบ และถือสายให้สั้น
+    bullets:
+      - คำสั่งในลูปทำให้เกิด N+1 จำนวนรอบโตตามจำนวนแถว
+      - รวบรหัสไปถามด้วย IN ใช้ JOIN หรือสั่ง ORM ให้ดึงมาพร้อมกัน
+      - Pool เก็บสายที่เปิดแล้วไว้ใช้ซ้ำ สายหมดก็ต้องรอ
+      - อย่ารอระบบอื่นระหว่างถือสาย และคืนสายทุกครั้ง
+sources:
+  - { title: "node-postgres: Pooling", url: "https://node-postgres.com/features/pooling" }
+  - { title: "Prisma: Query optimization", url: "https://www.prisma.io/docs/orm/prisma-client/queries/query-optimization-performance" }
+  - { title: "Rails Guides: Active Record Query Interface", url: "https://guides.rubyonrails.org/active_record_querying.html" }
+  - { title: "PostgreSQL: Connection Settings", url: "https://www.postgresql.org/docs/current/runtime-config-connection.html" }

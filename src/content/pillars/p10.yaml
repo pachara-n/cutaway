@@ -1,8 +1,6 @@
 id: p10
 slug: security
-order: 5
-layer: production
-titleTh: ความปลอดภัยพื้นฐานสำหรับวิศวกรซอฟต์แวร์
+order: 9
+titleTh: กันช่องโหว่ที่เจอบ่อย
 titleEn: Security Fundamentals
-taglineTh: แยก Encoding/Hashing/Encryption ให้ขาด และปิดช่องโหว่ Injection, XSS/CSRF และ IDOR ให้ถูกชั้น
-accentRole: fault
+taglineTh: เก็บรหัสผ่านอย่างไร ตรวจสิทธิ์ตรงไหน และทำไมข้อความจากผู้ใช้จึงอันตรายได้

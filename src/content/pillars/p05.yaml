@@ -1,8 +1,6 @@
 id: p05
 slug: frontend-browser
-order: 4
-layer: web-storage
-titleTh: กลไกเบราว์เซอร์และวิศวกรรมฝั่งหน้าบ้าน
+order: 5
+titleTh: ในเบราว์เซอร์เกิดอะไรขึ้น
 titleEn: Frontend & Browser Engineering Internals
-taglineTh: ผ่า Rendering Pipeline, Browser Event Loop และโหมด CSR/SSR/SSG/Islands ให้คุมความลื่นได้จริง
-accentRole: flow
+taglineTh: โค้ดกลายเป็นภาพบนจอได้อย่างไร และทำไมบางหน้าถึงกระตุกหรือค้าง

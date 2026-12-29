@@ -1,0 +1,132 @@
+pillarId: p06
+orderInPillar: 5
+level: next
+titleTh: "Transaction: ทำให้ครบ หรือไม่ทำเลย"
+shortTitleTh: Transaction
+titleEn: ACID Transactions and Isolation Levels
+summaryTh: ทำไมเงินถึงหายกลางทาง ทำไมสองคำสั่งพร้อมกันเขียนทับกันได้ และป้องกันอย่างไรในโค้ดจริง
+keywords: [transaction, acid, isolation level, lost update, for update, read committed, repeatable read, mvcc]
+estimatedMinutes: 9
+relatedLessons: [p01-concurrency-race-conditions, p06-n-plus-one-and-pooling, p07-api-design-idempotency]
+cover: lost-update
+objectives:
+  - { textTh: ทำหลายคำสั่งให้สำเร็จหรือล้มเหลวพร้อมกันอย่างไร, step: transaction }
+  - { textTh: สองคนแก้ข้อมูลพร้อมกันแล้วผิดได้อย่างไร, step: lost-update }
+  - { textTh: ค่าเริ่มต้นของ PostgreSQL กับ MySQL ต่างกันตรงไหน, step: repeatable-read }
+  - { textTh: เขียนคำสั่งอย่างไรให้ไม่ทับกัน, step: atomic-update }
+steps:
+  - id: half-transfer
+    kind: problem
+    shortTh: เงินหายกลางทาง
+    headingTh: หักเงินนิดแล้ว แต่ปอไม่ได้รับ
+    bodyTh: |-
+      นิดโอนให้ปอ 300 บาท ระบบต้องทำสองคำสั่ง คือหักจากนิด แล้วเพิ่มให้ปอ
+
+      ถ้าเซิร์ฟเวอร์ดับหลังคำสั่งแรก นิดเหลือ 700 แต่ปอยังมี 200 เท่าเดิม เงิน 300 บาทหายไปจากระบบ
+  - id: transaction
+    kind: idea
+    shortTh: มัดรวมกัน
+    headingTh: มัดสองคำสั่งให้เป็นงานเดียว
+    bodyTh: |-
+      ครอบคำสั่งด้วย BEGIN และ COMMIT ทั้งชุดจะกลายเป็นงานเดียว เรียกว่า transaction
+
+      ถ้าไปไม่ถึง COMMIT ฐานข้อมูลจะยกเลิกทุกอย่างในชุดนั้น ยอดกลับเป็น 1,000 กับ 200 เหมือนยังไม่เริ่ม
+    tip: { tone: key, textTh: "คุณสมบัติที่ทำครบหรือไม่ทำเลย เรียกว่า Atomicity เป็นตัว A ใน ACID" }
+  - id: rules
+    kind: how
+    shortTh: กติกาของตาราง
+    headingTh: ตั้งกฎไว้ที่ตาราง ไม่ให้ยอดติดลบ
+    bodyTh: |-
+      เราตั้งกติกาในตารางได้ เช่น CHECK (balance >= 0) ถ้านิดโอน 1,500 จากยอด 1,000 คำสั่งจะล้มเหลว และทั้ง transaction ไม่ผ่าน
+
+      ข้อมูลจึงไม่ขัดกับกติกาที่ตั้งไว้ นี่คือตัว C (Consistency)
+  - id: durable
+    kind: how
+    shortTh: ไฟดับไม่หาย
+    headingTh: COMMIT สำเร็จแล้ว ไฟดับข้อมูลก็ยังอยู่
+    bodyTh: |-
+      ก่อนตอบว่าสำเร็จ ฐานข้อมูลจดสิ่งที่เปลี่ยนลงสมุดบันทึกบนดิสก์ พอเครื่องเปิดใหม่ก็อ่านสมุดแล้วทำต่อให้ครบ
+
+      ความคงทนนี้คือตัว D (Durability) ส่วนตัว I เกี่ยวกับหลายคนใช้พร้อมกัน ซึ่งยากกว่า
+    deep:
+      titleTh: สมุดบันทึกนี้ชื่ออะไร
+      bodyTh: PostgreSQL เรียกว่า WAL (write-ahead log) ส่วน InnoDB ของ MySQL เรียกว่า redo log ทั้งคู่จดการเปลี่ยนแปลงก่อน แล้วค่อยปรับไฟล์ข้อมูลจริงทีหลัง
+  - id: lost-update
+    kind: problem
+    shortTh: เขียนทับกัน
+    headingTh: ยอด 1,000 แต่ถอนได้รวม 1,600
+    bodyTh: |-
+      แอปอ่านยอด คำนวณในโค้ด แล้วเขียนกลับ มีสองคำขอถอน 800 เข้ามาพร้อมกัน ทั้งคู่อ่านได้ 1,000 จึงคิดว่าพอ
+
+      ทั้งคู่เขียน 200 กลับไป การถอนครั้งแรกเหมือนไม่เคยเกิด เรียกว่า การเขียนทับ (lost update)
+    tip: { tone: watch, textTh: "ใส่ BEGIN กับ COMMIT ครอบไว้แล้ว ก็ยังเกิดแบบนี้ได้" }
+  - id: read-committed
+    kind: how
+    shortTh: เห็นค่าล่าสุด
+    headingTh: อ่านสองครั้ง ได้คำตอบไม่เหมือนกัน
+    bodyTh: |-
+      ฐานข้อมูลให้เลือกได้ว่างานที่ทำพร้อมกันจะเห็นกันแค่ไหน เรียกว่า ระดับการแยก (isolation level)
+
+      PostgreSQL เริ่มต้นที่ Read Committed แต่ละคำสั่งเห็นข้อมูลล่าสุดที่ COMMIT แล้ว ณ ตอนที่คำสั่งนั้นเริ่ม อ่านครั้งที่สองจึงได้ 200
+  - id: repeatable-read
+    kind: how
+    shortTh: เห็นภาพเดิม
+    headingTh: อ่านกี่ครั้งก็ได้ภาพเดิม
+    bodyTh: |-
+      MySQL (InnoDB) เริ่มต้นที่ Repeatable Read การอ่านครั้งแรกเหมือนถ่ายภาพไว้ SELECT ครั้งต่อไปในงานเดียวกันจะเห็นภาพเดิม
+
+      เหมาะกับรายงานที่อ่านหลายคำสั่งแล้วตัวเลขต้องตรงกัน
+    deep:
+      titleTh: เก็บภาพเดิมไว้ได้อย่างไร
+      bodyTh: ฐานข้อมูลเก็บแถวไว้หลายรุ่น คนอ่านจึงเห็นรุ่นเก่าได้โดยไม่ต้องรอคนเขียน เทคนิคนี้ชื่อ MVCC (multiversion concurrency control)
+  - id: still-lost
+    kind: watch
+    shortTh: ยังไม่พอ
+    headingTh: Repeatable Read กันการเขียนทับได้ไหม
+    bodyTh: |-
+      ขึ้นกับฐานข้อมูล ใน MySQL ถ้าโค้ดอ่านแล้วเขียนค่า 200 กลับไป ก็ยังทับกันได้เหมือนเดิม
+
+      ส่วน PostgreSQL ที่ระดับเดียวกันจะหยุดงานที่สองด้วย error แอปต้องเริ่มงานนั้นใหม่ทั้งชุด ชื่อระดับเหมือนกันแต่ผลต่างกัน
+  - id: atomic-update
+    kind: how
+    shortTh: คิดในคำสั่งเดียว
+    headingTh: ให้ฐานข้อมูลเช็กและหักในคำสั่งเดียว
+    bodyTh: |-
+      แทนที่จะอ่านมาคิดเอง ให้เขียน balance = balance - 800 พร้อมเงื่อนไข balance >= 800
+
+      คำสั่งที่สองต้องรอคำสั่งแรกจบ แล้วเช็กกับยอดใหม่คือ 200 ไม่ผ่าน จึงแก้ 0 แถว แอปดูจำนวนแถวแล้วบอกว่าเงินไม่พอ
+    tip: { tone: good, textTh: "เหมาะกับการหักยอด ตัดสต็อก และเพิ่มตัวนับ อย่าลืมเช็กจำนวนแถวที่ถูกแก้" }
+  - id: for-update
+    kind: how
+    shortTh: จองแถวไว้
+    headingTh: ถ้าต้องคิดหลายขั้น ให้จองแถวไว้ก่อน
+    bodyTh: |-
+      บางงานต้องอ่าน ตรวจหลายอย่าง แล้วค่อยเขียน ให้อ่านด้วย SELECT ... FOR UPDATE แถวนั้นจะถูกล็อก (lock)
+
+      งานที่สองซึ่งขอแถวเดียวกันแบบ FOR UPDATE ต้องรอจนงานแรก COMMIT แล้วจึงได้อ่านยอดใหม่
+    deep:
+      titleTh: ถ้ากติกาเกี่ยวกับหลายแถว
+      bodyTh: เช่น "ต้องมีคนเข้าเวรอย่างน้อยหนึ่งคน" สองคนอาจลาพร้อมกันโดยแก้คนละแถว จึงไม่ชนกันเลย ระดับ Serializable ช่วยกันได้ แต่บางงานจะถูกยกเลิก แอปต้องพร้อมลองใหม่
+  - id: seat
+    kind: example
+    shortTh: จองที่นั่ง
+    headingTh: ใช้กับการจองที่นั่งสุดท้าย
+    bodyTh: |-
+      เมย์กับบาสกดจองที่นั่ง A5 พร้อมกัน คำสั่งเดียวกันมีเงื่อนไขว่า "ต้องยังไม่มีคนจอง"
+
+      เมย์มาถึงก่อน แก้ได้ 1 แถว ของบาสแก้ได้ 0 แถว หน้าเว็บจึงบอกบาสว่าที่นั่งเต็มแล้ว โดยไม่ต้องจองแถวไว้ก่อน
+  - id: recap
+    kind: recap
+    shortTh: สรุป
+    headingTh: สรุปเรื่อง Transaction
+    bodyTh: Transaction ช่วยเรื่องทำครบทั้งชุด ส่วนการทำพร้อมกันยังต้องออกแบบคำสั่งให้ดี
+    bullets:
+      - ครอบคำสั่งที่ต้องสำเร็จด้วยกันด้วย BEGIN และ COMMIT
+      - อ่านมาคิดในโค้ดแล้วเขียนกลับ เสี่ยงเขียนทับกัน
+      - ค่าเริ่มต้นต่างกัน PostgreSQL คือ Read Committed ส่วน MySQL คือ Repeatable Read
+      - ใช้ UPDATE ที่มีเงื่อนไข หรือจองแถวด้วย FOR UPDATE
+sources:
+  - { title: "PostgreSQL: Transaction Isolation", url: "https://www.postgresql.org/docs/current/transaction-iso.html" }
+  - { title: "PostgreSQL: Explicit Locking", url: "https://www.postgresql.org/docs/current/explicit-locking.html" }
+  - { title: "MySQL: Transaction Isolation Levels", url: "https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-isolation-levels.html" }
+  - { title: "MySQL: Consistent Nonlocking Reads", url: "https://dev.mysql.com/doc/refman/8.4/en/innodb-consistent-read.html" }

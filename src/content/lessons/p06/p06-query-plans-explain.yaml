@@ -1,0 +1,131 @@
+pillarId: p06
+orderInPillar: 3
+level: next
+titleTh: "EXPLAIN: ถามฐานข้อมูลว่ากำลังทำอะไรอยู่"
+shortTitleTh: อ่านแผนด้วย EXPLAIN
+titleEn: Reading Query Plans with EXPLAIN
+summaryTh: อ่านแผนการทำงานของคำสั่งที่ช้าทีละคำ แล้วหาให้เจอว่าเวลาหายไปกับขั้นไหน
+keywords: [explain, explain analyze, query plan, seq scan, index scan, sort, filesort, statistics]
+estimatedMinutes: 8
+relatedLessons: [p06-indexing-deep-dive, p06-sql-semantics-joins-windows, p06-n-plus-one-and-pooling]
+cover: read-tree
+objectives:
+  - { textTh: ขอดูแผนการทำงานของฐานข้อมูลได้อย่างไร, step: ask-plan }
+  - { textTh: ตัวเลขคาดการณ์ต่างจากตัวเลขจริงตรงไหน, step: analyze }
+  - { textTh: รู้ได้อย่างไรว่าอ่านแถวทิ้งไปเปล่าๆ, step: removed }
+  - { textTh: เมื่อไรที่การเรียงข้อมูลเป็นปัญหา, step: sort }
+steps:
+  - id: slow-page
+    kind: problem
+    shortTh: หน้าเว็บช้า
+    headingTh: ขอแค่ 20 ออเดอร์ แต่รอเกือบวินาที
+    bodyTh: |-
+      หน้า "ออเดอร์ของฉัน" แสดงออเดอร์ล่าสุด 20 ใบของลูกค้า 42 ในตัวอย่างนี้ฐานข้อมูลใช้เวลา 900 มิลลิวินาที
+
+      คำสั่งดูธรรมดามาก อ่านจาก SQL อย่างเดียวบอกไม่ได้ว่าช้าเพราะอะไร
+  - id: ask-plan
+    kind: idea
+    shortTh: ขอดูแผน
+    headingTh: ใส่คำว่า EXPLAIN ไว้ข้างหน้า
+    bodyTh: |-
+      SQL บอกแค่ว่าเราอยากได้อะไร ฐานข้อมูลเป็นคนเลือกวิธีทำเอง วิธีที่เลือกเรียกว่า แผนการทำงาน (query plan)
+
+      เติม EXPLAIN หน้าคำสั่ง ฐานข้อมูลจะแสดงแผนออกมาแทนผลลัพธ์ บทนี้ใช้ PostgreSQL และย่อข้อความให้สั้นลง
+  - id: read-tree
+    kind: how
+    shortTh: อ่านจากในสุด
+    headingTh: เริ่มอ่านจากบรรทัดที่ย่อหน้าลึกที่สุด
+    bodyTh: |-
+      แต่ละบรรทัดคือหนึ่งขั้น บรรทัดที่อยู่ลึกกว่าส่งแถวให้บรรทัดที่อยู่เหนือมัน
+
+      แผนนี้จึงแปลว่า อ่านตาราง orders ก่อน นำมาเรียงตามวันที่ แล้วหยิบ 20 แถวแรก
+  - id: seq-scan
+    kind: how
+    shortTh: Seq Scan
+    headingTh: Seq Scan แปลว่าอ่านทั้งตาราง
+    bodyTh: |-
+      ขั้นล่างสุดเขียนว่า Seq Scan ฐานข้อมูลอ่านตารางตั้งแต่ต้นจนจบ แล้วเก็บเฉพาะแถวของลูกค้า 42
+
+      คำนี้ไม่ได้แย่เสมอไป ตารางเล็กหรือต้องใช้เกือบทุกแถว อ่านรวดเดียวก็เหมาะแล้ว แต่ตารางนี้มี 5 ล้านแถว
+    tip: { tone: key, textTh: "ใน MySQL ความหมายเดียวกันคือ type = ALL" }
+  - id: estimate
+    kind: how
+    shortTh: ตัวเลขที่คาด
+    headingTh: ตัวเลขใน EXPLAIN เป็นการคาดการณ์
+    bodyTh: |-
+      EXPLAIN เฉยๆ ยังไม่ได้รันคำสั่ง rows=55 คือจำนวนแถวที่คาดว่าจะได้ จากสถิติที่เก็บไว้
+
+      ส่วน cost คือคะแนนความหนักของงาน ใช้เทียบแผนหนึ่งกับอีกแผน ไม่ใช่มิลลิวินาที
+  - id: analyze
+    kind: how
+    shortTh: วัดของจริง
+    headingTh: เติม ANALYZE เพื่อให้รันจริงแล้วจับเวลา
+    bodyTh: |-
+      EXPLAIN ANALYZE รันคำสั่งจริง แล้วเติมตัวเลขอีกชุดที่ขึ้นต้นด้วย actual
+
+      คราวนี้เห็นว่าคาดไว้ 55 แถว ได้จริง 60 ถือว่าใกล้กัน และขั้นอ่านตารางกินเวลาเกือบทั้งหมด
+    tip: { tone: watch, textTh: "มันรันจริง ถ้าเป็น UPDATE หรือ DELETE ข้อมูลก็เปลี่ยนจริง ให้ครอบด้วย BEGIN และ ROLLBACK" }
+  - id: removed
+    kind: how
+    shortTh: แถวที่ทิ้ง
+    headingTh: ดูว่าอ่านมาแล้วทิ้งไปกี่แถว
+    bodyTh: |-
+      บรรทัด Rows Removed by Filter บอกจำนวนแถวที่อ่านมาแล้วไม่ตรงเงื่อนไข ที่นี่คือ 4,999,940 แถว
+
+      อ่านห้าล้านเพื่อใช้หกสิบ ช่องว่างขนาดนี้บอกว่าควรมีทางลัดไปหาแถวที่ต้องการ
+  - id: index-scan
+    kind: how
+    shortTh: Index Scan
+    headingTh: เพิ่ม index แล้วบรรทัดล่างสุดเปลี่ยนไป
+    bodyTh: |-
+      หลังสร้างดัชนี (index) คือสารบัญที่เรียงตาม customer_id แล้วขอแผนใหม่ ขั้นอ่านกลายเป็น Index Scan คือค้นในสารบัญ แล้วไปหยิบเฉพาะแถวที่ตรง
+
+      จำนวนที่อ่านลดจากห้าล้านเหลือ 60 แถว
+    deep:
+      titleTh: ถ้าเห็นคำว่า Bitmap
+      bodyTh: PostgreSQL อาจเลือก Bitmap Index Scan คู่กับ Bitmap Heap Scan แทน มันรวบรวมที่อยู่จาก index ก่อน แล้วหยิบแถวตามลำดับในตาราง ถือว่าใช้ index เหมือนกัน
+  - id: sort
+    kind: watch
+    shortTh: ขั้นเรียง
+    headingTh: Sort คือขั้นที่ต้องรอแถวมาครบก่อน
+    bodyTh: |-
+      แผนยังมี Sort เพราะ index ไม่ได้เรียงตามวันที่ ลูกค้าคนนี้มี 60 แถว เรียงในหน่วยความจำได้สบาย
+
+      ถ้ามีหลายหมื่นแถวจนหน่วยความจำไม่พอ PostgreSQL จะใช้ดิสก์ช่วยและเขียนคำว่า Disk ให้เห็น
+    deep:
+      titleTh: Using filesort ใน MySQL
+      bodyTh: คำนี้แปลว่าต้องมีขั้นเรียงเพิ่ม เพราะใช้ลำดับจาก index ไม่ได้ ชื่อชวนให้คิดถึงไฟล์ แต่ถ้าข้อมูลพอดีกับหน่วยความจำก็ไม่ได้ใช้ดิสก์
+  - id: no-sort
+    kind: how
+    shortTh: ไม่ต้องเรียง
+    headingTh: ให้ index เรียงวันที่ไว้ให้เลย
+    bodyTh: |-
+      เปลี่ยน index เป็น (customer_id, created_at) ออเดอร์ของลูกค้าแต่ละคนจะเรียงตามวันที่ไว้แล้ว
+
+      ขั้น Sort หายไป ฐานข้อมูลเริ่มจากใบล่าสุด อ่านไป 20 แถวแล้วหยุดได้ทันที
+  - id: stale
+    kind: watch
+    shortTh: คาดผิดไกล
+    headingTh: คาดไว้ 12 แถว แต่เจอ 70,000
+    bodyTh: |-
+      หลังนำเข้าข้อมูลก้อนใหญ่ สถิติอาจยังเป็นของเก่า ฐานข้อมูลคิดว่างานเล็ก จึงเลือกวิธีที่เหมาะกับไม่กี่แถว
+
+      เมื่อเห็นตัวเลขคาดกับจริงห่างกันมาก ให้รัน ANALYZE orders เพื่อเก็บสถิติใหม่ แล้วขอแผนอีกครั้ง
+    deep:
+      titleTh: ปกติต้องรันเองไหม
+      bodyTh: PostgreSQL มีงานเบื้องหลังชื่อ autovacuum คอยเก็บสถิติให้เมื่อข้อมูลเปลี่ยนไปมากพอ แต่หลังนำเข้าก้อนใหญ่ การรัน ANALYZE เองช่วยให้ไม่ต้องรอ
+  - id: recap
+    kind: recap
+    shortTh: สรุป
+    headingTh: สรุปวิธีอ่านแผน
+    bodyTh: ขอแผนก่อนแก้ แล้วขออีกครั้งหลังแก้ จะเห็นว่าดีขึ้นจริงหรือไม่
+    bullets:
+      - EXPLAIN คาดการณ์ ส่วน EXPLAIN ANALYZE รันจริงแล้ววัด
+      - เริ่มอ่านจากขั้นในสุด หาขั้นที่ใช้เวลามาก
+      - อ่านเยอะแต่ใช้น้อย เป็นสัญญาณว่าอาจต้องมี index
+      - คาดกับจริงห่างกันมาก ให้เก็บสถิติใหม่ด้วย ANALYZE
+sources:
+  - { title: "PostgreSQL: Using EXPLAIN", url: "https://www.postgresql.org/docs/current/using-explain.html" }
+  - { title: "PostgreSQL: EXPLAIN", url: "https://www.postgresql.org/docs/current/sql-explain.html" }
+  - { title: "MySQL: EXPLAIN Output Format", url: "https://dev.mysql.com/doc/refman/8.4/en/explain-output.html" }
+  - { title: "MySQL: ORDER BY Optimization", url: "https://dev.mysql.com/doc/refman/8.4/en/order-by-optimization.html" }

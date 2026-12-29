@@ -95,7 +95,7 @@ export const GLOSSARY_ENTRIES: GlossaryEntry[] = [
     key: 'ieee754',
     label: 'IEEE 754 / Float',
     match: ['IEEE 754', 'Float'],
-    plainTh: 'มาตรฐานเก็บเลขทศนิยมด้วยเลขฐาน 2 ในคอมพิวเตอร์ ซึ่งเขียนเลขบางตัวเช่น 0.1 ให้ลงตัวเป๊ะไม่ได้',
+    plainTh: 'มาตรฐานเก็บเลขทศนิยมด้วยเลขฐาน 2 ในคอมพิวเตอร์ ซึ่งเขียนเลขบางตัวเช่น 0.1 ให้พอดีไม่ได้',
     whyTh: 'ห้ามใช้ Float คำนวณเงินเด็ดขาด เพราะ 0.1 + 0.2 จะได้ 0.30000000000000004 ให้ใช้จำนวนเต็มหน่วยสตางค์แทน',
   },
   {
@@ -277,7 +277,7 @@ export const GLOSSARY_ENTRIES: GlossaryEntry[] = [
     key: 'ttl-jitter',
     label: 'TTL Jitter',
     match: ['TTL Jitter', 'Jitter'],
-    plainTh: 'การสุ่มบวก/ลบเวลาหมดอายุของแต่ละคีย์เล็กน้อย (เช่น 300 วิ + สุ่ม 0–60 วิ) เพื่อไม่ให้หมดอายุพร้อมกันเป๊ะ',
+    plainTh: 'การสุ่มบวก/ลบเวลาหมดอายุของแต่ละคีย์เล็กน้อย (เช่น 300 วิ + สุ่ม 0–60 วิ) เพื่อไม่ให้หมดอายุพร้อมกันหมด',
     whyTh: 'ช่วยป้องกัน Cache Avalanche เวลาโหลดเริ่มต้นหรือแคมเปญทำให้หลายร้อยคีย์ถูกสร้างพร้อมกัน',
   },
   {
@@ -385,7 +385,7 @@ export const GLOSSARY_ENTRIES: GlossaryEntry[] = [
     label: 'JWT (JSON Web Token)',
     match: ['JWT'],
     plainTh: 'บัตรผ่านดิจิทัลที่แนบข้อมูลผู้ใช้และวันหมดอายุพร้อมลายเซ็นไว้ในตัว Server ตรวจผ่านได้โดยไม่ต้องถาม DB ทุกครั้ง',
-    whyTh: 'จุดตายคือยกเลิกก่อนหมดอายุไม่ได้ จึงควรตั้ง Access Token อายุสั้น (5–15 นาที) คู่ Refresh Token Rotation',
+    whyTh: 'ข้อเสียคือยกเลิกก่อนหมดอายุไม่ได้ จึงควรตั้ง Access Token อายุสั้น (5–15 นาที) คู่ Refresh Token Rotation',
   },
   {
     key: 'cookie',
@@ -455,7 +455,7 @@ export const GLOSSARY_ENTRIES: GlossaryEntry[] = [
     label: 'Load Balancer',
     match: ['Load Balancer'],
     plainTh: 'ตัวกระจายจราจรหน้าบ้านที่คอยแบ่งคำขอไปยัง Server หลายเครื่อง และคัดเครื่องที่ดับออกอัตโนมัติ',
-    whyTh: 'เป็นหัวใจของการขยายระบบแนวนอน (Horizontal Scaling) และ Deploy แบบไม่ล่ม',
+    whyTh: 'ต้องใช้ตอนเพิ่มเครื่อง (Horizontal Scaling) และตอนอัปเดตเว็บโดยไม่ให้ล่ม',
   },
   {
     key: 'stateless',

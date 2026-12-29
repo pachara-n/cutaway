@@ -1,0 +1,51 @@
+import { defineStory } from '@/stage/types';
+
+export default defineStory({
+  cast: {
+    page: { kind: 'screen', at: [150, 200], color: 'amber', w: 230, title: 'tonmai.example', lines: ['ร้านต้นไม้', 'ตะกร้า: 2 ต้น'], label: 'เบราว์เซอร์ของปอ', what: 'หน้าร้านที่ปอเปิดอยู่' },
+    server: { kind: 'server', at: [600, 200], color: 'blue', label: 'เซิร์ฟเวอร์ของร้าน', what: 'เครื่องที่ต้องรู้ว่าคำขอมาจากใคร' },
+    log: { kind: 'table', at: [420, 440], color: 'rose', w: 440, title: 'คำขอที่เซิร์ฟเวอร์ได้รับ', cols: ['ลำดับ', 'คำขอ', 'มาจากใคร'], rows: [['1', 'POST /login', 'ปอ รหัสผ่านถูก'], ['2', 'GET /cart', 'ไม่รู้']], bad: [1], what: 'แต่ละคำขอแยกจากกัน ไม่มีอะไรเชื่อมคำขอ 2 กับคำขอ 1' },
+    jar: { kind: 'card', at: [150, 440], color: 'amber', title: 'คุกกี้ที่เก็บไว้', lines: ['sid=7f2a'], w: 190, hot: [0], what: 'ข้อความสั้นๆ ที่เบราว์เซอร์แนบกลับไปให้เอง' },
+    talk: { kind: 'code', at: [510, 440], color: 'violet', title: 'ข้อความสองครั้ง', lines: ['ตอบ: Set-Cookie: sid=7f2a', 'ขอ:  Cookie: sid=7f2a'], hot: [0, 1], what: 'ครั้งแรกเซิร์ฟเวอร์ฝากไว้ ครั้งต่อไปเบราว์เซอร์แนบคืน' },
+    sess: { kind: 'table', at: [560, 440], color: 'teal', w: 230, title: 'เซสชัน', cols: ['รหัส', 'ใคร'], rows: [['7f2a', 'ปอ'], ['91bc', 'เจน']], hot: [0], what: 'บันทึกฝั่งเซิร์ฟเวอร์ว่ารหัสไหนเป็นของใคร' },
+    tok: { kind: 'card', at: [150, 440], color: 'amber', title: 'โทเคนของปอ', lines: ['ใคร: ปอ', 'หมดอายุ: 10:30', 'ลายเซ็น: c8…1e'], w: 190, what: 'ข้อมูลพร้อมลายเซ็น แก้ข้อมูลแล้วลายเซ็นจะไม่ตรง' },
+    verify: { kind: 'card', at: [560, 440], color: 'teal', title: 'เซิร์ฟเวอร์ตรวจเอง', lines: ['ลายเซ็นถูกต้อง', 'ยังไม่ถึง 10:30', 'ไม่ต้องเปิดตาราง'], w: 210, what: 'ตรวจจากตัวโทเคนได้เลย' },
+    can: { kind: 'table', at: [360, 460], color: 'teal', w: 600, cols: ['สคริปต์แปลกปลอมทำอะไรได้', 'ไม่มี HttpOnly', 'มี HttpOnly'], rows: [['อ่านรหัสในคุกกี้', 'ได้', 'ไม่ได้'], ['ส่งคำขอแทนปอในหน้านี้', 'ได้', 'ยังได้']], hot: [0], bad: [1], what: 'HttpOnly ปิดได้หนึ่งช่องทาง ไม่ได้ปิดทั้งหมด' },
+    lure: { kind: 'screen', at: [150, 200], color: 'rose', w: 230, title: 'lucky.example', lines: ['คุณได้รับรางวัล', 'ฟอร์มที่ซ่อนอยู่'], bad: [1], label: 'เว็บอื่นที่ปอเปิด', what: 'เว็บที่สั่งให้เบราว์เซอร์ส่งฟอร์มไปหาร้าน' },
+    same: { kind: 'table', at: [360, 460], color: 'violet', w: 560, title: 'คุกกี้ไปกับคำขอจากเว็บอื่นไหม', cols: ['SameSite', 'ส่งฟอร์ม POST', 'กดลิงก์ไปที่ร้าน'], rows: [['None', 'ไป', 'ไป'], ['Lax', 'ไม่ไป', 'ไป'], ['Strict', 'ไม่ไป', 'ไม่ไป']], bad: [0], hot: [1], what: 'สามค่าที่เลือกได้ None ต้องใช้คู่กับ Secure' },
+    parts: { kind: 'cells', at: [360, 170], color: 'amber', cells: ['https', 'tonmai.example', '443'], cellW: 170, index: ['วิธีเชื่อมต่อ', 'ชื่อเครื่อง', 'พอร์ต'], badge: 'origin ของหน้าร้าน', what: 'สามส่วนที่เบราว์เซอร์ใช้เทียบ' },
+    cmp: { kind: 'table', at: [360, 420], color: 'violet', w: 660, cols: ['เทียบกับหน้าร้าน', 'ต่างตรงไหน', 'origin เดียวกันไหม'], rows: [['https://tonmai.example/cart', 'แค่หน้า', 'ใช่'], ['https://api.tonmai.example', 'ชื่อเครื่อง', 'ไม่ใช่'], ['http://tonmai.example', 'วิธีเชื่อมต่อ', 'ไม่ใช่'], ['https://tonmai.example:8443', 'พอร์ต', 'ไม่ใช่']], hot: [0], bad: [1, 2, 3], what: 'หน้าต่างกันไม่เป็นไร แต่อีกสามส่วนต้องตรงกัน' },
+    res: { kind: 'code', at: [500, 445], color: 'teal', title: 'คำตอบจาก API', lines: ['HTTP/1.1 200 OK', '', '{ "stock": 3 }'], w: 346, what: 'คำตอบที่ API ส่งกลับมาถึงเบราว์เซอร์แล้ว' },
+    call: { kind: 'code', at: [160, 450], color: 'amber', title: 'หน้าร้าน', lines: ['fetch(url, {', "  credentials: 'include'", '})'], hot: [1], what: 'บอกเบราว์เซอร์ว่าขอแนบคุกกี้ไปด้วย' },
+    left: { kind: 'cells', dir: 'col', at: [150, 440], color: 'amber', cells: ['ถามก่อน', '', 'ส่งจริง', ''], cellW: 150, what: 'สิ่งที่เบราว์เซอร์ทำ' },
+    right: { kind: 'cells', dir: 'col', at: [590, 440], color: 'blue', cells: ['', 'อนุญาต PUT', '', 'แก้จำนวนแล้ว'], cellW: 150, what: 'สิ่งที่ API ทำ' },
+  },
+  wires: {
+    go: { from: 'page', to: 'server', color: 'amber' },
+    keep: { from: 'page', to: 'jar', color: 'amber', flow: 'none' },
+    find: { from: 'server', to: 'sess', color: 'teal' },
+    answer: { from: 'server', to: 'res', color: 'teal' },
+    read: { from: 'res', to: 'page', color: 'teal' },
+  },
+  steps: {
+    forget: { show: ['page', 'server', 'log'], focus: ['page', 'server', 'log'], set: { page: { lines: ['ตะกร้า', 'คุณคือใคร?'], bad: [1] } }, wires: { go: { label: 'GET /cart' } } },
+    cookie: { show: ['page', 'server', 'jar', 'talk'], focus: ['page', 'server', 'jar', 'talk'], wires: { go: { flow: 'both' }, keep: true } },
+    session: { show: ['page', 'server', 'jar', 'sess'], focus: ['page', 'server', 'jar', 'sess'], wires: { go: { label: 'Cookie: sid=7f2a' }, keep: true, find: { label: '7f2a คือใคร' } }, hud: [{ label: 'คำขอนี้มาจาก', value: 'ปอ', tone: 'good' }] },
+    token: { show: ['page', 'server', 'tok', 'verify'], focus: ['page', 'server', 'tok', 'verify'], wires: { go: { label: 'แนบโทเคน' }, k: { from: 'page', to: 'tok', color: 'amber', flow: 'none' }, v: { from: 'server', to: 'verify', color: 'teal' } }, hud: [{ label: 'คำขอนี้มาจาก', value: 'ปอ', tone: 'good' }] },
+    'other-script': { show: ['page', 'server', 'can'], focus: ['page', 'server', 'can'], set: { page: { lines: ['รีวิวจากลูกค้า', '<script>…</script>'], bad: [1] } }, wires: { go: { color: 'rose', label: 'ส่งคำขอแทนปอ' } } },
+    'other-site': { show: ['lure', 'server', 'same'], focus: ['lure', 'server', 'same'], wires: { atk: { from: 'lure', to: 'server', color: 'rose', label: 'POST /address' } } },
+    origin: { show: ['parts', 'cmp'], focus: ['parts', 'cmp'] },
+    blocked: { show: ['page', 'server', 'res'], focus: ['page', 'server', 'res'], set: { page: { lines: ['จำนวนต้นไม้: ?', 'CORS error'], bad: [1] }, server: { label: 'api.tonmai.example' } }, wires: { go: { label: 'GET /stock' }, answer: true, read: { bad: true, label: 'ไม่ให้โค้ดอ่าน' } } },
+    allow: { like: 'blocked', set: { page: { lines: ['จำนวนต้นไม้: 3', ''], bad: [] }, res: { lines: ['HTTP/1.1 200 OK', 'Access-Control-Allow-Origin:', '  https://tonmai.example', '', '{ "stock": 3 }'], hot: [1, 2] } }, wires: { read: { bad: false, label: 'อ่านได้' } } },
+    preflight: {
+      show: ['page', 'server', 'left', 'right'], focus: ['page', 'server', 'left', 'right'], set: { server: { label: 'api.tonmai.example', at: [590, 200] }, page: { lines: ['แก้จำนวนต้นไม้', 'จาก 3 เป็น 5'] } },
+      wires: { p1: { from: 'left.0', to: 'right.0', color: 'violet', label: 'OPTIONS /stock' }, p2: { from: 'right.1', to: 'left.1', color: 'violet', label: '204' }, p3: { from: 'left.2', to: 'right.2', color: 'amber', label: 'PUT /stock' }, p4: { from: 'right.3', to: 'left.3', color: 'teal', label: '200' } },
+    },
+    'with-cookie': {
+      show: ['page', 'server', 'call', 'res'], focus: ['page', 'server', 'call', 'res'],
+      set: { server: { label: 'api.tonmai.example' }, page: { lines: ['ตะกร้าของปอ', '2 ต้น'] }, res: { at: [520, 450], lines: ['Access-Control-Allow-Origin:', '  https://tonmai.example', 'Access-Control-Allow-Credentials:', '  true'], hot: [1, 3] } },
+      wires: { go: { label: 'Cookie: sid=7f2a', flow: 'both' }, c: { from: 'page', to: 'call', color: 'amber', flow: 'none' }, answer: true },
+    },
+    recap: { like: 'session', hud: [] },
+  },
+});

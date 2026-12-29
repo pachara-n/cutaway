@@ -1,0 +1,52 @@
+import { defineStory } from '@/stage/types';
+
+export default defineStory({
+  cast: {
+    phone: { kind: 'phone', at: [100, 200], color: 'amber', label: 'เครื่องของนัท', what: 'เบราว์เซอร์ที่ต้องส่งรหัสผ่านไปหาเว็บ' },
+    server: { kind: 'server', at: [610, 200], color: 'blue', label: 'kafe.example', what: 'เครื่องของเว็บตัวจริง' },
+    msg: { kind: 'card', at: [355, 200], color: 'rose', title: 'ข้อความที่วิ่งผ่าน', lines: ['user: nat', 'pass: malee88'], w: 190, bad: [1], what: 'ข้อมูลที่เดินทางผ่านเครื่องของคนอื่น' },
+    spy: { kind: 'robot', at: [355, 450], color: 'rose', label: 'เครื่องระหว่างทาง', what: 'เครื่องใดก็ได้ที่ข้อมูลต้องผ่าน เช่น เครื่องกระจายไวไฟ' },
+    needs: { kind: 'table', at: [360, 440], color: 'violet', w: 520, cols: ['TLS ทำให้', 'กันเรื่องอะไร'], rows: [['คนอื่นอ่านไม่ออก', 'แอบดูรหัสผ่าน'], ['รู้ทันทีเมื่อถูกแก้', 'สลับเลขบัญชี'], ['รู้ว่าเป็นเว็บตัวจริง', 'เว็บปลอมมารับแทน']], hot: [0, 1, 2], what: 'สามเรื่องที่ TLS ดูแลพร้อมกัน' },
+    priv: { kind: 'key', at: [110, 180], color: 'rose', label: 'กุญแจส่วนตัว', sub: 'เก็บคนเดียว', what: 'ใช้สร้างลายเซ็น ต้องไม่ให้ใครเห็น' },
+    pub: { kind: 'key', at: [610, 460], color: 'teal', label: 'กุญแจสาธารณะ', sub: 'แจกได้', what: 'ใช้ตรวจลายเซ็น สร้างลายเซ็นไม่ได้' },
+    signed: { kind: 'card', at: [410, 270], color: 'violet', title: 'ข้อความที่ลงลายเซ็นแล้ว', lines: ['"สวัสดี นัท"', 'ลายเซ็น: 9c4e…71'], w: 220, hot: [1], what: 'ถ้าแก้ข้อความแม้ตัวเดียว ลายเซ็นเดิมจะใช้ไม่ได้' },
+    cert: { kind: 'card', at: [270, 320], color: 'teal', title: 'ใบรับรอง', lines: ['เว็บ: kafe.example', 'กุญแจสาธารณะ: 7f…a2', 'ใช้ได้ถึง: 30 มี.ค.', 'ลายเซ็นของ: ผู้ออก ก'], w: 270, what: 'เอกสารที่ผูกชื่อเว็บกับกุญแจสาธารณะ เปิดให้ทุกคนดูได้' },
+    ca: { kind: 'shield', at: [600, 480], color: 'violet', label: 'ผู้ออก ก (CA)', what: 'องค์กรที่ตรวจว่าคนขอควบคุมชื่อเว็บได้จริง แล้วลงลายเซ็นให้' },
+    trust: { kind: 'card', at: [150, 460], color: 'violet', title: 'ผู้ออกที่เครื่องเชื่อถือ', lines: ['ผู้ออก ก', 'ผู้ออก ข', 'ผู้ออก ค'], hot: [0], what: 'รายชื่อที่ติดมากับระบบหรือเบราว์เซอร์' },
+    fake: { kind: 'server', at: [610, 200], color: 'rose', fault: true, label: 'เว็บปลอม', what: 'เครื่องที่อ้างว่าเป็น kafe.example' },
+    ka: { kind: 'card', at: [165, 440], color: 'violet', title: 'นัทคำนวณ', lines: ['ค่าลับของนัท', '+ ส่วนที่เว็บส่งมา', '= กุญแจร่วม e5…3b'], w: 230, hot: [2], what: 'ค่าลับของนัทไม่เคยออกจากเครื่อง' },
+    kb: { kind: 'card', at: [555, 440], color: 'violet', title: 'เว็บคำนวณ', lines: ['ค่าลับของเว็บ', '+ ส่วนที่นัทส่งมา', '= กุญแจร่วม e5…3b'], w: 230, hot: [2], what: 'ได้ค่าเดียวกับฝั่งนัท ทั้งที่ไม่เคยส่งกุญแจร่วมหากัน' },
+    left: { kind: 'cells', dir: 'col', at: [140, 440], color: 'amber', cells: ['เริ่มคุย', '', '', '', 'GET /login'], cellW: 160, hot: [4], what: 'สิ่งที่เกิดในฝั่งของนัท' },
+    right: { kind: 'cells', dir: 'col', at: [580, 440], color: 'blue', cells: ['', 'รับคำทัก', 'หลักฐานตัวตน', 'พิสูจน์กุญแจ', ''], cellW: 160, what: 'สิ่งที่เกิดในฝั่งของเว็บ' },
+    seen: { kind: 'card', at: [580, 450], color: 'slate', title: 'ที่คนกลางยังเห็น', lines: ['เลขไอพีปลายทาง', 'ชื่อเว็บ (ส่วนใหญ่)', 'ปริมาณข้อมูล'], what: 'ข้อมูลรอบนอกที่ TLS ไม่ได้ซ่อนทั้งหมด' },
+    page: { kind: 'screen', at: [470, 200], color: 'amber', w: 300, title: 'kafe-promo.example', lines: ['รับกาแฟฟรี 1 แก้ว', 'รหัสผ่านของ kafe:', '••••••••'], bad: [1], button: 'รับสิทธิ์', what: 'เว็บหลอกที่ใช้ชื่อคล้ายกัน' },
+    proof: { kind: 'table', at: [360, 470], color: 'slate', w: 520, cols: ['เรื่อง', 'ใบรับรองบอกไหม'], rows: [['ข้อมูลเข้ารหัสระหว่างทาง', 'บอก'], ['คุยกับชื่อนี้จริง', 'บอก'], ['เจ้าของเว็บไว้ใจได้', 'ไม่บอก']], bad: [2], what: 'ขอบเขตของสิ่งที่ใบรับรองยืนยัน' },
+  },
+  wires: {
+    w1: { from: 'phone', to: 'msg', color: 'amber' },
+    w2: { from: 'msg', to: 'server', color: 'amber' },
+    peek: { from: 'msg', to: 'spy', color: 'rose', label: 'อ่านได้' },
+    talk: { from: 'phone', to: 'server', color: 'teal', flow: 'both' },
+  },
+  steps: {
+    'open-wifi': { show: ['phone', 'msg', 'server', 'spy'], focus: ['phone', 'msg', 'server', 'spy'], wires: { w1: true, w2: true, peek: true } },
+    'three-needs': { show: ['phone', 'server', 'needs'], focus: ['phone', 'server', 'needs'], wires: { talk: { label: 'HTTP อยู่ข้างใน TLS' } } },
+    'key-pair': { show: ['priv', 'signed', 'pub'], focus: ['priv', 'signed', 'pub'], wires: { sign: { from: 'priv', to: 'signed', color: 'rose', label: 'ลงลายเซ็น' }, verify: { from: 'pub', to: 'signed', color: 'teal', label: 'ตรวจลายเซ็น' } } },
+    certificate: { show: ['cert', 'pub', 'ca'], focus: ['cert', 'pub', 'ca'], set: { pub: { at: [600, 170], sub: 'ของ kafe.example' }, cert: { hot: [0, 1] } }, wires: { put: { from: 'pub', to: 'cert.1', color: 'teal' }, seal: { from: 'ca', to: 'cert.3', color: 'violet', label: 'ลงลายเซ็น' } } },
+    check: { show: ['phone', 'cert', 'trust'], focus: ['phone', 'cert', 'trust'], set: { cert: { at: [510, 250], hot: [0, 2, 3] }, phone: { at: [150, 180] } }, wires: { look: { from: 'trust.0', to: 'cert.3', color: 'violet', label: 'อยู่ในรายชื่อ' } }, hud: [{ label: 'ชื่อ', value: 'ตรง', tone: 'good' }, { label: 'วันที่', value: 'ยังไม่หมด', tone: 'good' }, { label: 'ผู้ออก', value: 'เชื่อถือ', tone: 'good' }] },
+    'fake-site': {
+      show: ['phone', 'fake', 'cert', 'priv'], focus: ['phone', 'fake', 'cert', 'priv'], set: { cert: { at: [250, 460], title: 'ใบรับรองที่คัดลอกมา' }, priv: { at: [610, 450], sub: 'อยู่ที่เว็บตัวจริง' } },
+      wires: { ask: { from: 'phone', to: 'fake', color: 'amber', label: 'ลงลายเซ็นให้ดูหน่อย' }, has: { from: 'fake', to: 'cert', color: 'slate', label: 'มีสำเนา', flow: 'none', straight: true }, no: { from: 'fake', to: 'priv', bad: true, label: 'ไม่มี' } },
+    },
+    'shared-key': { show: ['phone', 'server', 'ka', 'kb'], focus: ['phone', 'server', 'ka', 'kb'], set: { phone: { at: [165, 200] }, server: { at: [555, 200] } }, wires: { talk: { label: 'ส่วนที่เปิดเผยได้', color: 'amber' }, a: { from: 'phone', to: 'ka', color: 'violet' }, b: { from: 'server', to: 'kb', color: 'violet' } } },
+    'one-round': {
+      show: ['phone', 'server', 'left', 'right'], focus: ['phone', 'server', 'left', 'right'], set: { phone: { at: [140, 200] }, server: { at: [580, 200] } },
+      wires: { h1: { from: 'left.0', to: 'right.0', color: 'amber', label: 'ส่วนของนัท' }, h2: { from: 'right.1', to: 'left.1', color: 'blue', label: 'ส่วนของเว็บ' }, h3: { from: 'right.2', to: 'left.2', color: 'blue', label: 'ใบรับรอง' }, h4: { from: 'right.3', to: 'left.3', color: 'blue', label: 'ลายเซ็น' }, h5: { from: 'left.4', to: 'right.4', color: 'teal', label: 'คำขอที่เข้ารหัส' } },
+      hud: [{ label: 'ทักกัน', value: '1 รอบ', tone: 'good' }],
+    },
+    locked: { show: ['phone', 'msg', 'server', 'spy', 'seen'], focus: ['phone', 'msg', 'server', 'spy', 'seen'], set: { msg: { color: 'teal', lines: ['8f 2c a1 9e 40', 'd0 77 4b 13 c6'], bad: [], hot: [0, 1] }, spy: { at: [250, 450] } }, wires: { w1: { color: 'teal' }, w2: { color: 'teal' }, peek: { label: 'อ่านไม่ออก', color: 'slate' }, s: { from: 'spy', to: 'seen', color: 'slate', flow: 'none' } } },
+    padlock: { show: ['phone', 'page', 'proof'], focus: ['phone', 'page', 'proof'], wires: { p: { from: 'phone', to: 'page', color: 'amber' } } },
+    expired: { show: ['phone', 'cert', 'server'], focus: ['phone', 'cert', 'server'], set: { cert: { at: [360, 430], lines: ['เว็บ: kafe.example', 'กุญแจสาธารณะ: 7f…a2', 'หมดอายุ: 30 มี.ค.', 'ลายเซ็นของ: ผู้ออก ก'], bad: [2], color: 'rose' } }, wires: { talk: { bad: true, label: 'เบราว์เซอร์หยุดไว้' }, use: { from: 'server', to: 'cert', color: 'slate', flow: 'none', flip: true, label: 'ยังใช้ใบเก่า' } }, hud: [{ label: 'วันนี้', value: '31 มี.ค.', tone: 'bad' }] },
+    recap: { like: 'shared-key', focus: ['phone', 'server', 'ka', 'kb'], wires: { talk: { label: 'ข้อความที่เข้ารหัส', color: 'teal' } } },
+  },
+});

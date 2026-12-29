@@ -1,0 +1,133 @@
+pillarId: p01
+orderInPillar: 5
+level: next
+titleTh: "Event Loop กับ Thread Pool: รับหลายคำขออย่างไร"
+shortTitleTh: Event Loop กับ Pool
+titleEn: Event Loop vs Thread Pool
+summaryTh: ทำไม Node.js ใช้เธรดหลักตัวเดียวแล้วรับหลายคำขอได้ และทำไมงานคำนวณหนักชิ้นเดียวจึงทำให้ทุกคนต้องรอ
+keywords: [event loop, thread pool, async, await, node.js, blocking, worker threads, non-blocking, libuv]
+estimatedMinutes: 9
+relatedLessons: [p01-process-vs-thread, p01-concurrency-race-conditions, p05-browser-event-loop-microtasks, p07-message-queues-async-workers]
+cover: no-waiting
+objectives:
+  - { textTh: เธรดเดียวรับหลายคำขอได้อย่างไร, step: no-waiting }
+  - { textTh: ระหว่าง await เธรดไปทำอะไร, step: await-line }
+  - { textTh: ทำไมงานคำนวณหนักทำให้ทุกคนรอ, step: blocked }
+  - { textTh: ย้ายงานหนักออกไปทำที่ไหน, step: worker }
+steps:
+  - id: mostly-waiting
+    kind: problem
+    shortTh: เวลาหมดไปกับรอ
+    headingTh: คำขอหนึ่งใช้ 100 ms แต่ทำงานจริงแค่ 20 ms
+    bodyTh: |-
+      ลองดู API ดูรายการสินค้า โค้ดเตรียมคำสั่ง 10 ms รอฐานข้อมูล 80 ms แล้วจัดคำตอบอีก 10 ms ตัวเลขนี้สมมติขึ้นให้คิดง่าย
+
+      เวลาส่วนใหญ่จึงเป็นการรอ ถ้าเธรด (ตัวที่รันโค้ดทีละบรรทัด) ยืนรอเฉยๆ ก็เสียเวลาไปเปล่าๆ 80 ms
+  - id: in-line
+    kind: problem
+    shortTh: ต่อแถวกันรอ
+    headingTh: เธรดเดียวที่ยืนรอ ทำให้คนที่สามรอ 300 ms
+    bodyTh: |-
+      สมมติมีคำขอ A, B, C เข้ามาพร้อมกัน ถ้าเธรดเดียวทำ A จนจบก่อนแล้วค่อยเริ่ม B คำขอ C จะเสร็จที่ 300 ms
+
+      วิธีแก้มีสองทาง คือเพิ่มเธรด หรือไม่ให้เธรดยืนรอ
+  - id: pool
+    kind: how
+    shortTh: เพิ่มเธรด
+    headingTh: ทางแรก แจกเธรดให้คำขอละตัว
+    bodyTh: |-
+      เซิร์ฟเวอร์เตรียมเธรดไว้กลุ่มหนึ่ง เรียกว่า เธรดพูล (thread pool) คำขอมาถึงก็หยิบไปหนึ่งตัว เธรดนั้นรอฐานข้อมูลได้โดยไม่กระทบคนอื่น
+
+      แต่ถ้าพูลมี 2 เธรดและไม่ว่างทั้งคู่ C ก็ต้องเข้าคิว จึงเสร็จที่ 200 ms
+    tip: { tone: key, textTh: "โค้ดแบบนี้อ่านง่าย เพราะเขียนเรียงลงมาตามลำดับ ส่วนที่ต้องดูแลคือขนาดของพูล" }
+  - id: no-waiting
+    kind: idea
+    shortTh: ไม่ยืนรอ
+    headingTh: ทางที่สอง ส่งคำสั่งแล้วไปทำอย่างอื่น
+    bodyTh: |-
+      Node.js เลือกทางนี้ เธรดหลักส่งคำสั่งของ A ไปฐานข้อมูล แล้วหันไปทำ B กับ C ต่อทันที
+
+      การรอทั้งสามจึงซ้อนกันได้ คำตอบกลับมาเมื่อไรค่อยกลับมาทำส่วนที่เหลือ C เสร็จที่ 120 ms โดยใช้เธรดหลักตัวเดียว
+  - id: loop
+    kind: how
+    shortTh: วนหยิบงาน
+    headingTh: ใครบอกเธรดว่าต้องกลับมาทำอะไร
+    bodyTh: |-
+      เมื่อคำตอบมาถึง งานส่วนที่เหลือจะไปต่อคิวไว้ เธรดหลักวนหยิบงานที่พร้อมมาทำทีละชิ้น วงรอบนี้เรียกว่า อีเวนต์ลูป (event loop)
+
+      กติกาสำคัญคือ ทำชิ้นหนึ่งให้จบก่อน แล้วจึงหยิบชิ้นถัดไป
+    deep:
+      titleTh: ระบบรู้ได้อย่างไรว่าคำตอบมาถึงแล้ว
+      bodyTh: สำหรับงานเน็ตเวิร์ก Node.js ฝากให้ระบบปฏิบัติการเฝ้าการเชื่อมต่อหลายเส้นพร้อมกัน แล้วแจ้งเมื่อเส้นไหนพร้อม กลไกนี้บน Linux ชื่อ epoll ส่วนบน macOS ชื่อ kqueue
+  - id: await-line
+    kind: how
+    shortTh: await คือจุดพัก
+    headingTh: คำว่า await ในโค้ดของเราทำอะไร
+    bodyTh: |-
+      await บอกว่า "ฟังก์ชันนี้พักตรงนี้ก่อน" เธรดจึงว่างไปทำคำขออื่น พอคำตอบมาถึง ฟังก์ชันนี้ก็ทำบรรทัดถัดไปต่อ
+
+      ฟังก์ชันของเราหยุดรอ แต่เธรดไม่ได้หยุดรอด้วย
+    tip: { tone: good, textTh: "ถ้างานสองอย่างไม่ต้องรอกัน ใช้ await Promise.all([...]) เพื่อให้ช่วงรอซ้อนกันได้" }
+  - id: helpers
+    kind: how
+    shortTh: มีผู้ช่วยอยู่บ้าง
+    headingTh: Node.js ก็มีเธรดผู้ช่วยอยู่ข้างหลัง
+    bodyTh: |-
+      งานบางอย่างต้องมีเธรดยืนรอจริงๆ เช่น การอ่านไฟล์ Node.js จึงส่งไปให้เธรดผู้ช่วยกลุ่มเล็กๆ ค่าเริ่มต้นคือ 4 ตัว
+
+      โค้ด JavaScript ของเรายังทำงานบนเธรดหลัก ผู้ช่วยทำเฉพาะงานเบื้องหลังเหล่านี้
+    deep:
+      titleTh: งานไหนใช้ผู้ช่วยบ้าง
+      bodyTh: คำสั่งไฟล์แบบ async เกือบทั้งหมด การหาที่อยู่เว็บด้วย dns.lookup การบีบอัดด้วย zlib และงานเข้ารหัสบางตัวเช่น crypto.scrypt ส่วนการรับส่งข้อมูลผ่านเน็ตเวิร์กไม่ได้ใช้กลุ่มนี้
+  - id: blocked
+    kind: watch
+    shortTh: งานเดียวกั้นทุกคน
+    headingTh: มีคนขอรายงานใหญ่ แล้วทุกคนต้องรอ
+    bodyTh: |-
+      คำขอ R ให้คำนวณรายงาน 500 ms เป็นการคิดเลขล้วนๆ ไม่มีช่วงรอให้แทรก เธรดหลักจึงไม่ว่างเลย
+
+      ผลของ A กลับมาตั้งแต่ 90 ms แต่ไม่มีใครไปหยิบ ต้องรอจน R จบที่ 510 ms อาการนี้เรียกว่า การบล็อก (blocking)
+  - id: async-myth
+    kind: watch
+    shortTh: async ไม่ช่วย
+    headingTh: ใส่ async ไว้หน้าฟังก์ชันแล้ว ทำไมยังค้าง
+    bodyTh: |-
+      async ทำให้ฟังก์ชันคืนค่าเป็น Promise แต่ไม่ได้ย้ายงานไปเธรดอื่น ลูปข้างในยังทำงานบนเธรดหลักเหมือนเดิม
+
+      ถ้าในลูปไม่มีจุดให้พัก คนอื่นก็แทรกไม่ได้ ไม่ว่าเขียน async ไว้หรือไม่
+    tip: { tone: watch, textTh: "JSON.parse กับข้อความขนาดใหญ่มาก และคำสั่งที่ลงท้ายด้วย Sync ก็กั้นเธรดหลักเช่นกัน" }
+  - id: worker
+    kind: how
+    shortTh: ย้ายงานหนัก
+    headingTh: ให้เธรดอื่นคำนวณ เธรดหลักรับคนต่อ
+    bodyTh: |-
+      Node.js มี Worker Threads สำหรับงานคำนวณ เราส่งข้อมูลรายงานไปให้ แล้วรอผลแบบเดียวกับรอฐานข้อมูล
+
+      เธรดหลักจึงว่างตลอด A ได้คำตอบที่ 100 ms ส่วน R ยังใช้เวลาคำนวณเท่าเดิม แต่ไม่กั้นใคร
+    tip: { tone: good, textTh: "งานที่นานหลายวินาที เช่น สร้างไฟล์ PDF ให้ส่งเข้าคิวงานเบื้องหลัง แล้วตอบผู้ใช้ก่อนว่ารับเรื่องแล้ว" }
+    deep:
+      titleTh: ส่งข้อมูลให้ Worker อย่างไร
+      bodyTh: ปกติข้อมูลที่ส่งด้วย postMessage จะถูกคัดลอก ถ้าก้อนใหญ่ให้โอน ArrayBuffer ไปแทนได้ และควรเตรียม Worker ไว้ใช้ซ้ำ เพราะการสร้างใหม่ทุกครั้งมีต้นทุน
+  - id: compare
+    kind: example
+    shortTh: เลือกแบบไหน
+    headingTh: สองแบบเหมาะกับงานต่างกัน
+    bodyTh: |-
+      API ที่ถามฐานข้อมูลแล้วส่งต่อเข้ากับอีเวนต์ลูปได้ดี เพราะส่วนใหญ่คือการรอ
+
+      ระบบที่แจกเธรดต่อคำขอทนงานคำนวณได้มากกว่า เพราะเธรดอื่นยังเดินต่อได้ แต่จำนวนคนที่รอพร้อมกันถูกจำกัดด้วยขนาดพูล ระบบจริงมักใช้ปนกัน
+  - id: recap
+    kind: recap
+    shortTh: สรุป
+    headingTh: รอได้หลายงาน แต่คำนวณได้ทีละงาน
+    bodyTh: เวลาเขียนโค้ดบน Node.js ให้ถามว่าบรรทัดนี้กำลังรอ หรือกำลังคำนวณ
+    bullets:
+      - เธรดพูลเพิ่มคนทำงาน คำขอที่เกินจำนวนเธรดต้องเข้าคิว
+      - อีเวนต์ลูปไม่ยืนรอ ส่งคำสั่งแล้วหยิบงานอื่นที่พร้อมมาทำ
+      - งานคำนวณยาวๆ กั้นเธรดหลัก การเติม async ไม่ได้ย้ายงานออก
+      - ย้ายงานคำนวณไป Worker Threads หรือคิวงานเบื้องหลัง
+sources:
+  - { title: "Node.js: Don't Block the Event Loop", url: "https://nodejs.org/en/learn/asynchronous-work/dont-block-the-event-loop" }
+  - { title: "Node.js: Worker threads", url: "https://nodejs.org/api/worker_threads.html" }
+  - { title: "libuv: Thread pool work scheduling", url: "https://docs.libuv.org/en/v1.x/threadpool.html" }
+  - { title: "Node.js: The Node.js Event Loop", url: "https://nodejs.org/en/learn/asynchronous-work/event-loop-timers-and-nexttick" }

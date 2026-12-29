@@ -1,0 +1,127 @@
+pillarId: p09
+orderInPillar: 1
+level: basic
+titleTh: "แบ่งโค้ดอย่างไร ให้แก้เรื่องเดียวในที่เดียว"
+shortTitleTh: แบ่งโค้ดเป็นส่วน
+titleEn: Modularity, Coupling and Cohesion
+summaryTh: ทำไมแก้ตัวเลขตัวเดียวถึงต้องไล่แก้หลายไฟล์ และจะแบ่งโค้ดอย่างไรให้แก้ง่าย ทดสอบง่าย โดยไม่รีบรวมของที่แค่หน้าตาคล้ายกัน
+keywords: [module, coupling, cohesion, dependency injection, refactor, abstraction, โมดูล, แบ่งไฟล์]
+estimatedMinutes: 8
+relatedLessons: [p09-testing-strategy-pyramid, p09-state-machines-domain-modeling, p07-api-design-idempotency]
+cover: small-door
+objectives:
+  - { textTh: ของแบบไหนควรอยู่ไฟล์เดียวกัน, step: same-reason }
+  - { textTh: ทำไมแก้ไฟล์หนึ่งแล้วอีกหลายไฟล์พัง, step: reach-inside }
+  - { textTh: ทำอย่างไรให้ทดสอบได้โดยไม่ส่ง SMS จริง, step: pass-in }
+  - { textTh: เมื่อไรที่โค้ดซ้ำยังไม่ควรรวม, step: too-early }
+steps:
+  - id: four-files
+    kind: problem
+    shortTh: แก้ไม่ครบ
+    headingTh: ขึ้นค่าส่งเป็น 50 บาท แต่อีเมลยังบอก 40
+    bodyTh: |-
+      ร้านดอกไม้ของพลอยขึ้นค่าส่งจาก 40 เป็น 50 บาท ตัวเลขนี้ถูกเขียนไว้ใน 4 ไฟล์ พลอยแก้ไป 3 ไฟล์ แล้วลืมไฟล์อีเมล
+
+      ลูกค้าเห็น 50 บาทในตะกร้า แต่ได้อีเมลที่บอกว่า 40 บาท
+  - id: one-place
+    kind: idea
+    shortTh: เก็บที่เดียว
+    headingTh: เก็บเรื่องค่าส่งไว้ที่เดียว
+    bodyTh: |-
+      ย้ายตัวเลขไปไว้ใน delivery.ts แล้วให้ไฟล์อื่นเรียก feeFor() เพื่อถามค่าส่ง ครั้งหน้าก็แก้บรรทัดเดียว
+
+      กลุ่มโค้ดที่ดูแลเรื่องหนึ่งและเปิดให้ส่วนอื่นเรียกใช้แบบนี้ เรียกว่า โมดูล (module)
+  - id: same-reason
+    kind: how
+    shortTh: จัดกลุ่ม
+    headingTh: แล้วอะไรบ้างที่ควรอยู่ด้วยกัน
+    bodyTh: |-
+      ไฟล์ utils.ts มักกลายเป็นที่รวมของที่ไม่เกี่ยวกัน ลองถามว่า สองอย่างนี้ต้องแก้พร้อมกันเพราะเรื่องเดียวกันไหม
+
+      ค่าส่งกับเขตส่งมักเปลี่ยนด้วยกัน จึงอยู่ไฟล์เดียวกัน ยิ่งของในไฟล์เป็นเรื่องเดียวกัน เรายิ่งเรียกว่ามี ความเกาะกลุ่ม (cohesion) สูง
+    tip: { tone: key, textTh: "ถ้าตั้งชื่อไฟล์ให้ตรงกับของข้างในไม่ได้ อาจเป็นเพราะมันรวมหลายเรื่องไว้" }
+  - id: reach-inside
+    kind: problem
+    shortTh: ล้วงข้างใน
+    headingTh: แก้ข้างในไฟล์เดียว แต่อีก 4 ไฟล์พังตาม
+    bodyTh: |-
+      ทุกไฟล์ล้วงค่าส่งจาก Array ข้างใน delivery.ts โดยตรง วันที่พลอยเปลี่ยน Array เป็น Map โค้ดทั้ง 4 ไฟล์จึงใช้ไม่ได้
+
+      การที่โค้ดส่วนหนึ่งต้องพึ่งและรู้เรื่องของอีกส่วน เรียกว่า การผูกกัน (coupling) ยิ่งรู้ลึก ยิ่งพังตามกันง่าย
+  - id: small-door
+    kind: how
+    shortTh: ประตูแคบๆ
+    headingTh: เปิดให้เรียกแค่ที่จำเป็น
+    bodyTh: |-
+      ให้ไฟล์อื่นรู้จักแค่ feeFor(order) ส่งออเดอร์เข้าไป แล้วได้ค่าส่งกลับมา ส่วนข้างในเก็บข้อมูลแบบไหนเป็นเรื่องของ delivery.ts
+
+      พลอยเปลี่ยน Array เป็น Map ได้โดยไม่ต้องแก้ไฟล์อื่น ตราบใดที่ประตูนี้ยังรับและคืนค่าแบบเดิม
+    tip: { tone: good, textTh: "ใน TypeScript สิ่งที่ไม่ได้ export ไฟล์อื่นจะ import ไปใช้ไม่ได้ จึง export เท่าที่จำเป็น" }
+  - id: real-sms
+    kind: problem
+    shortTh: ทดสอบยาก
+    headingTh: ทดสอบโค้ดทีไร ลูกค้าได้ SMS ทุกที
+    bodyTh: |-
+      ฟังก์ชัน placeOrder สร้างตัวส่ง SMS ขึ้นมาเองข้างใน พอพลอยลองเรียกมันเพื่อทดสอบ ข้อความก็ออกไปหาคนจริง
+
+      ฟังก์ชันนี้ผูกกับตัวส่งของจริงแน่นเกินไป คนเรียกไม่มีทางเปลี่ยนเป็นอย่างอื่น
+  - id: pass-in
+    kind: how
+    shortTh: ส่งเข้าไป
+    headingTh: ให้คนเรียกเป็นคนส่งของเข้ามา
+    bodyTh: |-
+      เปลี่ยนให้ placeOrder รับ sms เป็นพารามิเตอร์ มันรู้แค่ว่าของที่ได้มามีคำสั่ง send ก็พอ ร้านจริงจึงส่งตัวจริงเข้าไป
+
+      การส่งของที่ฟังก์ชันต้องใช้เข้ามาจากข้างนอก เรียกว่า dependency injection
+  - id: fake
+    kind: how
+    shortTh: ใช้ตัวปลอม
+    headingTh: ตอนทดสอบก็ส่งตัวปลอมเข้าไปแทน
+    bodyTh: |-
+      ตัวปลอมมีคำสั่ง send เหมือนกัน แต่แค่จดไว้ว่าได้รับอะไร เราจึงตรวจได้ว่า placeOrder สั่งส่งถึงใครและกี่ข้อความ
+
+      โค้ดใน placeOrder ไม่ต้องแก้เลย และโทรศัพท์ลูกค้าก็เงียบ
+    tip: { tone: watch, textTh: "ใช้วิธีนี้กับของนอกโปรแกรมก่อน เช่น SMS การจ่ายเงิน หรือเวลา ฟังก์ชันคิดเลขธรรมดาเรียกตรงๆ ได้" }
+    deep:
+      titleTh: เคยเห็นคำว่า dependency inversion
+      bodyTh: เป็นคนละเรื่องที่ชื่อคล้ายกัน injection ตอบว่าใครส่งของเข้ามา ส่วน inversion ตอบว่าใครเป็นเจ้าของหน้าตาของประตู คือให้ฝั่งกฎของร้านกำหนดว่าต้องการ send แบบไหน แล้วโค้ดที่ต่อกับผู้ให้บริการทำตาม
+  - id: too-early
+    kind: watch
+    shortTh: รวมเร็วไป
+    headingTh: สูตรเหมือนกันวันนี้ แต่เป็นคนละเรื่อง
+    bodyTh: |-
+      ค่าส่งกับค่าเช่าแจกันบังเอิญใช้สูตร 50 บวกหน่วยละ 10 เหมือนกัน พลอยจึงรวมเป็นฟังก์ชันเดียว
+
+      เดือนต่อมา ค่าส่งมีค่าฝนตก ส่วนแจกันมีวันแรกฟรี ฟังก์ชันกลางเลยต้องมีสวิตช์ true, false เพิ่มเรื่อยๆ จนอ่านไม่ออก
+  - id: split-back
+    kind: how
+    shortTh: แยกกลับ
+    headingTh: แยกกลับเป็นสองอัน แล้วต่างคนต่างเปลี่ยน
+    bodyTh: |-
+      คัดลอกโค้ดกลับไปไว้แต่ละฝั่ง แล้วลบส่วนที่ฝั่งนั้นไม่ใช้ บรรทัดซ้ำกันนิดหน่อย แต่แก้ค่าส่งแล้วไม่กระทบแจกัน
+
+      ตัวเลขเดียวกันของเรื่องเดียวกันควรอยู่ที่เดียว ส่วนโค้ดที่แค่หน้าตาคล้ายกันรอดูก่อนได้
+    tip: { tone: key, textTh: "ก่อนรวม ให้ถามว่า ถ้าฝั่งหนึ่งเปลี่ยน อีกฝั่งต้องเปลี่ยนตามเสมอไหม" }
+  - id: sort
+    kind: example
+    shortTh: ของจริง
+    headingTh: คำสั่ง sort ที่ใช้อยู่ก็ออกแบบแบบนี้
+    bodyTh: |-
+      เราส่งวิธีเทียบเข้าไป แล้วได้ Array ที่เรียงแล้ว ไม่ต้องรู้ว่าข้างในเรียงอย่างไร
+
+      ในปี 2018 ทีม V8 ซึ่งทำตัวรัน JavaScript ของ Chrome เปลี่ยนวิธีเรียงข้างใน แต่โค้ดที่เรียก sort ยังเขียนเหมือนเดิม
+  - id: recap
+    kind: recap
+    shortTh: สรุป
+    headingTh: สรุปวิธีแบ่งโค้ดให้แก้ง่าย
+    bodyTh: เป้าหมายคือเปลี่ยนหนึ่งเรื่อง แล้วแก้ที่เดียว
+    bullets:
+      - ของที่ต้องเปลี่ยนพร้อมกันเพราะเรื่องเดียวกัน ให้อยู่ด้วยกัน
+      - ให้ไฟล์อื่นเรียกผ่านฟังก์ชันไม่กี่ตัว อย่าล้วงข้อมูลข้างใน
+      - ของที่ติดต่อโลกภายนอก ให้คนเรียกส่งเข้ามา จะทดสอบได้ง่าย
+      - โค้ดคล้ายกันแต่เปลี่ยนคนละเหตุผล ปล่อยให้แยกกันได้
+sources:
+  - { title: "Martin Fowler: Inversion of Control Containers and the Dependency Injection pattern", url: "https://martinfowler.com/articles/injection.html" }
+  - { title: "Sandi Metz: The Wrong Abstraction", url: "https://sandimetz.com/blog/2016/1/20/the-wrong-abstraction" }
+  - { title: "V8: Getting things sorted in V8", url: "https://v8.dev/blog/array-sort" }
+  - { title: "Microsoft Learn: Microservices architecture style (coupling and cohesion)", url: "https://learn.microsoft.com/en-us/azure/architecture/guide/architecture-styles/microservices" }

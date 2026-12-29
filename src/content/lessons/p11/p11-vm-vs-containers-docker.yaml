@@ -1,0 +1,129 @@
+pillarId: p11
+orderInPillar: 2
+level: basic
+titleTh: "แอปเล็กนิดเดียว ทำไมต้องแบกทั้งเครื่องไปด้วย"
+shortTitleTh: VM กับ Container
+titleEn: Virtual Machines, Containers and Docker Images
+summaryTh: คอนเทนเนอร์เบากว่าเครื่องเสมือนเพราะอะไร และเขียน Dockerfile อย่างไรให้สร้างเร็ว ได้ของเล็ก และรันได้จริง
+keywords: [docker, container, vm, virtual machine, dockerfile, image, layer, cache, multi-stage, namespaces, cgroups, คอนเทนเนอร์]
+estimatedMinutes: 9
+relatedLessons: [p11-linux-processes-signals-ports, p11-cicd-and-release-strategies, p01-process-vs-thread]
+cover: container
+objectives:
+  - { textTh: คอนเทนเนอร์ต่างจากเครื่องเสมือนตรงไหน, step: container }
+  - { textTh: อยู่เครื่องเดียวกันแล้วแยกกันได้อย่างไร, step: view }
+  - { textTh: ทำไมแก้โค้ดบรรทัดเดียวแล้วต้องรอสร้างใหม่นาน, step: cache-miss }
+  - { textTh: ทำอิมเมจ (image) ให้เล็กโดยแอปยังรันได้, step: missing-deps }
+steps:
+  - id: three-vms
+    kind: problem
+    shortTh: สามแอป สามเครื่อง
+    headingTh: แอปเล็กๆ 3 ตัว ใช้หน่วยความจำไป 6 GB
+    bodyTh: |-
+      นุ่นดูแลแอปของคลินิกสัตว์ 3 ตัว คือจองคิว เตือนวัคซีน และใบเสร็จ เธอแยกแต่ละตัวไว้ในเครื่องเสมือน (virtual machine หรือ VM) จะได้ไม่ตีกัน
+
+      สมมติ VM ละ 2 GB รวมแล้วใช้ไป 6 GB จากเครื่องจริงที่มี 8 GB
+  - id: overhead
+    kind: problem
+    shortTh: ส่วนไหนหนัก
+    headingTh: ตัวแอปเองใช้แค่นิดเดียว
+    bodyTh: |-
+      VM คือคอมพิวเตอร์จำลองทั้งเครื่อง ข้างในจึงมีระบบปฏิบัติการครบชุดเป็นของตัวเอง
+
+      ในตัวอย่างนี้แอปใช้ราว 100 MB ที่เหลือกันไว้ให้ระบบ แล้วเราก็ทำแบบเดิมซ้ำอีกสองเครื่อง
+  - id: container
+    kind: idea
+    shortTh: ใช้แกนร่วมกัน
+    headingTh: ถ้าทั้งสามแอปใช้แกนของระบบร่วมกันล่ะ
+    bodyTh: |-
+      แกนของระบบปฏิบัติการเรียกว่า เคอร์เนล (kernel) เป็นส่วนที่คุมหน่วยความจำและไฟล์ คอนเทนเนอร์ (container) ใช้เคอร์เนลของเครื่องจริงร่วมกัน
+
+      ข้างในจึงมีแค่แอปกับไฟล์ที่แอปต้องใช้ และเริ่มได้เร็ว เพราะไม่ต้องเปิดระบบใหม่ทั้งชุด
+    deep:
+      titleTh: แล้ว VM ยังเหมาะกับงานไหน
+      bodyTh: เมื่อต้องแยกกันให้แน่นหนากว่า เช่น รันโค้ดของคนที่เราไม่รู้จัก หรือต้องใช้ระบบปฏิบัติการคนละตระกูล บนคลาวด์มักใช้ร่วมกัน คือเช่า VM แล้วรันหลายคอนเทนเนอร์ในนั้น
+  - id: view
+    kind: how
+    shortTh: เห็นแค่ของตัวเอง
+    headingTh: อยู่เครื่องเดียวกัน แต่มองไม่เห็นกัน
+    bodyTh: |-
+      คอนเทนเนอร์คือโปรเซสบนเครื่องจริง ที่ Linux จำกัดสิ่งที่มันมองเห็น ความสามารถนี้ชื่อ namespaces
+
+      เครื่องจริงเห็นแอปจองคิวเป็นหมายเลข 4101 แต่ข้างในคอนเทนเนอร์ แอปเห็นตัวเองเป็นหมายเลข 1 และไม่เห็นอีกสองแอป
+  - id: quota
+    kind: how
+    shortTh: กำหนดเพดาน
+    headingTh: ตัวหนึ่งกินหน่วยความจำไม่หยุด จะลามไหม
+    bodyTh: |-
+      แอปเตือนวัคซีนมีบั๊ก ใช้หน่วยความจำเพิ่มเรื่อยๆ นุ่นตั้งเพดานไว้ที่ตัวละ 256 MB โดย Linux คุมให้ผ่านความสามารถชื่อ cgroups
+
+      พอชนเพดาน โปรเซสในคอนเทนเนอร์นั้นถูกปิด อีกสองแอปยังทำงานต่อ
+    tip: { tone: watch, textTh: "ค่าเริ่มต้นของ Docker ไม่มีเพดาน ต้องตั้งเอง เช่น docker run --memory 256m" }
+  - id: image
+    kind: idea
+    shortTh: สูตรและกล่อง
+    headingTh: เขียนสูตรครั้งเดียว รันที่เครื่องไหนก็ได้
+    bodyTh: |-
+      นุ่นเขียนขั้นตอนไว้ในไฟล์ชื่อ Dockerfile แล้วสั่งสร้าง ได้ชุดไฟล์พร้อมรันเรียกว่า อิมเมจ (image)
+
+      คอนเทนเนอร์คือสิ่งที่ได้เมื่อนำอิมเมจมารัน อิมเมจเดียวจึงเปิดกี่ตัวก็ได้ และทุกตัวเริ่มจากไฟล์ชุดเดียวกัน
+    deep:
+      titleTh: ใช้ Mac หรือ Windows แล้วเคอร์เนล Linux มาจากไหน
+      bodyTh: Docker Desktop เปิด VM ที่เป็น Linux ไว้ให้ข้างหลังหนึ่งตัว แล้วคอนเทนเนอร์ทั้งหมดใช้เคอร์เนลของตัวนั้นร่วมกัน
+  - id: layers
+    kind: how
+    shortTh: เก็บเป็นชั้น
+    headingTh: สั่งสร้างซ้ำ แล้วเสร็จเกือบทันที
+    bodyTh: |-
+      Docker เก็บผลของแต่ละขั้นไว้เป็นชั้น (layer) รอบแรกใช้ 91 วินาที ส่วนใหญ่หมดไปกับการโหลดไลบรารี
+
+      รอบที่สองไม่มีอะไรเปลี่ยน Docker จึงหยิบชั้นเดิมที่เก็บไว้มาใช้ทั้งหมด
+  - id: cache-miss
+    kind: watch
+    shortTh: แก้นิดเดียวรอนาน
+    headingTh: แก้คำผิดหนึ่งคำ ต้องโหลดไลบรารีใหม่หมด
+    bodyTh: |-
+      กติกาคือ ถ้าชั้นไหนเปลี่ยน ชั้นนั้นและทุกชั้นที่อยู่ถัดไปต้องทำใหม่
+
+      สูตรนี้คัดลอกโค้ดทั้งหมดก่อนติดตั้งไลบรารี พอโค้ดเปลี่ยนหนึ่งบรรทัด npm ci ซึ่งอยู่ถัดไปจึงต้องทำใหม่ด้วย รอไปอีก 81 วินาที
+  - id: cache-order
+    kind: how
+    shortTh: เรียงใหม่
+    headingTh: วางของที่เปลี่ยนน้อยไว้ก่อน
+    bodyTh: |-
+      ไลบรารีขึ้นอยู่กับไฟล์ package.json และ package-lock.json เท่านั้น จึงคัดลอกสองไฟล์นี้มาติดตั้งก่อน แล้วค่อยคัดลอกโค้ด
+
+      คราวนี้แก้โค้ดแล้วทำใหม่แค่ชั้นท้าย จาก 81 วินาทีเหลือราว 1 วินาที
+    tip: { tone: good, textTh: "สร้างไฟล์ .dockerignore ใส่ node_modules, .git และ .env เพื่อไม่ให้ COPY . . หยิบเข้าไปด้วย" }
+  - id: two-stage
+    kind: how
+    shortTh: แบ่งสองขั้น
+    headingTh: เครื่องมือที่ใช้ตอนสร้าง ไม่ต้องส่งไปด้วย
+    bodyTh: |-
+      แอปใบเสร็จเขียนด้วย TypeScript ต้องแปลงเป็น JavaScript ก่อนรัน ตัวแปลงใช้แค่ตอนสร้าง
+
+      Dockerfile แบ่งเป็นหลายขั้นได้ (multi-stage build) ขั้นแรกแปลงโค้ด ขั้นที่สองเริ่มจากอิมเมจใหม่ แล้วหยิบมาเฉพาะโฟลเดอร์ dist ที่แปลงเสร็จแล้ว
+  - id: missing-deps
+    kind: watch
+    shortTh: หยิบมาไม่ครบ
+    headingTh: อิมเมจเล็กลง แต่รันแล้วหา express ไม่เจอ
+    bodyTh: |-
+      ใน dist มีแค่โค้ดของเรา ส่วนไลบรารีที่ใช้ตอนรัน เช่น express อยู่ใน node_modules ซึ่งไม่ได้หยิบมา
+
+      จึงต้องติดตั้งในขั้นที่สองด้วย โดยใส่ --omit=dev เพื่อเว้นเครื่องมือที่ใช้เฉพาะตอนพัฒนา
+    tip: { tone: good, textTh: "ใส่ USER node ให้แอปรันด้วยผู้ใช้ธรรมดา ถ้าแอปถูกเจาะ คนเจาะจะทำอะไรได้น้อยกว่าสิทธิ์ผู้ดูแลเครื่อง" }
+  - id: recap
+    kind: recap
+    shortTh: สรุป
+    headingTh: สรุปเรื่องคอนเทนเนอร์และ Dockerfile
+    bodyTh: คอนเทนเนอร์คือโปรเซสที่มีขอบเขตของตัวเอง ส่วนอิมเมจคือชุดไฟล์ที่ใช้เปิดมันขึ้นมา
+    bullets:
+      - VM มีระบบปฏิบัติการของตัวเอง คอนเทนเนอร์ใช้เคอร์เนลร่วมกันจึงเบากว่า
+      - namespaces คุมว่าเห็นอะไร cgroups คุมว่าใช้ได้เท่าไร
+      - ใน Dockerfile วางของที่เปลี่ยนน้อยก่อน โค้ดที่แก้บ่อยไว้ทีหลัง
+      - แบ่งสองขั้นให้อิมเมจเล็ก และอย่าลืมไลบรารีที่ใช้ตอนรัน
+sources:
+  - { title: "Docker: What is a container?", url: "https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-a-container/" }
+  - { title: "Docker: Build cache", url: "https://docs.docker.com/build/cache/" }
+  - { title: "Docker: Multi-stage builds", url: "https://docs.docker.com/build/building/multi-stage/" }
+  - { title: "man7: namespaces(7)", url: "https://man7.org/linux/man-pages/man7/namespaces.7.html" }

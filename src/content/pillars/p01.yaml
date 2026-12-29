@@ -1,8 +1,6 @@
 id: p01
 slug: os-runtime
-order: 10
-layer: foundations
-titleTh: ระบบปฏิบัติการ หน่วยความจำ และ Runtime
+order: 1
+titleTh: เครื่องรันโค้ดของเราอย่างไร
 titleEn: OS, Memory & Runtime Internals
-taglineTh: ผ่า Stack, Heap, ข้อมูลไบนารี/UTF-8, Thread, Race Condition และ Event Loop ให้เห็นกลไกจริงบนเครื่อง
-accentRole: flow
+taglineTh: ตัวแปรอยู่ตรงไหน ทำไมโปรแกรมทำหลายอย่างพร้อมกันได้ และทำไมบางครั้งผลออกมาไม่ตรง

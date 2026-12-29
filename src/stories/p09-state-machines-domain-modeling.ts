@@ -1,0 +1,80 @@
+import { defineStory } from '@/stage/types';
+
+export default defineStory({
+  cast: {
+    booking: { kind: 'table', at: [220, 220], color: 'amber', title: 'การจองเลขที่ 7', cols: ['ช่อง', 'ค่า'], rows: [['isPaid', 'true'], ['isPickedUp', 'true'], ['isCancelled', 'true']], w: 310, what: 'ข้อมูลหนึ่งรายการที่ร้านบันทึกไว้' },
+    staff: { kind: 'person', at: [580, 190], color: 'blue', label: 'พนักงานร้าน', what: 'คนที่ต้องตัดสินใจจากข้อมูลบนจอ' },
+    doubt: { kind: 'card', at: [470, 450], color: 'rose', title: 'ตอบไม่ได้', lines: ['ต้องคืนเงินไหม', 'ตอนนี้กล้องอยู่ที่ใคร'], w: 280, what: 'คำถามที่ข้อมูลขัดกันเองตอบไม่ได้' },
+    combos: {
+      kind: 'table', at: [360, 290], color: 'violet', title: 'ทุกแบบที่เป็นไปได้', w: 620, cols: ['จ่าย', 'รับกล้อง', 'ยกเลิก', 'แปลว่าอะไร'],
+      rows: [['-', '-', '-', 'รอจ่าย'], ['ใช่', '-', '-', 'จ่ายแล้ว'], ['ใช่', 'ใช่', '-', 'รับกล้องแล้ว'], ['-', '-', 'ใช่', 'ยกเลิก'], ['-', 'ใช่', '-', 'รับไปโดยไม่จ่าย?'], ['ใช่', '-', 'ใช่', 'คืนเงินหรือยัง?'], ['-', 'ใช่', 'ใช่', 'กล้องอยู่ไหน?'], ['ใช่', 'ใช่', 'ใช่', 'การจองเลขที่ 7']],
+      hot: [0, 1, 2, 3], bad: [4, 5, 6, 7], what: 'สามช่อง ช่องละสองค่า รวมได้ 8 แบบ',
+    },
+    pending: { kind: 'card', at: [120, 190], color: 'blue', title: 'pending', lines: ['รอจ่าย'], w: 130, what: 'จองแล้วแต่ยังไม่จ่ายเงิน' },
+    paid: { kind: 'card', at: [360, 190], color: 'blue', title: 'paid', lines: ['จ่ายแล้ว'], w: 130, what: 'จ่ายเงินแล้ว รอมารับกล้อง' },
+    picked: { kind: 'card', at: [605, 190], color: 'blue', title: 'picked_up', lines: ['รับกล้องแล้ว'], w: 130, what: 'กล้องอยู่กับลูกค้า' },
+    cancelled: { kind: 'card', at: [360, 440], color: 'slate', title: 'cancelled', lines: ['ยกเลิก'], w: 130, what: 'จบแล้ว ไปต่อไม่ได้' },
+    returned: { kind: 'card', at: [605, 320], color: 'teal', title: 'returned', lines: ['คืนแล้ว'], w: 130, hot: [0], what: 'สถานะใหม่ที่ร้านเพิ่งขอเพิ่ม' },
+    rules: { kind: 'code', at: [230, 220], color: 'violet', title: 'ทางที่อนุญาต', lines: ['const allowed = {', '  pending: ["paid", "cancelled"],', '  paid: ["picked_up", "cancelled"],', '  picked_up: [],', '  cancelled: [],', '}'], w: 390, what: 'แผนผังเดียวกับลูกศร เขียนเป็นข้อมูล' },
+    check: { kind: 'code', at: [430, 470], color: 'blue', title: 'ก่อนเปลี่ยนสถานะ', lines: ['if (!allowed[now].includes(next))', '  throw new Error("ไปทางนี้ไม่ได้")'], w: 400, what: 'เปิดตารางดูก่อนเปลี่ยนทุกครั้ง' },
+    ask: { kind: 'card', at: [135, 180], color: 'amber', title: 'ลูกค้ากดยกเลิก', lines: ['ตอนนี้ picked_up', 'ขอไป cancelled'], w: 200, what: 'คำขอจากหน้าจอเก่าที่เปิดค้างไว้' },
+    answer: { kind: 'card', at: [300, 470], color: 'rose', title: 'คำตอบ', lines: ['409 Conflict', 'กล้องออกจากร้านแล้ว'], w: 240, bad: [0], what: 'บอกว่าคำขอขัดกับสถานะปัจจุบัน' },
+    types: { kind: 'code', at: [360, 200], color: 'violet', title: 'booking.ts', lines: ['type Booking =', '  | { status: "pending" }', '  | { status: "paid", paidAt: Date }', '  | { status: "picked_up", paidAt: Date, serial: string }', '  | { status: "cancelled" }'], w: 600, what: 'แต่ละบรรทัดคือการจองหนึ่งแบบ พร้อมข้อมูลที่ต้องมี' },
+    wrong: { kind: 'code', at: [360, 460], color: 'rose', title: 'สร้างการจองที่จ่ายแล้ว', lines: ['const b: Booking = { status: "paid" }'], bad: [0], w: 420, label: 'เตือน: ยังไม่ได้ใส่ paidAt', what: 'ผิดตั้งแต่ตอนเขียน ยังไม่ทันได้รัน' },
+    db: { kind: 'database', at: [130, 420], color: 'teal', label: 'ฐานข้อมูล', what: 'ข้อมูลข้างในมาจากหลายทาง เช่น โค้ดรุ่นเก่าหรือคนแก้เอง' },
+    row: { kind: 'card', at: [370, 420], color: 'amber', title: 'แถวที่อ่านได้', lines: ['id: 9', 'status: "canceled"'], bad: [1], w: 210, what: 'สะกดด้วย l ตัวเดียว จึงไม่ตรงกับค่าที่โค้ดรู้จัก' },
+    guard: { kind: 'gear', at: [610, 420], color: 'blue', label: 'ตรวจตอนอ่าน', sub: 'เจอค่าแปลก', what: 'โค้ดของเราที่เทียบค่ากับรายการสถานะที่รู้จัก' },
+    race: { kind: 'lanes', at: [360, 180], color: 'blue', w: 660, span: 12, lanes: [{ name: 'พนักงาน', items: [{ at: 0, len: 3, text: 'อ่าน: paid', tone: 'blue' }, { at: 4.5, len: 3.5, text: 'บันทึก: รับกล้อง', tone: 'teal' }] }, { name: 'ลูกค้า', items: [{ at: 1, len: 3, text: 'อ่าน: paid', tone: 'blue' }, { at: 8.5, len: 3.5, text: 'บันทึก: ยกเลิก', tone: 'rose' }] }], label: 'เวลาเดินจากซ้ายไปขวา', what: 'ทั้งสองฝั่งอ่านก่อนที่อีกฝั่งจะบันทึก' },
+    sql: { kind: 'code', at: [250, 430], color: 'violet', title: 'คำสั่งของลูกค้า', lines: ["UPDATE bookings", "SET status = 'cancelled'", "WHERE id = 7 AND status = 'paid'"], hot: [2], w: 380, what: 'แก้เฉพาะเมื่อสถานะยังเป็น paid' },
+    zero: { kind: 'card', at: [590, 430], color: 'rose', title: 'ผลลัพธ์', lines: ['แก้ได้ 0 แถว', 'ยกเลิกไม่ทัน'], bad: [0], w: 150, what: 'สถานะเปลี่ยนเป็น picked_up ไปก่อนแล้ว' },
+    sw: { kind: 'code', at: [300, 485], color: 'violet', title: 'แสดงข้อความตามสถานะ', lines: ['case "picked_up": return "รับกล้องแล้ว"', 'case "cancelled": return "ยกเลิก"', '// ยังไม่ได้จัดการ returned'], bad: [2], w: 440, what: 'TypeScript ชี้ได้ว่าจุดนี้ยังไม่รู้จักสถานะใหม่' },
+    hook: { kind: 'code', at: [370, 130], color: 'violet', title: 'หน้าเว็บ', lines: ['const [status, setStatus] = useState("loading")'], w: 500, what: 'ตัวแปรเดียวบอกว่าหน้าจออยู่แบบไหน' },
+    loading: { kind: 'screen', at: [130, 370], color: 'slate', title: 'loading', lines: ['กำลังโหลด…'], w: 180, what: 'แสดงตอนรอข้อมูล' },
+    success: { kind: 'screen', at: [570, 270], color: 'emerald', title: 'success', lines: ['กล้องว่าง 3 ตัว'], w: 200, what: 'แสดงเมื่อได้ข้อมูล' },
+    error: { kind: 'screen', at: [570, 460], color: 'rose', title: 'error', lines: ['โหลดไม่สำเร็จ'], button: 'ลองใหม่', w: 200, label: 'กดแล้วกลับไป loading', what: 'แสดงเมื่อโหลดไม่ได้' },
+  },
+  wires: {
+    pay: { from: 'pending', to: 'paid', color: 'teal', label: 'จ่ายเงิน' },
+    pick: { from: 'paid', to: 'picked', color: 'teal', label: 'รับกล้อง' },
+    c1: { from: 'pending', to: 'cancelled', color: 'slate', label: 'ยกเลิก', flip: true },
+    c2: { from: 'paid', to: 'cancelled', color: 'slate', label: 'ยกเลิก' },
+  },
+  steps: {
+    contradiction: {
+      show: ['booking', 'staff', 'doubt'], focus: ['booking', 'staff', 'doubt'], set: { booking: { bad: [0, 1, 2] } },
+      wires: { a: { from: 'booking', to: 'staff', color: 'amber' }, b: { from: 'staff', to: 'doubt', color: 'rose' } },
+    },
+    'eight-ways': { show: ['booking', 'combos'], focus: ['combos'], set: { booking: { at: [205, 155], bad: [0, 1, 2] }, combos: { at: [360, 415] } }, hud: [{ label: 'เป็นไปได้', value: '8 แบบ', tone: 'warn' }, { label: 'ใช้จริง', value: '4 แบบ', tone: 'good' }] },
+    'one-status': {
+      show: ['booking', 'pending', 'paid', 'picked', 'cancelled'], focus: ['booking', 'pending', 'paid', 'picked', 'cancelled'],
+      set: { booking: { at: [360, 420], rows: [['status', '"paid"']], hot: [0] }, pending: { at: [105, 180] }, paid: { at: [275, 180], color: 'teal', hot: [0] }, picked: { at: [445, 180] }, cancelled: { at: [615, 180] } },
+      wires: { now: { from: 'booking', to: 'paid', color: 'amber', label: 'อยู่ได้ทีละค่า' } },
+      hud: [{ label: 'เป็นไปได้', value: '4 แบบ', tone: 'good' }],
+    },
+    arrows: { show: ['pending', 'paid', 'picked', 'cancelled'], focus: ['pending', 'paid', 'picked', 'cancelled'], wires: { pay: true, pick: true, c1: true, c2: true }, hud: [{ label: 'ทางที่อนุญาต', value: '4 เส้น' }] },
+    rules: {
+      show: ['rules', 'check', 'paid'], focus: ['rules', 'check', 'paid'], set: { rules: { hot: [2] }, paid: { at: [600, 200] } },
+      wires: { now: { from: 'paid', to: 'rules.2', color: 'blue', label: 'ตอนนี้' }, use: { from: 'rules', to: 'check', color: 'violet' } },
+    },
+    refuse: {
+      show: ['ask', 'rules', 'answer', 'picked'], focus: ['ask', 'rules', 'answer', 'picked'], set: { rules: { at: [490, 190], bad: [3] }, picked: { at: [600, 470], badge: 'ยังเหมือนเดิม' } },
+      wires: { go: { from: 'ask', to: 'rules.3', color: 'amber' }, no: { from: 'rules', to: 'answer', color: 'rose', label: 'ไม่มีทางนี้' } },
+    },
+    'own-data': { show: ['types', 'wrong'], set: { types: { hot: [2] } }, wires: { cmp: { from: 'types', to: 'wrong', color: 'rose' } } },
+    'at-runtime': {
+      show: ['types', 'db', 'row', 'guard'], focus: ['types', 'db', 'row', 'guard'], set: { types: { at: [360, 170], label: 'ตรวจตอนเขียนโค้ด แล้วถูกลบออกก่อนรัน' }, guard: { badge: 'ตอนรัน', badgeTone: 'blue' } },
+      wires: { a: { from: 'db', to: 'row', color: 'teal' }, b: { from: 'row', to: 'guard', color: 'amber' } },
+    },
+    'two-clicks': { show: ['race', 'sql', 'zero', 'picked'], focus: ['race', 'sql', 'zero', 'picked'], set: { zero: { at: [590, 390] }, picked: { at: [590, 510], w: 150, color: 'teal' } }, wires: { r: { from: 'sql', to: 'zero', color: 'rose' } } },
+    'new-state': {
+      show: ['pending', 'paid', 'picked', 'cancelled', 'returned', 'sw'], focus: ['picked', 'returned', 'sw'],
+      set: { pending: { at: [120, 100] }, paid: { at: [360, 100] }, picked: { at: [605, 100] }, cancelled: { at: [360, 290] }, returned: { at: [605, 290] } },
+      wires: { pay: { label: '' }, pick: { label: '' }, c1: { label: '' }, c2: { label: '' }, back: { from: 'picked', to: 'returned', color: 'teal', label: 'คืนกล้อง' } },
+    },
+    'screen-states': {
+      show: ['hook', 'loading', 'success', 'error'], focus: ['hook', 'loading', 'success', 'error'],
+      wires: { ok: { from: 'loading', to: 'success', color: 'emerald', label: 'ได้ข้อมูล', straight: true }, no: { from: 'loading', to: 'error', color: 'rose', label: 'ล้มเหลว', straight: true } },
+    },
+    recap: { like: 'arrows', hud: [{ label: 'ช่องที่เก็บ', value: '1 ช่อง', tone: 'good' }, { label: 'ทางที่อนุญาต', value: '4 เส้น' }] },
+  },
+});

@@ -1,0 +1,131 @@
+pillarId: p09
+orderInPillar: 2
+level: basic
+titleTh: "ยกเลิกไปแล้ว ทำไมยังรับของได้: เก็บสถานะไม่ให้ขัดกัน"
+shortTitleTh: การเก็บสถานะ
+titleEn: State Machines and Domain Modeling
+summaryTh: ทำไมค่า true, false หลายตัวทำให้ข้อมูลขัดกันเอง และการใช้สถานะเดียวพร้อมกำหนดทางเดินช่วยได้อย่างไร
+keywords: [state machine, status, enum, discriminated union, typescript, transition, สถานะ, boolean]
+estimatedMinutes: 8
+relatedLessons: [p09-modularity-coupling-cohesion, p09-testing-strategy-pyramid, p01-concurrency-race-conditions]
+cover: arrows
+objectives:
+  - { textTh: "ทำไม true, false หลายตัวถึงขัดกันเองได้", step: eight-ways }
+  - { textTh: จะกำหนดได้อย่างไรว่าสถานะไหนไปไหนต่อได้, step: arrows }
+  - { textTh: ทำไม TypeScript อย่างเดียวกันข้อมูลแปลกไม่ได้, step: at-runtime }
+  - { textTh: สองคนกดเปลี่ยนพร้อมกันแล้วจะเกิดอะไร, step: two-clicks }
+steps:
+  - id: contradiction
+    kind: problem
+    shortTh: ข้อมูลขัดกัน
+    headingTh: ยกเลิกแล้ว แต่ก็รับกล้องไปแล้วด้วย
+    bodyTh: |-
+      ร้านให้เช่ากล้องเปิดดูการจองเลขที่ 7 พบว่าจ่ายแล้ว รับกล้องแล้ว และยกเลิกแล้ว ทั้งสามอย่างเป็นจริงพร้อมกัน
+
+      พนักงานตอบไม่ได้ว่าต้องคืนเงินไหม และตอนนี้กล้องอยู่ที่ใคร
+  - id: eight-ways
+    kind: idea
+    shortTh: 8 แบบ
+    headingTh: ค่า true, false สามตัว เป็นไปได้ 8 แบบ
+    bodyTh: |-
+      แต่ละตัวเป็นได้ 2 ค่า สามตัวจึงเป็น 2 × 2 × 2 = 8 แบบ แต่ร้านนี้ใช้จริงแค่ 4 แบบ
+
+      อีก 4 แบบไม่มีใครตั้งใจให้เกิด แต่ถ้าโค้ดสักจุดลืมแก้ค่าหนึ่งตัว มันก็ถูกบันทึกลงไปได้
+  - id: one-status
+    kind: how
+    shortTh: ช่องเดียว
+    headingTh: เก็บเป็นช่องเดียวที่เลือกได้ค่าเดียว
+    bodyTh: |-
+      เปลี่ยนสามช่องเป็น status ช่องเดียว มีค่าได้ 4 อย่าง คือ รอจ่าย จ่ายแล้ว รับกล้องแล้ว และยกเลิก
+
+      การจองหนึ่งรายการอยู่ได้ทีละค่า คำว่า "ยกเลิกแล้วและรับกล้องแล้ว" จึงเขียนลงช่องนี้ไม่ได้ ค่าแต่ละอย่างเรียกว่า สถานะ (state)
+  - id: arrows
+    kind: idea
+    shortTh: วาดทางเดิน
+    headingTh: จากตรงนี้ ไปไหนต่อได้บ้าง
+    bodyTh: |-
+      วาดลูกศรเฉพาะทางที่ร้านยอมให้เกิด รอจ่ายไปเป็นจ่ายแล้วได้ แต่ข้ามไปรับกล้องเลยไม่ได้
+
+      แผนผังที่มีสถานะกับทางเดินแบบนี้เรียกว่า state machine วาดบนกระดาษแล้วถามเจ้าของร้านได้เลยว่าขาดทางไหน
+    tip: { tone: key, textTh: "ลองถามทุกคู่ที่ไม่มีลูกศรว่า ถ้าเกิดขึ้นจริงร้านจะทำอย่างไร มักเจอกฎที่ยังไม่ได้คุยกัน" }
+  - id: rules
+    kind: how
+    shortTh: เขียนเป็นโค้ด
+    headingTh: ย้ายแผนผังมาเป็นตารางในโค้ด
+    bodyTh: |-
+      เขียนไว้ที่เดียวว่าแต่ละสถานะไปไหนต่อได้ ก่อนเปลี่ยนก็เปิดตารางดู ถ้าไม่มีชื่อปลายทางก็หยุด
+
+      สถานะที่รายการว่าง เช่น cancelled คือปลายทาง ไปต่อไม่ได้แล้ว
+  - id: refuse
+    kind: how
+    shortTh: ปฏิเสธ
+    headingTh: รับกล้องไปแล้ว แต่ลูกค้ากดยกเลิก
+    bodyTh: |-
+      คำขอนี้มาถึงได้จริง เช่น หน้าจอของลูกค้าเปิดค้างไว้ตั้งแต่เมื่อวาน ปุ่มยกเลิกจึงยังอยู่
+
+      เซิร์ฟเวอร์ดูตารางแล้วไม่พบทางจาก picked_up ไป cancelled จึงตอบ 409 ซึ่งแปลว่าคำขอขัดกับสถานะปัจจุบัน และข้อมูลไม่ถูกแตะ
+  - id: own-data
+    kind: how
+    shortTh: ข้อมูลติดตัว
+    headingTh: แต่ละสถานะมีข้อมูลไม่เหมือนกัน
+    bodyTh: |-
+      จ่ายแล้วต้องมีเวลาที่จ่าย รับกล้องแล้วต้องมีเลขเครื่อง ส่วนรอจ่ายยังไม่มีทั้งสองอย่าง
+
+      TypeScript เขียนแยกเป็นแบบๆ ได้ ถ้าสร้างการจองที่จ่ายแล้วแต่ลืมใส่เวลา โปรแกรมเขียนโค้ดจะขึ้นเตือน
+    deep:
+      titleTh: รูปแบบนี้มีชื่อไหม
+      bodyTh: เรียกว่า discriminated union คือหลายแบบที่มีช่องร่วมกันหนึ่งช่องไว้บอกว่าเป็นแบบไหน ในที่นี้คือ status พอเช็ก status แล้ว TypeScript จะรู้ว่ามีช่องอะไรให้ใช้บ้าง
+  - id: at-runtime
+    kind: watch
+    shortTh: ข้อมูลจากนอก
+    headingTh: แต่ TypeScript ไม่ได้เฝ้าฐานข้อมูลให้
+    bodyTh: |-
+      TypeScript ตรวจตอนเราเขียนโค้ด พอแปลงเป็น JavaScript แล้ว type จะถูกลบออก ข้อมูลที่อ่านมาจากฐานข้อมูลหรือเครือข่ายจึงไม่มีใครตรวจ
+
+      ถ้ามีแถวที่สะกดว่า canceled โค้ดต้องเช็กเองตอนอ่านเข้ามา
+    tip: { tone: watch, textTh: "การเขียน as Booking เป็นการบอกให้ TypeScript เชื่อเรา ไม่ได้ตรวจข้อมูลจริง" }
+    deep:
+      titleTh: ให้ฐานข้อมูลช่วยกันได้ไหม
+      bodyTh: ได้ เช่น ใน PostgreSQL ใส่ CHECK ให้คอลัมน์ status รับเฉพาะค่าที่กำหนด และใส่ NOT NULL ด้วย เพราะ CHECK ปล่อยค่า NULL ผ่าน
+  - id: two-clicks
+    kind: watch
+    shortTh: กดพร้อมกัน
+    headingTh: ลูกค้ากดยกเลิก ตอนพนักงานกำลังส่งกล้อง
+    bodyTh: |-
+      ทั้งสองฝั่งอ่านได้ว่า paid ตารางจึงบอกว่าไปได้ทั้งคู่ ถ้าต่างคนต่างบันทึก คนหลังจะเขียนทับคนแรก
+
+      ให้คำสั่งบันทึกมีเงื่อนไขว่าต้องยังเป็น paid อยู่ พนักงานบันทึกก่อน คำสั่งของลูกค้าจึงแก้ได้ 0 แถว แล้วค่อยแจ้งว่ายกเลิกไม่ทัน
+  - id: new-state
+    kind: how
+    shortTh: เพิ่มสถานะ
+    headingTh: ร้านอยากรู้ว่ากล้องคืนหรือยัง
+    bodyTh: |-
+      เพิ่มสถานะ returned กับลูกศรหนึ่งเส้น แล้วไปแก้ทุกที่ที่แยกตามสถานะ
+
+      ถ้าเขียน switch ให้ตรวจว่าครบทุกค่า TypeScript จะชี้จุดที่ยังไม่รู้จัก returned ให้ ไม่ต้องไล่หาเอง
+    deep:
+      titleTh: เขียนให้ตรวจครบทุกค่าอย่างไร
+      bodyTh: ใน default ให้นำค่าที่เหลือไปใส่ตัวแปรชนิด never ถ้าจัดการครบแล้วจะไม่มีค่าเหลือ จึงไม่มีข้อผิดพลาด แต่ถ้าเหลือ returned อยู่ TypeScript จะแจ้ง
+  - id: screen-states
+    kind: example
+    shortTh: หน้าจอก็ใช้ได้
+    headingTh: หน้าเว็บที่โหลดข้อมูลก็มีสถานะ
+    bodyTh: |-
+      ถ้าใช้ isLoading กับ isError แยกกัน หน้าจออาจหมุนรอและขึ้นข้อผิดพลาดพร้อมกันได้
+
+      เก็บเป็น status ตัวเดียว หน้าจอก็แสดงได้ทีละแบบ กดลองใหม่แล้วกลับไปกำลังโหลด
+  - id: recap
+    kind: recap
+    shortTh: สรุป
+    headingTh: สรุปเรื่องการเก็บสถานะ
+    bodyTh: เขียนให้สถานะที่ไม่ควรมี เกิดขึ้นได้ยากตั้งแต่แรก
+    bullets:
+      - ค่า true, false ที่เกี่ยวกันหลายตัว มักรวมเป็น status เดียวได้
+      - กำหนดว่าแต่ละสถานะไปไหนต่อได้ และตรวจที่เซิร์ฟเวอร์ทุกครั้ง
+      - TypeScript ช่วยตอนเขียน ข้อมูลจากข้างนอกต้องตรวจตอนรัน
+      - ตอนบันทึก ใส่เงื่อนไขว่าสถานะเดิมต้องยังเหมือนที่อ่านมา
+sources:
+  - { title: "TypeScript Handbook: Narrowing (discriminated unions, never)", url: "https://www.typescriptlang.org/docs/handbook/2/narrowing.html" }
+  - { title: "TypeScript Handbook: The Basics (erased types)", url: "https://www.typescriptlang.org/docs/handbook/2/basic-types.html" }
+  - { title: "React: Choosing the State Structure", url: "https://react.dev/learn/choosing-the-state-structure" }
+  - { title: "PostgreSQL: Constraints", url: "https://www.postgresql.org/docs/current/ddl-constraints.html" }

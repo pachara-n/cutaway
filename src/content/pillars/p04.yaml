@@ -1,8 +1,6 @@
 id: p04
 slug: networking-web
-order: 1
-layer: web-storage
-titleTh: เน็ตเวิร์กและเส้นทางเว็บตั้งแต่ต้นจนจบ
+order: 4
+titleTh: ข้อมูลเดินทางบนเว็บอย่างไร
 titleEn: Networking & The Web End-to-End
-taglineTh: ไล่เส้นทาง Request จาก URL ถึงพิกเซล เจาะ TCP/UDP, TLS 1.3, HTTP/1-3 และ CORS/Cookies
-accentRole: flow
+taglineTh: ตั้งแต่พิมพ์ที่อยู่เว็บจนหน้าขึ้น ผ่านการเชื่อมต่อ การเข้ารหัส และการจำว่าเราเป็นใคร

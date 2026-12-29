@@ -1,0 +1,130 @@
+pillarId: p06
+orderInPillar: 1
+level: basic
+titleTh: "SQL: ทำไมคำสั่งที่ดูถูกต้องถึงได้ผลไม่ครบ"
+shortTitleTh: SQL และ JOIN
+titleEn: SQL Order, JOIN, NULL and Window Functions
+summaryTh: เข้าใจลำดับที่ฐานข้อมูลคิด การจับคู่ตาราง ค่า NULL และการคำนวณเป็นกลุ่มโดยไม่เสียแถวเดิม
+keywords: [sql, join, left join, "null", not in, group by, window function, where]
+estimatedMinutes: 9
+relatedLessons: [p06-indexing-deep-dive, p06-query-plans-explain, p00-client-server-api-db]
+cover: left-join
+objectives:
+  - { textTh: ทำไมใช้ชื่อที่ตั้งเองใน WHERE ไม่ได้, step: run-order }
+  - { textTh: เก็บคนที่ไม่มีคู่ไว้ในผลลัพธ์ได้อย่างไร, step: left-join }
+  - { textTh: ทำไม NULL ทำให้ผลลัพธ์หายเงียบๆ, step: not-in }
+  - { textTh: รวมยอดโดยยังเห็นทุกแถวทำอย่างไร, step: window }
+steps:
+  - id: alias-error
+    kind: problem
+    shortTh: หา total ไม่เจอ
+    headingTh: ตั้งชื่อ total ไว้แล้ว ทำไมฐานข้อมูลไม่รู้จัก
+    bodyTh: |-
+      ร้านเมล็ดกาแฟอยากดูออเดอร์ที่ยอดเกิน 200 บาท บรรทัดแรกคำนวณยอดและตั้งชื่อว่า total แล้วบรรทัดสุดท้ายก็เอา total ไปกรอง
+
+      ฐานข้อมูลตอบกลับว่าไม่มีคอลัมน์ชื่อนี้ ทั้งที่เพิ่งเขียนไว้ข้างบน
+  - id: run-order
+    kind: idea
+    shortTh: ลำดับที่คิด
+    headingTh: ฐานข้อมูลไม่ได้คิดจากบรรทัดบนลงล่าง
+    bodyTh: |-
+      ลำดับการคิดคือ เลือกตารางก่อน แล้วกรองแถวด้วย WHERE จากนั้นจัดกลุ่ม แล้วจึงถึง SELECT และเรียงด้วย ORDER BY
+
+      ตอน WHERE ทำงาน คำว่า total ยังไม่เกิด จึงใช้ไม่ได้
+    deep:
+      titleTh: มันทำงานตามลำดับนี้จริงหรือ
+      bodyTh: ลำดับนี้บอกว่าผลลัพธ์ต้องออกมาเป็นอย่างไร ข้างในฐานข้อมูลอาจสลับงานให้เร็วขึ้นได้ ขอแค่ผลลัพธ์เหมือนเดิม
+  - id: fix-alias
+    kind: how
+    shortTh: เขียนสูตรซ้ำ
+    headingTh: ใน WHERE ให้เขียนสูตรเต็ม
+    bodyTh: |-
+      เปลี่ยนเป็น price * qty > 200 ก็กรองได้ เพราะ price กับ qty มีอยู่ในตารางตั้งแต่แรก
+
+      ส่วน ORDER BY ทำงานหลัง SELECT จึงใช้ชื่อ total ได้ ผลลัพธ์เหลือ 3 ออเดอร์ เรียงจากยอดมากไปน้อย
+  - id: left-join
+    kind: how
+    shortTh: เก็บคนไม่มีคู่
+    headingTh: วิวยังไม่เคยซื้อ แต่ยังอยู่ในรายชื่อ
+    bodyTh: |-
+      JOIN คือการจับคู่แถวจากสองตาราง ในที่นี้จับคู่ด้วยรหัสลูกค้า JOIN ธรรมดาจะทิ้งคนที่ไม่มีคู่
+
+      LEFT JOIN เก็บทุกแถวจากตารางซ้ายไว้ วิวไม่มีออเดอร์ ช่องฝั่งออเดอร์จึงเป็น NULL ซึ่งแปลว่าไม่มีค่า
+    tip: { tone: key, textTh: "นิดมีสองออเดอร์ จึงได้สองแถว การ JOIN ทำให้จำนวนแถวเพิ่มได้" }
+  - id: where-drops
+    kind: problem
+    shortTh: ลูกค้าหาย
+    headingTh: ขอเฉพาะออเดอร์ที่จ่ายแล้ว แต่ลูกค้าหายไป 2 คน
+    bodyTh: |-
+      เราอยากได้ลูกค้าทุกคน พร้อมออเดอร์ที่จ่ายแล้วถ้ามี จึงเติม WHERE o.status = 'paid'
+
+      WHERE ตรวจแถวหลังจับคู่เสร็จ แถวของปอเป็น pending ส่วนของวิวเป็น NULL ทั้งสองแถวไม่ผ่าน จึงหายไปทั้งคน
+  - id: on-fix
+    kind: how
+    shortTh: ย้ายไป ON
+    headingTh: ย้ายเงื่อนไขไปไว้ตอนจับคู่
+    bodyTh: |-
+      ใส่เงื่อนไข paid ไว้ใน ON แปลว่า "จับคู่เฉพาะออเดอร์ที่จ่ายแล้ว" ถ้าไม่มีคู่ LEFT JOIN ก็ยังเก็บลูกค้าไว้
+
+      ปอกับวิวจึงกลับมา โดยช่องออเดอร์เป็น NULL
+    tip: { tone: key, textTh: "ON บอกว่าจะจับคู่กับแถวไหน ส่วน WHERE บอกว่าจะเก็บแถวไหนไว้ในผลลัพธ์" }
+  - id: null-unknown
+    kind: idea
+    shortTh: NULL คือไม่รู้
+    headingTh: ถามว่า "ไม่รู้" เท่ากับ paid ไหม คำตอบคือไม่รู้
+    bodyTh: |-
+      เมื่อเทียบอะไรกับ NULL ผลที่ได้ไม่ใช่จริงหรือเท็จ แต่เป็น "ไม่รู้" (UNKNOWN) และ WHERE เก็บเฉพาะแถวที่เป็นจริงเท่านั้น
+
+      ถ้าต้องการหาช่องที่ว่าง ให้เขียน IS NULL
+  - id: not-in
+    kind: watch
+    shortTh: NULL ใน NOT IN
+    headingTh: มี NULL แถวเดียว ผลลัพธ์กลายเป็นศูนย์
+    bodyTh: |-
+      อยากได้ลูกค้าที่ไม่ถูกระงับ จึงเขียน NOT IN กับตาราง blocked แต่ตารางนั้นมี NULL ปนอยู่หนึ่งแถว
+
+      ฐานข้อมูลต้องถามว่ารหัสของนิด "ไม่เท่ากับ NULL" ใช่ไหม คำตอบคือไม่รู้ ทุกคนจึงไม่ผ่าน และไม่มีข้อความเตือน
+  - id: not-exists
+    kind: how
+    shortTh: ถามแบบใหม่
+    headingTh: ถามแค่ว่า "มีแถวที่ตรงกันไหม"
+    bodyTh: |-
+      NOT EXISTS ถามว่าใน blocked มีแถวที่รหัสตรงกับลูกค้าคนนี้หรือเปล่า ถ้าไม่มีก็ผ่าน
+
+      แถวที่เป็น NULL ไม่ตรงกับใคร จึงไม่มีผลกับคนอื่น คราวนี้ได้นิด เอก และวิวกลับมาครบ
+    tip: { tone: good, textTh: "ถ้าคอลัมน์นั้นห้ามเป็น NULL อยู่แล้ว NOT IN ก็ใช้ได้ตามปกติ" }
+  - id: group-by
+    kind: how
+    shortTh: ยุบเป็นกลุ่ม
+    headingTh: อยากรู้ยอดรวมต่อคน ใช้ GROUP BY
+    bodyTh: |-
+      GROUP BY รวมแถวที่มีชื่อเดียวกันให้เหลือแถวเดียว แล้วคำนวณยอดของกลุ่ม นิดมี 240 กับ 300 จึงได้ 540
+
+      แต่เลขออเดอร์หายไป เพราะหนึ่งแถวตอนนี้แทนลูกค้าหนึ่งคน
+    tip: { tone: key, textTh: "ถ้าจะกรองจากยอดรวม เช่น เกิน 400 ใช้ HAVING ซึ่งทำงานหลังจัดกลุ่ม" }
+  - id: window
+    kind: how
+    shortTh: รวมแต่ไม่ยุบ
+    headingTh: ยอดรวมอยู่ข้างทุกออเดอร์ได้ไหม
+    bodyTh: |-
+      ได้ ใช้ฟังก์ชันแบบหน้าต่าง (window function) มันมองแถวกลุ่มเดียวกันเพื่อคำนวณ แล้วเขียนคำตอบไว้ข้างแต่ละแถว
+
+      PARTITION BY บอกว่าใครอยู่กลุ่มเดียวกัน ออเดอร์ทั้ง 4 ใบจึงยังอยู่ พร้อมยอดรวมของลูกค้าคนนั้น
+    deep:
+      titleTh: ใช้จัดอันดับก็ได้
+      bodyTh: ROW_NUMBER() OVER (PARTITION BY customer ORDER BY total DESC) ให้เลขลำดับในแต่ละกลุ่ม ใช้หาออเดอร์ใหญ่สุดของลูกค้าแต่ละคนได้
+  - id: recap
+    kind: recap
+    shortTh: สรุป
+    headingTh: สรุปเรื่อง SQL
+    bodyTh: เมื่อผลลัพธ์แปลกไป ลองไล่ดูทีละขั้นว่าแถวหายไปตอนไหน
+    bullets:
+      - WHERE ทำงานก่อน SELECT จึงยังไม่รู้จักชื่อที่เราตั้งเอง
+      - LEFT JOIN เก็บแถวฝั่งซ้ายไว้ เงื่อนไขของฝั่งขวามักควรอยู่ใน ON
+      - เทียบกับ NULL ได้ "ไม่รู้" ใช้ IS NULL และระวัง NULL ใน NOT IN
+      - GROUP BY ยุบแถว ส่วน window function คำนวณโดยเก็บทุกแถวไว้
+sources:
+  - { title: "PostgreSQL: SELECT", url: "https://www.postgresql.org/docs/current/sql-select.html" }
+  - { title: "PostgreSQL: Table Expressions", url: "https://www.postgresql.org/docs/current/queries-table-expressions.html" }
+  - { title: "PostgreSQL: Subquery Expressions", url: "https://www.postgresql.org/docs/current/functions-subquery.html" }
+  - { title: "PostgreSQL: Window Functions", url: "https://www.postgresql.org/docs/current/tutorial-window.html" }

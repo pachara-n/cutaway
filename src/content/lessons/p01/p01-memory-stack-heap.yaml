@@ -1,0 +1,125 @@
+pillarId: p01
+orderInPillar: 2
+level: basic
+titleTh: "Stack กับ Heap: ตัวแปรของเราอยู่ตรงไหน"
+shortTitleTh: Stack กับ Heap
+titleEn: Memory, Stack and Heap
+summaryTh: ทำไมแก้ Object ในฟังก์ชันแล้วข้างนอกเปลี่ยนตาม แต่แก้ตัวเลขแล้วไม่เปลี่ยน และข้อมูลอยู่ในหน่วยความจำนานแค่ไหน
+keywords: [stack, heap, memory, reference, object, shallow copy, recursion, garbage collector, หน่วยความจำ]
+estimatedMinutes: 8
+relatedLessons: [p01-data-representation-utf8-floats, p01-process-vs-thread, p02-arrays-linked-lists-cache]
+cover: mutate
+objectives:
+  - { textTh: ข้อมูลอยู่ที่ Stack หรือ Heap เมื่อไร, step: two-places }
+  - { textTh: ทำไมแก้ Object แล้วข้างนอกเปลี่ยนตาม, step: mutate }
+  - { textTh: คัดลอก Object อย่างไรให้แยกจากกันจริง, step: shallow }
+  - { textTh: ฟังก์ชันเรียกตัวเองไม่หยุดแล้วเกิดอะไรขึ้น, step: overflow }
+steps:
+  - id: mystery
+    kind: problem
+    shortTh: เปลี่ยนแค่ตัวเดียว
+    headingTh: ส่งเข้าฟังก์ชันเหมือนกัน ทำไมเปลี่ยนแค่ตัวเดียว
+    bodyTh: |-
+      ฟังก์ชันแรกรับราคา 500 ไปแก้เป็น 535 พอกลับออกมา ราคายังเป็น 500 เท่าเดิม
+
+      ฟังก์ชันที่สองรับตะกร้าไปแก้ยอดเป็น 400 คราวนี้ตะกร้าข้างนอกเปลี่ยนตาม คำตอบอยู่ที่ว่าตัวแปรเก็บอะไรไว้
+  - id: two-places
+    kind: idea
+    shortTh: ที่เก็บสองแบบ
+    headingTh: โต๊ะทำงานกับโกดัง
+    bodyTh: |-
+      ลองนึกถึงโต๊ะทำงานที่วางของที่กำลังใช้ กับโกดังที่เก็บของชิ้นใหญ่ บนโต๊ะมีแค่กระดาษจดว่าของอยู่ชั้นไหน
+
+      โปรแกรมก็มีที่เก็บสองแบบ โต๊ะคือ สแตก (stack) โกดังคือ ฮีป (heap) ซึ่งเก็บ Object และ Array
+    deep:
+      titleTh: ของจริงเป็นแบบนี้ทุกครั้งไหม
+      bodyTh: ภาพนี้เป็นแบบจำลองที่ใช้คิดได้ถูกต้อง แต่เอนจินของแต่ละภาษาเลือกที่เก็บจริงได้เองเพื่อให้เร็วขึ้น โค้ดของเราทำงานเหมือนเดิมไม่ว่าเลือกแบบใด
+  - id: frames
+    kind: how
+    shortTh: วางซ้อนกัน
+    headingTh: เรียกฟังก์ชันหนึ่งครั้ง วางเพิ่มหนึ่งชั้น
+    bodyTh: |-
+      ทุกครั้งที่เรียกฟังก์ชัน จะมีแผ่นใหม่วางซ้อนบนสุด แผ่นนี้เก็บตัวแปรของฟังก์ชันนั้น เรียกว่า เฟรม (frame)
+
+      main เรียก checkout แล้ว checkout เรียก addTax จึงซ้อนกัน 3 ชั้น ชั้นบนสุดคือฟังก์ชันที่กำลังทำงาน
+  - id: pop
+    kind: how
+    shortTh: จบแล้วหยิบออก
+    headingTh: ฟังก์ชันจบ แผ่นบนสุดก็หายไป
+    bodyTh: |-
+      พอ addTax ทำงานเสร็จ เฟรมของมันถูกหยิบออก ตัวแปร price ในนั้นหายไปด้วย แล้ว checkout ทำงานต่อจากจุดเดิม
+
+      addTax ได้ค่า 500 ไปเป็นสำเนา การแก้สำเนาจึงไม่กระทบใครข้างนอก
+    tip: { tone: key, textTh: "ถ้าอยากได้ผลลัพธ์กลับมา ให้ return ค่าออกมา แล้วเก็บใส่ตัวแปร" }
+  - id: address
+    kind: idea
+    shortTh: เก็บแค่ที่อยู่
+    headingTh: ตัวแปร cart ไม่ได้เก็บตะกร้าไว้เอง
+    bodyTh: |-
+      ตะกร้าจริงอยู่ในฮีป ส่วนตัวแปร cart เก็บแค่ที่อยู่ว่าตะกร้าอยู่กล่องไหน ที่อยู่แบบนี้เรียกว่า การอ้างอิง (reference)
+
+      ในภาพ cart เก็บคำว่า "กล่อง A" แล้วลูกศรพาไปหาตะกร้าตัวจริง
+  - id: mutate
+    kind: how
+    shortTh: แก้กล่องเดียวกัน
+    headingTh: สองตัวแปร ชี้ไปกล่องเดียวกัน
+    bodyTh: |-
+      ตอนเรียก discount(cart) ฟังก์ชันได้สำเนาของที่อยู่ ไม่ได้ตะกร้าใบใหม่ ตอนนี้จึงมีสองตัวแปรที่ชี้ไปกล่อง A
+
+      พอสั่ง c.total = 400 กล่อง A ถูกแก้ ใครมองกล่องนี้ก็เห็น 400 รวมถึง main ด้วย
+    tip: { tone: watch, textTh: "ฟังก์ชันที่แก้ Object ของคนอื่นทำให้หาบั๊กยาก ถ้าตั้งใจแก้ ควรบอกไว้ในชื่อฟังก์ชัน" }
+  - id: reassign
+    kind: how
+    shortTh: เปลี่ยนที่อยู่
+    headingTh: ใส่ Object ใหม่ให้ตัวแปร ข้างนอกไม่เปลี่ยน
+    bodyTh: |-
+      ถ้าในฟังก์ชันเขียน c = { total: 0 } จะมีกล่อง B เกิดขึ้น แล้ว c ก็เปลี่ยนไปชี้กล่องนั้น
+
+      ส่วน cart ของ main ยังถือที่อยู่กล่อง A เหมือนเดิม ยอดจึงยังเป็น 500
+    deep:
+      titleTh: วิธีส่งค่าแบบนี้มีชื่อไหม
+      bodyTh: เรียกว่า call by sharing คือส่งสำเนาของที่อยู่ แก้ข้างในกล่องแล้วเห็นร่วมกัน แต่เปลี่ยนตัวแปรให้ชี้ที่อื่นไม่กระทบคนเรียก JavaScript และ Python ทำแบบนี้
+  - id: shallow
+    kind: watch
+    shortTh: คัดลอกแค่ชั้นนอก
+    headingTh: คัดลอกแล้ว ทำไมของข้างในยังเปลี่ยนตามกัน
+    bodyTh: |-
+      การเขียน { ...cart } สร้างกล่องใหม่จริง แต่คัดลอกแค่ชั้นนอก เรียกว่า การคัดลอกแบบตื้น (shallow copy)
+
+      ช่อง items เก็บที่อยู่ จึงได้ที่อยู่เดิมมาด้วย ทั้งสองตะกร้าใช้รายการสินค้าก้อนเดียวกัน เพิ่มของใบหนึ่ง อีกใบก็เห็น
+    tip: { tone: good, textTh: "ถ้าต้องการแยกทุกชั้น ใช้ structuredClone(cart) ได้กับข้อมูลทั่วไปอย่าง Object, Array และ Date" }
+  - id: garbage
+    kind: how
+    shortTh: ไม่มีใครชี้
+    headingTh: กล่องที่ไม่มีใครใช้แล้ว ใครเก็บกวาด
+    bodyTh: |-
+      เฟรมในสแตกหายเองเมื่อฟังก์ชันจบ แต่กล่องในฮีปอยู่ต่อได้ ตราบใดที่ยังมีเส้นทางจากโปรแกรมไปถึง
+
+      กล่องที่ไปไม่ถึงแล้วจะถูก ตัวเก็บขยะ (garbage collector) คืนพื้นที่ให้ภายหลัง เราไม่ต้องสั่งเอง
+    deep:
+      titleTh: แล้วหน่วยความจำรั่วได้อย่างไร
+      bodyTh: ถ้าเก็บข้อมูลใส่ Array หรือ Map ที่อยู่ตลอดอายุโปรแกรมโดยไม่เคยลบ ตัวเก็บขยะจะเห็นว่ายังไปถึงได้ จึงเก็บไว้ทั้งหมด การใช้หน่วยความจำก็เพิ่มขึ้นเรื่อยๆ
+  - id: overflow
+    kind: watch
+    shortTh: ซ้อนจนเต็ม
+    headingTh: ฟังก์ชันเรียกตัวเองไม่หยุด
+    bodyTh: |-
+      สแตกมีพื้นที่จำกัด ถ้าฟังก์ชันเรียกตัวเองโดยลืมบอกว่าเมื่อไรต้องหยุด เฟรมจะซ้อนขึ้นเรื่อยๆ จนเต็ม
+
+      JavaScript จะโยนข้อผิดพลาด Maximum call stack size exceeded อาการนี้เรียกว่า สแตกล้น (stack overflow)
+    tip: { tone: good, textTh: "เจอข้อความนี้ ให้มองหาฟังก์ชันที่เรียกตัวเอง แล้วเช็กเงื่อนไขหยุดก่อน" }
+  - id: recap
+    kind: recap
+    shortTh: สรุป
+    headingTh: ถามตัวเองว่า ตัวแปรนี้เก็บค่า หรือเก็บที่อยู่
+    bodyTh: คำถามเดียวนี้อธิบายเรื่องแปลกๆ ของ Object ได้เกือบทั้งหมด
+    bullets:
+      - สแตกเก็บเฟรมของฟังก์ชันที่กำลังทำงาน จบแล้วหายไปทันที
+      - ฮีปเก็บ Object และ Array ตัวแปรเก็บแค่ที่อยู่ไปหา
+      - แก้ข้างในกล่อง ทุกตัวแปรที่ชี้มาเห็นเหมือนกัน แต่ชี้ไปกล่องใหม่ไม่กระทบใคร
+      - "{ ...obj } คัดลอกแค่ชั้นนอก ส่วน structuredClone คัดลอกทุกชั้น"
+sources:
+  - { title: "MDN: Functions (Passing arguments)", url: "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions" }
+  - { title: "MDN: Call stack", url: "https://developer.mozilla.org/en-US/docs/Glossary/Call_stack" }
+  - { title: "MDN: Shallow copy", url: "https://developer.mozilla.org/en-US/docs/Glossary/Shallow_copy" }
+  - { title: "MDN: Memory management", url: "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Memory_management" }

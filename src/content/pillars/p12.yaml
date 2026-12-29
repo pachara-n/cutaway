@@ -1,8 +1,6 @@
 id: p12
 slug: agentic-ai-era
-order: 9
-layer: delivery-ai
-titleTh: วิศวกรรมซอฟต์แวร์ในยุค Agentic AI
+order: 12
+titleTh: AI ในงานพัฒนาซอฟต์แวร์
 titleEn: Software Engineering in the Agentic AI Era
-taglineTh: ผ่า Tokens, Prefix/KV Cache, Agent Loop/MCP, จุดตายโค้ด AI และรั้ว Deterministic Guardrails
-accentRole: ai
+taglineTh: โมเดลภาษาทำงานอย่างไร ใช้เครื่องมือได้อย่างไร และตรวจงานที่มันเขียนด้วยวิธีไหน

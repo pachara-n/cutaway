@@ -1,0 +1,128 @@
+pillarId: p10
+orderInPillar: 3
+level: next
+titleTh: "สคริปต์แปลกปลอม กับคำขอที่ผู้ใช้ไม่ได้สั่ง"
+shortTitleTh: XSS และ CSRF
+titleEn: XSS and CSRF
+summaryTh: ความเห็นหนึ่งข้อความรันโค้ดในหน้าเว็บได้อย่างไร เว็บอื่นส่งคำขอแทนเราได้อย่างไร และต้องกันแต่ละเรื่องที่จุดไหน
+keywords: [xss, csrf, cookie, innerHTML, textContent, samesite, httponly, csrf token, dompurify, คุกกี้]
+estimatedMinutes: 10
+relatedLessons: [p04-cors-cookies-sessions-tokens, p10-injection-sql-nosql-command, p10-broken-access-control-idor]
+cover: onerror
+objectives:
+  - { textTh: ทำไมความเห็นของคนอื่นจึงรันโค้ดในหน้าเราได้, step: onerror }
+  - { textTh: แสดงข้อความจากผู้ใช้อย่างปลอดภัยอย่างไร, step: text-content }
+  - { textTh: คุกกี้ทำให้เว็บอื่นส่งคำขอแทนเราได้อย่างไร, step: csrf }
+  - { textTh: ทำไมต้องกันทั้งสองเรื่อง, step: xss-wins }
+steps:
+  - id: strange-comment
+    kind: problem
+    shortTh: ชื่อเปลี่ยนเอง
+    headingTh: แค่เปิดอ่านกระทู้ ชื่อโปรไฟล์ก็เปลี่ยน
+    bodyTh: |-
+      ฝ้ายเปิดกระทู้ในเว็บบอร์ดคนรักต้นไม้ เธอไม่ได้กดอะไร แต่ชื่อโปรไฟล์กลายเป็นข้อความโฆษณา
+
+      สิ่งเดียวที่ต่างจากเมื่อวาน คือมีความเห็นใหม่จากคนแปลกหน้า
+  - id: as-html
+    kind: how
+    shortTh: อ่านเป็นแท็ก
+    headingTh: หน้าเว็บอ่านความเห็นเป็น HTML
+    bodyTh: |-
+      โค้ดของเว็บบอร์ดใส่ความเห็นลงหน้าเว็บด้วย innerHTML เบราว์เซอร์จึงอ่านข้อความนั้นเป็น HTML
+
+      ถ้าพิมพ์แท็ก b มา ก็ได้ตัวหนาจริง แปลว่าคนเขียนความเห็นเพิ่มชิ้นส่วนลงในหน้าของเราได้
+  - id: onerror
+    kind: watch
+    shortTh: โค้ดทำงาน
+    headingTh: แท็กรูปก็พาโค้ดมาด้วยได้
+    bodyTh: |-
+      แท็ก script ที่ใส่ผ่าน innerHTML จะไม่ทำงาน แต่รูปที่โหลดไม่สำเร็จจะเรียกโค้ดใน onerror
+
+      โค้ดของคนแปลกหน้าจึงรันในหน้าที่ฝ้ายเปิดอยู่ ช่องโหว่นี้เรียกว่า XSS (cross-site scripting)
+  - id: powers
+    kind: watch
+    shortTh: ทำแทนฝ้าย
+    headingTh: โค้ดนั้นได้สิทธิ์เท่ากับหน้าเว็บของเรา
+    bodyTh: |-
+      เบราว์เซอร์แยกไม่ออกว่าโค้ดนี้มาจากความเห็น จึงให้สิทธิ์เท่ากับโค้ดของเว็บบอร์ดเอง
+
+      มันอ่านสิ่งที่ฝ้ายเห็น แก้หน้าจอ และส่งคำขอในนามของฝ้ายได้ ชื่อโปรไฟล์จึงเปลี่ยน
+  - id: text-content
+    kind: how
+    shortTh: ใส่เป็นข้อความ
+    headingTh: ให้เบราว์เซอร์แสดงเป็นข้อความเฉยๆ
+    bodyTh: |-
+      เปลี่ยนเป็น textContent เบราว์เซอร์จะไม่แปลงข้อความเป็นแท็ก ผู้อ่านเห็นตัวอักษรตามที่พิมพ์มา และไม่มีโค้ดทำงาน
+
+      React และเฟรมเวิร์กอื่นๆ มักแสดงตัวแปรเป็นข้อความแบบนี้ให้อยู่แล้ว
+    tip: { tone: watch, textTh: "ลิงก์จากผู้ใช้ต้องตรวจแยก ให้รับเฉพาะที่ขึ้นต้นด้วย http หรือ https เพราะ javascript: รันโค้ดได้" }
+  - id: sanitize
+    kind: how
+    shortTh: กรองแท็ก
+    headingTh: ถ้าอยากให้ใช้ตัวหนาได้ล่ะ
+    bodyTh: |-
+      ให้ไลบรารีกรอง HTML อย่าง DOMPurify ตัดส่วนที่รันโค้ดได้ออกก่อน เหลือแท็กที่ใช้จัดข้อความ
+
+      ต้องทำทุกครั้งที่ใส่ HTML จากผู้ใช้ รวมถึง dangerouslySetInnerHTML ใน React ด้วย
+    deep:
+      titleTh: ตั้งด่านสำรองเพิ่มได้ไหม
+      bodyTh: ได้ เว็บส่งกติกาไปกับหน้าให้เบราว์เซอร์รันเฉพาะสคริปต์ที่อนุญาต เรียกว่า Content Security Policy (CSP) ช่วยลดผลเมื่อโค้ดเราพลาด แต่ใช้แทนการใส่เป็นข้อความหรือการกรองไม่ได้
+  - id: cookie
+    kind: idea
+    shortTh: คุกกี้
+    headingTh: เว็บจำฝ้ายได้ด้วยข้อความเล็กๆ
+    bodyTh: |-
+      คราวนี้ดูอีกเรื่องหนึ่ง หลังล็อกอิน เว็บบอร์ดฝากข้อความไว้ในเบราว์เซอร์ของฝ้าย เรียกว่า คุกกี้ (cookie)
+
+      ตามปกติเมื่อมีคำขอไปเว็บบอร์ด เบราว์เซอร์จะแนบคุกกี้ให้เอง เซิร์ฟเวอร์จึงรู้ว่าเป็นฝ้าย
+  - id: csrf
+    kind: problem
+    shortTh: เว็บอื่นส่งแทน
+    headingTh: ปุ่มในเว็บอื่น ส่งคำขอมาที่เว็บบอร์ด
+    bodyTh: |-
+      ฝ้ายกดรับรางวัลในอีกเว็บ ปุ่มนั้นส่งคำขอเปลี่ยนอีเมลไปที่เว็บบอร์ด ถ้าเบราว์เซอร์แนบคุกกี้ไปด้วย เซิร์ฟเวอร์ก็เห็นเป็นฝ้าย
+
+      การหลอกให้ส่งคำขอแบบนี้เรียกว่า CSRF (cross-site request forgery)
+  - id: samesite
+    kind: how
+    shortTh: ไม่แนบข้ามเว็บ
+    headingTh: บอกเบราว์เซอร์ว่าอย่าแนบคุกกี้ให้เว็บอื่น
+    bodyTh: |-
+      ตั้งคุกกี้เป็น SameSite=Lax แล้วคำขอแบบ POST จากเว็บอื่นจะไม่มีคุกกี้ติดไป เซิร์ฟเวอร์จึงไม่รู้ว่าเป็นใครและปฏิเสธ
+
+      ส่วนการกดลิงก์มาเปิดหน้าเว็บยังใช้ได้ตามปกติ
+    tip: { tone: watch, textTh: "Lax ยังแนบคุกกี้เมื่อกดลิงก์แบบ GET ดังนั้นอย่าใช้ GET กับการแก้หรือลบข้อมูล" }
+  - id: token
+    kind: how
+    shortTh: รหัสยืนยัน
+    headingTh: ขอหลักฐานว่าคำขอมาจากหน้าของเรา
+    bodyTh: |-
+      เซิร์ฟเวอร์ฝังรหัสสุ่มไว้ในหน้าเว็บบอร์ด เรียกว่า CSRF token แล้วตรวจทุกคำขอที่แก้ข้อมูล
+
+      เว็บอื่นส่งคำขอได้ แต่อ่านรหัสในหน้าของเราไม่ได้ คำขอที่ไม่มีรหัสจึงถูกปฏิเสธ
+    deep:
+      titleTh: ต้องเขียนระบบนี้เองไหม
+      bodyTh: ดูก่อนว่าเฟรมเวิร์กมีให้หรือไม่ ถ้ามีให้ใช้ของมัน อีกแนวทางคือตรวจ header ชื่อ Sec-Fetch-Site ที่เบราว์เซอร์ใส่มา และตรวจ Origin เมื่อไม่มี header นั้น ส่วน SameSite ใช้เป็นชั้นเสริม
+  - id: xss-wins
+    kind: watch
+    shortTh: ต้องกันทั้งคู่
+    headingTh: ถ้ามี XSS อยู่ ด่านกัน CSRF ก็ไม่ช่วย
+    bodyTh: |-
+      โค้ดจาก XSS ทำงานอยู่ในหน้าของเราเอง จึงอ่านรหัสยืนยันได้ และคำขอก็มีคุกกี้ติดไปตามปกติ
+
+      ตั้ง HttpOnly ทำให้โค้ดอ่านคุกกี้ไม่ได้ แต่ยังส่งคำขอแทนฝ้ายได้ จึงต้องแก้ XSS ที่ต้นเหตุ
+  - id: recap
+    kind: recap
+    shortTh: สรุป
+    headingTh: สรุปเรื่อง XSS และ CSRF
+    bodyTh: XSS คือโค้ดแปลกปลอมในหน้าเรา ส่วน CSRF คือคำขอจากหน้าคนอื่น
+    bullets:
+      - ข้อความจากผู้ใช้ ให้แสดงด้วย textContent
+      - ถ้าต้องรับ HTML ให้กรองด้วยไลบรารีก่อนทุกครั้ง
+      - ตั้ง SameSite และตรวจ CSRF token ในคำขอที่แก้ข้อมูล
+      - แก้ XSS ก่อน เพราะมันผ่านด่านกัน CSRF ได้
+sources:
+  - { title: "MDN: Element.innerHTML", url: "https://developer.mozilla.org/en-US/docs/Web/API/Element/innerHTML" }
+  - { title: "MDN: Set-Cookie", url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie" }
+  - { title: "OWASP: Cross Site Scripting Prevention Cheat Sheet", url: "https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html" }
+  - { title: "OWASP: CSRF Prevention Cheat Sheet", url: "https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html" }

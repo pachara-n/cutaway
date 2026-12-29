@@ -1,8 +1,6 @@
 id: p06
 slug: databases-storage
-order: 3
-layer: web-storage
-titleTh: ฐานข้อมูลและกลไกเก็บข้อมูล
+order: 6
+titleTh: เก็บและค้นข้อมูลในฐานข้อมูล
 titleEn: Databases & Storage Engine Internals
-taglineTh: ผ่าโครงสร้าง B+Tree, กฎ ESR vs ERS, Query Planner, MVCC และ Connection Pool ให้เห็นภาพจริง
-accentRole: hit
+taglineTh: รวมตาราง ค้นให้เร็ว และแก้ข้อมูลพร้อมกันหลายคนโดยไม่ผิดเพี้ยน

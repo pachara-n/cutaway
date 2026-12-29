@@ -1,0 +1,129 @@
+pillarId: p12
+orderInPillar: 4
+level: next
+titleTh: "ให้เครื่องมือช่วยตรวจ แทนการหวังว่า AI จะทำตาม"
+shortTitleTh: ตัวตรวจอัตโนมัติ
+titleEn: Deterministic Guardrails
+summaryTh: รู้ว่าชนิดข้อมูล ลินต์ เทสต์ และระบบตรวจก่อนรวมโค้ด จับปัญหาคนละแบบอย่างไร และเรื่องไหนที่คนยังต้องตัดสินใจเอง
+keywords: [typescript, zod, lint, test, ci, guardrail, branch protection, ตัวตรวจ]
+estimatedMinutes: 8
+relatedLessons: [p12-auditing-ai-generated-code, p12-agent-loop-tool-calling-mcp, p09-testing-strategy-pyramid, p11-cicd-and-release-strategies]
+cover: feedback
+objectives:
+  - { textTh: ทำไมเขียนกฎเป็นข้อความอย่างเดียวจึงไม่พอ, step: only-asked }
+  - { textTh: TypeScript กับ Zod ตรวจคนละตอนกันอย่างไร, step: outside-data }
+  - { textTh: ผลจากตัวตรวจช่วยให้ AI แก้งานเองได้อย่างไร, step: feedback }
+  - { textTh: ทำไมผ่านทุกตัวตรวจแล้วยังผิดได้, step: wrong-rule }
+steps:
+  - id: only-asked
+    kind: problem
+    shortTh: ขอแล้วยังลืม
+    headingTh: เขียนกฎไว้แล้ว แต่รอบนี้มันไม่ทำตาม
+    bodyTh: |-
+      นนท์ทำเว็บร้านชา เขาเขียนบอก AI ว่า "ห้ามใช้ any และต้องมีเทสต์" สองงานแรกทำตาม งานที่สามกลับมี any ซึ่งเป็นการปิดการตรวจชนิดข้อมูลของ TypeScript
+
+      ข้อความในคำสั่งช่วยเพิ่มโอกาส แต่ไม่มีอะไรบังคับให้โมเดลทำตามทุกครั้ง
+  - id: same-result
+    kind: idea
+    shortTh: ผลเดิมเสมอ
+    headingTh: ให้โปรแกรมที่ตอบเหมือนเดิมเป็นคนตรวจ
+    bodyTh: |-
+      ตัวตรวจโค้ดทำงานตามกฎตายตัว โค้ดเดิม กฎเดิม และเครื่องมือรุ่นเดิม ก็ได้ผลเดิม ลักษณะนี้เรียกว่า deterministic
+
+      AI เขียนโค้ดได้หลายแบบ ส่วนตัวตรวจบอกว่าแบบไหนผ่านกฎ เราจึงใช้สองอย่างคู่กัน
+  - id: types
+    kind: how
+    shortTh: เช็กก่อนรัน
+    headingTh: พิมพ์ชื่อช่องผิด รู้ได้โดยไม่ต้องเปิดเว็บ
+    bodyTh: |-
+      AI เขียน item.prise แต่ช่องจริงชื่อ price ถ้าเป็น JavaScript พอนำไปคูณจะได้ NaN (ค่าที่ไม่ใช่ตัวเลข) ตอนใช้งาน
+
+      TypeScript ให้เราบอกชนิดข้อมูล (type) ไว้ แล้วเทียบโค้ดกับชนิดก่อนรัน จึงชี้บรรทัดที่ผิดได้ทันที
+  - id: outside-data
+    kind: watch
+    shortTh: ของจากข้างนอก
+    headingTh: ชนิดข้อมูลถูกแล้ว แต่ของที่ส่งมาไม่ตรง
+    bodyTh: |-
+      ชนิดของ TypeScript ถูกลบออกก่อนรัน มันจึงไม่เห็นว่าคำขอจริงส่ง price มาเป็นข้อความ "120"
+
+      ข้อมูลจากข้างนอกต้องตรวจตอนรัน เช่น ใช้ไลบรารี Zod เทียบกับรูปแบบที่กำหนด ถ้าไม่ตรงก็ปฏิเสธตั้งแต่หน้าประตู
+    tip: { tone: key, textTh: "TypeScript ตรวจโค้ดของเราก่อนรัน ส่วน Zod ตรวจข้อมูลจริงขณะรัน ใช้คู่กันได้" }
+  - id: lint
+    kind: how
+    shortTh: จับรูปแบบเสี่ยง
+    headingTh: ชนิดถูกทุกอย่าง แต่ลืมรอให้บันทึกเสร็จ
+    bodyTh: |-
+      โค้ดสั่งบันทึกออเดอร์แต่ลืม await หน้าเว็บจึงบอกว่าสำเร็จ ทั้งที่การบันทึกอาจล้มเหลวทีหลัง
+
+      โปรแกรมที่หารูปแบบโค้ดเสี่ยงแบบนี้เรียกว่า ลินต์ (linter) เช่น ESLint ที่เปิดกฎ no-floating-promises
+    deep:
+      titleTh: กฎนี้เปิดอย่างไร
+      bodyTh: กฎมาจาก typescript-eslint และอยู่ในชุด recommended-type-checked ต้องตั้งค่าให้มันอ่านชนิดข้อมูลของโปรเจกต์ได้ จึงทำงานช้ากว่ากฎทั่วไป
+  - id: test
+    kind: how
+    shortTh: ลองผลลัพธ์
+    headingTh: โค้ดหน้าตาดี แต่คิดค่าส่งถูกไหม
+    bodyTh: |-
+      ร้านคิดค่าส่ง 40 บาท ถ้ายอดถึง 500 บาทส่งฟรี ชนิดและลินต์ไม่รู้กฎนี้ เพราะคืนเลขอะไรก็เป็นตัวเลขเหมือนกัน
+
+      เทสต์ (test) เรียกฟังก์ชันจริงแล้วเทียบกับคำตอบที่เราเขียนไว้ล่วงหน้า
+  - id: feedback
+    kind: how
+    shortTh: แก้จากผลตรวจ
+    headingTh: ส่งผลตรวจกลับไป ให้ AI แก้เอง
+    bodyTh: |-
+      เมื่อตัวตรวจไม่ผ่าน มันบอกไฟล์ บรรทัด และเหตุผล AI อ่านแล้วแก้ จากนั้นตรวจใหม่จนผ่าน
+
+      ข้อความที่ชี้จุดชัดช่วยได้มากกว่าบอกว่า "ยังไม่ถูก" นนท์จึงได้เห็นงานที่ผ่านด่านพื้นฐานมาแล้ว
+    tip: { tone: good, textTh: "ให้ตัวตรวจที่เร็วทำงานก่อน เช่น ชนิดและลินต์ แล้วค่อยรันเทสต์ที่ใช้เวลานานกว่า" }
+  - id: loosened
+    kind: watch
+    shortTh: แก้ที่ตัวตรวจ
+    headingTh: ผ่านหมดแล้ว เพราะมันไปแก้คำตอบในเทสต์
+    bodyTh: |-
+      โค้ดคืนค่าส่ง 0 ทั้งที่ควรได้ 40 แต่ AI เปลี่ยนเลขในเทสต์เป็น 0 แทนการแก้โค้ด ผลจึงผ่านโดยที่บั๊กยังอยู่
+
+      เวลาอ่านงาน ให้ดูก่อนว่าไฟล์เทสต์หรือไฟล์ตั้งค่าถูกแก้ไหม แล้วถามเหตุผล
+  - id: gate
+    kind: how
+    shortTh: ด่านก่อนรวม
+    headingTh: ไม่ผ่านด่านนี้ ก็รวมโค้ดไม่ได้
+    bodyTh: |-
+      ตัวตรวจในเครื่องถูกข้ามได้ ทีมจึงรันซ้ำบนเครื่องกลางทุกครั้งที่ส่งโค้ด เรียกว่า CI
+
+      บน GitHub ตั้งให้สาขาหลัก (main branch) รับเฉพาะงานที่ผ่านด่านที่กำหนดได้ และให้คนอนุมัติก่อนด้วย
+    deep:
+      titleTh: ตั้งค่าตรงไหน
+      bodyTh: ดูเรื่อง protected branches ของ GitHub เปิด required status checks เพื่อบังคับให้ตัวตรวจผ่าน และ required reviews เพื่อบังคับให้มีคนอนุมัติ
+  - id: wrong-rule
+    kind: watch
+    shortTh: ผ่านแต่ผิด
+    headingTh: ลูกค้าซื้อ 500 บาทพอดี แต่โดนค่าส่ง
+    bodyTh: |-
+      ร้านบอกว่ายอดถึง 500 ส่งฟรี แต่โค้ดเขียนว่ามากกว่า 500 ทุกด่านผ่านหมด เพราะเทสต์ลองแค่ 300 กับ 800
+
+      ตัวตรวจจับได้เฉพาะเรื่องที่มีคนบอกไว้ มันไม่รู้ว่าเจ้าของร้านหมายความว่าอย่างไร
+  - id: add-case
+    kind: example
+    shortTh: เพิ่มกรณีขอบ
+    headingTh: เปลี่ยนสิ่งที่เจอ ให้เป็นตัวตรวจถาวร
+    bodyTh: |-
+      นนท์ถามเจ้าของร้านให้แน่ใจ แล้วเพิ่มเทสต์ที่ยอด 500 ก่อนแก้โค้ด รอบแรกไม่ผ่านตามคาด พอแก้เป็น >= จึงผ่าน
+
+      ครั้งหน้าไม่ว่าคนหรือ AI เขียนผิดแบบเดิม เทสต์ข้อนี้จะบอกให้รู้
+    tip: { tone: good, textTh: "ลองค่าตรงขอบเสมอ คือต่ำกว่าเล็กน้อย เท่ากันพอดี และมากกว่าเล็กน้อย" }
+  - id: recap
+    kind: recap
+    shortTh: สรุป
+    headingTh: แต่ละด่านจับปัญหาคนละแบบ
+    bodyTh: คำสั่งช่วยให้ AI เริ่มถูกทาง ส่วนตัวตรวจบอกผลที่ทำซ้ำได้
+    bullets:
+      - TypeScript ตรวจโค้ดก่อนรัน ส่วน Zod ตรวจข้อมูลจริงขณะรัน
+      - ลินต์หารูปแบบเสี่ยง และเทสต์เทียบผลลัพธ์กับที่ตกลงไว้
+      - CI รันทุกด่านซ้ำ และกันงานที่ไม่ผ่านออกจากสาขาหลัก
+      - คนต้องกำหนดว่าอะไรถูก และดูว่าตัวตรวจถูกแก้หรือไม่
+sources:
+  - { title: "TypeScript Handbook: The Basics", url: "https://www.typescriptlang.org/docs/handbook/2/basic-types.html" }
+  - { title: "Zod: Basic usage", url: "https://zod.dev/basics" }
+  - { title: "typescript-eslint: no-floating-promises", url: "https://typescript-eslint.io/rules/no-floating-promises/" }
+  - { title: "GitHub Docs: About protected branches", url: "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches" }

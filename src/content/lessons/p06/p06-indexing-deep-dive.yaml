@@ -1,0 +1,139 @@
+pillarId: p06
+orderInPillar: 2
+level: basic
+titleTh: "Index: สารบัญที่ช่วยให้ไม่ต้องอ่านทั้งตาราง"
+shortTitleTh: Index
+titleEn: Database Indexes
+summaryTh: Index ทำให้ค้นเร็วขึ้นได้อย่างไร เมื่อไรที่ฐานข้อมูลใช้มันไม่ได้ และทำไมไม่ควรสร้างไว้ทุกคอลัมน์
+keywords: [index, b+tree, full scan, composite index, covering index, like, ดัชนี]
+estimatedMinutes: 8
+relatedLessons: [p06-query-plans-explain, p02-trees-bst-btree-trie, p06-sql-semantics-joins-windows]
+cover: book-index
+objectives:
+  - { textTh: Index ช่วยให้อ่านน้อยลงได้อย่างไร, step: book-index }
+  - { textTh: เรียงคอลัมน์ใน index แบบไหนดี, step: column-order }
+  - { textTh: เขียนเงื่อนไขแบบไหนแล้วใช้ index ไม่ได้, step: wrapped }
+  - { textTh: ทำไมมี index มากไปจึงไม่ดี, step: write-cost }
+steps:
+  - id: full-scan
+    kind: problem
+    shortTh: อ่านทั้งตาราง
+    headingTh: หา 3 ออเดอร์ แต่ต้องอ่านแสนแถว
+    bodyTh: |-
+      สมมติตาราง orders มี 100,000 แถว เราอยากได้ออเดอร์ของลูกค้าเบอร์ 42
+
+      แถวในตารางไม่ได้เรียงตามลูกค้า ฐานข้อมูลจึงต้องอ่านทุกแถวเพื่อให้แน่ใจว่าไม่ตกหล่น ทั้งที่สุดท้ายมีแค่ 3 แถวที่ตรง
+  - id: book-index
+    kind: idea
+    shortTh: สารบัญ
+    headingTh: ถ้ามีสารบัญที่เรียงตามลูกค้าล่ะ
+    bodyTh: |-
+      ท้ายหนังสือมักมีรายการคำเรียงตามตัวอักษร พร้อมเลขหน้า ดัชนี (index) ของฐานข้อมูลก็คล้ายกัน
+
+      มันเก็บเลขลูกค้าที่เรียงแล้ว พร้อมที่อยู่ของแถวจริง เบอร์ 42 จึงอยู่ติดกันทั้ง 3 รายการ
+  - id: tree
+    kind: how
+    shortTh: เดินลงต้นไม้
+    headingTh: หาเบอร์ 42 ในสารบัญด้วยการเลือกกิ่ง
+    bodyTh: |-
+      สารบัญที่ใหญ่ก็ยังต้องหาให้เร็ว ฐานข้อมูลจึงเก็บมันเป็นต้นไม้ที่เรียกว่า B+Tree (แบบหนึ่งของ B-tree) แต่ละชั้นบอกว่าเลขที่ต้องการอยู่กิ่งไหน
+
+      หนึ่งกล่องแยกได้หลายร้อยกิ่ง ข้อมูลแสนแถวจึงลงไม่กี่ชั้นก็ถึง
+    deep:
+      titleTh: ภาพนี้ย่อไว้แค่ไหน
+      bodyTh: ภาพวาดกิ่งแค่สามกิ่งให้อ่านง่าย ของจริงหนึ่งกล่องคือหนึ่งหน้าข้อมูล ปกติ 8 KB ใน PostgreSQL และ 16 KB ใน InnoDB ของ MySQL จึงใส่คีย์สั้นๆ ได้หลายร้อยตัว
+  - id: range
+    kind: how
+    shortTh: หาเป็นช่วง
+    headingTh: หาเป็นช่วงก็แค่เดินต่อไปทางขวา
+    bodyTh: |-
+      ชั้นล่างสุดเรียงจากน้อยไปมาก และแต่ละกล่องเชื่อมไปกล่องถัดไป
+
+      ถ้าต้องการลูกค้าเบอร์ 40 ถึง 43 ก็ลงต้นไม้ครั้งเดียวเพื่อหาเบอร์ 40 แล้วอ่านต่อไปจนเลย 43 จึงหยุด
+  - id: to-table
+    kind: how
+    shortTh: ไปหยิบแถวจริง
+    headingTh: เจอในสารบัญแล้ว ยังต้องไปหยิบแถวจริง
+    bodyTh: |-
+      Index นี้มีแค่เลขลูกค้ากับที่อยู่แถว ถ้าเราขอยอดเงินด้วย ฐานข้อมูลต้องตามที่อยู่ไปเปิดแถวจริง
+
+      ตอนนี้เปิดแค่ 3 แถว ไม่ใช่แสนแถว
+    deep:
+      titleTh: ใน MySQL ที่อยู่หน้าตาเป็นอย่างไร
+      bodyTh: InnoDB เก็บแถวจริงไว้ในต้นไม้ของ primary key ส่วน index อื่นเก็บค่า primary key แทนที่อยู่ แล้วใช้ค่านั้นไปหาแถวในต้นไม้หลักอีกครั้ง
+  - id: covering
+    kind: how
+    shortTh: ตอบจากสารบัญ
+    headingTh: ถ้าสารบัญมีคำตอบครบ ก็ไม่ต้องเปิดตาราง
+    bodyTh: |-
+      ถ้าหน้านี้ใช้แค่ total เราเก็บ total ไว้ใน index ด้วยได้ ฐานข้อมูลก็หยิบคำตอบจากสารบัญได้เลย
+
+      แบบนี้เรียกว่า covering index ข้อแลกเปลี่ยนคือ index จะใหญ่ขึ้น
+    deep:
+      titleTh: PostgreSQL อาจยังแวะดูตาราง
+      bodyTh: PostgreSQL ต้องรู้ว่าแถวนั้นมองเห็นได้หรือยัง ถ้าหน้าข้อมูลเพิ่งถูกแก้และยังไม่ผ่าน VACUUM มันจะกลับไปตรวจที่ตาราง ในแผนจะเห็นเป็นตัวเลข Heap Fetches
+  - id: column-order
+    kind: how
+    shortTh: ลำดับคอลัมน์
+    headingTh: Index สองคอลัมน์ เรียงตามตัวแรกก่อน
+    bodyTh: |-
+      Index (customer_id, created_at) เรียงลูกค้าก่อน แล้วค่อยเรียงวันที่ภายในลูกค้าคนนั้น เหมือนสมุดโทรศัพท์ที่เรียงนามสกุลแล้วจึงเรียงชื่อ
+
+      หาออเดอร์ของลูกค้า 42 ตามวันที่จึงง่าย แต่หาด้วยวันที่อย่างเดียว ผลจะกระจายอยู่หลายที่
+    tip: { tone: key, textTh: "วางคอลัมน์ที่เทียบด้วย = ไว้หน้า แล้วตามด้วยคอลัมน์ที่ใช้เรียงหรือหาเป็นช่วง" }
+  - id: wrapped
+    kind: watch
+    shortTh: ครอบฟังก์ชัน
+    headingTh: พอครอบคอลัมน์ด้วย YEAR() สารบัญก็ช่วยไม่ได้
+    bodyTh: |-
+      สารบัญเรียงตามวันที่เต็มๆ แต่คำสั่งถามหาผลของ YEAR() ซึ่งไม่ได้อยู่ในสารบัญ ฐานข้อมูลจึงต้องคำนวณทีละแถว
+
+      เขียนใหม่เป็นช่วงวันที่ แล้วปล่อยคอลัมน์ไว้เปล่าๆ ก็กลับมาใช้สารบัญได้
+    deep:
+      titleTh: ถ้าเลี่ยงฟังก์ชันไม่ได้
+      bodyTh: PostgreSQL และ MySQL 8 สร้าง index จากผลของสูตรได้ เช่น index บน LOWER(email) เหมาะกับการค้นอีเมลโดยไม่สนตัวพิมพ์เล็กใหญ่
+  - id: like
+    kind: watch
+    shortTh: รู้แค่คำท้าย
+    headingTh: หาคำที่ "ลงท้าย" ด้วยชา สารบัญบอกไม่ได้
+    bodyTh: |-
+      รายชื่อเรียงจากตัวอักษรหน้า ชื่อที่ขึ้นต้นว่า "ชา" จึงอยู่ติดกัน หาด้วย LIKE 'ชา%' ได้ง่าย
+
+      แต่ LIKE '%ชา' ไม่รู้ตัวหน้า จึงไม่รู้ว่าจะเริ่มตรงไหน ต้องดูทุกชื่อ
+    deep:
+      titleTh: ใน PostgreSQL ต้องดูการเรียงภาษาด้วย
+      bodyTh: ถ้าฐานข้อมูลไม่ได้เรียงแบบ C การค้น LIKE 'ชา%' ต้องใช้ index ที่สร้างด้วย text_pattern_ops หรือกำหนด COLLATE "C" ไม่อย่างนั้น index ปกติจะไม่ถูกใช้กับ LIKE
+  - id: most-rows
+    kind: watch
+    shortTh: ตรงเกือบหมด
+    headingTh: ถ้าเกือบทุกแถวตรงเงื่อนไข อ่านทั้งตารางเร็วกว่า
+    bodyTh: |-
+      สมมติ 90,000 แถวจากแสนเป็น paid ถ้าใช้ index ก็ต้องกระโดดไปหยิบแถวจริงเก้าหมื่นครั้ง ฐานข้อมูลมักเลือกอ่านตารางเรียงไปเลย
+
+      แต่ถ้าหา refund ที่มี 800 แถว index จึงคุ้ม
+  - id: write-cost
+    kind: watch
+    shortTh: เขียนหนักขึ้น
+    headingTh: ทุก index คือสมุดอีกเล่มที่ต้องจดเพิ่ม
+    bodyTh: |-
+      เพิ่มออเดอร์หนึ่งใบ ฐานข้อมูลต้องเขียนตาราง แล้วเพิ่มรายการในทุก index ด้วย ตารางที่มี index 5 ตัวจึงเขียน 6 ที่
+
+      สร้างเฉพาะตัวที่มีคำสั่งจริงใช้ ตัวที่ไม่มีใครใช้ก็ลบได้
+    deep:
+      titleTh: แล้ว UPDATE ล่ะ
+      bodyTh: ไม่จำเป็นต้องแตะทุก index ใน InnoDB แก้เฉพาะ index ที่มีคอลัมน์ที่เปลี่ยน ส่วน PostgreSQL ข้ามการเพิ่มรายการใน index ได้ ถ้าไม่มีคอลัมน์ที่ทำ index ถูกแก้ และหน้าข้อมูลเดิมยังมีที่ว่าง
+  - id: recap
+    kind: recap
+    shortTh: สรุป
+    headingTh: สรุปเรื่อง Index
+    bodyTh: Index คือข้อมูลอีกชุดที่เรียงไว้แล้ว ช่วยให้อ่านน้อยลง แลกกับการเขียนที่มากขึ้น
+    bullets:
+      - เดินลงต้นไม้ไม่กี่ชั้น แล้วตามที่อยู่ไปหยิบแถวจริง
+      - Index หลายคอลัมน์เรียงตามคอลัมน์แรกก่อนเสมอ
+      - ครอบฟังก์ชันหรือค้นจากคำท้าย ทำให้ใช้ลำดับที่เรียงไว้ไม่ได้
+      - สร้างตามคำสั่งที่ใช้จริง เพราะทุกตัวทำให้เพิ่มข้อมูลช้าลง
+sources:
+  - { title: "PostgreSQL: Index Types", url: "https://www.postgresql.org/docs/current/indexes-types.html" }
+  - { title: "PostgreSQL: Index-Only Scans and Covering Indexes", url: "https://www.postgresql.org/docs/current/indexes-index-only-scans.html" }
+  - { title: "PostgreSQL: Heap-Only Tuples (HOT)", url: "https://www.postgresql.org/docs/current/storage-hot.html" }
+  - { title: "MySQL: Clustered and Secondary Indexes", url: "https://dev.mysql.com/doc/refman/8.4/en/innodb-index-types.html" }

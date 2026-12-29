@@ -1,8 +1,6 @@
 id: p08
 slug: debugging-observability
-order: 6
-layer: production
-titleTh: การไล่บั๊ก Observability และวิธีคิด Production
+order: 7
+titleTh: หาสาเหตุเมื่อระบบมีปัญหา
 titleEn: Debugging, Observability & Production Mindset
-taglineTh: สืบหาต้นตอปัญหาแบบเป็นระบบ อ่าน Stack Trace, Waterfall, Metrics และรับมือ Incident ให้ทันเวลา
-accentRole: fault
+taglineTh: อ่านข้อความ error ไล่หาต้นเหตุ และดูจาก log กับกราฟว่าช้าหรือพังตรงไหน
