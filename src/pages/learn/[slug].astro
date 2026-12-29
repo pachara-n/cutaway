@@ -1,41 +1,57 @@
 ---
-import { getCollection } from 'astro:content';
-import LessonWorkspace from '../../components/layout/LessonWorkspace.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CourseSidebar from '../../components/layout/CourseSidebar.astro';
+import LessonReader from '../../lesson/LessonReader';
+import { getLessons } from '../../lesson/catalog';
 
 export async function getStaticPaths() {
-  const lessons = await getCollection('lessons');
-  const pillars = await getCollection('pillars');
-  const pillarMap = new Map(pillars.map((p) => [p.id, p.data]));
-  const lessonTitleMap = new Map(lessons.map((l) => [l.id, l.data.shortTitleTh]));
-  const countByPillar = new Map<string, number>();
-  for (const l of lessons) {
-    countByPillar.set(l.data.pillarId, (countByPillar.get(l.data.pillarId) ?? 0) + 1);
-  }
-
-  return lessons.map((entry) => ({
-    params: { slug: entry.id },
-    props: {
-      entry,
-      pillar: pillarMap.get(entry.data.pillarId)!,
-      pillarLessonCount: countByPillar.get(entry.data.pillarId) ?? 1,
-      prereqLinks: entry.data.prerequisites.map((id) => ({
-        id,
-        label: lessonTitleMap.get(id) ?? id,
-      })),
-      relatedLinks: entry.data.relatedLessons.map((id) => ({
-        id,
-        label: lessonTitleMap.get(id) ?? id,
-      })),
-    },
-  }));
+  const all = await getLessons();
+  return all.map((l, i) => ({ params: { slug: l.slug }, props: { l, next: all[i + 1] } }));
 }
-
-const { entry, pillar, pillarLessonCount, prereqLinks, relatedLinks } = Astro.props;
+const { l, next } = Astro.props;
+const { data, pillar } = l;
+const url = new URL(`/learn/${l.slug}`, Astro.site).href;
+const { titleTh, summaryTh, steps, objectives, sources, estimatedMinutes, level } = data;
 ---
-<LessonWorkspace
-  entry={entry}
-  pillar={pillar}
-  pillarLessonCount={pillarLessonCount}
-  prereqLinks={prereqLinks}
-  relatedLinks={relatedLinks}
-/>
+<BaseLayout
+  title={titleTh}
+  description={summaryTh}
+  keywords={[...data.keywords, data.titleEn]}
+  ogType="article"
+  jsonLd={[{
+    '@context': 'https://schema.org',
+    '@type': 'LearningResource',
+    name: titleTh,
+    alternateName: data.titleEn,
+    description: summaryTh,
+    inLanguage: 'th',
+    learningResourceType: 'Illustrated lesson',
+    educationalLevel: 'Beginner',
+    timeRequired: `PT${estimatedMinutes}M`,
+    url,
+  }]}
+  showSidebarToggle={true}
+  fixedShell={true}
+>
+  <div class="flex-1 min-h-0 grid grid-cols-1 xl:grid-cols-[264px_minmax(0,1fr)] lg:overflow-hidden">
+    <CourseSidebar activeSlug={l.slug} />
+    <main class="min-w-0 min-h-0 flex flex-col lg:overflow-hidden">
+      <LessonReader
+        client:load
+        slug={l.slug}
+        lesson={{ titleTh, summaryTh, steps, objectives, sources, estimatedMinutes, level }}
+        story={l.story}
+        crumb={`${pillar.data.titleTh} · ${estimatedMinutes} นาที`}
+        next={next && { slug: next.slug, title: next.data.shortTitleTh }}
+        practiceHref={`/practice#${pillar.id}`}
+      />
+    </main>
+  </div>
+</BaseLayout>
+<script>
+  import { touchLessonVisit } from '../../stores/progress';
+  document.addEventListener('astro:page-load', () => {
+    const slug = location.pathname.match(/^\/learn\/([^/]+)/)?.[1];
+    if (slug) touchLessonVisit(slug);
+  });
+</script>

@@ -19,28 +19,27 @@ interface Props {
 
 const {
   title,
-  description = 'Cutaway Studio · Software Engineering, Cut Open. เรียนรู้พื้นฐานวิศวกรรมซอฟต์แวร์แบบเห็นภาพจริงครบ 50 บทเรียน 12 เสา พร้อมเวทีจำลอง 2.5D Diorama และโจทย์ซ้อมแก้เหตุพังจริง',
+  description = 'เรียนพื้นฐานที่คนเขียนโค้ดควรรู้จากภาพ ภาษาไทย อ่านฟรี ไม่ต้องสมัครสมาชิก',
   keywords = [
     'Software Engineering',
-    'System Design',
     'Computer Science',
     'Interactive Learning',
     'วิศวกรรมซอฟต์แวร์',
     'Cutaway Studio',
   ],
   ogType = 'website',
-  ogImage = '/og-card.svg',
+  ogImage = '/og-card.png',
   canonicalPath,
   jsonLd,
   showSidebarToggle = false,
   fixedShell = false,
 } = Astro.props;
 
-const siteOrigin = (Astro.site ?? new URL('https://cutaway.dev')).toString().replace(/\/$/, '');
+const siteOrigin = (Astro.site ?? new URL('https://cutaway.example')).toString().replace(/\/$/, '');
 const pathname = canonicalPath ?? Astro.url.pathname;
 const canonicalUrl = `${siteOrigin}${pathname === '/' ? '/' : pathname.replace(/\/$/, '')}`;
 const ogImageUrl = ogImage.startsWith('http') ? ogImage : `${siteOrigin}${ogImage}`;
-const fullTitle = title.includes('Cutaway') ? title : `${title} · Cutaway Studio`;
+const fullTitle = title.includes('Cutaway') ? title : `${title} · Cutaway`;
 
 const defaultJsonLd: Record<string, unknown> = {
   '@context': 'https://schema.org',
@@ -91,7 +90,7 @@ const structuredData = jsonLd
     <meta property="og:image" content={ogImageUrl} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Cutaway Studio — Software Engineering, Cut Open" />
+    <meta property="og:image:alt" content="Cutaway · พื้นฐานคนเขียนโค้ด เรียนจากภาพ" />
 
     <!-- Twitter / X Card -->
     <meta name="twitter:card" content="summary_large_image" />
@@ -109,5 +108,14 @@ const structuredData = jsonLd
     <Header showSidebarToggle={showSidebarToggle} />
     <slot />
     <SearchModal />
+    <script>
+      // Name only the picture being opened, so one element at a time takes part in the page transition
+      document.addEventListener('click', (e) => {
+        const link = (e.target as Element).closest?.('a[href]');
+        if (!link || document.querySelector('.rd-stage')) return;
+        const pic = link.matches('.pg-thumb') ? link : (link.querySelector('.pg-thumb') ?? link.closest('.map-row')?.querySelector('.pg-thumb'));
+        document.querySelectorAll<HTMLElement>('.pg-thumb').forEach((p) => { p.style.viewTransitionName = p === pic ? 'stage' : ''; });
+      }, true);
+    </script>
   </body>
 </html>

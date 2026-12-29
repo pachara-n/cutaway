@@ -1,7 +1,7 @@
 {
-  "name": "Cutaway Studio · Software Engineering, Cut Open",
+  "name": "Cutaway",
   "short_name": "Cutaway",
-  "description": "เรียนรู้พื้นฐานวิศวกรรมซอฟต์แวร์แบบผ่าให้เห็นกลไกจริง ครบ 50 บทเรียน 12 เสา พร้อมเวทีจำลอง 2.5D Diorama และโจทย์ซ้อมแก้เหตุพังจริง",
+  "description": "เรียนพื้นฐานที่คนเขียนโค้ดควรรู้จากภาพ ภาษาไทย",
   "lang": "th",
   "start_url": "/",
   "display": "standalone",

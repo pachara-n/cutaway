@@ -1,6 +1,5 @@
 import { atom } from 'nanostores';
 import { defaultStorage, type SafeParser } from './storageAdapter';
-import { recordDailyActivity } from './streak';
 
 const PROGRESS_KEY = 'cutaway:v1:progress';
 
@@ -128,44 +127,20 @@ export function setLessonStatus(slug: string, status: MasteryStatus): void {
     lastActiveSlug: slug,
     lessons: { ...cur.lessons, [slug]: { ...rec, status, updatedAt: now } },
   });
-  if (status === 'practiced' || status === 'mastered') {
-    recordDailyActivity();
-  }
 }
 
-export function toggleRubricCheck(slug: string, rubricId: string): void {
+export const isRead = (store: CutawayProgressStore, slug: string) => store.lessons[slug]?.status === 'mastered';
+
+/** Tick or untick a lesson by hand. The lesson to continue from stays the same. */
+export function toggleRead(slug: string): void {
   const cur = $progress.get();
-  const rec = getOrInit(cur, slug);
-  const exists = rec.checkedRubricIds.includes(rubricId);
-  const checkedRubricIds = exists
-    ? rec.checkedRubricIds.filter((id) => id !== rubricId)
-    : [...rec.checkedRubricIds, rubricId];
-  const nextStatus: MasteryStatus = rec.status === 'not_started' ? 'learning' : rec.status;
-  persist({
-    ...cur,
-    lastActiveSlug: slug,
-    lessons: {
-      ...cur.lessons,
-      [slug]: { ...rec, status: nextStatus, checkedRubricIds, updatedAt: new Date().toISOString() },
-    },
-  });
+  const status: MasteryStatus = isRead(cur, slug) ? 'not_started' : 'mastered';
+  persist({ ...cur, lessons: { ...cur.lessons, [slug]: { ...getOrInit(cur, slug), status, updatedAt: new Date().toISOString() } } });
 }
 
-export function replaceProgressStore(next: CutawayProgressStore): void {
-  persist(next);
-}
-
-export function markScenarioCompleted(slug: string): void {
-  const cur = $progress.get();
-  const rec = getOrInit(cur, slug);
-  const nextStatus: MasteryStatus = rec.status === 'mastered' ? 'mastered' : 'practiced';
-  persist({
-    ...cur,
-    lastActiveSlug: slug,
-    lessons: {
-      ...cur.lessons,
-      [slug]: { ...rec, status: nextStatus, scenarioCompleted: true, updatedAt: new Date().toISOString() },
-    },
-  });
-  recordDailyActivity();
+/** Clears every read mark. Returns a function that brings them back. */
+export function clearProgress(): () => void {
+  const before = $progress.get();
+  persist({ ...DEFAULT_PROGRESS, lastActiveSlug: before.lastActiveSlug });
+  return () => persist({ ...$progress.get(), lessons: { ...$progress.get().lessons, ...before.lessons } });
 }

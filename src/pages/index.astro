@@ -1,142 +1,141 @@
 ---
-import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import HeroDioramaPreview from '../components/home/HeroDioramaPreview';
-import SplitCourseExplorer from '../components/home/SplitCourseExplorer';
+import HeroStage from '../components/home/HeroStage';
 import { getPillarFolderStyle } from '../data/pillarVisuals';
+import { getCatalog } from '../lesson/catalog';
+import { Stage } from '../stage/Stage';
 
-const pillars = (await getCollection('pillars')).sort((a, b) => a.data.order - b.data.order);
-const lessons = await getCollection('lessons');
-
-const firstLessonByPillar = new Map<string, string>();
-const lessonMetaMap: Record<string, { title: string; short: string }> = {};
-
-for (const lesson of lessons) {
-  lessonMetaMap[lesson.id] = { title: lesson.data.titleTh, short: lesson.data.shortTitleTh };
-  if (lesson.data.orderInPillar === 1) {
-    firstLessonByPillar.set(lesson.data.pillarId, lesson.id);
-  }
-}
+const pillars = (await getCatalog()).filter((p) => p.lessons.length);
+const lessons = pillars.flatMap((p) => p.lessons);
+const first = lessons[0]!;
+const titles = Object.fromEntries(lessons.map((l) => [l.slug, { t: l.data.shortTitleTh, n: l.data.steps.length }]));
 ---
-<BaseLayout
-  title="Cutaway Studio · Software Engineering, Visualized"
-  description={`เรียนรู้วิศวกรรมซอฟต์แวร์แบบเห็นภาพจริง ผ่านแผนภาพจำลอง 2.5 มิติครบ ${lessons.length} บทเรียน เริ่มตั้งแต่ Foundations ปูพื้นฐาน จนถึง AI Agent`}
->
-  <main class="flex-1 w-full">
-    <!-- ==================== 1. DIRECTION A — CENTERED MONUMENTAL HERO + BORDERLESS 2.5D STAGE ==================== -->
-    <section
-      class="relative overflow-hidden border-b"
-      style="background-color: var(--hero-bg); background-image: radial-gradient(circle, var(--hero-dot) 1px, transparent 1px); background-size: 24px 24px; border-color: var(--line);"
-    >
-      <div class="max-w-5xl mx-auto px-5 sm:px-8 pt-14 sm:pt-18 pb-12 flex flex-col items-center text-center">
-        <h1 class="cutaway-enter text-[34px] sm:text-[46px] lg:text-[52px] font-bold leading-[1.15]" style="color: var(--ink);">
-          วิศวกรรมซอฟต์แวร์ <span style="color: var(--brand-ink);">แบบเห็นภาพจริง</span>
-        </h1>
-
-        <p class="cutaway-enter-1 mt-4 text-[15.5px] sm:text-[17px] leading-[1.7] max-w-2xl" style="color: var(--muted);">
-          จำลองการทำงานจริงของระบบแบบเล่าทีละขั้นตอน เริ่มจาก 00. Foundations ปูพื้นฐาน จนถึงฐานข้อมูล ระบบหลังบ้าน และ AI Agent ครบ {lessons.length} บทเรียน
-        </p>
-
-        <div class="cutaway-enter-2 mt-7 flex flex-wrap items-center justify-center gap-3">
-          <a
-            href="/learn/p04-request-lifecycle-e2e"
-            class="dts-btn-pop h-11 px-6 text-[14.5px] inline-flex items-center gap-2"
-          >
-            <span>เริ่มเรียนบทแรก</span>
-            <span aria-hidden="true">→</span>
-          </a>
-          <a
-            data-home-resume
-            href="/learn/p04-request-lifecycle-e2e"
-            class="hidden h-11 px-4 rounded-[11px] border text-[13.5px] font-semibold items-center gap-2 transition-colors hover:border-[var(--brand-solid)]"
-            style="background: var(--sheet); border-color: var(--line-strong); color: var(--ink-2);"
-          >
-            <span>เรียนต่อ:</span>
-            <span data-home-resume-title style="color: var(--brand-ink);"></span>
-            <span aria-hidden="true">→</span>
-          </a>
+<BaseLayout title="Cutaway · พื้นฐานคนเขียนโค้ด เรียนจากภาพ" description={`เรียนพื้นฐานที่คนเขียนโค้ดควรรู้จากภาพ มี ${lessons.length} บท ตั้งแต่หน้าเว็บไปจนถึงฐานข้อมูล ภาษาไทย อ่านฟรี`}>
+  <main>
+    <section class="hero">
+      <div class="hero-in">
+        <div class="hero-text">
+          <h1>กดปุ่มทีเดียว<br />หลังบ้านทำอะไรบ้าง</h1>
+          <p>เรียนพื้นฐานที่คนเขียนโค้ดควรรู้ โดยดูภาพไปทีละขั้น มี {lessons.length} บท อ่านบทละไม่กี่นาที เพิ่งหัดเขียนโค้ดก็อ่านได้</p>
+          <div class="hero-cta">
+            <a class="dts-btn-pop" href={`/learn/${first.slug}`} data-start>เริ่มบทแรก</a>
+            <a class="hero-alt" href="#map" data-alt>ดูทุกบท</a>
+          </div>
         </div>
-
-        <!-- Borderless Floating 2.5D Isometric Stage + 3 Minimal Switcher Tabs -->
-        <div class="cutaway-enter-3 w-full mt-6">
-          <HeroDioramaPreview client:visible />
-        </div>
+        <HeroStage client:load />
       </div>
     </section>
 
-    <!-- ==================== 2. UNIFIED SPLIT COURSE EXPLORER (LIVE 2.5D PREVIEWS) ==================== -->
-    <section class="max-w-5xl mx-auto px-5 sm:px-8 pt-10 pb-14">
-      <SplitCourseExplorer client:visible />
+    <section class="pg map" id="map">
+      <header class="pg-head">
+        <h1 role="heading" aria-level="2">อ่านไล่ตามนี้ หรือเลือกเรื่องที่อยากรู้ก่อนก็ได้</h1>
+        <p>ช่วงแรกเป็นเรื่องที่ได้ใช้บ่อย ช่วงหลังเป็นเรื่องของระบบที่ใหญ่ขึ้น บทที่มีป้าย "ต่อยอด" ข้ามไปก่อนได้</p>
+      </header>
+      {pillars.map((p) => {
+        const style = getPillarFolderStyle(p.no);
+        const cover = p.lessons[0]!;
+        const mins = p.lessons.reduce((n, l) => n + l.data.estimatedMinutes, 0);
+        return (
+          <article class="map-row" id={p.id} style={`--pc: ${style.fill}`}>
+            <div class="map-side">
+              <a class="pg-thumb" href={`/learn/${cover.slug}`} tabindex="-1" aria-hidden="true"><Stage story={cover.story} step={cover.data.cover} thumb /></a>
+              <h2>{p.data.titleTh}</h2>
+              <p>{p.data.taglineTh}</p>
+              <p class="map-links"><a href={`/practice#${p.id}`}>Practice</a><a href={`/cheatsheets/${p.id}`}>Cheatsheet</a><span>{mins} นาที</span></p>
+            </div>
+            <ol>
+              {p.lessons.map((l) => (
+                <li>
+                  <a href={`/learn/${l.slug}`} data-lesson={l.slug}>
+                    <b aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7" /></svg></b>
+                    <span><strong>{l.data.titleTh}</strong><small>{l.data.summaryTh}</small></span>
+                    <em data-level={l.data.level}>{l.data.level === 'next' ? 'ต่อยอด' : 'พื้นฐาน'}</em>
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </article>
+        );
+      })}
     </section>
-
-    <!-- ==================== 3. QUIET 12-CHAPTER FOLDER INDEX ==================== -->
-    <section class="max-w-5xl mx-auto px-5 sm:px-8 pb-16">
-      <div class="pt-8 border-t space-y-5" style="border-color: var(--line);">
-        <div class="flex items-baseline justify-between gap-4">
-          <h2 class="text-[15px] font-bold" style="color: var(--ink-2);">
-            เลือกเข้าเรียนตามหมวด ({pillars.length} หมวด · {lessons.length} บท)
-          </h2>
-          <a href="/curriculum" class="text-[13.5px] font-semibold hover:underline" style="color: var(--brand-ink);">
-            เปิดหน้า Roadmap เต็ม →
-          </a>
-        </div>
-
-        <div class="flex flex-wrap gap-2">
-          {pillars.map((pillar) => {
-            const style = getPillarFolderStyle(pillar.data.order);
-            const firstSlug = firstLessonByPillar.get(pillar.id) ?? 'p04-request-lifecycle-e2e';
-            return (
-              <a
-                href={`/learn/${firstSlug}`}
-                class="inline-flex items-center gap-2 px-3 py-2 rounded-[9px] border text-[13.5px] font-medium transition-colors hover:bg-[var(--ctrl-bg)] hover:border-[var(--line-strong)]"
-                style="background: var(--sheet); border-color: var(--line); color: var(--ink-2);"
-              >
-                <svg width="17" height="14" viewBox="0 0 24 20" fill="none" class="shrink-0" aria-hidden="true">
-                  <path d="M2.2 4.2C2.2 3 3.1 2 4.3 2H9.1C9.8 2 10.4 2.3 10.8 2.9L12 4.5H19.7C20.9 4.5 21.8 5.4 21.8 6.6V15.8C21.8 17 20.9 18 19.7 18H4.3C3.1 18 2.2 17 2.2 15.8V4.2Z" fill={style.tab} />
-                  <path d="M1.8 7.8C1.8 6.7 2.7 5.8 3.8 5.8H20.2C21.3 5.8 22.2 6.7 22.2 7.8L21.5 16.1C21.4 17.2 20.5 18 19.4 18H4.6C3.5 18 2.6 17.2 2.5 16.1L1.8 7.8Z" fill={style.fill} />
-                </svg>
-                <span>{style.shortLabel}</span>
-              </a>
-            );
-          })}
-        </div>
-      </div>
-    </section>
+    <footer class="foot">
+      <p>ไม่ต้องสมัครสมาชิก เว็บจะจำว่าอ่านถึงไหนไว้ในเบราว์เซอร์เครื่องนี้</p>
+      <p>ได้ไอเดียการสอนด้วยภาพมาจาก <a href="https://designed-to-scale.vercel.app/" target="_blank" rel="noreferrer">Designed to Scale</a> โดย Dilum Sanjaya ส่วนเนื้อหาและภาพในเว็บนี้ทำขึ้นใหม่ทั้งหมด</p>
+    </footer>
   </main>
+  <script type="application/json" id="titles" set:html={JSON.stringify(titles)} />
 </BaseLayout>
-
-<script define:vars={{ lessonMetaMap }}>
-  window.__CUTAWAY_LESSON_TITLES = lessonMetaMap;
-</script>
-
+<style is:global>
+  .hero { border-bottom: 1px solid var(--line); background: var(--hero-bg); overflow: hidden; }
+  .hero-in { max-width: 1320px; margin: 0 auto; padding: 0 28px; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 32px; align-items: center; min-height: min(720px, calc(100vh - 66px)); }
+  .hero h1 { font-size: clamp(34px, 4.3vw, 60px); line-height: 1.22; letter-spacing: -0.01em; }
+  .hero-text > p { max-width: 27em; margin-top: 18px; font-size: 18px; line-height: 1.8; color: var(--ink-2); }
+  .hero-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+  .hero-cta a { height: 50px; padding: 0 24px; display: inline-flex; align-items: center; border-radius: 14px; font-size: 16.5px; font-weight: 600; }
+  .hero-alt { background: var(--ctrl-bg); transition: background-color 0.15s; }
+  .hero-alt:hover { background: var(--ctrl-hover); }
+  .hs { position: relative; padding: 18px 0 26px; }
+  .hs-stage { position: relative; aspect-ratio: 720 / 580; }
+  .hs-stage > .st-root { position: absolute; inset: 0; }
+  .hs-beats { display: flex; gap: 6px; max-width: 420px; margin: 0 auto; }
+  .hs-beats li { flex: 1; }
+  .hs-beats button { width: 100%; padding: 9px 0; cursor: pointer; }
+  .hs-beats i { display: block; height: 4px; border-radius: 9px; background: var(--line-strong); position: relative; overflow: hidden; }
+  .hs-beats [data-state] i::after { content: ''; position: absolute; inset: 0; background: var(--brand-solid); transform-origin: left; }
+  .hs[data-auto] .hs-beats [data-state='now'] i::after { animation: hs-fill 4200ms linear both; }
+  @keyframes hs-fill { from { transform: scaleX(0); } }
+  .hs-cap { display: flex; justify-content: center; align-items: baseline; gap: 14px; margin-top: 6px; font-size: 16px; line-height: 1.6; animation: guide-in 380ms var(--st-ease) both; }
+  .hs-cap a { font-weight: 600; color: var(--brand-ink); text-decoration: underline; text-underline-offset: 4px; }
+  .map { padding-top: 64px; scroll-margin-top: 50px; }
+  .map .pg-head h1 { font-size: clamp(25px, 3vw, 34px); }
+  .map-row { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 36px; padding: 36px 0; border-bottom: 1px solid var(--line); scroll-margin-top: 80px; }
+  .map-side .pg-thumb { display: block; border-radius: 15px; border: 1px solid var(--line); margin-bottom: 14px; }
+  .map-side .pg-thumb:hover > * { transform: scale(1.045); }
+  .map-side h2 { font-size: 21px; line-height: 1.45; }
+  .map-side > p { font-size: 14.5px; line-height: 1.7; color: var(--ink-2); margin-top: 4px; }
+  .map-side .map-links { display: flex; gap: 16px; margin-top: 10px; font-size: 14px; }
+  .map-links a { font-weight: 600; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--pc); }
+  .map-links span { margin-left: auto; color: var(--muted); }
+  .map-row ol { display: grid; align-content: start; gap: 2px; }
+  .map-row li a { display: grid; grid-template-columns: 24px 1fr auto; gap: 14px; padding: 13px 16px; border-radius: 14px; transition: background-color 0.16s; }
+  .map-row li a:hover { background: var(--sheet); }
+  .map-row li b { width: 24px; height: 24px; margin-top: 1px; display: grid; place-items: center; border-radius: 8px; border: 2px solid var(--pc); color: transparent; transition: background-color 0.3s; }
+  .map-row [data-done='true'] b { background: var(--pc); color: #10141b; }
+  .map-row li strong { display: block; font-size: 16.5px; line-height: 1.55; font-weight: 600; }
+  .map-row li small { display: block; font-size: 14.5px; line-height: 1.65; color: var(--muted); }
+  .map-row li em { align-self: start; margin-top: 2px; padding: 0 9px; border: 1px solid var(--line-strong); border-radius: 999px; font-style: normal; font-size: 12.5px; line-height: 1.85; color: var(--muted); }
+  .map-row li em[data-level='basic'] { border-color: transparent; background: var(--tint-brand); color: var(--brand-ink); }
+  .foot { max-width: 1160px; margin: 0 auto; padding: 0 28px 48px; font-size: 14px; line-height: 1.8; color: var(--muted); }
+  .foot a { text-decoration: underline; text-underline-offset: 3px; }
+  @media (max-width: 900px) {
+    .hero-in { grid-template-columns: minmax(0, 1fr); padding: 34px 18px 10px; gap: 10px; min-height: 0; }
+    .hero-text > p { font-size: 16.5px; margin-top: 12px; }
+    .hero-cta { margin-top: 20px; }
+    .map { padding-top: 40px; }
+    .map-row { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 28px 0; }
+    .map-row li a { padding: 12px 4px; }
+    .foot { padding-inline: 18px; }
+  }
+</style>
 <script>
   import { $progress } from '../stores/progress';
-
-  function bindHomeResume() {
-    const link = document.querySelector<HTMLAnchorElement>('[data-home-resume]');
-    const titleEl = document.querySelector<HTMLElement>('[data-home-resume-title]');
-    if (!link || !titleEl) return;
-
-    const map = (window as unknown as {
-      __CUTAWAY_LESSON_TITLES?: Record<string, { title: string; short: string }>;
-    }).__CUTAWAY_LESSON_TITLES ?? {};
-
-    const sync = () => {
-      const slug = $progress.get().lastActiveSlug;
-      if (!slug || !map[slug]) {
-        link.classList.add('hidden');
-        link.classList.remove('inline-flex');
-        return;
-      }
-      link.setAttribute('href', `/learn/${slug}`);
-      titleEl.textContent = map[slug].short;
-      link.classList.remove('hidden');
-      link.classList.add('inline-flex');
-    };
-
-    sync();
-    const unsub = $progress.subscribe(sync);
-    document.addEventListener('astro:before-swap', () => unsub(), { once: true });
-  }
-  document.addEventListener('astro:page-load', bindHomeResume);
+  import { $steps } from '../stores/reading';
+  document.addEventListener('astro:page-load', () => {
+    const start = document.querySelector<HTMLAnchorElement>('[data-start]');
+    const raw = document.getElementById('titles');
+    if (!start || !raw) return;
+    const titles = JSON.parse(raw.textContent!) as Record<string, { t: string; n: number }>;
+    const order = Object.keys(titles);
+    const off = $progress.subscribe((p) => {
+      const done = (s: string) => p.lessons[s]?.status === 'mastered';
+      document.querySelectorAll<HTMLElement>('.map [data-lesson]').forEach((a) => { a.dataset.done = String(done(a.dataset.lesson!)); });
+      const last = p.lastActiveSlug;
+      if (!last || !titles[last]) return;
+      const slug = done(last) ? order.slice(order.indexOf(last) + 1).find((s) => !done(s)) ?? last : last;
+      const at = done(slug) ? 0 : $steps.get()[slug] ?? 0;
+      start.textContent = `${slug === last ? 'อ่านต่อ' : 'บทถัดไป'}: ${titles[slug]!.t}`;
+      start.href = `/learn/${slug}${at ? `#${at + 1}` : ''}`;
+    });
+    document.addEventListener('astro:before-swap', () => off(), { once: true });
+  });
 </script>

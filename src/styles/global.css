@@ -8,6 +8,9 @@
 @import "@fontsource/anuphan/700.css";
 @import "@fontsource/jetbrains-mono/400.css";
 @import "@fontsource/jetbrains-mono/600.css";
+@import "./stage.css";
+@import "./reader.css";
+@import "./pages.css";
 
 /* ==========================================================================
    Cutaway — Apple-Grade Editorial Restraint × Playful Diorama Studio
@@ -52,6 +55,7 @@ html[data-theme="dark"] {
   /* Borderless Semantic Tints (Apple HIG inset blocks — no neon borders) */
   --tint-brand: rgba(20, 184, 166, 0.11);
   --tint-amber: rgba(245, 158, 11, 0.105);
+  --tint-red: color-mix(in srgb, var(--tone-red-ink) 11%, var(--sheet));
   --tint-fault: rgba(244, 63, 94, 0.105);
   --tint-violet: rgba(167, 139, 250, 0.105);
   --tint-blue: rgba(56, 189, 248, 0.105);
@@ -183,11 +187,12 @@ html[data-theme="light"] {
   --brand-border: rgba(12, 102, 95, 0.38);
   --brand-solid: #0f766e;
   --brand-solid-2: #0d5f59;
-  --brand-ink: #0c665f;
+  --brand-ink: #09534d;
   --brand-on-solid: #f0fdfa;
 
   --tint-brand: rgba(12, 102, 95, 0.105);
   --tint-amber: rgba(161, 82, 10, 0.105);
+  --tint-red: color-mix(in srgb, var(--tone-red-ink) 11%, var(--sheet));
   --tint-fault: rgba(175, 18, 56, 0.095);
   --tint-violet: rgba(98, 36, 196, 0.1);
   --tint-blue: rgba(3, 96, 148, 0.1);
@@ -196,8 +201,8 @@ html[data-theme="light"] {
   --green-soft: var(--tint-brand);
   --green-border: var(--brand-border);
   --green-solid: #0f766e;
-  --green-ink: #0c665f;
-  --green-bright: #0c665f;
+  --green-ink: #09534d;
+  --green-bright: #09534d;
 
   --tone-amber-bg: var(--tint-amber);
   --tone-amber-border: rgba(161, 82, 10, 0.32);
@@ -258,7 +263,7 @@ html[data-theme="light"] {
   --diorama-pill-neutral-border: rgba(15, 23, 42, 0.24);
   --diorama-pill-neutral-fg: #161e2b;
   --diorama-pill-teal-bg: #d4e7e4;
-  --diorama-pill-teal-border: #0c665f;
+  --diorama-pill-teal-border: #09534d;
   --diorama-pill-teal-fg: #0a4f4a;
   --diorama-pill-amber-bg: #ebe1cd;
   --diorama-pill-amber-border: #a1520a;
@@ -338,30 +343,6 @@ html[data-theme="light"] {
    Apple HIG Precision Controls & Surfaces
    ========================================================================== */
 
-.dts-sheet {
-  background: var(--sheet);
-  border: 1px solid var(--line);
-  border-radius: 14px;
-}
-
-.dts-card {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 14px;
-}
-
-.dts-card-interactive {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.16s ease, background-color 0.16s ease;
-}
-.dts-card-interactive:hover {
-  background: var(--ctrl-bg);
-  border-color: var(--line-strong);
-  transform: translateY(-1px);
-}
-
 /* Primary Action CTA (Reserved strictly for Next / Primary Confirm) */
 .dts-btn-pop {
   background: linear-gradient(180deg, var(--brand-solid) 0%, var(--brand-solid-2) 100%);
@@ -396,27 +377,6 @@ html[data-theme="light"] {
 }
 
 /* Apple Segmented Control */
-.dts-segmented {
-  background: var(--recessed);
-  padding: 3px;
-  border-radius: 10px;
-}
-.dts-segmented-btn {
-  border-radius: 7px;
-  color: var(--muted);
-  font-weight: 500;
-  transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
-}
-.dts-segmented-btn:hover {
-  color: var(--ink-2);
-}
-.dts-segmented-btn[aria-selected="true"],
-.dts-segmented-btn[aria-pressed="true"] {
-  background: var(--sheet-elevated);
-  color: var(--ink);
-  font-weight: 600;
-  box-shadow: var(--segmented-shadow);
-}
 
 /* Bold High-Contrast Header Nav Links */
 .dts-nav-link {
@@ -497,93 +457,6 @@ html[data-theme="light"] {
   color: var(--muted);
 }
 
-/* Stage Viewport */
-.dts-stage-surface {
-  background-color: var(--stage-bg);
-  border: 1px solid var(--line);
-  border-radius: 14px;
-}
-
-.workbench-grid {
-  background-color: var(--stage-bg);
-}
-
-.hw-deck {
-  background: var(--recessed);
-  border-radius: 12px;
-}
-
-.hw-radio {
-  background: var(--ctrl-bg);
-  border: 1px solid transparent;
-  border-radius: 9px;
-  color: var(--ink-2);
-  font-weight: 500;
-  transition: all 0.14s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.hw-radio:hover {
-  background: var(--ctrl-hover);
-  color: var(--ink);
-}
-.hw-radio[aria-pressed="true"] {
-  background: var(--tint-brand);
-  border-color: var(--brand-border);
-  color: var(--brand-ink) !important;
-  font-weight: 600;
-}
-
-.tactile-switch {
-  background: var(--ctrl-bg);
-  border: 1px solid transparent;
-  border-radius: 9px;
-  color: var(--ink-2);
-  font-weight: 500;
-  transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.15s ease, color 0.15s ease;
-}
-.tactile-switch:hover:not(:disabled) {
-  background: var(--ctrl-hover);
-  color: var(--ink);
-}
-.tactile-switch:active:not(:disabled) {
-  transform: translateY(1px);
-}
-.tactile-switch[aria-pressed="true"],
-.tactile-switch-active {
-  background: var(--tint-brand);
-  border-color: var(--brand-border);
-  color: var(--brand-ink) !important;
-  font-weight: 600;
-}
-
-.hw-slider {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 100%;
-  height: 5px;
-  border-radius: 999px;
-  background: var(--recessed);
-  border: 1px solid var(--line);
-  outline: none;
-  cursor: pointer;
-}
-.hw-slider::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 15px;
-  height: 15px;
-  border-radius: 50%;
-  background: var(--brand-solid);
-  border: 2px solid var(--sheet);
-  cursor: ew-resize;
-}
-.hw-slider::-moz-range-thumb {
-  width: 15px;
-  height: 15px;
-  border-radius: 50%;
-  background: var(--brand-solid);
-  border: 2px solid var(--sheet);
-  cursor: ew-resize;
-}
 
 .dts-scroll::-webkit-scrollbar {
   width: 6px;
@@ -598,7 +471,7 @@ html[data-theme="light"] {
 }
 
 /* ==========================================================================
-   Designed-to-Scale Choreography Keyframes (Exact Curves & Timings)
+   Step text entrance
    ========================================================================== */
 
 @keyframes guide-in {
@@ -612,164 +485,10 @@ html[data-theme="light"] {
   }
 }
 
-@keyframes chip-in {
-  0% {
-    opacity: 0;
-    transform: translateX(var(--slide, 14px));
-  }
-  100% {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-@keyframes value-in {
-  0% {
-    opacity: 0;
-    transform: translateY(4px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes chip-flash {
-  0% {
-    box-shadow: 0 0 0 0 rgba(45, 212, 191, 0);
-    transform: translateY(0);
-  }
-  15% {
-    box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.35);
-    transform: translateY(-2px);
-  }
-  100% {
-    box-shadow: 0 0 0 9px rgba(45, 212, 191, 0);
-    transform: translateY(0);
-  }
-}
-
-@keyframes floor-spot {
-  0% {
-    opacity: 0;
-    transform: scale(0.75);
-  }
-  20% {
-    opacity: 0.9;
-  }
-  100% {
-    opacity: 0;
-    transform: scale(1.42);
-  }
-}
-
-@keyframes fx-pop {
-  0% {
-    opacity: 0.92;
-    transform: scale(0.75);
-  }
-  100% {
-    opacity: 0;
-    transform: scale(2.1);
-  }
-}
-
-@keyframes check-pop {
-  0% {
-    transform: scale(0.35);
-    opacity: 0;
-  }
-  100% {
-    transform: scale(1);
-    opacity: 1;
-  }
-}
-
-@keyframes cutaway-rise {
-  0% {
-    opacity: 0;
-    transform: translateY(16px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.cutaway-enter {
-  animation: cutaway-rise 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-.cutaway-enter-1 {
-  animation: cutaway-rise 480ms cubic-bezier(0.22, 1, 0.36, 1) 70ms both;
-}
-.cutaway-enter-2 {
-  animation: cutaway-rise 500ms cubic-bezier(0.22, 1, 0.36, 1) 140ms both;
-}
-.cutaway-enter-3 {
-  animation: cutaway-rise 520ms cubic-bezier(0.22, 1, 0.36, 1) 210ms both;
-}
-.cutaway-enter-4 {
-  animation: cutaway-rise 540ms cubic-bezier(0.22, 1, 0.36, 1) 280ms both;
-}
-
-/* Staggered Guide Cascade (130ms, 160ms, 190ms, 220ms) */
-.dts-guide-cascade > * {
-  animation: guide-in 360ms cubic-bezier(0.2, 0.7, 0.2, 1) 80ms both;
-}
-.dts-guide-cascade > *:nth-child(2) {
-  animation-delay: 115ms;
-}
-.dts-guide-cascade > *:nth-child(3) {
-  animation-delay: 150ms;
-}
-.dts-guide-cascade > *:nth-child(4) {
-  animation-delay: 185ms;
-}
-
-.anim-chip-in {
-  animation: chip-in 360ms cubic-bezier(0.2, 0.7, 0.2, 1) 50ms both;
-}
-.anim-value-in {
-  animation: value-in 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
-}
-.anim-chip-flash {
-  animation: chip-flash 1.4s ease-out both;
-}
-.anim-floor-spot {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: floor-spot 1.45s ease-out forwards;
-}
-.anim-fx-pop {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: fx-pop 450ms ease-out forwards;
-}
-.anim-check-pop {
-  animation: check-pop 320ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
-}
 
 @media (prefers-reduced-motion: reduce) {
-  .dts-card-interactive,
   .dts-btn-pop,
-  .dts-btn-ghost,
-  .tactile-switch,
-  .hw-radio,
-  .dts-segmented-btn {
+  .dts-btn-ghost {
     transition: none;
-  }
-  .dts-guide-cascade > *,
-  .anim-chip-in,
-  .anim-value-in,
-  .anim-chip-flash,
-  .anim-floor-spot,
-  .anim-fx-pop,
-  .anim-check-pop,
-  .cutaway-enter,
-  .cutaway-enter-1,
-  .cutaway-enter-2,
-  .cutaway-enter-3,
-  .cutaway-enter-4 {
-    animation: none;
   }
 }

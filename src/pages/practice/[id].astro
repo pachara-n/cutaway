@@ -1,0 +1,26 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PracticeRunner from '../../practice/PracticeRunner';
+import { getPractice } from '../../practice/catalog';
+import { getLessons } from '../../lesson/catalog';
+import { singleFrame } from '../../stage/single';
+
+export async function getStaticPaths() {
+  const all = await getPractice();
+  return all.map((e, i) => ({ params: { id: e.set.id }, props: { e, next: all[i + 1] } }));
+}
+const { e, next } = Astro.props;
+const { set, pillar } = e;
+const lessons = await getLessons();
+const links = set.type === 'quiz' ? set.questions.map((q) => q.link) : set.type === 'trace' ? [set.link] : set.type === 'fix' ? set.options.map((o) => o.link) : set.targets.map((t) => t.link);
+const titles = Object.fromEntries(lessons.filter((l) => links.some((k) => k.lesson === l.slug)).map((l) => [l.slug, l.data.shortTitleTh]));
+const pictures = set.type === 'quiz' ? set.questions.map((q) => {
+  const l = lessons.find((x) => x.slug === q.link.lesson);
+  return l?.story.steps[q.link.step] ? { story: singleFrame(l.story, q.link.step), step: q.link.step } : null;
+}) : undefined;
+---
+<BaseLayout title={set.titleTh} description={set.hookTh} fixedShell={true}>
+  <main class="flex-1 min-h-0 flex flex-col lg:overflow-hidden">
+    <PracticeRunner client:load set={set} crumb={pillar.data.titleTh} titles={titles} pictures={pictures} next={next && { href: `/practice/${next.set.id}`, title: next.set.titleTh }} />
+  </main>
+</BaseLayout>

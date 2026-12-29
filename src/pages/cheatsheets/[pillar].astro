@@ -1,0 +1,74 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getPillarFolderStyle } from '../../data/pillarVisuals';
+import { getSheets } from '../../cheatsheets/catalog';
+import { Stage } from '../../stage/Stage';
+
+export async function getStaticPaths() {
+  return (await getSheets()).map((s) => ({ params: { pillar: s.pillar.id } }));
+}
+const all = await getSheets();
+const { pillar, sheet, picture } = all.find((s) => s.pillar.id === Astro.params.pillar)!;
+const to = (l: { lesson: string; step: string }) => `/learn/${l.lesson}#${l.step}`;
+---
+<BaseLayout title={`Cheatsheet · ${pillar.data.titleTh}`} description={sheet.introTh}>
+  <main class="pg cs" style={`--pc: ${getPillarFolderStyle(pillar.no).fill}`}>
+    <nav class="pg-filter cs-tabs" aria-label="หมวดอื่น">
+      {all.map((s) => <a href={`/cheatsheets/${s.pillar.id}`} aria-current={s.pillar.id === pillar.id ? 'page' : undefined}>{getPillarFolderStyle(s.pillar.no).shortLabel}</a>)}
+    </nav>
+    <header class="pg-head cs-head"><h1>{pillar.data.titleTh}</h1><p>{sheet.introTh}</p></header>
+
+    <section class="cs-sec">
+      <h2>เจอแบบนี้ ใช้อะไรดี</h2>
+      <ul class="cs-picks">
+        {sheet.picks.map((p) => <li><a href={to(p.link)}><span>{p.whenTh}</span><strong>{p.useTh}</strong></a></li>)}
+      </ul>
+    </section>
+
+    {sheet.flow && (
+      <section class="cs-sec">
+        <h2>{sheet.flow.titleTh}</h2>
+        <ol class="cs-flow">{sheet.flow.items.map((f, i) => <li><b>{i + 1}</b><strong>{f.nameTh}</strong><span>{f.noteTh}</span></li>)}</ol>
+      </section>
+    )}
+
+    {sheet.tables.map((t) => (
+      <section class="cs-sec">
+        <h2>{t.titleTh}</h2>
+        <div class="cs-table" tabindex="0" role="region" aria-label={t.titleTh}>
+          <table>
+            <thead><tr>{t.cols.map((c) => <th scope="col">{c}</th>)}</tr></thead>
+            <tbody>{t.rows.map((r) => <tr>{r.map((c, i) => i === 0 ? <th scope="row">{c}</th> : <td>{c}</td>)}</tr>)}</tbody>
+          </table>
+        </div>
+        {t.noteTh && <p class="cs-note">{t.noteTh}</p>}
+      </section>
+    ))}
+
+    <section class="cs-sec">
+      <h2>ทบทวนทีละเรื่อง</h2>
+      <div class="cs-cards">
+        {sheet.cards.map((c) => {
+          const pic = picture(c.link.lesson, c.link.step);
+          return (
+            <article>
+              {pic && <a class="pg-thumb" href={to(c.link)} aria-label={`ดูภาพเรื่อง${c.titleTh}ในบทเรียน`}><Stage story={pic.story} step={pic.step} thumb /></a>}
+              <div>
+                <h3><a href={to(c.link)}>{c.titleTh}</a></h3>
+                <ul>{c.points.map((x) => <li>{x}</li>)}</ul>
+                {c.code && <pre><code>{c.code}</code></pre>}
+                {c.watchTh && <p class="cs-watch">{c.watchTh}</p>}
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </section>
+  </main>
+</BaseLayout>
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const cur = document.querySelector<HTMLElement>('.cs-tabs [aria-current]');
+    if (cur) cur.parentElement!.scrollLeft = cur.offsetLeft - cur.parentElement!.clientWidth / 2 + cur.clientWidth / 2;
+  });
+</script>

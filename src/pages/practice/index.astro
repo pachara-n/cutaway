@@ -1,0 +1,60 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getPillarFolderStyle } from '../../data/pillarVisuals';
+import { getPractice } from '../../practice/catalog';
+import { TYPE_LABEL } from '../../practice/PracticeRunner';
+import { Stage } from '../../stage/Stage';
+
+const entries = await getPractice();
+const pillars = [...new Map(entries.map((e) => [e.pillar.id, e.pillar])).values()];
+const TYPES = Object.entries(TYPE_LABEL);
+---
+<BaseLayout title="Practice · โจทย์สั้นๆ ให้ลองทำ" description="โจทย์สั้นๆ จากปัญหาที่เจอตอนทำงาน ตอบแล้วเห็นผลในภาพเลย ผิดก็ลองใหม่ได้" keywords={['Practice', 'แบบฝึก', 'Debugging', 'Cutaway Studio']}>
+  <main class="pg">
+    <header class="pg-head">
+      <h1>ลองทำโจทย์</h1>
+      <p>โจทย์สั้นๆ จากปัญหาที่เจอตอนทำงาน ตอบแล้วภาพจะเปลี่ยนให้เห็นผลเลย ผิดก็ลองใหม่ได้</p>
+    </header>
+    <div class="pg-filter" role="group" aria-label="ชนิดของโจทย์">
+      <button type="button" data-f="all" aria-pressed="true">ทุกแบบ</button>
+      {TYPES.map(([id, label]) => <button type="button" data-f={id} aria-pressed="false">{label}</button>)}
+    </div>
+    {pillars.map((p) => {
+      const style = getPillarFolderStyle(p.no);
+      return (
+        <section class="pg-sec" id={p.id} style={`--pc: ${style.fill}`}>
+          <h2><i aria-hidden="true" />{p.data.titleTh}</h2>
+          <div class="pg-grid">
+            {entries.filter((e) => e.pillar.id === p.id).map(({ set, cover }) => (
+              <a class="pg-card" href={`/practice/${set.id}`} data-type={set.type} data-set={set.id}>
+                <div class="pg-thumb" aria-hidden="true">{cover && <Stage story={cover.story} step={cover.step} thumb />}</div>
+                <div class="pg-text">
+                  <p class="pg-kind"><span>{TYPE_LABEL[set.type]}</span><span>{set.minutes} นาที</span><b>ทำแล้ว</b></p>
+                  <h3>{set.titleTh}</h3>
+                  <p>{set.hookTh}</p>
+                </div>
+              </a>
+            ))}
+          </div>
+        </section>
+      );
+    })}
+  </main>
+</BaseLayout>
+<script>
+  import { $practiceDone } from '../../stores/reading';
+  document.addEventListener('astro:page-load', () => {
+    const btns = [...document.querySelectorAll<HTMLButtonElement>('[data-f]')];
+    if (!btns.length) return;
+    btns.forEach((b) => b.addEventListener('click', () => {
+      btns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      document.querySelectorAll<HTMLElement>('.pg-sec').forEach((s) => {
+        let any = false;
+        s.querySelectorAll<HTMLElement>('[data-type]').forEach((c) => { const on = b.dataset.f === 'all' || c.dataset.type === b.dataset.f; c.hidden = !on; any ||= on; });
+        s.hidden = !any;
+      });
+    }));
+    const off = $practiceDone.subscribe((d) => document.querySelectorAll<HTMLElement>('[data-set]').forEach((c) => { c.dataset.done = String(c.dataset.set! in d); }));
+    document.addEventListener('astro:before-swap', () => off(), { once: true });
+  });
+</script>
