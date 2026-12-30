@@ -267,6 +267,9 @@ const description = `เรียนพื้นฐานที่คนเข�
     .ch-head h2 { font-size: 22px; } .ch-head p { font-size: 15px; } .ch-head .ch-count { font-size: 13px; margin-top: 7px; }
     .ch-grid { grid-template-columns: minmax(0, 1fr); gap: 40px; } .ch-grid > .pc { grid-column: auto !important; }
   }
+  @media (min-width: 600px) and (max-width: 900px) and (max-height: 480px) {
+    .hero-in { grid-template-columns: minmax(0, 1fr) 300px; padding: 16px 18px 20px; gap: 16px; } .hero h1 { font-size: 30px; } .hero-text > p { margin-top: 8px; font-size: 15.5px; line-height: 1.7; } .hero-cta { margin-top: 16px; } .hero-cta a { height: 46px; padding: 0 20px; font-size: 16px; }
+  }
 </style>
 <script>
   import { $progress } from '../stores/progress';

@@ -117,7 +117,7 @@ export default defineStory({
     test: {
       show: ['code', 'results', 'acct'], focus: ['code', 'results', 'acct'],
       set: {
-        code: { at: [240, 160], title: 'เทส', lines: ['await Promise.all(', '  Array.from({ length: 10 },', '    () => withdraw(800)))'], hot: [1, 2] },
+        code: { at: [240, 160], title: 'เทสต์', lines: ['await Promise.all(', '  Array.from({ length: 10 },', '    () => withdraw(800)))'], hot: [1, 2] },
         acct: { at: [560, 450], w: 220, rows: [['มะปราง', '200']], hot: [0] },
       },
       wires: { go: { from: 'code', to: 'results', color: 'blue', label: 'ยิงพร้อมกัน' } },

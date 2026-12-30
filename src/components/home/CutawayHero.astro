@@ -197,6 +197,12 @@ const layers = lab ? [...LAYERS.slice(0, 3), { id: 'cache' as const, pillar: 'p0
     .cx-labels { left: 76%; } .cx-labels li { top: calc(51% - (var(--i) - 2) * var(--gap) * 0.9 * var(--u)); } .cx-labels span { display: none; } .cx-labels strong { font-size: 14px; } .cx-labels :is(a, div) { padding: 7px 0 7px 9px; } .cx-labels :is(a, div)::before { width: 14px; }
     .cx-say { position: static; margin-right: 0; grid-template-columns: 8.2em; justify-content: center; gap: 8px; min-height: 92px; } .cx-say p { width: 100vw; margin-left: calc(4.1em - 50vw); text-align: center; }
   }
+  /* A phone on its side: small enough to stand beside the text */
+  @media (min-width: 600px) and (max-width: 900px) and (max-height: 480px) {
+    .cx { --u: 0.4; } .cx-view { height: 270px; } .cx-scene { left: 36%; }
+    .cx-labels { left: 71%; } .cx-labels span { display: none; } .cx-labels strong { font-size: 14px; white-space: nowrap; } .cx-labels :is(a, div) { padding: 5px 0 5px 9px; } .cx-labels :is(a, div)::before { top: 15px; width: 14px; }
+    .cx-say { margin-right: 0; grid-template-columns: 8.2em; gap: 4px; min-height: 0; } .cx-say p { width: 290px; margin-left: calc(4.1em - 145px); font-size: 14px; text-align: center; }
+  }
   @media (prefers-reduced-motion: reduce) { .cx *, .cx { animation: none !important; transition: none !important; } }
   html[data-reduced-motion='true'] .cx * { animation: none !important; transition: none !important; }
 </style>

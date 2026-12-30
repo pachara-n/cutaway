@@ -278,6 +278,14 @@ test('the first step of a lesson is readable before any script runs', async ({ b
   await context.close();
 });
 
+test('a phone held sideways shows picture, words and the next button on one screen', async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.goto(LESSON);
+  await page.waitForSelector('[data-reader-ready]');
+  for (const part of ['.rd-stage', '.rd-step h2', '.rd-next']) await expect(page.locator(part).first()).toBeInViewport({ ratio: 1 });
+  expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(0);
+});
+
 test('the retry lab stays overloaded until people wait random times', async ({ page }) => {
   await page.goto('/lab/retry');
   await page.waitForSelector('[data-rt][data-ready]');
