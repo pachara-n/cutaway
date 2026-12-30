@@ -5,6 +5,9 @@ const q = 'ถามฐานข้อมูล';
 
 export default defineStory({
   cast: {
+    floors: { kind: 'table', at: [360, 440], color: 'violet', w: 620, title: 'สำเนามีได้หลายชั้น', cols: ['อยู่ที่ไหน', 'ใครใช้ร่วมกัน', 'สั่งลบได้ไหม'], rows: [['เบราว์เซอร์', 'คนเดียว', 'ไม่ได้ ต้องรอหมดอายุ'], ['CDN', 'คนในย่านนั้น', 'ได้ ถ้าบริการรองรับ'], ['Redis', 'ทุกเซิร์ฟเวอร์', 'ได้ทันที']], bad: [0], what: 'ยิ่งใกล้ผู้ใช้ยิ่งเร็ว แต่ยิ่งแก้ยากเมื่อข้อมูลผิด' },
+    load: { kind: 'bars', at: [360, 440], color: 'rose', w: 620, title: 'คำถามที่ถึงฐานข้อมูลต่อนาที', max: 300, bars: [{ label: 'แคชทำงาน', value: 30, text: '30', tone: 'teal' }, { label: 'แคชล่ม', value: 300, text: '300', tone: 'rose' }], what: 'งานที่แคชเคยรับไว้ ตกไปที่ฐานข้อมูลทั้งหมดในทันที' },
+    sort: { kind: 'table', at: [360, 420], color: 'violet', w: 640, title: 'ถามสองข้อก่อนใส่แคช', cols: ['ข้อมูล', 'ถามซ้ำบ่อยไหม', 'เก่าแล้วเสียหายไหม', 'แคช'], rows: [['ตารางเรือ', 'บ่อยมาก', 'นิดหน่อย', 'ควร'], ['ผลค้นหาแปลกๆ', 'แทบไม่ซ้ำ', 'ไม่', 'ไม่คุ้ม'], ['ที่นั่งว่างตอนจ่ายเงิน', 'บ่อย', 'ขายเกิน', 'ไม่ควร']], hot: [0], bad: [2], what: 'ความเร็วอย่างเดียวไม่ใช่เหตุผลพอที่จะเก็บสำเนา' },
     asks: { kind: 'table', at: [175, 200], color: 'amber', title: 'คำถามที่เข้ามา', cols: ['เวลา', 'ถามว่า'], rows: [['07:50:01', 'เรือวันนี้'], ['07:50:01', 'เรือวันนี้'], ['07:50:02', 'เรือวันนี้'], ['07:50:02', 'เรือวันนี้']], w: 270, hot: [0, 1, 2, 3], what: 'คำขอจากคนละคน แต่ถามเรื่องเดียวกัน' },
     server: { kind: 'server', at: [450, 230], color: 'blue', label: 'เซิร์ฟเวอร์', what: 'เครื่องที่รับคำขอจากเว็บท่าเรือ' },
     db: { kind: 'database', at: [580, 440], color: 'slate', label: 'ฐานข้อมูล', sub: '120 ms ต่อครั้ง', what: 'ที่เก็บข้อมูลจริงของท่าเรือ' },
@@ -34,6 +37,9 @@ export default defineStory({
     board: { show: ['crowd', 'cache', 'booth'], focus: ['crowd', 'cache', 'booth'], set: { cache: { at: [500, 180], title: 'กระดานหน้าท่า', cols: ['เที่ยว', 'สถานะ'], rows: [['09:00', 'ออกตามเวลา'], ['14:00', 'ออกตามเวลา']], hot: [0, 1], w: 280, label: 'แคช' } }, wires: { a: { from: 'crowd', to: 'cache', color: 'teal', label: 'อ่านเอง' }, b: { from: 'crowd', to: 'booth', color: 'slate', dashed: true } } },
     'first-ask': { show: ['code', 'cache', 'db'], focus: ['code', 'cache', 'db'], set: { code: { hot: [2, 3] }, cache: { badge: 'เพิ่งจดไว้', badgeTone: 'teal' } }, wires: { put: true, ask: true }, hud: [] },
     'next-ask': { show: ['code', 'cache', 'speed', 'db'], focus: ['code', 'cache', 'speed'], set: { code: { hot: [0, 5] }, cache: { badge: 'เจอแล้ว', badgeTone: 'emerald' } }, wires: { hit: { from: 'cache.0', to: 'code.0', color: 'teal' } } },
+    'floors': {
+      show: ['phone', 'cache', 'floors'], focus: ['phone', 'cache', 'floors'], set: { phone: { at: [140, 160], label: undefined }, cache: { title: 'แคชใน Redis' } }, hud: [],
+    },
     'how-often': { show: ['good', 'poor', 'speed'], focus: ['good', 'poor', 'speed'], set: { good: { at: [360, 150] }, poor: { at: [360, 280] }, speed: { at: [360, 460], w: 620, max: 123, title: 'เวลาเฉลี่ยต่อคำขอ (ms)', bars: [{ label: 'เจอ 9 จาก 10', value: 15, text: '15', tone: 'teal' }, { label: 'เจอ 5 จาก 10', value: 63, text: '63', tone: 'rose' }] } } },
     'old-answer': { show: ['phone', 'cache', 'trips'], focus: ['phone', 'cache', 'trips'], set: { phone: { at: [140, 300], bad: [1] }, cache: { at: [550, 170], color: 'rose', hot: [], bad: [0], badge: 'ยังเป็นของเก่า', badgeTone: 'rose' }, trips: { badge: 'แก้แล้ว', badgeTone: 'emerald' } }, wires: { a: { from: 'cache', to: 'phone', color: 'rose' } } },
     'change-then-delete': { show: ['change', 'cache', 'trips'], focus: ['change', 'cache', 'trips'], set: { cache: { at: [560, 150], hot: [], bad: [0], rows: [['ferry:today', 'ลบแล้ว']], badge: '2 ลบทีหลัง', badgeTone: 'rose' }, trips: { at: [560, 460], badge: '1 แก้ก่อน', badgeTone: 'emerald' } }, wires: { a: { from: 'change.0', to: 'trips.1', color: 'teal' }, b: { from: 'change.1', to: 'cache.0', color: 'rose' } } },
@@ -43,7 +49,14 @@ export default defineStory({
       show: ['lanes', 'procs', 'db'], focus: ['lanes', 'procs', 'db'], set: { lanes: { color: 'teal', lanes: [{ name: 'คำขอ 1', items: [{ at: 0, len: 2, text: 'ไม่เจอ', tone: 'slate' }, { at: 2, len: 7, text: q, tone: 'blue' }, { at: 9, len: 3, text: 'ได้คำตอบ', tone: 'teal' }] }, { name: 'คำขอ 2', items: [{ at: 0, len: 2, text: 'ไม่เจอ', tone: 'slate' }, { at: 2, len: 7, text: 'รอผลเดียวกัน', tone: 'slate' }, { at: 9, len: 3, text: 'ได้คำตอบ', tone: 'teal' }] }, { name: 'คำขอ 60', items: [{ at: 0, len: 2, text: 'ไม่เจอ', tone: 'slate' }, { at: 2, len: 7, text: 'รอผลเดียวกัน', tone: 'slate' }, { at: 9, len: 3, text: 'ได้คำตอบ', tone: 'teal' }] }] } },
       wires: { a: { from: 'procs', to: 'db', color: 'blue' } }, hud: [{ label: 'ถามฐานข้อมูล', value: 'ไม่เกิน 3 ครั้ง', tone: 'good' }],
     },
+    'cache-down': {
+      show: ['server', 'db', 'cache', 'load'], focus: ['db', 'cache', 'load'],
+      set: { server: { at: [110, 180] }, cache: { at: [350, 170], hot: [], bad: [0], rows: [['ferry:today', 'ติดต่อไม่ได้']], color: 'rose' }, db: { at: [610, 180] } }, hud: [],
+    },
     'wrong-person': { show: ['cache', 'fon', 'fixed'], focus: ['cache', 'fon', 'fixed'], set: { cache: { at: [360, 160], rows: [['my-trips', 'นัท B4']], hot: [], bad: [0], w: 280, label: 'นัทกับฝนใช้คีย์เดียวกัน' } }, wires: { a: { from: 'cache', to: 'fon', color: 'rose' } } },
+    'should-we': {
+      show: ['cache', 'sort'], focus: ['sort'], set: { cache: { at: [360, 150] } }, hud: [],
+    },
     recap: { like: 'first-ask', set: { code: { hot: [0, 2, 3] }, cache: { label: 'มี TTL เสมอ' } } },
   },
 });

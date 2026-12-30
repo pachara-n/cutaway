@@ -6,7 +6,6 @@ export default defineStory({
     helper: { kind: 'gear', at: [580, 180], color: 'teal', label: 'ส่วนอื่นของเบราว์เซอร์', what: 'ส่วนที่รอเน็ตและนับเวลา ไม่ได้ใช้เธรดหลัก' },
     waitLane: { kind: 'lanes', at: [360, 430], color: 'blue', w: 660, span: 12, lanes: [{ name: 'เธรดหลัก', items: [{ at: 0, len: 2, text: 'สั่ง fetch', tone: 'amber' }, { at: 3, len: 2, text: 'ตอบคลิก', tone: 'blue' }, { at: 10, len: 2, text: 'ใช้ข้อมูล', tone: 'amber' }] }, { name: 'เบราว์เซอร์', items: [{ at: 2, len: 8, text: 'รอเน็ตอยู่ข้างหลัง', tone: 'teal' }] }], what: 'ช่วงรอไม่กินเธรดหลัก หน้าเว็บจึงยังตอบสนอง' },
     race: { kind: 'lanes', at: [360, 180], color: 'rose', w: 660, span: 12, lanes: [{ name: 'ค้น "ชา"', items: [{ at: 0, len: 10, text: 'เซิร์ฟเวอร์ตอบช้า', tone: 'rose' }] }, { name: 'ค้น "ชานม"', items: [{ at: 3, len: 4, text: 'ตอบก่อน', tone: 'teal' }] }], what: 'คำขอที่ส่งก่อน ไม่จำเป็นต้องได้คำตอบก่อน' },
-    wrong: { kind: 'screen', at: [190, 440], color: 'rose', w: 240, title: 'ช่องค้นหา', lines: ['ค้นหา: ชานม', 'ผลลัพธ์ของ: ชา'], bad: [1], what: 'คำตอบเก่ามาถึงทีหลัง แล้วทับผลที่ถูกต้อง' },
     guard: { kind: 'card', at: [530, 440], color: 'teal', title: 'ก่อนนำคำตอบไปใช้', lines: ['คำตอบนี้ของคำค้นไหน', 'ยังเป็นคำล่าสุดไหม', 'ถ้าไม่ใช่ ทิ้งไป'], hot: [1], w: 270, what: 'ตรวจว่าคำตอบยังเกี่ยวกับสิ่งที่ผู้ใช้ดูอยู่' },
     code: { kind: 'code', at: [195, 180], color: 'slate', title: 'สคริปต์', w: 330, lines: ['print("A")', 'setTimeout(printB, 0)', 'Promise.resolve().then(printC)', 'print("D")'], what: 'โค้ดที่กำลังรัน บรรทัดที่สว่างคือบรรทัดที่ทำอยู่' },
     out: { kind: 'card', at: [580, 180], color: 'teal', title: 'คอนโซล', lines: ['A', '', '', ''], w: 170, what: 'สิ่งที่ถูกพิมพ์ออกมาแล้ว เรียงจากบนลงล่าง' },
@@ -94,7 +93,7 @@ export default defineStory({
       hud: [{ label: 'ค้างนานสุด', value: '25 ms', tone: 'good' }],
     },
     'stale': {
-      show: ['race', 'wrong', 'guard'], focus: ['race', 'wrong', 'guard'], hud: [],
+      show: ['race', 'screen', 'guard'], focus: ['race', 'screen', 'guard'], set: { screen: { at: [190, 440], w: 240, color: 'rose', title: 'ช่องค้นหา', lines: ['ค้นหา: ชานม', 'ผลลัพธ์ของ: ชา'], bad: [1] } }, hud: [],
     },
     recap: { like: 'loop' },
   },

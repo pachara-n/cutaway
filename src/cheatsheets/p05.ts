@@ -13,6 +13,8 @@ export default defineSheet({
     { whenTh: 'ต้องขยับสิ่งของด้วย JavaScript', useTh: 'requestAnimationFrame', link: { lesson: LOOP, step: 'raf' } },
     { whenTh: 'เห็นปุ่มแล้วแต่กดไม่ติด', useTh: 'ลด JavaScript และส่งโค้ดของปุ่มนั้นมาก่อน', link: { lesson: MODE, step: 'islands' } },
     { whenTh: 'เปิดหน้ามาแล้วจอว่างนาน', useTh: 'ส่ง HTML ที่มีเนื้อหามาเลย ด้วย SSR หรือ SSG', link: { lesson: MODE, step: 'ssr' } },
+    { whenTh: 'ปุ่มเลื่อนหนีตอนรูปโหลดเสร็จ', useTh: 'จองที่ให้รูปด้วย width และ height', link: { lesson: 'p05-browser-rendering-pipeline', step: 'shift' } },
+    { whenTh: 'ผลค้นหาเก่ามาทับของใหม่', useTh: 'ตรวจว่ายังเป็นคำค้นล่าสุดก่อนนำไปแสดง', link: { lesson: 'p05-browser-event-loop-microtasks', step: 'stale' } },
   ],
   flow: {
     titleTh: 'จาก HTML ถึงภาพบนจอ',

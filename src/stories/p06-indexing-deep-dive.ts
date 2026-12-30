@@ -2,6 +2,8 @@ import { defineStory } from '@/stage/types';
 
 export default defineStory({
   cast: {
+    latest: { kind: 'cells', at: [360, 420], color: 'blue', cellW: 78, label: 'index ของวันที่ เรียงไว้แล้ว', cells: ['…', '3 มี.ค.', '4 มี.ค.', '5 มี.ค.', '6 มี.ค.', '7 มี.ค.', '8 มี.ค.'], hot: [4, 5, 6], pointers: { 'เริ่มจากท้าย': 6 }, what: 'ใบล่าสุดอยู่ท้ายสุดเสมอ หยิบครบแล้วหยุดได้เลย' },
+    asks: { kind: 'table', at: [360, 200], color: 'amber', w: 600, title: 'คำถามที่หน้าเว็บถามจริง', cols: ['หน้า', 'ถามว่า', 'วันละ'], rows: [['ออเดอร์ของฉัน', 'ของลูกค้าคนนี้ ใหม่สุดก่อน', '40,000'], ['ติดตามพัสดุ', 'ของลูกค้าคนนี้ ที่ยังไม่ส่ง', '9,000'], ['รายงานปลายปี', 'ทุกใบ แยกตามจังหวัด', '1']], hot: [0, 1], bad: [2], what: 'จำนวนครั้งบอกว่าคำถามไหนควรได้ index ก่อน' },
     ask: { kind: 'code', at: [180, 170], color: 'amber', title: 'คำสั่งค้น', lines: ['SELECT id, total', 'FROM orders', 'WHERE customer_id = 42'], what: 'คำสั่งที่ขอออเดอร์ของลูกค้าเบอร์ 42' },
     orders: {
       kind: 'table', at: [540, 310], color: 'slate', title: 'ตาราง orders', cols: ['แถวที่', 'customer_id', 'total'], w: 310,
@@ -55,6 +57,11 @@ export default defineStory({
       wires: { go: { from: 'ask', to: 'leaves.2', color: 'amber' } },
       hud: [{ label: 'ลงต้นไม้', value: '1 ครั้ง', tone: 'good' }, { label: 'ได้', value: '6 รายการ' }],
     },
+    'already-sorted': {
+      show: ['ask', 'latest'], focus: ['ask', 'latest'], set: { ask: { at: [225, 180], title: '10 ใบล่าสุด', lines: ['ORDER BY created_at DESC', 'LIMIT 10'] } },
+      wires: { go: { from: 'ask', to: 'latest.6', color: 'amber' } },
+      hud: [{ label: 'อ่าน', value: '10 รายการ', tone: 'good' }],
+    },
     'to-table': {
       show: ['ask', 'index', 'orders'], focus: ['index', 'orders'], set: { orders: { hot: [2, 4, 7] }, ask: { hot: [0] } },
       wires: { p1: true, p2: true, p3: true },
@@ -79,6 +86,10 @@ export default defineStory({
       show: ['insert', 'places', 'unused'], focus: ['insert', 'places', 'unused'],
       wires: { w0: { from: 'insert', to: 'places.0', color: 'amber' }, w1: { from: 'insert', to: 'places.2', color: 'amber' }, w2: { from: 'insert', to: 'places.4', color: 'amber' }, u: { from: 'unused', to: 'places.5', color: 'rose', flow: 'none' } },
       hud: [{ label: 'เพิ่ม 1 ออเดอร์', value: 'เขียน 6 ที่', tone: 'warn' }],
+    },
+    'from-questions': {
+      show: ['asks', 'index'], focus: ['asks', 'index'], set: { index: { at: [360, 460], title: 'index (customer_id, created_at)', cols: ['customer_id', 'created_at'], rows: [['42', '05 ม.ค.'], ['42', '11 ก.พ.']], hot: [0, 1], w: 340, label: 'ช่วยได้ทั้งสองคำถามแรก', what: 'index ตัวเดียวที่ตอบคำถามที่ถามบ่อยที่สุดได้ทั้งสองข้อ' } },
+      wires: { a: { from: 'asks', to: 'index', color: 'teal' } },
     },
     recap: { like: 'to-table', focus: ['ask', 'index', 'orders'], hud: [{ label: 'อ่าน', value: 'น้อยลง', tone: 'good' }, { label: 'เขียน', value: 'มากขึ้น', tone: 'warn' }] },
   },

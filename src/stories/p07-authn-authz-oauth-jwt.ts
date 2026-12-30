@@ -2,6 +2,11 @@ import { defineStory } from '@/stage/types';
 
 export default defineStory({
   cast: {
+    roles: { kind: 'table', at: [360, 440], color: 'violet', w: 600, title: 'ต้องถามสองชั้น', cols: ['ใคร', 'บทบาททำอะไรได้', 'กับของชิ้นไหน'], rows: [['ฝ้าย', 'ผู้เช่า: ดูบิล', 'เฉพาะห้อง 204'], ['ต่อ', 'ผู้เช่า: ดูบิล', 'เฉพาะห้อง 305'], ['ป้านิด', 'บัญชี: ดูบิล', 'ทุกห้อง'], ['ช่างเอก', 'ช่าง: ดูงานซ่อม', 'เฉพาะงานที่รับ']], hot: [0, 1], what: 'ฝ้ายกับต่อมีบทบาทเดียวกัน แต่ดูบิลของกันไม่ได้' },
+    wideKey: { kind: 'card', at: [185, 440], color: 'rose', title: 'ให้ช่างใช้บัญชีแอดมิน', lines: ['ดูงานซ่อม', 'ดูบิลทุกห้อง', 'ลบผู้เช่า'], bad: [1, 2], w: 250, what: 'สะดวกตอนตั้งค่า แต่ถ้ารหัสหลุดก็เสียหายทั้งระบบ' },
+    smallKey: { kind: 'card', at: [535, 440], color: 'teal', title: 'ให้เท่าที่งานต้องใช้', lines: ['ดูงานที่รับ', 'ปิดงานที่ทำเสร็จ'], hot: [0, 1], w: 250, what: 'ถ้ารหัสหลุด ความเสียหายก็หยุดอยู่แค่นี้' },
+    worker: { kind: 'person', at: [360, 180], color: 'amber', label: 'ช่างเอก', what: 'ช่างที่เข้าระบบเพื่อดูงานซ่อม' },
+    compare: { kind: 'table', at: [360, 440], color: 'violet', w: 620, title: 'เลือกจากสิ่งที่ยอมเสียได้', cols: ['', 'เซสชัน', 'JWT'], rows: [['ทุกคำขอต้อง', 'เปิดตารางดู', 'ตรวจลายเซ็น'], ['ตัดสิทธิ์', 'มีผลคำขอถัดไป', 'รอหมดอายุ'], ['หลายระบบใช้ร่วมกัน', 'ต้องเข้าถึงตารางเดียวกัน', 'ตรวจเองได้']], hot: [1], what: 'ไม่มีแบบไหนดีกว่าเสมอ ต่างกันที่ราคาที่ต้องจ่าย' },
     page: { kind: 'screen', at: [150, 190], color: 'amber', title: 'เว็บหอพัก', lines: ['/bills/305', 'ค่าไฟ ฿820'], w: 210, what: 'หน้าจอของฝ้าย ผู้เช่าห้อง 204' },
     server: { kind: 'server', at: [380, 320], color: 'blue', label: 'เซิร์ฟเวอร์หอพัก', what: 'คอมพิวเตอร์ของหอพักที่ตอบคำขอ' },
     bills: { kind: 'table', at: [560, 480], color: 'teal', title: 'ตารางบิล', cols: ['บิล', 'เจ้าของ', 'ค่าไฟ'], rows: [['204', 'ฝ้าย', '610'], ['305', 'ต่อ', '820']], w: 250, what: 'บิลของทุกห้อง แต่ละใบมีเจ้าของคนเดียว' },
@@ -39,6 +44,13 @@ export default defineStory({
       show: ['guard', 'page', 'bills'], focus: ['guard', 'page', 'bills'], set: { guard: { at: [360, 170] }, page: { at: [150, 440], lines: ['/bills/305', '403 ไม่มีสิทธิ์ดู'], bad: [1] }, bills: { at: [540, 450], hot: [1] } },
       wires: { own: { from: 'bills', to: 'guard', color: 'teal', label: 'เจ้าของคือ ต่อ' }, no: { from: 'guard', to: 'page', color: 'rose', label: '403' } },
     },
+    'role-owner': {
+      show: ['page', 'server', 'roles'], focus: ['page', 'roles'], set: { page: { lines: ['/bills/305', 'ฝ้าย: ผู้เช่า'] , at: [180, 170] }, server: { at: [540, 170] } }, wires: { ask: true },
+    },
+    'least': {
+      show: ['worker', 'wideKey', 'smallKey'], focus: ['worker', 'wideKey', 'smallKey'],
+      wires: { a: { from: 'worker', to: 'wideKey', color: 'rose' }, b: { from: 'worker', to: 'smallKey', color: 'teal' } },
+    },
     session: { show: ['phone', 'store', 'server'], focus: ['phone', 'store'], set: { store: { at: [520, 450], rows: [['s-19', 'ฝ้าย', 'มือถือ']], hot: [0] }, phone: { at: [130, 200] }, server: { at: [520, 180] } }, wires: { go: { from: 'phone', to: 'server', color: 'amber', label: 's-19' }, find: { from: 'server', to: 'store', color: 'teal', flow: 'both', label: 's-19 คือฝ้าย' } } },
     'logout-one': {
       show: ['phone', 'laptop', 'store'], focus: ['phone', 'laptop', 'store'], set: { phone: { at: [130, 160], badge: 'หลุดแล้ว', badgeTone: 'rose' }, laptop: { at: [130, 445], color: 'teal', label: 'โน้ตบุ๊ก ยังเข้าได้' }, store: { rows: [['s-19', 'ถูกลบ', 'มือถือ'], ['s-73', 'ฝ้าย', 'โน้ตบุ๊ก']], bad: [0], hot: [1] } },
@@ -47,6 +59,9 @@ export default defineStory({
     signed: { show: ['phone', 'jwt', 'verify'], focus: ['phone', 'jwt', 'verify'], set: { phone: { sub: 'ถือบัตรเอง' }, jwt: { at: [280, 460] } }, wires: { a: { from: 'phone', to: 'jwt', color: 'amber', flip: true }, b: { from: 'jwt', to: 'verify', color: 'blue', label: 'ตรวจจากตัวบัตร', labelT: 0.75 } } },
     'still-valid': { show: ['time', 'jwt', 'verify'], focus: ['time', 'jwt', 'verify'], set: { jwt: { at: [180, 450], hot: [1] }, verify: { at: [530, 450], title: 'เซิร์ฟเวอร์ตรวจตอน 10:08' } }, wires: { a: { from: 'jwt', to: 'verify', color: 'rose', label: 'ผ่าน' } }, hud: [] },
     'two-tokens': { show: ['access', 'refresh', 'api', 'list'], focus: ['access', 'refresh', 'list'], wires: { a: { from: 'access', to: 'api', color: 'amber', label: 'ทุกคำขอ' }, b: { from: 'refresh', to: 'list', color: 'violet', label: 'ขอใบใหม่' }, c: { from: 'refresh', to: 'access', color: 'violet', dashed: true, bad: true } } },
+    'choose': {
+      show: ['access', 'refresh', 'compare'], focus: ['compare'], set: { access: { at: [180, 160] }, refresh: { at: [540, 160] } },
+    },
     'no-password': { show: ['reminder', 'pw', 'scoped'], focus: ['reminder', 'pw', 'scoped'], set: { reminder: { at: [150, 300] } }, wires: { a: { from: 'reminder', to: 'pw', color: 'rose' }, b: { from: 'reminder', to: 'scoped', color: 'teal' } } },
     consent: { show: ['reminder', 'google', 'swap'], focus: ['reminder', 'google', 'swap'], set: { reminder: { at: [150, 190] } }, wires: { a: { from: 'reminder', to: 'google', color: 'amber', label: '1 พาไป' }, b: { from: 'google', to: 'swap', color: 'violet', label: '2 โค้ด' }, c: { from: 'swap', to: 'reminder', color: 'teal', label: '3 พร้อมใช้' } } },
     'who-are-you': { show: ['reminder', 'google', 'idt'], focus: ['reminder', 'google', 'idt'], set: { reminder: { at: [150, 190], lines: ['ยินดีต้อนรับ ฝ้าย'], button: 'ล็อกอินด้วย Google' }, google: { lines: ['ฝ้ายล็อกอินแล้ว', 'แจ้งตัวตนให้แอป'], button: undefined }, idt: { at: [370, 450] } }, wires: { b: { from: 'google', to: 'idt', color: 'teal' }, c: { from: 'idt', to: 'reminder', color: 'teal' } } },

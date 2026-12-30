@@ -8,6 +8,8 @@ export default defineSheet({
     { whenTh: 'ข้อมูลต้องอยู่ต่อแม้เซิร์ฟเวอร์เริ่มใหม่', useTh: 'เก็บในฐานข้อมูล', link: { lesson: web, step: 'restart' } },
     { whenTh: 'ต้องคิดราคาหรือตรวจสิทธิ์', useTh: 'ทำที่เซิร์ฟเวอร์ ด้วยค่าจากฐานข้อมูล', link: { lesson: web, step: 'trust' } },
     { whenTh: 'หน้าเว็บกดแล้วไม่เป็นอย่างที่คิด', useTh: 'กด F12 เปิดแท็บ Network ดูรหัสสถานะ', link: { lesson: web, step: 'devtools' } },
+    { whenTh: 'สองหน้าจอแสดงไม่ตรงกัน', useTh: 'หาก่อนว่าตัวจริงอยู่ที่ไหน แล้วโหลดสำเนาใหม่', link: { lesson: 'p00-client-server-api-db', step: 'truth' } },
+    { whenTh: 'หน้าที่ต้องรอข้อมูล', useTh: 'เตรียมครบสี่แบบ: รอ สำเร็จ ว่าง และพลาด', link: { lesson: 'p00-client-server-api-db', step: 'waiting' } },
   ],
   flow: {
     titleTh: 'ข้อมูลชิ้นนี้ควรอยู่ที่ไหน',

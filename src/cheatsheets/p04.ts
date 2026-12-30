@@ -16,6 +16,9 @@ export default defineSheet({
     { whenTh: 'ขึ้น CORS error', useTh: 'แก้ที่ API ให้ระบุ origin ของหน้าเว็บที่อ่านคำตอบได้', link: { lesson: L5, step: 'allow' } },
     { whenTh: 'ส่งเสียงหรือวิดีโอสด', useTh: 'ใช้ไลบรารีที่ส่งบน UDP และยอมให้บางชิ้นหายได้', link: { lesson: L2, step: 'live' } },
     { whenTh: 'ตั้งคุกกี้สำหรับล็อกอิน', useTh: 'ใส่ HttpOnly, Secure และ SameSite=Lax เป็นจุดเริ่มต้น', link: { lesson: L5, step: 'other-script' } },
+    { whenTh: 'ไฟล์เล็กแต่หน้ายังช้า', useTh: 'ดูว่าไฟล์ไหนรอกันเป็นทอด แล้วขอพร้อมกัน', link: { lesson: 'p04-request-lifecycle-e2e', step: 'waterfall' } },
+    { whenTh: 'ผู้ใช้อยู่ไกลจากเซิร์ฟเวอร์', useTh: 'วางไฟล์ที่ทุกคนใช้ร่วมกันไว้บน CDN', link: { lesson: 'p04-request-lifecycle-e2e', step: 'distance' } },
+    { whenTh: 'เรียกระบบอื่นข้ามเครื่อง', useTh: 'กำหนดเวลารอสูงสุดทุกครั้ง', link: { lesson: 'p04-tcp-vs-udp', step: 'silence' } },
   ],
   flow: {
     titleTh: 'จากกด Enter ถึงเห็นหน้าเว็บ',

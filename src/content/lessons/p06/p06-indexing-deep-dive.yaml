@@ -6,7 +6,7 @@ shortTitleTh: Index
 titleEn: Database Indexes
 summaryTh: Index ทำให้ค้นเร็วขึ้นได้อย่างไร เมื่อไรที่ฐานข้อมูลใช้มันไม่ได้ และทำไมไม่ควรสร้างไว้ทุกคอลัมน์
 keywords: [index, b+tree, full scan, composite index, covering index, like, ดัชนี]
-estimatedMinutes: 8
+estimatedMinutes: 10
 relatedLessons: [p06-query-plans-explain, p02-trees-bst-btree-trie, p06-sql-semantics-joins-windows]
 cover: book-index
 objectives:
@@ -50,6 +50,14 @@ steps:
       ชั้นล่างสุดเรียงจากน้อยไปมาก และแต่ละกล่องเชื่อมไปกล่องถัดไป
 
       ถ้าต้องการลูกค้าเบอร์ 40 ถึง 43 ก็ลงต้นไม้ครั้งเดียวเพื่อหาเบอร์ 40 แล้วอ่านต่อไปจนเลย 43 จึงหยุด
+  - id: already-sorted
+    kind: idea
+    shortTh: เรียงรอไว้แล้ว
+    headingTh: ขอ 10 ใบล่าสุด โดยไม่ต้องเรียงแสนใบ
+    bodyTh: |-
+      ถ้าไม่มี index ฐานข้อมูลต้องอ่านทุกใบเพื่อหาว่า 10 ใบไหนใหม่ที่สุด ยิ่งร้านโต หน้าเดิมก็ยิ่งช้า
+
+      ถ้ามี index ของวันที่ ลำดับถูกเตรียมไว้แล้ว แค่เริ่มจากท้ายแล้วหยิบ 10 ใบ จากนั้นหยุดได้เลย ตารางจะมีแสนใบหรือสิบล้านใบ งานก็แทบเท่าเดิม
   - id: to-table
     kind: how
     shortTh: ไปหยิบแถวจริง
@@ -122,6 +130,15 @@ steps:
     deep:
       titleTh: แล้ว UPDATE ล่ะ
       bodyTh: ไม่จำเป็นต้องแตะทุก index ใน InnoDB แก้เฉพาะ index ที่มีคอลัมน์ที่เปลี่ยน ส่วน PostgreSQL ข้ามการเพิ่มรายการใน index ได้ ถ้าไม่มีคอลัมน์ที่ทำ index ถูกแก้ และหน้าข้อมูลเดิมยังมีที่ว่าง
+  - id: from-questions
+    kind: idea
+    shortTh: เริ่มจากคำถาม
+    headingTh: อย่าถามว่าคอลัมน์ไหนควรมี index
+    bodyTh: |-
+      ให้ถามว่าแอปถามอะไรบ่อย แล้วเรื่องไหนที่ผู้ใช้ยืนรอ index หนึ่งตัวมักตอบได้หลายคำถาม ถ้าคำถามเหล่านั้นเริ่มจากคอลัมน์เดียวกัน
+
+      ส่วนรายงานที่รันปีละครั้ง ยอมให้ช้าได้ ดีกว่าให้ทุกออเดอร์ใหม่ต้องแบกค่าเขียนเพิ่มทั้งปี
+    tip: { tone: key, textTh: "ก่อนเพิ่ม index บอกให้ได้ว่าคำสั่งไหนจะเร็วขึ้น และถูกเรียกบ่อยแค่ไหน" }
   - id: recap
     kind: recap
     shortTh: สรุป

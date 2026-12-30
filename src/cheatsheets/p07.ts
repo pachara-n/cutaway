@@ -19,6 +19,8 @@ export default defineSheet({
     { whenTh: 'อยากรู้ว่าคนใช้เท่านี้เยอะไหม', useTh: 'แปลงเป็นคำขอต่อวินาที', link: { lesson: calc, step: 'per-second' } },
     { whenTh: 'กำลังจะเพิ่มเป็นหลายเครื่อง', useTh: 'ย้ายเซสชันและไฟล์ออกจากตัวเครื่องก่อน', link: { lesson: scale, step: 'shared-memory' } },
     { whenTh: 'งานใช้เวลาหลายวินาทีและผู้ใช้ไม่ต้องรอผล', useTh: 'ใส่คิว แล้วตอบ 202', link: { lesson: queue, step: 'accepted' } },
+    { whenTh: 'จะให้สิทธิ์คนหรือแอปใหม่', useTh: 'เริ่มจากไม่ให้อะไร แล้วเพิ่มเท่าที่งานใช้', link: { lesson: 'p07-authn-authz-oauth-jwt', step: 'least' } },
+    { whenTh: 'ลังเลว่าควรใส่แคชไหม', useTh: 'ถามว่าถูกถามซ้ำบ่อยไหม และเก่าแล้วเสียหายไหม', link: { lesson: 'p07-caching-strategies-pitfalls', step: 'should-we' } },
   ],
   flow: {
     titleTh: 'เว็บเริ่มช้า ลองไล่ตามนี้',

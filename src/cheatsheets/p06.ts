@@ -11,6 +11,8 @@ export default defineSheet({
     { whenTh: 'log มีคำสั่งหน้าตาเหมือนกันหลายสิบบรรทัด', useTh: 'รวมรหัสไปถามด้วย IN หรือใช้ include ของ ORM', link: { lesson: 'p06-n-plus-one-and-pooling', step: 'batch' } },
     { whenTh: 'หักยอดหรือตัดสต็อกที่หลายคนกดพร้อมกัน', useTh: 'UPDATE ที่มีเงื่อนไข แล้วเช็กจำนวนแถวที่ถูกแก้', link: { lesson: 'p06-acid-isolation-levels', step: 'atomic-update' } },
     { whenTh: 'รวมยอดจากหลายล้านแถวเพื่อทำรายงาน', useTh: 'ฐานข้อมูลแบบคอลัมน์ แยกจากฐานข้อมูลหลัก', link: { lesson: 'p06-db-paradigms-storage', step: 'column-layout' } },
+    { whenTh: 'ไม่แน่ใจว่าจะสร้าง index ตัวไหน', useTh: 'เริ่มจากคำสั่งที่ถูกเรียกบ่อยและมีคนรอ', link: { lesson: 'p06-indexing-deep-dive', step: 'from-questions' } },
+    { whenTh: 'ลดรอบแล้วแต่ยังช้า', useTh: 'ดูว่าดึงข้อมูลที่หน้านี้ไม่ได้ใช้มาด้วยหรือเปล่า', link: { lesson: 'p06-n-plus-one-and-pooling', step: 'too-much' } },
   ],
   flow: {
     titleTh: 'ลำดับที่ SQL คิด',

@@ -2,6 +2,9 @@ import { defineStory } from '@/stage/types';
 
 export default defineStory({
   cast: {
+    walk: { kind: 'lanes', at: [360, 440], color: 'slate', w: 660, span: 24, lanes: [{ name: 'ถามทีละคน', items: [0, 4, 8, 12, 16, 20].flatMap((at) => [{ at, len: 3.2, text: 'เดินทาง', tone: 'rose' as const }, { at: at + 3.2, len: 0.6, text: '', tone: 'amber' as const }]) }, { name: 'ถามรวม', items: [{ at: 0, len: 3.2, text: 'เดินทาง', tone: 'rose' as const }, { at: 3.2, len: 1.4, text: '', tone: 'amber' as const }] }], label: 'สีเหลืองคือเวลาที่ฐานข้อมูลค้นจริง', what: 'หกคำถามแรกของแบบถามทีละคน เวลาเกือบทั้งหมดหมดไปกับการเดินทาง' },
+    wide: { kind: 'table', at: [360, 430], color: 'rose', w: 540, title: 'ดึงมาทั้งหมด แต่ใช้แค่ชื่อ', cols: ['ลูกค้า', 'ที่อยู่', 'ประวัติ', 'รูป'], rows: [['ก้อย', '4 บรรทัด', '320 ใบ', '2 MB'], ['บาส', '3 บรรทัด', '85 ใบ', '1 MB']], bad: [0, 1], what: 'รอบเดียวจริง แต่ขนของที่ไม่ได้ใช้มาด้วย' },
+    flood: { kind: 'bars', at: [360, 450], color: 'violet', w: 600, title: 'ตอนคนเข้าพร้อมกัน 500 คำขอ', max: 500, bars: [{ label: 'ไม่มี pool', value: 500, text: '500 สายพร้อมกัน', tone: 'rose' }, { label: 'pool 20 สาย', value: 20, text: '20 สาย ที่เหลือต่อคิว', tone: 'teal' }], what: 'จำนวนงานที่ฐานข้อมูลต้องทำในเวลาเดียวกัน' },
     code: { kind: 'code', at: [215, 200], color: 'amber', title: 'โค้ดของเรา', lines: ['const orders = await db.orders()', 'for (const o of orders) {', '  o.customer =', '    await db.customer(o.customerId)', '}'], what: 'โค้ดที่เตรียมข้อมูลให้หน้าเว็บ' },
     log: { kind: 'code', at: [400, 455], color: 'slate', title: 'log ของฐานข้อมูล', lines: ['SELECT * FROM orders … LIMIT 20', 'SELECT * FROM customers WHERE id = 7', 'SELECT * FROM customers WHERE id = 12', 'SELECT * FROM customers WHERE id = 7', '… อีก 17 คำสั่ง'], what: 'รายการคำสั่งที่ฐานข้อมูลได้รับจริง' },
     page: { kind: 'screen', at: [150, 200], color: 'slate', title: 'แอดมิน', lines: ['#501 ก้อย ฿320', '#502 บาส ฿90', '#503 ก้อย ฿450', '… รวม 20 ใบ'], w: 230, what: 'หน้ารายการออเดอร์ที่เปิดดูอยู่' },
@@ -31,6 +34,10 @@ export default defineStory({
       wires: { go: { from: 'app', to: 'db', color: 'amber', flow: 'both', label: 'ไปกลับรอบละ 2 ms' } },
       hud: [{ label: '200 ออเดอร์', value: '201 รอบ', tone: 'bad' }],
     },
+    'distance': {
+      show: ['app', 'db', 'walk'], focus: ['app', 'db', 'walk'],
+      wires: { go: { from: 'app', to: 'db', color: 'amber', flow: 'both', label: 'ค่าเดินทางเท่าเดิมทุกรอบ' } },
+    },
     hidden: {
       show: ['code', 'db', 'log'], focus: ['code', 'db', 'log'],
       set: { code: { at: [235, 190], title: 'ใช้ ORM', lines: ['const orders = await Order.latest(20)', 'orders.map(o => {', '  return o.customer.name', '})'], bad: [2] }, log: { bad: [1, 2, 3, 4] }, db: { at: [625, 190] } },
@@ -49,6 +56,11 @@ export default defineStory({
       wires: { b: { from: 'code.2', to: 'db', color: 'teal', label: 'รวบให้แล้ว' } },
       hud: [{ label: 'คำสั่งที่ส่ง', value: '2 ครั้ง', tone: 'good' }],
     },
+    'too-much': {
+      show: ['app', 'db', 'wide'], focus: ['app', 'db', 'wide'],
+      wires: { go: { from: 'db', to: 'app', color: 'rose', label: 'รอบเดียว แต่หนัก' } },
+      hud: [{ label: 'รอบ', value: '1', tone: 'good' }, { label: 'ที่ใช้จริง', value: '1 จาก 4 ช่อง', tone: 'bad' }],
+    },
     connect: {
       show: ['app', 'db', 'setup'], focus: ['app', 'db', 'setup'],
       wires: { go: { from: 'app', to: 'db', color: 'rose', label: 'เปิดสายใหม่', flow: 'both' } },
@@ -65,6 +77,10 @@ export default defineStory({
       set: { pool: { hot: [0, 1, 2], cells: ['A ยืมอยู่', 'B ยืมอยู่', 'C ยืมอยู่'] }, reqs: { hot: [0, 1, 2], bad: [3, 4], index: ['ได้สาย', 'ได้สาย', 'ได้สาย', 'รอ', 'รอ'] } },
       wires: { use: { from: 'pool', to: 'db', color: 'teal', flow: 'both' }, take: { from: 'reqs.2', to: 'pool', color: 'amber' } },
       hud: [{ label: 'สายว่าง', value: '0 จาก 3', tone: 'warn' }, { label: 'รออยู่', value: '2 คำขอ', tone: 'warn' }],
+    },
+    'shield': {
+      show: ['pool', 'db', 'flood'], focus: ['pool', 'db', 'flood'],
+      set: { pool: { at: [220, 200], hot: [0, 1, 2], cells: ['ใช้อยู่', 'ใช้อยู่', 'ใช้อยู่'] } }, wires: { use: { from: 'pool', to: 'db', color: 'teal', flow: 'both', label: 'เข้าทีละจำนวน' } },
     },
     'slow-hold': {
       show: ['pool', 'code', 'hold'], focus: ['pool', 'code', 'hold'],
