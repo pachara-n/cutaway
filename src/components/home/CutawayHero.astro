@@ -94,6 +94,9 @@ const layers = lab ? [...LAYERS.slice(0, 3), { id: 'cache' as const, pillar: 'p0
 </div>
 
 <style is:global>
+  /* The camera angle changes every frame. Not inherited, or every part of the scene would be restyled each time */
+  @property --rx { syntax: '<number>'; inherits: false; initial-value: 0; }
+  @property --ry { syntax: '<number>'; inherits: false; initial-value: 0; }
   .cx { --gap: 124px; --u: 1; --px: -128px; --py: 84px; position: relative; }
   .cx-view { position: relative; height: 712px; }
   .cx-scene { position: absolute; left: 39%; top: 51%; width: 0; height: 0; perspective: 2400px; transform: scale(var(--u)); }
@@ -176,6 +179,7 @@ const layers = lab ? [...LAYERS.slice(0, 3), { id: 'cache' as const, pillar: 'p0
   .cx-labels :is(a, div)::before { content: ''; position: absolute; right: 100%; top: 19px; width: 40px; height: 1px; background: var(--muted); opacity: 0.6; }
   .cx-labels strong { display: block; font-size: 17px; line-height: 1.45; } .cx-labels span { display: block; font-size: 13.5px; line-height: 1.55; color: var(--muted); }
   .cx-labels li[data-on] strong, .cx-labels a:hover strong { color: color-mix(in srgb, var(--c) 72%, var(--ink)); }
+  html[data-theme='light'] .cx-labels :is(li[data-on] strong, a:hover strong) { color: color-mix(in srgb, var(--c) 38%, var(--ink)); }
   .cx-labels a:hover strong { text-decoration: underline; text-underline-offset: 4px; }
   .cx-labels li[data-on] span { color: var(--ink-2); }
   .cx-say { margin-top: -6px; margin-right: 22%; display: flex; align-items: center; justify-content: center; gap: 16px; min-height: 48px; font-size: 15.5px; line-height: 1.55; color: var(--ink-2); }
@@ -210,6 +214,7 @@ const layers = lab ? [...LAYERS.slice(0, 3), { id: 'cache' as const, pillar: 'p0
     const cx = document.querySelector<HTMLElement>('[data-cutaway]');
     if (!cx) return;
     const say = cx.querySelector<HTMLElement>('[data-say]')!;
+    const rig = cx.querySelector<HTMLElement>('.cx-rig')!;
     const layers = [...cx.querySelectorAll<HTMLElement>('[data-layer]')];
     const labels = [...cx.querySelectorAll<HTMLElement>('[data-label]')];
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.reducedMotion === 'true';
@@ -264,7 +269,7 @@ const layers = lab ? [...LAYERS.slice(0, 3), { id: 'cache' as const, pillar: 'p0
       const gx = idle ? Math.sin(t / 3400) * 4 : tx;
       const gy = idle ? Math.cos(t / 4300) * 1.6 : ty;
       x += (gx - x) * 0.045; y += (gy - y) * 0.045;
-      cx.style.setProperty('--rx', x.toFixed(2)); cx.style.setProperty('--ry', y.toFixed(2));
+      rig.style.setProperty('--rx', x.toFixed(2)); rig.style.setProperty('--ry', y.toFixed(2));
       raf = requestAnimationFrame(frame);
     };
     const io = new IntersectionObserver(([e]) => {

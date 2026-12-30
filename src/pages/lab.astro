@@ -138,7 +138,7 @@ const description = 'ปรับจำนวนคน เซิร์ฟเว�
 <script>
   import { CACHE, MAX_SERVERS, MISSIONS, RPS, explain, run, solved, type Setup } from '../lab/model';
 
-  interface Dot { el: HTMLElement; s: 'fall' | 'server' | 'drop' | 'data' | 'back' | 'lost'; x: number; y: number; z: number; tx: number; ty: number; tz: number; t: number }
+  interface Dot { el: HTMLElement; s: 'fall' | 'server' | 'drop' | 'data' | 'back' | 'lost'; x: number; y: number; z: number; tx: number; ty: number; tz: number; t: number; at?: string }
 
   document.addEventListener('astro:page-load', () => {
     const root = document.querySelector<HTMLElement>('[data-lab-page]');
@@ -152,6 +152,7 @@ const description = 'ปรับจำนวนคน เซิร์ฟเว�
     let at: number | 'free' = 0;
     let set: Setup = { ...MISSIONS[0]!.start };
     let res = run(set);
+    let traffic = () => {};
 
     const label = (id: string, text: string, load: number | null) => {
       const mood = load === null ? '' : load >= 1 ? 'bad' : load >= 0.7 ? 'warn' : '';
@@ -204,6 +205,7 @@ const description = 'ปรับจำนวนคน เซิร์ฟเว�
         $('[data-next]').textContent = at === MISSIONS.length - 1 ? 'ลองปรับเอง' : 'สถานการณ์ต่อไป';
         $(`[data-mission='${at}']`).dataset.done = '';
       }
+      traffic();
     };
     const open = (n: number | 'free') => {
       at = n;
@@ -227,7 +229,9 @@ const description = 'ปรับจำนวนคน เซิร์ฟเว�
     // Traffic. Every dot stands for many requests; the queues fill and drain at the rates the model gives
     const GAP = parseFloat(getComputedStyle(cx).getPropertyValue('--gap')) || 118;
     const Z = { screen: 2 * GAP + 24, server: 26, cache: -GAP + 22, data: -2 * GAP + 26 };
-    const PX = -128, PY = 84, ROOM = 36;
+    const PX = -128, PY = 84;
+    // Fewer, on phones: every dot is a layer of its own
+    const ROOM = innerWidth < 700 ? 20 : 36;
     const dots: Dot[] = [];
     let atServer: Dot[] = [], atData: Dot[] = [];
     let due = 0, serverDue = 0, dataDue = 0;
@@ -245,6 +249,18 @@ const description = 'ปรับจำนวนคน เซิร์ฟเว�
       rig.append(el);
       const d: Dot = { el, s: 'fall', x: PX, y: PY, z: Z.screen, tx: PX, ty: PY, tz: Z.server, t: 0 };
       dots.push(d);
+    };
+    const put = (d: Dot) => {
+      const to = `translate3d(${d.x.toFixed(1)}px, ${d.y.toFixed(1)}px, ${d.z.toFixed(1)}px)`;
+      if (d.at !== to) d.el.style.transform = d.at = to;
+    };
+    // Without motion the queues are drawn once, as long as the load would make them
+    const still = () => {
+      clear();
+      for (const [u, z] of [[res.server, Z.server], [res.data, Z.data]] as const) {
+        const n = u >= 1 ? ROOM : Math.round(u ** 4 * 10);
+        for (let i = 0; i < n; i++) { spawn(); const d = dots[dots.length - 1]!; Object.assign(d, slot(i), { z }); put(d); }
+      }
     };
     const step = (dt: number) => {
       const rate = 1.6 + (set.rps / 2000) * 11;
@@ -286,7 +302,7 @@ const description = 'ปรับจำนวนคน เซิร์ฟเว�
         const gone = (d.s === 'back' && d.z >= d.tz - 1) || (d.s === 'lost' && d.t > 0.9);
         if (gone) { d.el.remove(); dots.splice(n, 1); continue; }
         (d.el.firstChild as HTMLElement).style.opacity = d.s === 'lost' ? String(Math.max(0, 1 - d.t / 0.9)) : '';
-        d.el.style.transform = `translate3d(${d.x.toFixed(1)}px, ${d.y.toFixed(1)}px, ${d.z.toFixed(1)}px)`;
+        put(d);
       }
     };
 
@@ -296,7 +312,7 @@ const description = 'ปรับจำนวนคน เซิร์ฟเว�
       prev = t;
       step(dt);
       x += (Math.sin(t / 4200) * 3 - x) * 0.04;
-      cx.style.setProperty('--rx', x.toFixed(2));
+      rig.style.setProperty('--rx', x.toFixed(2));
       raf = requestAnimationFrame(frame);
     };
     const io = new IntersectionObserver(([e]) => {
@@ -305,6 +321,7 @@ const description = 'ปรับจำนวนคน เซิร์ฟเว�
       prev = performance.now();
       raf = requestAnimationFrame(frame);
     });
+    traffic = calm ? still : () => {};
     show();
     io.observe(cx);
     root.dataset.ready = '';
