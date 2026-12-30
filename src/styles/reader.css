@@ -206,3 +206,8 @@ html[data-reduced-motion='true'] .rd * { animation: none !important; transition:
   .rd-fullbar:has(.rd-auto) { display: grid; grid-template-columns: 1fr auto; align-content: end; align-items: center; }
   .rd-fullbar .rd-nav { grid-column: 1 / -1; }
 }
+
+/* A narrow stage moves in on what you tap, a wide one only explains it */
+.rd-hint .near { display: none; }
+@media (max-width: 600px) { .rd-hint .near { display: inline; } .rd-hint .far { display: none; } }
+@media (max-width: 359px) { .rd-hud { gap: 4px; } .rd-hud > div { padding: 3px 6px 4px; } .rd-hud dt { font-size: 10.5px; } .rd-hud dd { font-size: 12.5px; } }

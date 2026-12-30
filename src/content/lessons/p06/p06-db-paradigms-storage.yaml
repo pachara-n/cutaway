@@ -122,7 +122,7 @@ steps:
       - ก้อนข้อมูลที่อ่านพร้อมกันและรูปร่างต่างกัน ใช้แบบเอกสาร
       - รู้กุญแจแล้วอยากได้ค่าเร็ว ใช้แบบ key-value
 sources:
-  - { title: "ClickHouse: What is a columnar database?", url: "https://clickhouse.com/docs/faq/general/columnar-database" }
+  - { title: "ClickHouse: What is a columnar database?", url: "https://clickhouse.com/docs/resources/support-center/knowledge-base/general-faqs/columnar-database" }
   - { title: "MongoDB: Data Modeling", url: "https://www.mongodb.com/docs/manual/data-modeling/" }
   - { title: "Redis: Persistence", url: "https://redis.io/docs/latest/operate/oss_and_stack/management/persistence/" }
   - { title: "PostgreSQL: JSON Types", url: "https://www.postgresql.org/docs/current/datatype-json.html" }

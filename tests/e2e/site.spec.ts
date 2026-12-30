@@ -213,3 +213,16 @@ test('the last-seat lab oversells when both read first, and a lock makes the sec
   await page.locator("[data-orders='lock'] [data-order='bbaa']").click();
   await expect(page.locator('[data-say]')).toContainText('ขายครั้งเดียวถูกต้อง', { timeout: 8000 });
 });
+
+test('on a phone, tapping an object moves in on it and tapping beside it moves back', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/learn/p00-client-server-api-db');
+  await page.locator('[data-reader-ready]').waitFor();
+  const scale = () => page.evaluate(() => document.querySelector<SVGGElement>('.rd-stage .st-camera')!.getScreenCTM()!.a);
+  await page.waitForTimeout(900);
+  const before = await scale();
+  await page.locator('.rd-stage .st-actor[role=button]').first().click();
+  await expect.poll(scale).toBeGreaterThan(before * 1.4);
+  await page.locator('.rd-pan').click({ position: { x: 20, y: 20 } });
+  await expect.poll(scale).toBeCloseTo(before, 2);
+});

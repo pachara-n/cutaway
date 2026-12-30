@@ -127,7 +127,7 @@ steps:
       - งานคำนวณยาวๆ กั้นเธรดหลัก การเติม async ไม่ได้ย้ายงานออก
       - ย้ายงานคำนวณไป Worker Threads หรือคิวงานเบื้องหลัง
 sources:
-  - { title: "Node.js: Don't Block the Event Loop", url: "https://nodejs.org/en/learn/asynchronous-work/dont-block-the-event-loop" }
+  - { title: "Node.js: Don't Block the Event Loop", url: "https://nodejs.org/learn/asynchronous-work/dont-block-the-event-loop" }
   - { title: "Node.js: Worker threads", url: "https://nodejs.org/api/worker_threads.html" }
   - { title: "libuv: Thread pool work scheduling", url: "https://docs.libuv.org/en/v1.x/threadpool.html" }
-  - { title: "Node.js: The Node.js Event Loop", url: "https://nodejs.org/en/learn/asynchronous-work/event-loop-timers-and-nexttick" }
+  - { title: "Node.js: The Node.js Event Loop", url: "https://nodejs.org/learn/asynchronous-work/event-loop-timers-and-nexttick" }

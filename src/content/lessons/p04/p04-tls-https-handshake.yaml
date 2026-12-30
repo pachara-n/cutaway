@@ -148,5 +148,5 @@ steps:
       - HTTPS ไม่ได้รับรองว่าเจ้าของเว็บน่าเชื่อถือ
 sources:
   - { title: "MDN: Transport Layer Security (TLS)", url: "https://developer.mozilla.org/en-US/docs/Web/Security/Defenses/Transport_Layer_Security" }
-  - { title: "RFC 8446: TLS 1.3", url: "https://www.rfc-editor.org/rfc/rfc8446.html" }
+  - { title: "RFC 9846: TLS 1.3", url: "https://www.rfc-editor.org/rfc/rfc9846.html" }
   - { title: "Let's Encrypt: How It Works", url: "https://letsencrypt.org/how-it-works/" }

@@ -16,6 +16,8 @@ export interface StageProps {
   /** Change to replay the entrance */
   replay?: number;
   selected?: string | null;
+  /** On a narrow stage, move in on this object. `foot` is the height in pixels of what covers the bottom */
+  near?: { id: string; foot: number } | null;
   onPick?: (id: string, part?: string) => void;
   /** Let the reader pick single lines, cells and rows */
   pickParts?: boolean;
@@ -136,7 +138,7 @@ function fitAll(frame: Frame, vb: { w: number; h: number }, unit = 0.75) {
 }
 
 /** Wide stage: frame everything on it. Narrow stage: stack the objects, or zoom to the focused ones, so labels stay readable */
-function useCamera(wide: Frame, enabled: boolean, thumb: boolean) {
+function useCamera(wide: Frame, enabled: boolean, thumb: boolean, near: StageProps['near']) {
   const ref = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState<{ w: number; h: number } | null>(null);
   useEffect(() => {
@@ -146,7 +148,7 @@ function useCamera(wide: Frame, enabled: boolean, thumb: boolean) {
     ro.observe(el);
     return () => ro.disconnect();
   }, [enabled]);
-  const { cam, frame } = useMemo(() => {
+  const base = useMemo(() => {
     const frame = wide;
     const on = (cam: ReturnType<typeof fit>, frame = wide) => ({ cam, frame });
     if (thumb) return on(fit(frame.show, frame, { w: CANVAS.w, h: 450 }, 26));
@@ -166,13 +168,22 @@ function useCamera(wide: Frame, enabled: boolean, thumb: boolean) {
     const stacked = stackFrame(frame, { w: CANVAS.w, h, pad: 26, top: 56 * unit, bottom: 30 * unit, max: 2.2 }, best.k * 1.12);
     return stacked ? on(fitRects(stacked.rects, { w: CANVAS.w, h }, 26, 56 * unit, 30 * unit), stacked.frame) : on(best);
   }, [size, wide, thumb]);
+  const { frame } = base;
+  const id = near?.id;
+  const foot = near?.foot ?? 0;
+  const cam = useMemo(() => {
+    if (!id || !size || size.w >= 560 || !frame.show.includes(id)) return base.cam;
+    const unit = CANVAS.w / size.w;
+    const close = fit([id], frame, base.cam.vb, 14, 56 * unit, foot * unit, 2.6);
+    return close.k > base.cam.k * 1.12 ? close : base.cam;
+  }, [base, frame, size, id, foot]);
   return { ref, cam, frame };
 }
 
-export function Stage({ story, step, thumb = false, still = thumb, paused = false, replay = 0, selected, onPick, pickParts, marks, label }: StageProps) {
+export function Stage({ story, step, thumb = false, still = thumb, paused = false, replay = 0, selected, near, onPick, pickParts, marks, label }: StageProps) {
   const wide = useMemo(() => resolveFrame(story, step), [story, step]);
   const svgRef = useRef<SVGSVGElement>(null);
-  const { ref, cam, frame } = useCamera(wide, !still, thumb);
+  const { ref, cam, frame } = useCamera(wide, !still, thumb, near);
 
   // Objects that were not visible on the previous step enter one after another
   const seen = useRef<{ key: string; show: string[] }>({ key: '', show: [] });

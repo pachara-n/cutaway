@@ -216,13 +216,14 @@ export default function LessonReader({ slug, pillar, lesson, story, crumb, next,
         </header>
 
         <div className="rd-stage" ref={stageRef}>
-          <div className="rd-pan" ref={panRef} data-zoom={zoom || undefined}>
+          <div className="rd-pan" ref={panRef} data-zoom={zoom || undefined} onClick={(e) => { if (picked && !(e.target as Element).closest('.st-actor')) setPicked(null); }}>
           <Stage
             story={story}
             step={step.id}
             paused={paused}
             replay={replay}
             selected={pointed ?? picked}
+            near={picked && !zoom ? { id: picked, foot: !pickedActor?.what || (legend.includes(picked) && !full) ? 20 : 126 } : null}
             onPick={(id) => setPicked((p) => (p === id ? null : id))}
             label={`ภาพประกอบ: ${step.headingTh}`}
           />
@@ -241,7 +242,7 @@ export default function LessonReader({ slug, pillar, lesson, story, crumb, next,
               <button type="button" onClick={() => setPicked(null)} aria-label="ปิดคำอธิบาย"><Icon d="M6 6l12 12M18 6L6 18" size={14} /></button>
             </div>
           ) : zoom ? <p className="rd-hint" key="drag">ลากภาพเพื่อเลื่อนดู</p> : (
-            idx === 0 && frame.show.some((id) => frame.actors[id]?.what) && <p className="rd-hint">แตะในภาพดูได้ว่าแต่ละอย่างคืออะไร</p>
+            idx === 0 && frame.show.some((id) => frame.actors[id]?.what) && <p className="rd-hint"><span className="near">แตะสิ่งที่อยากดูใกล้ๆ</span><span className="far">แตะในภาพดูได้ว่าแต่ละอย่างคืออะไร</span></p>
           )}
           {full && (
             <div className="rd-fullbar">

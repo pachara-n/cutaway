@@ -53,7 +53,7 @@ export default defineStory({
       hud: [{ label: 'ตรวจไปแล้ว', value: '2 ครั้ง' }, { label: 'ยังน่าสงสัย', value: '1 ส่วน', tone: 'good' }],
     },
     guess: { show: ['calc', 'code', 'guess'], focus: ['code', 'guess'], set: { calc: { at: [110, 220] }, code: { at: [455, 220], bad: [1] } }, wires: { inside: { from: 'calc', to: 'code', color: 'violet', flow: 'none' } } },
-    fix: { show: ['code', 'test'], set: { code: { lines: ['function amount(price, percent) {', '  return Math.round(price * (100 - percent) / 100)', '}'], hot: [1] } }, wires: { guard: { from: 'test', to: 'code', color: 'emerald', label: 'ตรวจทุกครั้งที่แก้โค้ด' } }, },
+    fix: { show: ['code', 'test'], set: { code: { at: [360, 190], lines: ['function amount(price, percent) {', '  return Math.round(price * (100 - percent) / 100)', '}'], hot: [1] } }, wires: { guard: { from: 'test', to: 'code', color: 'emerald', label: 'ตรวจทุกครั้งที่แก้โค้ด' } }, },
     bisect: { show: ['commits', 'rounds'], hud: [{ label: 'น่าสงสัย', value: '16 commit' }, { label: 'ลอง', value: '4 ครั้ง', tone: 'good' }] },
     restart: { show: ['api', 'memory', 'save'], focus: ['api', 'memory', 'save'], set: { api: { at: [170, 190], label: 'เซิร์ฟเวอร์', badge: 'เพิ่งเริ่มใหม่', badgeTone: 'rose' } }, wires: { gone: { from: 'api', to: 'memory', color: 'rose', flow: 'none' } } },
     recap: {
