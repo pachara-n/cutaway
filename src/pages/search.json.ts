@@ -15,6 +15,6 @@ export const GET: APIRoute = async () => {
   const practice = (await getPractice()).map((e) => [e.set.titleTh, `Practice · ${TYPE_LABEL[e.set.type]}`, `/practice/${e.set.id}`, color(e.pillar.id), e.set.hookTh, 0]);
   const sheets = (await getSheets()).map((s) => [`สรุป: ${s.pillar.data.titleTh}`, 'Cheatsheet', `/cheatsheets/${s.pillar.id}`, color(s.pillar.id), s.pillar.data.titleEn, 0]);
   const words = WORDS.map((w) => [w.label, 'คำศัพท์', w.at ? `/learn/${w.at}` : `/words?q=${encodeURIComponent(w.label)}`, color(w.pillar), w.plainTh, 0]);
-  const pages = [['ห้องลองระบบ', 'Practice', '/lab', '#94a3b8', 'lab จำลอง คนเข้าเยอะ คอขวด โหลด scaling', 0], ['ไล่หาสาเหตุทีละชั้น', 'Fix', '/fix', '#94a3b8', 'เจอปัญหา บั๊ก error ช้า พัง debug', 0], ['คำศัพท์ทั้งหมด', 'Words', '/words', '#94a3b8', 'glossary แปลว่า คืออะไร', 0]];
+  const pages = [['ที่นั่งสุดท้าย', 'Practice', '/lab/seats', '#94a3b8', 'lab จำลอง จองพร้อมกัน race condition ล็อก lock transaction ขายซ้ำ', 0], ['ห้องลองระบบ', 'Practice', '/lab', '#94a3b8', 'lab จำลอง คนเข้าเยอะ คอขวด โหลด scaling', 0], ['ไล่หาสาเหตุทีละชั้น', 'Fix', '/fix', '#94a3b8', 'เจอปัญหา บั๊ก error ช้า พัง debug', 0], ['คำศัพท์ทั้งหมด', 'Words', '/words', '#94a3b8', 'glossary แปลว่า คืออะไร', 0]];
   return new Response(JSON.stringify([...lessons, ...steps, ...practice, ...sheets, ...pages, ...words]), { headers: { 'Content-Type': 'application/json; charset=utf-8' } });
 };

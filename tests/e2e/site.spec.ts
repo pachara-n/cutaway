@@ -9,7 +9,7 @@ test('main pages load without console errors, on desktop and phone', async ({ pa
   page.on('pageerror', (e) => errors.push(e.message));
   for (const size of [{ width: 1440, height: 900 }, { width: 375, height: 812 }]) {
     await page.setViewportSize(size);
-    for (const path of ['/', LESSON, '/practice', '/practice/p07-homework-night', '/cheatsheets', '/cheatsheets/p02', '/fix', '/words', '/lab']) {
+    for (const path of ['/', LESSON, '/practice', '/practice/p07-homework-night', '/cheatsheets', '/cheatsheets/p02', '/fix', '/words', '/lab', '/lab/seats']) {
       await page.goto(path, { waitUntil: 'networkidle' });
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${path} scrolls sideways at ${size.width}`).toBeLessThanOrEqual(0);
     }
@@ -198,4 +198,18 @@ test('the load lab rejects an answer that is fast but stale, then accepts the ri
   await expect(page.locator('.lb-dot').first()).toBeAttached();
   await page.locator('[data-win-link]').click();
   await expect(page).toHaveURL(/p06-indexing-deep-dive#/);
+});
+
+test('the last-seat lab oversells when both read first, and a lock makes the second person wait', async ({ page }) => {
+  await page.goto('/lab/seats');
+  await page.locator('[data-seats][data-ready]').waitFor();
+  const a = page.locator("[data-go='a']"), b = page.locator("[data-go='b']");
+  for (const x of [a, b, a, b]) await x.click();
+  await expect(page.locator('[data-say]')).toContainText('ขายไปสองครั้ง');
+  await expect(page.locator("[data-orders='naive'] [data-order='abab'] [data-res]")).toHaveText('ขายซ้ำ');
+  await page.locator("[data-pick='lock']").click();
+  await a.click();
+  await expect(b).toHaveAttribute('aria-disabled', 'true');
+  await page.locator("[data-orders='lock'] [data-order='bbaa']").click();
+  await expect(page.locator('[data-say]')).toContainText('ขายครั้งเดียวถูกต้อง', { timeout: 8000 });
 });

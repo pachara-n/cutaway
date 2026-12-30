@@ -164,7 +164,9 @@ html[data-theme='light'] .ls-lid { fill: #dfe6f2; } html[data-theme='light'] .ls
 .skip:focus { transform: none; }
 main:focus { outline: none; }
 
-.lab-link { display: flex; align-items: center; gap: 20px; margin-top: 28px; padding: 18px 0; border-block: 1px solid var(--line-strong); }
+.lab-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 40px; margin-top: 28px; }
+.lab-link { display: flex; align-items: center; gap: 20px; padding: 18px 0; border-block: 1px solid var(--line-strong); }
+@media (max-width: 860px) { .lab-links { grid-template-columns: minmax(0, 1fr); } .lab-link + .lab-link { border-top: 0; } }
 .lab-link > span { flex: 1; display: grid; font-size: 15.5px; line-height: 1.7; color: var(--ink-2); }
 .lab-link strong { font-size: 21px; line-height: 1.45; color: var(--ink); }
 .lab-link > svg:last-child { flex-shrink: 0; margin-right: 6px; transition: transform 0.25s var(--st-ease); }

@@ -1,0 +1,273 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { WAYS, orders, type Way } from '../../lab/seats';
+import { getLessons } from '../../lesson/catalog';
+import { breadcrumbLd, siteOriginFrom } from '../../lib/seo';
+
+const LINKS: Record<Way, { lesson: string; step: string }> = {
+  naive: { lesson: 'p01-concurrency-race-conditions', step: 'interleave' },
+  atomic: { lesson: 'p01-concurrency-race-conditions', step: 'atomic' },
+  lock: { lesson: 'p01-concurrency-race-conditions', step: 'row-lock' },
+};
+const lessons = await getLessons();
+for (const l of Object.values(LINKS)) if (!lessons.find((x) => x.slug === l.lesson)?.data.steps.some((s) => s.id === l.step)) throw new Error(`Seat lab links to a missing step ${l.lesson}#${l.step}`);
+const ways = Object.keys(WAYS) as Way[];
+const people = [{ id: 'a', nameTh: 'ฟ้า' }, { id: 'b', nameTh: 'ต้น' }];
+const origin = siteOriginFrom(Astro.site);
+const description = 'สองคนกดจองที่นั่งสุดท้ายพร้อมกัน เลือกเองว่าใครขยับก่อน แล้วดูว่าลำดับไหนขายที่นั่งซ้ำ';
+---
+<BaseLayout
+  title="ที่นั่งสุดท้าย · สองคนกดจองพร้อมกัน"
+  description={description}
+  keywords={['Race condition', 'Transaction', 'Row lock', 'Atomic update', 'Concurrency', 'Cutaway Studio']}
+  jsonLd={[breadcrumbLd(origin, [{ name: 'หน้าแรก', path: '/' }, { name: 'Practice', path: '/practice' }, { name: 'ที่นั่งสุดท้าย', path: '/lab/seats' }])]}
+>
+  <main id="main" tabindex="-1">
+    <div class="se" data-seats data-way="naive">
+      <header class="se-head">
+        <h1>เหลือที่เดียว กดจองพร้อมกันสองคน</h1>
+        <p>เลือกว่าให้ใครขยับก่อน แล้วดูว่าที่นั่งถูกขายกี่ครั้ง</p>
+        <div class="se-ways" role="group" aria-label="วิธีจอง">
+          {ways.map((w, i) => <button type="button" data-pick={w} aria-pressed={i === 0 ? 'true' : 'false'}>{WAYS[w].nameTh}</button>)}
+        </div>
+        <p class="se-note" data-note>{WAYS.naive.noteTh}</p>
+      </header>
+
+      <div class="se-view" aria-hidden="true">
+        <p class="se-left"><span>ฐานข้อมูลบอกว่าเหลือ</span><b data-left>1</b></p>
+        <div class="se-scene"><div class="se-rig">
+          <i class="se-shadow"></i>
+          <div class="bx floor"><u></u><u></u><b></b></div>
+          <i class="se-screen"></i>
+          {Array.from({ length: 15 }, (_, n) => {
+            const last = n === 12;
+            return (
+              <div class:list={['seat', last && 'last']} style={`--sx:${64 + (n % 5) * 66}px; --sy:${58 + Math.floor(n / 5) * 74}px`}>
+                <div class="bx back"><u></u><u></u><b></b></div>
+                <div class="bx base"><u></u><u></u><b></b></div>
+              </div>
+            );
+          })}
+          <div class="fence"><i></i><i></i><i></i><i></i></div>
+          {people.map((p) => (
+            <div class="who" data-who={p.id}>
+              <i class="foot"></i>
+              <div class="up">
+                <span class="bub" data-bub></span>
+                <svg viewBox="0 0 60 92" width="60" height="92"><path class="body" d="M30 36c13 0 20 10 22 26l3 22c0 5-11 8-25 8S5 89 5 84l3-22c2-16 9-26 22-26z"/><circle class="body" cx="30" cy="20" r="17"/><path d="M19 13c3-6 10-8 15-5" stroke="#fff" stroke-opacity=".55" stroke-width="4" stroke-linecap="round" fill="none"/></svg>
+              </div>
+            </div>
+          ))}
+        </div></div>
+      </div>
+
+      <div class="se-ctl">
+        {people.map((p) => (
+          <button type="button" class="se-go" data-go={p.id}>
+            <span class="se-name">{p.nameTh}</span>
+            <span class="se-do" data-do>{WAYS.naive.moves[0]}</span>
+            <span class="se-steps" data-steps aria-hidden="true"></span>
+          </button>
+        ))}
+        <p class="se-say" data-say role="status"></p>
+        <div class="se-end">
+          <button type="button" data-again>เริ่มใหม่</button>
+          <a data-read href={`/learn/${LINKS.naive.lesson}#${LINKS.naive.step}`}>อ่านเรื่องนี้ในบทเรียน</a>
+        </div>
+      </div>
+
+      <section class="se-all" aria-labelledby="se-all">
+        <h2 id="se-all">ลำดับที่เกิดได้ทั้งหมด</h2>
+        <p data-count></p>
+        {ways.map((w) => (
+          <ul data-orders={w} hidden={w !== 'naive'}>
+            {orders(w).map((o) => (
+              <li><button type="button" data-order={o.order.join('')}>
+                <span class="sq" aria-hidden="true">{o.order.map((x) => <i data-x={x}></i>)}</span>
+                <span class="vh">เล่นลำดับ {o.order.map((x) => people.find((p) => p.id === x)!.nameTh).join(' ')}</span>
+                <span class="res" data-res>ยังไม่ได้ลอง</span>
+              </button></li>
+            ))}
+          </ul>
+        ))}
+        <p class="se-lesson" data-lesson hidden></p>
+      </section>
+      <p class="se-more"><a href="/lab">ไปห้องลองอีกห้อง: คนเยอะแล้วติดตรงไหน</a></p>
+      <script type="application/json" data-links set:html={JSON.stringify(LINKS)} />
+    </div>
+  </main>
+</BaseLayout>
+
+<style is:global>
+  .se { --a: #f6a723; --b: #9b87f5; --plate: #1a2135; --side: #0d1120; --seat: #46557a; max-width: 1240px; margin: 0 auto; padding: 30px 32px 72px; display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 0 48px; }
+  html[data-theme='light'] .se { --plate: #ffffff; --side: #9aa8c4; --seat: #a9b7d2; }
+  .se-head { grid-column: 1 / -1; }
+  .se h1 { font-size: clamp(27px, 3vw, 40px); line-height: 1.35; } .se-head > p { margin-top: 6px; font-size: 16.5px; line-height: 1.75; color: var(--ink-2); }
+  .se-ways { display: inline-flex; flex-wrap: wrap; gap: 3px; margin-top: 20px; padding: 3px; border-radius: 11px; background: var(--ctrl-bg); }
+  .se-ways button { min-height: 38px; padding: 4px 15px; border-radius: 8px; font-size: 15px; font-weight: 500; color: var(--ink-2); cursor: pointer; } .se-ways [aria-pressed='true'] { background: var(--brand-solid); color: var(--brand-on-solid); font-weight: 600; }
+  .se-head > .se-note { margin-top: 10px; font-size: 15px; color: var(--muted); }
+
+  .se-view { position: relative; height: 414px; min-width: 0; }
+  .se-left { position: absolute; z-index: 2; left: 0; top: 18px; font-size: 14px; color: var(--muted); } .se-left b { display: block; font-size: 44px; line-height: 1.2; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .se-scene { --u: 1; position: absolute; left: 52%; top: 52%; width: 0; height: 0; perspective: 2200px; transform: scale(var(--u)); }
+  .se-rig, .bx, .seat, .who, .fence, .up { transform-style: preserve-3d; }
+  .se-rig { position: absolute; transform: rotateX(58deg) rotateZ(-34deg); }
+  .se-rig > * { margin: -170px 0 0 -210px; }
+  .se-rig .bx { position: absolute; left: var(--x, 0); top: var(--y, 0); width: var(--w); height: var(--h); }
+  .bx > * { position: absolute; display: block; transition: background-color 0.35s; } .bx > b { inset: 0; transform: translateZ(var(--d)); background: var(--top); }
+  .bx > u:nth-child(1) { left: 0; right: 0; bottom: 0; height: var(--d); transform-origin: bottom; transform: rotateX(-90deg); background: var(--front); }
+  .bx > u:nth-child(2) { left: 0; top: 0; bottom: 0; width: var(--d); transform-origin: left; transform: rotateY(-90deg); background: var(--left); }
+  .floor { --w: 420px; --h: 340px; --d: 14px; --top: var(--plate); --front: color-mix(in srgb, var(--seat) 55%, var(--side)); --left: color-mix(in srgb, var(--seat) 35%, var(--side)); } .floor > b { border: 1.5px solid color-mix(in srgb, var(--seat) 70%, transparent); }
+  .se-shadow { position: absolute; width: 420px; height: 340px; border-radius: 40px; background: #000; opacity: 0.34; filter: blur(18px); transform: translateZ(-34px); } html[data-theme='light'] .se-shadow { background: #51658f; opacity: 0.2; }
+  .se-screen { position: absolute; left: 60px; top: 14px; width: 300px; height: 70px; transform-origin: top; transform: translateZ(15px) rotateX(90deg); background: linear-gradient(#e8f1ff, #9fc3f7); border-radius: 3px; box-shadow: 0 0 0 3px var(--side); }
+  .seat { --c: var(--seat); position: absolute; left: var(--sx); top: var(--sy); transform: translateZ(15px); }
+  .seat .bx { --top: color-mix(in srgb, var(--c) 86%, #fff); --front: color-mix(in srgb, var(--c) 82%, #000); --left: color-mix(in srgb, var(--c) 58%, #000); }
+  .base { --w: 44px; --h: 38px; --d: 15px; } .back { --w: 44px; --h: 9px; --y: -9px !important; --d: 42px; }
+  .last { --c: #2dd4bf; } .se[data-sold='a'] .last { --c: var(--a); } .se[data-sold='b'] .last { --c: var(--b); } .se[data-sold='ab'] .last { --c: #f2555d; }
+
+  .fence { position: absolute; left: 186px; top: 194px; width: 60px; height: 64px; transform: translateZ(15px); opacity: 0; transition: opacity 0.3s; }
+  .fence i { position: absolute; background: color-mix(in srgb, var(--h, #fff) 34%, transparent); border: 1.5px solid var(--h, #fff); height: 54px; }
+  .fence i:nth-child(1), .fence i:nth-child(2) { left: 0; width: 60px; bottom: 100%; transform-origin: bottom; transform: rotateX(-90deg); } .fence i:nth-child(2) { bottom: 0; }
+  .fence i:nth-child(3), .fence i:nth-child(4) { left: 0; top: 0; width: 54px; height: 64px; transform-origin: left; transform: rotateY(-90deg); } .fence i:nth-child(4) { left: 60px; }
+  .se[data-held='a'] .fence { --h: var(--a); opacity: 1; } .se[data-held='b'] .fence { --h: var(--b); opacity: 1; }
+
+  .who { --p: var(--a); position: absolute; left: 0; top: 0; transform: translate3d(var(--tx), var(--ty), var(--tz, 15px)); transition: transform 0.6s cubic-bezier(0.35, 0.1, 0.2, 1); }
+  .who[data-who='a'] { --tx: 64px; --ty: 306px; } .who[data-who='b'] { --p: var(--b); --tx: 366px; --ty: 306px; }
+  .who[data-at='near'][data-who='a'] { --tx: 146px; --ty: 284px; } .who[data-at='near'][data-who='b'] { --tx: 268px; --ty: 288px; }
+  .who[data-at='seat'] { --tx: 218px; --ty: 236px; --tz: 31px; } .se[data-sold='ab'] .who[data-who='a'] { --tx: 203px; } .se[data-sold='ab'] .who[data-who='b'] { --tx: 235px; }
+  .who[data-at='out'] svg { opacity: 0.45; }
+  .foot { position: absolute; left: -22px; top: -14px; width: 44px; height: 28px; border-radius: 50%; background: #000; opacity: 0.3; filter: blur(4px); }
+  .up { position: absolute; left: -30px; bottom: 0; width: 60px; height: 92px; transform-origin: 50% 100%; transform: rotateZ(34deg) rotateX(-90deg) scale(1.08, 1.27); }
+  .up svg { display: block; transition: opacity 0.3s; } .up .body { fill: var(--p); stroke: color-mix(in srgb, var(--p) 60%, #000); stroke-width: 1.5; }
+  /* Lifted off the figure: in the same plane the browser may leave it out */
+  .bub { transform: translateZ(1px); position: absolute; left: 50%; bottom: 100px; translate: -50% 0; padding: 3px 11px; border-radius: 8px; background: #fff; color: #172036; font-size: 15px; font-weight: 600; line-height: 1.6; white-space: nowrap; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28); } .bub:empty { display: none; }
+  .who[data-who='a'] .bub { translate: -78% 0; } .who[data-who='b'] .bub { translate: -22% 0; } .se[data-sold='ab'] .who[data-who='b'] .bub { bottom: 130px; }
+
+  .se-ctl { align-self: center; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .se-go { --p: var(--a); display: grid; align-content: start; justify-items: start; gap: 2px; min-height: 128px; padding: 14px 16px; border-radius: 12px; text-align: left; background: color-mix(in srgb, var(--p) 15%, var(--sheet)); border-top: 4px solid var(--p); cursor: pointer; transition: background-color 0.15s, transform 0.1s, opacity 0.2s; } .se-go[data-go='b'] { --p: var(--b); }
+  .se-go:hover:not([aria-disabled='true']) { background: color-mix(in srgb, var(--p) 25%, var(--sheet)); } .se-go:active:not([aria-disabled='true']) { transform: scale(0.98); }
+  .se-go[aria-disabled='true'] { cursor: default; background: var(--ctrl-bg); }
+  .se-name { font-size: 20px; font-weight: 700; } .se-do { font-size: 15.5px; line-height: 1.6; color: var(--ink-2); }
+  .se-steps { display: flex; gap: 5px; margin-top: 8px; align-self: end; } .se-steps i { width: 22px; height: 4px; border-radius: 9px; background: var(--line-strong); } .se-steps i[data-done] { background: var(--p); }
+  .se-say { grid-column: 1 / -1; min-height: 5.25em; margin-top: 8px; font-size: 16.5px; line-height: 1.75; } .se-say[data-mood='bad'] { color: var(--tone-red-ink); font-weight: 600; } .se-say[data-mood='good'] { color: var(--brand-ink); font-weight: 600; }
+  .se-end { grid-column: 1 / -1; display: flex; align-items: center; gap: 20px; font-size: 15.5px; } .se-end button { height: 42px; padding: 0 18px; border-radius: 10px; background: var(--ctrl-bg); font-weight: 600; cursor: pointer; } .se-end button:hover { background: var(--ctrl-hover); }
+  .se :is(.se-end, .se-more, .se-lesson) a { font-weight: 600; text-decoration: underline; text-underline-offset: 5px; text-decoration-color: var(--line-strong); } .se a:hover { text-decoration-color: currentColor; }
+
+  .se-all { grid-column: 1 / -1; margin-top: 26px; padding-top: 24px; border-top: 1px solid var(--line-strong); } .se-all h2 { font-size: 21px; line-height: 1.5; } .se-all p { font-size: 15.5px; line-height: 1.75; color: var(--ink-2); }
+  .se-all ul { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; margin-top: 16px; } .se-all ul[hidden] { display: none; }
+  .se-all li button { display: grid; gap: 9px; width: 100%; padding: 13px 14px; border-radius: 10px; background: var(--ctrl-bg); text-align: left; cursor: pointer; } .se-all li button:hover { background: var(--ctrl-hover); } .se-all [data-now] { box-shadow: 0 0 0 2px var(--ink-2); }
+  .sq { display: flex; gap: 4px; } .sq i { width: 19px; height: 19px; border-radius: 5px; background: var(--a); } .sq [data-x='b'] { background: var(--b); }
+  .res { font-size: 14px; line-height: 1.5; color: var(--muted); } .res[data-mood='bad'] { color: var(--tone-red-ink); font-weight: 600; } .res[data-mood='good'] { color: var(--brand-ink); font-weight: 600; }
+  .se-all .se-lesson { max-width: 720px; margin-top: 18px; font-size: 16.5px; color: var(--ink); }
+  .se-more { grid-column: 1 / -1; margin-top: 30px; font-size: 15.5px; }
+  .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+  @media (max-width: 1100px) { .se { grid-template-columns: minmax(0, 1fr) 320px; gap: 0 24px; } .se-scene { --u: 0.84; } .se-view { height: 400px; } }
+  @media (max-width: 860px) {
+    .se { grid-template-columns: minmax(0, 1fr); padding: 22px 18px 56px; } .se-view { height: 380px; } .se-left { top: 12px; } .se-left b { font-size: 34px; }
+    .se-all ul { grid-template-columns: repeat(3, minmax(0, 1fr)); } .se-say { min-height: 3.5em; }
+  }
+  @media (max-width: 560px) { .se-ways { display: grid; } .se-ways button { text-align: left; } .se-scene { --u: 0.66; } .se-view { height: 300px; } .bub { font-size: 20px; } .se-all ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 359px) { .se-scene { --u: 0.56; } .se-view { height: 270px; } }
+  @media (prefers-reduced-motion: reduce) { .who, .fence, .bx > *, .up svg { transition: none; } }
+</style>
+
+<script>
+  import { WAYS, finished, move, orders, over, sold, start, waiting, type Way, type Who } from '../../lab/seats';
+
+  const NAME = { a: 'ฟ้า', b: 'ต้น' };
+  const LESSON: Record<Way, string> = {
+    naive: 'พังทุกครั้งที่ทั้งสองคนอ่านก่อนที่ใครจะเขียน ลำดับที่รอดคือลำดับที่คนหนึ่งทำจนจบก่อน เวลาทดสอบคนเดียวจึงไม่เคยเจอ',
+    atomic: 'ไม่มีช่องว่างระหว่างการเช็กกับการจอง จะสลับใครก่อนก็ขายได้ครั้งเดียว',
+    lock: 'คนที่มาทีหลังต้องรอ พอถึงคิวจึงอ่านค่าใหม่เสมอ แลกกับเวลาที่ต้องรอ',
+  };
+  document.addEventListener('astro:page-load', () => {
+    const root = document.querySelector<HTMLElement>('[data-seats]');
+    if (!root) return;
+    const $ = <T extends HTMLElement>(s: string, from: ParentNode = root) => from.querySelector<T>(s)!;
+    const links = JSON.parse($('[data-links]').textContent!) as Record<Way, { lesson: string; step: string }>;
+    const tried: Record<Way, Set<string>> = { naive: new Set(), atomic: new Set(), lock: new Set() };
+    let way: Way = 'naive';
+    let w = start();
+    let path = '';
+    let timer = 0;
+
+    const sentence = (last: Who | null): [string, string] => {
+      if (over(way, w)) return sold(w) > 1
+        ? ['bad', 'ที่นั่งเดียวขายไปสองครั้ง ทั้งคู่ได้ข้อความว่าจองสำเร็จ']
+        : ['good', `${w.a.got ? NAME.a : NAME.b}ได้ที่นั่ง อีกคนรู้ว่าเต็มแล้ว ขายครั้งเดียวถูกต้อง`];
+      if (!last) return ['', 'กดที่ชื่อเพื่อให้คนนั้นทำหนึ่งขั้น'];
+      const other: Who = last === 'a' ? 'b' : 'a';
+      const p = w[last];
+      if (p.got) return ['', `${NAME[last]}จองสำเร็จ ฐานข้อมูลเหลือ ${w.left} ที่`];
+      if (p.got === false) return ['', `${NAME[last]}เห็นว่าเต็ม จึงไม่ได้จอง`];
+      if (way === 'lock') return ['', `${NAME[last]}ถือแถวนี้อยู่ ${NAME[other]}ต้องรอจนกว่าจะปล่อย`];
+      if (w[other].got && p.saw === 1) return ['', `${NAME[last]}ยังจำว่าเหลือ 1 ทั้งที่ที่นั่งถูกจองไปแล้ว`];
+      return ['', `${NAME[last]}จำไว้ว่าเหลือ ${p.saw} ที่ แต่ยังไม่ได้จอง`];
+    };
+
+    const paint = (last: Who | null = null) => {
+      root.dataset.way = way;
+      root.dataset.held = w.held ?? '';
+      root.dataset.sold = (w.a.got ? 'a' : '') + (w.b.got ? 'b' : '');
+      $('[data-left]').textContent = String(w.left);
+      for (const id of ['a', 'b'] as const) {
+        const p = w[id], done = finished(way, w, id), wait = waiting(way, w, id);
+        const who = $(`[data-who='${id}']`);
+        who.dataset.at = p.got ? 'seat' : p.got === false ? 'out' : p.at ? 'near' : 'start';
+        $('[data-bub]', who).textContent = p.got ? 'จองได้แล้ว' : p.got === false ? 'เต็มแล้ว' : p.at ? `เหลือ ${p.saw}` : wait ? 'รออยู่' : '';
+        const go = $(`[data-go='${id}']`);
+        // Stays focusable, so the keyboard never loses its place
+        go.setAttribute('aria-disabled', String(done || wait));
+        $('[data-do]', go).textContent = done ? (p.got ? 'จองสำเร็จ' : 'ไม่ได้ที่นั่ง') : wait ? 'รออีกคนปล่อยแถว' : WAYS[way].moves[p.at]!;
+        $('[data-steps]', go).innerHTML = WAYS[way].moves.map((_, i) => `<i${i < p.at ? ' data-done' : ''}></i>`).join('');
+      }
+      const [mood, text] = sentence(last);
+      const say = $('[data-say]');
+      say.dataset.mood = mood; say.textContent = text;
+      if (over(way, w)) tried[way].add(path);
+      const all = orders(way);
+      for (const o of all) {
+        const b = $(`[data-orders='${way}'] [data-order='${o.order.join('')}']`), res = $('[data-res]', b), seen = tried[way].has(o.order.join(''));
+        b.toggleAttribute('data-now', path === o.order.join(''));
+        res.textContent = !seen ? 'ยังไม่ได้ลอง' : o.sold > 1 ? 'ขายซ้ำ' : 'ถูกต้อง';
+        res.dataset.mood = !seen ? '' : o.sold > 1 ? 'bad' : 'good';
+      }
+      const complete = tried[way].size === all.length;
+      $('[data-count]').textContent = complete ? `ลองครบทั้ง ${all.length} แบบแล้ว${way === 'naive' ? ' ขายซ้ำ 4 แบบ' : ' ไม่มีแบบไหนขายซ้ำ'}` : `สลับลำดับได้ ${all.length} แบบ ลองแล้ว ${tried[way].size} แบบ กดเพื่อดูแบบนั้นได้เลย`;
+      const lesson = $('[data-lesson]');
+      lesson.hidden = !complete; lesson.textContent = LESSON[way];
+    };
+    const act = (who: Who) => {
+      const next = move(way, w, who);
+      if (next === w) return;
+      w = next; path += who; paint(who);
+    };
+    const reset = () => { clearTimeout(timer); w = start(); path = ''; paint(); };
+
+    root.addEventListener('click', (e) => {
+      const t = (e.target as HTMLElement).closest<HTMLElement>('button');
+      if (!t) return;
+      const { go, pick, order } = t.dataset;
+      if (go) { clearTimeout(timer); act(go as Who); }
+      if ('again' in t.dataset) reset();
+      if (pick) {
+        way = pick as Way;
+        root.querySelectorAll<HTMLElement>('[data-pick]').forEach((b) => b.setAttribute('aria-pressed', String(b === t)));
+        root.querySelectorAll<HTMLElement>('[data-orders]').forEach((u) => { u.hidden = u.dataset.orders !== way; });
+        $('[data-note]').textContent = WAYS[way].noteTh;
+        $<HTMLAnchorElement>('[data-read]').href = `/learn/${links[way].lesson}#${links[way].step}`;
+        reset();
+      }
+      if (order) {
+        reset();
+        const view = $('.se-view'), top = view.getBoundingClientRect().top;
+        if (top < 60) view.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+        const play = (i: number) => { if (i < order.length && root.isConnected) { act(order[i] as Who); timer = window.setTimeout(() => play(i + 1), 1000); } };
+        timer = window.setTimeout(() => play(0), 500);
+      }
+    });
+    paint();
+    root.dataset.ready = '';
+  });
+</script>

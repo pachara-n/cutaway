@@ -39,11 +39,18 @@ const description = 'โจทย์สั้นๆ จากปัญหาท�
       <h1>ลองทำโจทย์</h1>
       <p>โจทย์สั้นๆ จากปัญหาที่เจอตอนทำงาน ตอบแล้วภาพจะเปลี่ยนให้เห็นผลเลย ผิดก็ลองใหม่ได้</p>
     </header>
+    <div class="lab-links">
     <a class="lab-link" href="/lab">
       <LayerStack pillar="p07" size={64} />
       <span><strong>ห้องลองระบบ</strong><span>ปล่อยคนเข้าเว็บ แล้วดูว่าคำขอไปติดที่ชั้นไหน มี 3 สถานการณ์ให้แก้</span></span>
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
     </a>
+    <a class="lab-link" href="/lab/seats">
+      <LayerStack pillar="p06" size={64} />
+      <span><strong>ที่นั่งสุดท้าย</strong><span>สองคนกดจองพร้อมกัน เลือกเองว่าใครขยับก่อน แล้วดูว่าลำดับไหนขายซ้ำ</span></span>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+    </a>
+    </div>
     <div class="pg-filter" role="group" aria-label="ชนิดของโจทย์">
       <button type="button" data-f="all" aria-pressed="true">ทุกแบบ</button>
       {TYPES.map(([id, label]) => <button type="button" data-f={id} aria-pressed="false">{label}</button>)}
