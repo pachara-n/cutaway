@@ -7,6 +7,7 @@ const INDEX = { href: '/lab/indexes', titleTh: 'ลองเลือกสา�
 const FROZEN = { href: '/lab/frozen', titleTh: 'ลองทำให้หน้านี้ค้างจริง', noteTh: 'กดปุ่มรัวๆ ระหว่างงานหนัก แล้วเทียบสามวิธี' };
 const GROWTH = { href: '/lab/growth', titleTh: 'ลองให้สามวิธีแข่งกัน', noteTh: 'ข้อมูลเพิ่มจาก 100 เป็น 100,000 แล้ววิธีไหนไม่ไหว' };
 const PAY = { href: '/lab/payment', titleTh: 'ลองกดจ่ายซ้ำตอนเน็ตหลุด', noteTh: 'ใส่กับไม่ใส่เลขกำกับ ลูกค้าโดนตัดเงินกี่รอบ' };
+const RETRY = { href: '/lab/retry', titleTh: 'ลองให้ทุกคนลองใหม่พร้อมกัน', noteTh: 'เปลี่ยนวิธีรอ แล้วดูว่าทำไมระบบที่กลับมาแล้วล่มต่อ' };
 
 /** Every lab. Practice shows them all, the home page the first six */
 export const ROOMS = [
@@ -14,6 +15,7 @@ export const ROOMS = [
   { id: 'frozen', href: '/lab/frozen', nameTh: 'กดแล้วทำไมไม่ตอบ', noteTh: 'ทำให้หน้าเว็บค้างจริง แล้วดูว่าการกดหายไปไหน' },
   { id: 'payment', href: '/lab/payment', nameTh: 'จ่ายเงินแล้วเน็ตหลุด', noteTh: 'กดจ่ายซ้ำแล้วเมื่อไรโดนตัดเงินสองรอบ' },
   { id: 'seats', href: '/lab/seats', nameTh: 'ที่นั่งสุดท้าย', noteTh: 'สองคนกดจองพร้อมกัน ใครขยับก่อนแล้วพัง' },
+  { id: 'retry', href: '/lab/retry', nameTh: 'กลับมาแล้วล่มอีก', noteTh: 'ทุกคนลองใหม่พร้อมกัน แบบไหนทำให้ล่มต่อ' },
   { id: 'indexes', href: '/lab/indexes', nameTh: 'ควรสร้างสารบัญไหน', noteTh: 'เลือกสารบัญ แล้วดูว่าฐานข้อมูลต้องเปิดกี่หน้า' },
   { id: 'growth', href: '/lab/growth', nameTh: 'ข้อมูลโตขึ้น', noteTh: 'ให้สามวิธีแข่งกันในเครื่องของคุณ' },
   { id: 'page-load', href: '/lab/page-load', nameTh: 'หน้าเว็บโหลดช้า', noteTh: 'ปรับทีละอย่าง แล้วดูว่าอะไรช่วยได้จริง' },
@@ -28,6 +30,7 @@ export const LABS: Record<string, { href: string; titleTh: string; noteTh: strin
   'p04-http-evolution': PAGE,
   'p05-browser-event-loop-microtasks': FROZEN,
   'p07-api-design-idempotency': PAY,
+  'p09-resilience-timeouts-retries': RETRY,
   'p02-big-o-intuition': GROWTH,
   'p02-hash-tables-collisions': GROWTH,
   'p01-concurrency-race-conditions': SEAT,

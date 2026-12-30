@@ -95,7 +95,7 @@ export const FEATURES: Feature[] = [
     id: 'notify',
     nameTh: 'ส่งอีเมลหรือ SMS',
     questions: [
-      { layer: 'network', askTh: 'บริการส่งข้อความไม่ตอบ จะลองใหม่อย่างไร', whyTh: 'ถ้าทุกคำขอลองใหม่ทันที บริการที่กำลังล้มจะล้มหนักกว่าเดิม เว้นช่วงให้นานขึ้นเรื่อยๆ และมีจำนวนครั้งสูงสุด', link: { lesson: 'p09-resilience-timeouts-retries', step: 'growing-wait' } },
+      { layer: 'network', askTh: 'บริการส่งข้อความไม่ตอบ จะลองใหม่อย่างไร', whyTh: 'ถ้าทุกคำขอลองใหม่ทันที บริการที่กำลังล้มจะล้มหนักกว่าเดิม เว้นช่วงให้นานขึ้นเรื่อยๆ และมีจำนวนครั้งสูงสุด', link: { lesson: 'p09-resilience-timeouts-retries', step: 'growing-wait' }, lab: '/lab/retry' },
       { layer: 'server', askTh: 'ผู้ใช้ต้องรอจนส่งเสร็จไหม', whyTh: 'การสมัครสมาชิกไม่ควรล้มเพราะส่งอีเมลไม่ได้ จดงานไว้ในคิว แล้วตอบผู้ใช้ก่อน', link: { lesson: 'p07-message-queues-async-workers', step: 'accepted' } },
       { layer: 'server', askTh: 'งานเดิมถูกหยิบมาทำซ้ำ ลูกค้าจะได้กี่ข้อความ', whyTh: 'คิวส่วนใหญ่ส่งงานซ้ำได้ จดไว้ว่างานเลขไหนส่งไปแล้ว ก่อนส่งให้ดูก่อน', link: { lesson: 'p07-message-queues-async-workers', step: 'twice' } },
       { layer: 'server', askTh: 'ตอนทดสอบ จะไม่ส่งหาลูกค้าจริงได้อย่างไร', whyTh: 'ส่งตัวส่งข้อความเข้ามาเป็นพารามิเตอร์ ตอนทดสอบจะได้เปลี่ยนเป็นตัวปลอม', link: { lesson: 'p09-modularity-coupling-cohesion', step: 'fake' } },

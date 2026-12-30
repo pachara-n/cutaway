@@ -16,6 +16,7 @@ const LABS: { id: string; path: string; scene: string; pose: (p: Page) => Promis
   { id: 'frozen', path: '/lab/frozen', scene: '.fz-scene', pose: async (p) => { await p.evaluate(() => { for (let i = 0; i < 8; i++) document.querySelector<HTMLElement>('[data-tap]')!.click(); }); await p.waitForTimeout(950); } },
   { id: 'growth', path: '/lab/growth', scene: '.gw-scene', pose: async (p) => { await press(p, "[data-size='100000']"); await p.waitForTimeout(1700); } },
   { id: 'payment', path: '/lab/payment', scene: '.py-scene', pose: async (p) => { await press(p, '[data-pay]'); await p.waitForTimeout(1900); } },
+  { id: 'retry', path: '/lab/retry', scene: '.rt-scene', pose: async (p) => { await press(p, "[data-value='longer']"); await p.waitForTimeout(3600); } },
   { id: 'page-load', path: '/lab/page-load', scene: '.pl-scene', pose: async (p) => { await p.waitForTimeout(1500); } },
 ];
 
