@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { existsSync } from 'node:fs';
+import { LABS } from '@/data/labs';
 import { move, orders, start, waiting } from '@/lab/seats';
 
 describe('last seat', () => {
@@ -15,4 +17,8 @@ describe('last seat', () => {
     expect(waiting('lock', w, 'b')).toBe(true);
     expect(move('lock', w, 'b')).toBe(w);
   });
+});
+
+it('offers labs only at the end of lessons that exist', () => {
+  for (const slug of Object.keys(LABS)) expect(existsSync(`src/content/lessons/${slug.slice(0, 3)}/${slug}.yaml`), slug).toBe(true);
 });

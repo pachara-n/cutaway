@@ -74,6 +74,7 @@
 .rd-goals button:hover { color: var(--brand-ink); }
 .rd-end li a { display: block; padding: 6px 0; font-size: 14.5px; line-height: 1.55; color: var(--ink-2); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 4px; }
 .rd-end li a:hover { color: var(--brand-ink); }
+.rd-practice + .rd-practice { margin-top: -8px; }
 .rd-practice { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 16px; margin-bottom: 18px; border-radius: 13px; background: var(--ctrl-bg); transition: background-color 0.15s; }
 .rd-practice:hover { background: var(--ctrl-hover); }
 .rd-practice strong, .rd-practice small { display: block; line-height: 1.55; }
@@ -211,3 +212,7 @@ html[data-reduced-motion='true'] .rd * { animation: none !important; transition:
 .rd-hint .near { display: none; }
 @media (max-width: 600px) { .rd-hint .near { display: inline; } .rd-hint .far { display: none; } }
 @media (max-width: 359px) { .rd-hud { gap: 4px; } .rd-hud > div { padding: 3px 6px 4px; } .rd-hud dt { font-size: 10.5px; } .rd-hud dd { font-size: 12.5px; } }
+
+.rd-body :is(p, li) { text-wrap: pretty; }
+.pr-fb { scroll-margin-bottom: 76px; }
+@media (max-width: 767px) { .pr-choice[data-state='dim'] { display: none; } }

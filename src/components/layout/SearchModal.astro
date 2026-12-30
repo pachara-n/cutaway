@@ -38,11 +38,17 @@
     let hits: Item[] = [];
     let at = 0;
 
+    // Thai writes some vowels before the consonant, so "ช้า" inside "เช้า" is another word
+    const find = (text: string, w: string) => {
+      let i = text.indexOf(w);
+      while (i > 0 && /[เแโใไ]/.test(text[i - 1]!)) i = text.indexOf(w, i + 1);
+      return i;
+    };
     const label = (text: string, words: string[]) => {
       const out = document.createElement('strong');
       let rest = text;
       while (rest) {
-        const found = words.map((w) => ({ w, i: rest.toLowerCase().indexOf(w) })).filter((x) => x.i >= 0).sort((a, b) => a.i - b.i)[0];
+        const found = words.map((w) => ({ w, i: find(rest.toLowerCase(), w) })).filter((x) => x.i >= 0).sort((a, b) => a.i - b.i)[0];
         if (!found) { out.append(rest); break; }
         out.append(rest.slice(0, found.i));
         const m = document.createElement('mark');
@@ -70,8 +76,8 @@
             const extra = `${it[4]} ${it[1]}`.toLowerCase();
             let score = it[5] * 2;
             for (const w of words) {
-              if (title.includes(w)) score += title.startsWith(w) ? 9 : 6;
-              else if (extra.includes(w)) score += 4;
+              if (find(title, w) >= 0) score += title.startsWith(w) ? 9 : 6;
+              else if (find(extra, w) >= 0) score += 4;
               else return null;
               // The word is one of the lesson's own keywords: the whole lesson is about it
               if (it[5] && ` ${extra} `.includes(` ${w} `)) score += 8;

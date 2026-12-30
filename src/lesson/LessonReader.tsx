@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties } from 're
 import { Stage } from '@/stage/Stage';
 import { resolveFrame } from '@/stage/geometry';
 import type { HudItem, Story } from '@/stage/types';
+import { LABS } from '@/data/labs';
 import { LayerStack } from '@/components/LayerStack';
 import { GlossaryText } from '@/components/text/GlossaryText';
 import { $progress, isRead, setLessonStatus, toggleRead } from '@/stores/progress';
@@ -324,6 +325,7 @@ export default function LessonReader({ slug, pillar, lesson, story, crumb, next,
                 <button type="button" className="rd-read" aria-pressed={read} onClick={() => toggleRead(slug)}>
                   <b><Icon d="M5 13l4 4L19 7" size={12} /></b><span>{read ? 'อ่านบทนี้แล้ว' : 'ยังไม่ได้ติ๊กว่าอ่านแล้ว'}</span><small>{read ? 'ยกเลิก' : 'ติ๊กว่าอ่านแล้ว'}</small>
                 </button>
+                {LABS[slug] && <a href={LABS[slug].href} className="rd-practice"><span><strong>{LABS[slug].titleTh}</strong><small>{LABS[slug].noteTh}</small></span><Icon d="M5 12h14M13 6l6 6-6 6" /></a>}
                 {practiceHref && <a href={practiceHref} className="rd-practice"><span><strong>ลองทำโจทย์หมวดนี้</strong><small>ข้อสั้นๆ ตอบแล้วเห็นผลในภาพเลย</small></span><Icon d="M5 12h14M13 6l6 6-6 6" /></a>}
                 <h3>อ่านเพิ่มเติม</h3>
                 <ul>{lesson.sources.map((s) => <li key={s.url}><a href={s.url} target="_blank" rel="noreferrer">{s.title}</a></li>)}</ul>

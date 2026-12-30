@@ -40,8 +40,14 @@ function LessonLink({ link, titles }: { link: StepLink; titles: Record<string, s
 
 type Mood = 'good' | 'warn' | 'bad';
 function Feedback({ mood, title, children }: { mood: Mood; title: string; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  // On a phone the reply lands below the edge of the screen: bring it, and the button under it, into view
+  useEffect(() => {
+    const el = ref.current;
+    if (el && el.getBoundingClientRect().bottom > innerHeight - 80) el.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }, []);
   return (
-    <div className="pr-fb" data-mood={mood} role="status">
+    <div className="pr-fb" ref={ref} data-mood={mood} role="status">
       <strong>{title}</strong>
       {children}
     </div>
@@ -78,6 +84,11 @@ function useDigits(count: number, pick: (i: number) => void, advance?: () => voi
 function Scene({ story, step, children, onPick, ...rest }: { story: Story; step: string; children?: ReactNode } & Partial<Parameters<typeof Stage>[0]>) {
   const [full, setFull] = useState(false);
   const [zoom, setZoom] = useState(false);
+  const [near, setNear] = useState<string | null>(null);
+  // Where a tap is not an answer, a narrow picture uses it to move in
+  const [narrow, setNarrow] = useState(false);
+  useEffect(() => setNarrow(matchMedia('(max-width: 600px)').matches), []);
+  useEffect(() => setNear(null), [step, zoom]);
   const panRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!full) { setZoom(false); return; }
@@ -92,11 +103,12 @@ function Scene({ story, step, children, onPick, ...rest }: { story: Story; step:
     if (pan && zoom) pan.scrollTo({ left: (pan.scrollWidth - pan.clientWidth) / 2, top: (pan.scrollHeight - pan.clientHeight) / 2 });
   }, [zoom]);
   // The reply to a tap is written beside the picture, so step out of the enlarged view to show it
-  const pick = onPick && ((...a: Parameters<NonNullable<typeof onPick>>) => { setFull(false); onPick(...a); });
+  const look = narrow && !zoom ? (id: string) => setNear((n) => (n === id ? null : id)) : undefined;
+  const pick = !onPick ? look : ((...a: Parameters<NonNullable<typeof onPick>>) => { setFull(false); onPick(...a); });
   return (
     <div className="rd-stage" data-full={full || undefined}>
-      <div className="rd-pan" ref={panRef} data-zoom={zoom || undefined}>
-        <Stage story={story} step={step} {...rest} onPick={pick} />
+      <div className="rd-pan" ref={panRef} data-zoom={zoom || undefined} onClick={(e) => { if (near && !(e.target as Element).closest('.st-actor')) setNear(null); }}>
+        <Stage story={story} step={step} {...rest} {...(near && { selected: near, near: { id: near, foot: 20 } })} onPick={pick} />
       </div>
       <div className="rd-tools">
         {full && <button type="button" className="rd-zoom" onClick={() => setZoom((v) => !v)} aria-pressed={zoom} aria-label={zoom ? 'ดูทั้งภาพ' : 'ซูมเข้า'}><Icon d={zoom ? 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M20 20l-4-4M8 11h6' : 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M20 20l-4-4M8 11h6M11 8v6'} size={16} /></button>}

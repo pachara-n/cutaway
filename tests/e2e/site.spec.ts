@@ -226,3 +226,20 @@ test('on a phone, tapping an object moves in on it and tapping beside it moves b
   await page.locator('.rd-pan').click({ position: { x: 20, y: 20 } });
   await expect.poll(scale).toBeCloseTo(before, 2);
 });
+
+test('on a phone, the reply to an answer is brought into view', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/practice/p07-homework-night');
+  await page.locator('[data-practice-ready]').waitFor();
+  await page.locator('.pr-choice').first().click();
+  await expect(page.locator('.pr-fb')).toBeInViewport({ ratio: 1 });
+  await expect(page.locator('.pr-go')).toBeInViewport({ ratio: 1 });
+});
+
+test('search does not take a word for part of another one', async ({ page }) => {
+  await page.goto('/');
+  await page.keyboard.press('Control+k');
+  await page.locator('#search-q').fill('ช้า');
+  await expect(page.locator('#search-list a').first()).toBeVisible();
+  await expect(page.locator('#search-list')).not.toContainText('คีย์หลุดไปกับโค้ด');
+});
