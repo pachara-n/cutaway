@@ -339,8 +339,10 @@ export default function LessonReader({ slug, pillar, lesson, story, crumb, next,
                 )}
                 {LABS[slug] && <a href={LABS[slug].href} className="rd-practice"><span><strong>{LABS[slug].titleTh}</strong><small>{LABS[slug].noteTh}</small></span><Icon d="M5 12h14M13 6l6 6-6 6" /></a>}
                 {practiceHref && <a href={practiceHref} className="rd-practice"><span><strong>ลองทำโจทย์หมวดนี้</strong><small>ข้อสั้นๆ ตอบแล้วเห็นผลในภาพเลย</small></span><Icon d="M5 12h14M13 6l6 6-6 6" /></a>}
-                <h3>อ่านเพิ่มเติม</h3>
-                <ul>{lesson.sources.map((s) => <li key={s.url}><a href={s.url} target="_blank" rel="noreferrer">{s.title}</a></li>)}</ul>
+                <details className="rd-deep rd-src">
+                  <summary>อ่านเพิ่มเติมจากต้นทาง {lesson.sources.length} แห่ง</summary>
+                  <ul>{lesson.sources.map((s) => <li key={s.url}><a href={s.url} target="_blank" rel="noreferrer">{s.title}</a></li>)}</ul>
+                </details>
               </div>
             )}
           </article>

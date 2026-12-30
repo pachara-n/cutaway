@@ -68,12 +68,13 @@
 .rd-deep summary:hover { color: var(--ink); }
 .rd-deep p { margin-top: 8px; }
 .rd-goals, .rd-end { margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--line-soft); }
-.rd-goals h3, .rd-end h3 { font-size: 13.5px; color: var(--muted); font-weight: 600; margin-bottom: 6px; }
+.rd-goals h3 { font-size: 13.5px; color: var(--muted); font-weight: 600; margin-bottom: 6px; }
 .rd-goals button { text-align: left; font-size: 15px; line-height: 1.6; padding: 5px 0 5px 18px; position: relative; cursor: pointer; color: var(--ink-2); }
 .rd-goals button::before { content: ''; position: absolute; left: 1px; top: 14px; width: 6px; height: 6px; border-radius: 50%; background: var(--brand-solid); }
 .rd-goals button:hover { color: var(--brand-ink); }
 .rd-end li a { display: block; padding: 6px 0; font-size: 14.5px; line-height: 1.55; color: var(--ink-2); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 4px; }
 .rd-end li a:hover { color: var(--brand-ink); }
+.rd-src { margin-top: 0; }
 .rd-practice + .rd-practice { margin-top: -8px; }
 .rd-practice { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 16px; margin-bottom: 18px; border-radius: 13px; background: var(--ctrl-bg); transition: background-color 0.15s; }
 .rd-practice:hover { background: var(--ctrl-hover); }
