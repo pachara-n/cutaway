@@ -56,6 +56,8 @@ const MORE: Word[] = [
     ['SSR', 'เซิร์ฟเวอร์สร้าง HTML ให้เสร็จก่อนส่ง ผู้ใช้จึงเห็นเนื้อหาเร็วขึ้น', 'p05-rendering-modes-hydration#ssr'],
     ['Hydration', 'การต่อโค้ดเข้ากับหน้าที่เซิร์ฟเวอร์สร้างมาแล้ว ก่อนถึงตอนนั้นปุ่มอาจยังกดไม่ติด', 'p05-rendering-modes-hydration#hydrate'],
     ['Contrast', 'ความต่างของสีตัวหนังสือกับพื้น ถ้าน้อยไป หลายคนจะอ่านไม่ออก', 'p05-usable-without-a-mouse#contrast'],
+    ['SSG', 'สร้างไฟล์ HTML ไว้ก่อนขึ้นเว็บ แล้วส่งไฟล์เดิมให้ทุกคน', 'p05-rendering-modes-hydration#static'],
+    ['localStorage', 'ที่เก็บข้อมูลในเบราว์เซอร์เครื่องนั้น รีเฟรชแล้วยังอยู่ แต่ไม่ตามไปเครื่องอื่น', 'p05-where-state-lives#survive'],
   ]),
   ...more('p06', [
     ['Primary key', 'รหัสประจำแถวที่ไม่ซ้ำกัน ใช้ชี้ว่ากำลังพูดถึงแถวไหน', 'p06-sql-semantics-joins-windows#key'],
@@ -98,6 +100,7 @@ const MORE: Word[] = [
     ['Circuit breaker', 'ตัวที่หยุดเรียกระบบซึ่งพังอยู่ชั่วคราว แล้วค่อยลองใหม่ทีหลัง', 'p09-resilience-timeouts-retries#stop-calling'],
     ['Unit test', 'โค้ดที่ตรวจโค้ดชิ้นเล็กทีละชิ้น เร็ว แต่ไม่เห็นรอยต่อ', 'p09-testing-strategy-pyramid#unit'],
     ['Flaky test', 'เทสต์ที่ผ่านบ้างไม่ผ่านบ้าง ทั้งที่โค้ดไม่ได้เปลี่ยน', 'p09-testing-strategy-pyramid#flaky'],
+    ['Pull request', 'คำขอรวมงานจากสาขาหนึ่ง ให้คนอื่นอ่านและถามได้ก่อนรวมจริง', 'p09-git-snapshots-and-branches#review'],
   ]),
   ...more('p10', [
     ['SQL injection', 'ข้อความจากผู้ใช้ถูกต่อเข้าไปในคำสั่ง จนกลายเป็นส่วนหนึ่งของคำสั่ง', 'p10-injection-sql-nosql-command#injected'],
@@ -118,6 +121,7 @@ const MORE: Word[] = [
     ['Recursion', 'ฟังก์ชันที่เรียกตัวเองด้วยงานที่เล็กลง จนถึงจุดที่ตอบได้เลย', 'p03-recursion#same-question'],
     ['Sliding window', 'เลื่อนช่วงไปทีละช่อง โดยเติมตัวใหม่และเอาตัวเก่าออก ไม่ต้องคิดใหม่ทั้งช่วง', 'p03-sliding-window#slide'],
     ['Two pointers', 'ใช้ตัวชี้สองตัวขยับเข้าหากัน แทนการลองทุกคู่', 'p03-two-pointers#two-ends'],
+    ['Memoization', 'จดคำตอบที่เคยคิดไว้ พอถามเรื่องเดิมก็เปิดดูแทนการคิดใหม่', 'p03-recursion#asked-again'],
   ]),
   ...more('p01', [
     ['UTF-8', 'วิธีเก็บตัวอักษรทุกภาษาเป็นไบต์ อักษรไทยหนึ่งตัวใช้ 3 ไบต์', 'p01-data-representation-utf8-floats#utf8'],
@@ -125,6 +129,7 @@ const MORE: Word[] = [
     ['Heap', 'ที่เก็บของซึ่งหลายตัวแปรชี้มาที่เดียวกันได้', 'p01-memory-stack-heap#address'],
     ['Garbage collection', 'การเก็บกวาดหน่วยความจำที่ไม่มีใครชี้ถึงแล้ว', 'p01-memory-stack-heap#garbage'],
     ['Lock', 'การจองไว้ให้ทำทีละคน คนอื่นต้องรอจนกว่าจะปล่อย', 'p01-concurrency-race-conditions#row-lock'],
+    ['Optimistic locking', 'ไม่กันใครไว้ก่อน แต่ตรวจเลขรุ่นตอนบันทึกว่ามีคนแก้ไปแล้วหรือยัง', 'p01-concurrency-race-conditions#stale-edit'],
   ]),
   ...more('p11', [
     ['Port', 'เลขที่บอกว่าข้อมูลที่เข้ามาถึงเครื่อง เป็นของโปรแกรมไหน', 'p11-linux-processes-signals-ports#port'],
