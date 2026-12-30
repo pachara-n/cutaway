@@ -44,9 +44,9 @@ steps:
     shortTh: อยู่บรรทัดไหน
     headingTh: ท้ายบรรทัดคือที่อยู่ของโค้ด
     bodyTh: |-
-      `src/fee.js:2:22` อ่านว่า ไฟล์ fee.js บรรทัดที่ 2 ตัวอักษรที่ 22
+      src/fee.js:2:22 อ่านว่า ไฟล์ fee.js บรรทัดที่ 2 ตัวอักษรที่ 22
 
-      เปิดไปตามนั้นจะเจอ `rental.bike.perHour` แสดงว่าสิ่งที่ว่างอยู่คือ `rental.bike`
+      เปิดไปตามนั้นจะเจอ rental.bike.perHour แสดงว่าสิ่งที่ว่างอยู่คือ `rental.bike`
     tip: { tone: good, textTh: "ในโปรแกรมแก้โค้ดหลายตัว กด Ctrl หรือ Cmd ค้างแล้วคลิกที่อยู่นี้ จะเปิดไฟล์ให้ทันที" }
   - id: our-line
     kind: how

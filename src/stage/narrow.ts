@@ -12,6 +12,17 @@ export function scaleFor(rs: Rect[], v: View): number {
 
 const actorOf = (ref: string) => ref.split('.')[0]!;
 
+/** Boxes are often drawn wider than their text to line up on a wide canvas. On a phone that spare width only makes the text smaller */
+export function trimFrame(frame: Frame): Frame {
+  const trim = (a: Actor): Actor => {
+    // A table sizes itself by its columns only, so its title needs a minimum
+    if (a.kind === 'table') return { ...a, w: a.title ? Math.min(a.w ?? Infinity, textW(a.title, FONT.cap) + 34) : undefined };
+    return a.kind === 'code' || a.kind === 'card' || a.kind === 'screen' ? { ...a, w: undefined } : a;
+  };
+  const actors = Object.fromEntries(Object.entries(frame.actors).map(([id, a]) => [id, trim(a)]));
+  return { ...frame, actors };
+}
+
 /** The story's own rows, read left to right */
 function rowsOf(frame: Frame): string[][] {
   const items = frame.show.map((id) => ({ id, r: fullRect(frame.actors[id]!), x: frame.actors[id]!.at[0] }));

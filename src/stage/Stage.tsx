@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { CANVAS, DEVICE_SCALE, FONT, bodySize, fullRect, resolveFrame, textW, underlay, wireGeometry, type Rect } from './geometry';
 import { DEVICE_KINDS, DeviceArt } from './devices';
-import { stackFrame } from './narrow';
+import { stackFrame, trimFrame } from './narrow';
 import { PanelArt } from './panels';
 import type { Actor, DeviceKind, Frame, Story, Tone } from './types';
 
@@ -149,24 +149,25 @@ function useCamera(wide: Frame, enabled: boolean, thumb: boolean, near: StagePro
     return () => ro.disconnect();
   }, [enabled]);
   const base = useMemo(() => {
-    const frame = wide;
     const on = (cam: ReturnType<typeof fit>, frame = wide) => ({ cam, frame });
-    if (thumb) return on(fit(frame.show, frame, { w: CANVAS.w, h: 450 }, 26));
-    if (!size) return on(fitAll(frame, CANVAS));
+    if (thumb) return on(fit(wide.show, wide, { w: CANVAS.w, h: 450 }, 26));
+    if (!size) return on(fitAll(wide, CANVAS));
     if (size.w >= 560) {
       const w = Math.max(CANVAS.w, (CANVAS.h * size.w) / size.h);
-      return on(fitAll(frame, { w, h: Math.max(CANVAS.h, (CANVAS.w * size.h) / size.w) }, w / size.w));
+      return on(fitAll(wide, { w, h: Math.max(CANVAS.h, (CANVAS.w * size.h) / size.w) }, w / size.w));
     }
     // The view takes the shape of the container, sized in canvas units. Number chips and buttons sit on top of it.
     const unit = CANVAS.w / size.w;
     const h = size.h * unit;
-    const view = (ids: string[]) => fit(ids, frame, { w: CANVAS.w, h }, 26, 56 * unit, 30 * unit);
+    const pad = 20;
+    const frame = trimFrame(wide);
+    const view = (ids: string[]) => fit(ids, frame, { w: CANVAS.w, h }, pad, 56 * unit, 30 * unit);
     const all = view(frame.show);
     const close = frame.focus.length ? view(frame.focus) : all;
     // Cropping the other objects is only worth it when the text gets clearly larger
     const best = close.k > all.k * 1.15 ? close : all;
-    const stacked = stackFrame(frame, { w: CANVAS.w, h, pad: 26, top: 56 * unit, bottom: 30 * unit, max: 2.2 }, best.k * 1.12);
-    return stacked ? on(fitRects(stacked.rects, { w: CANVAS.w, h }, 26, 56 * unit, 30 * unit), stacked.frame) : on(best);
+    const stacked = stackFrame(frame, { w: CANVAS.w, h, pad, top: 56 * unit, bottom: 30 * unit, max: 2.2 }, best.k * 1.12);
+    return stacked ? on(fitRects(stacked.rects, { w: CANVAS.w, h }, pad, 56 * unit, 30 * unit), stacked.frame) : on(best, frame);
   }, [size, wide, thumb]);
   const { frame } = base;
   const id = near?.id;
