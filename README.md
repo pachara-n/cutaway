@@ -96,7 +96,7 @@ npm run dev
 ```bash
 npm run verify:content -- p02                               # ตรวจเนื้อหาเฉพาะหมวด
 npx tsx scripts/shoot.tsx p02-big-o-intuition out.png light  # เรนเดอร์ทุกขั้นของบทเป็นภาพเดียว
-npx tsx scripts/og.tsx                                       # สร้างรูป Open Graph ใหม่
+npx tsx scripts/og.tsx [slug ...]                            # สร้างรูป Open Graph ใหม่ ทำทุกครั้งที่เปลี่ยนชื่อบทหรือภาพปก
 ```
 
 </details>

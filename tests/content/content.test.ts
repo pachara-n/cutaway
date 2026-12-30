@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { checkStory, loadAll, run } from '../../scripts/verify-content';
 import { defineStory } from '@/stage/types';
@@ -9,6 +10,11 @@ describe('content', () => {
     expect((await loadAll()).lessons.size).toBe(61);
     expect(stats).toContain('50 practice sets, 13 cheat sheets');
   }, 60_000);
+
+  it('has a share image for every lesson (npx tsx scripts/og.tsx <slug> draws a missing one)', async () => {
+    const missing = [...(await loadAll()).lessons.keys()].filter((s) => !existsSync(`public/og/${s}.png`));
+    expect(missing).toEqual([]);
+  });
 });
 
 describe('checkStory', () => {

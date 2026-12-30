@@ -26,6 +26,8 @@ const keywords = [...data.keywords, data.titleEn, pillar.data.titleTh, 'Cutaway 
   description={summaryTh}
   keywords={keywords}
   ogType="article"
+  ogImage={`/og/${l.slug}.png`}
+  ogImageAlt={`ภาพประกอบบท ${titleTh}`}
   jsonLd={[
     {
       '@context': 'https://schema.org',
