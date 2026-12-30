@@ -1,3 +1,4 @@
+import Phrases from '../components/text/Phrases';
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Stage } from '@/stage/Stage';
 import { resolveFrame } from '@/stage/geometry';
@@ -167,7 +168,7 @@ export default function LessonReader({ slug, pillar, lesson, story, crumb, next,
         <header className="rd-head">
           <LayerStack pillar={pillar} size={44} />
           <p>{crumb}{lesson.level === 'next' && ' · ต่อยอด'}</p>
-          <h1>{lesson.titleTh}</h1>
+          <h1><Phrases text={lesson.titleTh} /></h1>
         </header>
 
         <div className="rd-stage">
@@ -222,7 +223,7 @@ export default function LessonReader({ slug, pillar, lesson, story, crumb, next,
               <span className="rd-kind" data-tone={KIND[step.kind].tone}>{KIND[step.kind].label}</span>
               <span>{idx + 1} / {steps.length}</span>
             </p>
-            <h2>{step.headingTh}</h2>
+            <h2><Phrases text={step.headingTh} /></h2>
             {step.bodyTh.split(/\n\s*\n/).map((p, i) => <p key={i} className="rd-p"><GlossaryText text={p.trim()} /></p>)}
             {step.bullets && (
               <ul className="rd-bullets">

@@ -1,4 +1,5 @@
 ---
+import Phrases from '../../components/text/Phrases';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { pillarVisual } from '../../data/pillarVisuals';
 import { getSheets } from '../../cheatsheets/catalog';
@@ -45,7 +46,7 @@ const title = `Cheatsheet · ${pillar.data.titleTh}`;
     <nav class="pg-filter cs-tabs" aria-label="หมวดอื่น">
       {all.map((s) => <a href={`/cheatsheets/${s.pillar.id}`} aria-current={s.pillar.id === pillar.id ? 'page' : undefined}>{pillarVisual(s.pillar.id).shortTh}</a>)}
     </nav>
-    <header class="pg-head cs-head"><LayerStack pillar={pillar.id} size={84} /><div><h1>{pillar.data.titleTh}</h1><p>{sheet.introTh}</p></div></header>
+    <header class="pg-head cs-head"><LayerStack pillar={pillar.id} size={84} /><div><h1><Phrases text={pillar.data.titleTh} /></h1><p>{sheet.introTh}</p></div></header>
 
     <section class="cs-sec">
       <h2>เจอแบบนี้ ใช้อะไรดี</h2>

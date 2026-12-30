@@ -1,3 +1,4 @@
+import Phrases from '../components/text/Phrases';
 import { useCallback, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import { Stage } from '@/stage/Stage';
 import { resolveFrame } from '@/stage/geometry';
@@ -191,7 +192,7 @@ function Trace({ set, titles, attempt, done, finish, frame }: PartProps<TraceSet
     <>
       <ol className="pr-dots" aria-label={`รอบที่ ${round + 1} จาก ${set.rounds.length}`}>{set.rounds.map((_, i) => <li key={i} data-on={i <= round} />)}</ol>
       <div key={round} className="pr-q">
-        <h2>{r.askTh}</h2>
+        <h2><Phrases text={r.askTh} /></h2>
         <div className="pr-choices">
           {idx.map((real, i) => (
             <Choice key={real} n={i + 1} text={r.choices[real]!} onClick={() => pick(i)} disabled={sel !== null}
@@ -232,7 +233,7 @@ function Quiz({ set, titles, attempt, done, finish, frame, pictures }: PartProps
     <>
       <ol className="pr-dots" aria-label={`ข้อ ${at + 1} จาก ${set.questions.length}`}>{set.questions.map((_, i) => <li key={i} data-on={i <= at} />)}</ol>
       <div key={at} className="pr-q">
-        <h2 data-quiet={sel === null || undefined}>{q.askTh}</h2>
+        <h2 data-quiet={sel === null || undefined}><Phrases text={q.askTh} /></h2>
         <div className="pr-choices">
           {idx.map((real, i) => (
             <Choice key={real} n={i + 1} text={q.choices[real]!} onClick={() => pick(i)} disabled={sel !== null}

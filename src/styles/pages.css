@@ -72,6 +72,7 @@
 /* ---------- Cheat sheets ---------- */
 .cs { padding-top: 0; }
 .cs .cs-tabs { margin-top: 0; border-bottom: 1px solid var(--line); }
+@media (min-width: 1100px) { .cs-tabs a { padding-inline: 10px; } }
 .cs-head { display: flex; align-items: center; gap: 26px; padding-top: 40px; }
 .cs-sec { margin-top: 52px; }
 .cs-sec > h2 { font-size: 22px; line-height: 1.5; margin-bottom: 14px; }
@@ -96,6 +97,7 @@
 .cs-cards article > div { padding-top: 14px; font-size: 15.5px; line-height: 1.75; color: var(--ink-2); }
 .cs-cards h3 { font-size: 18px; line-height: 1.5; color: var(--ink); margin-bottom: 6px; }
 .cs-cards h3 a:hover { color: var(--brand-ink); }
+.cs-cards h3 a { display: inline-block; padding-block: 2px; }
 .cs-cards li { padding-left: 17px; position: relative; }
 .cs-cards li::before { content: ''; position: absolute; left: 2px; top: 12px; width: 4px; height: 4px; border-radius: 50%; background: var(--muted); }
 .cs-cards pre { margin-top: 12px; padding: 12px 15px; border-radius: 8px; background: var(--sheet); overflow-x: auto; font-size: 13.5px; line-height: 1.65; color: var(--ink); }

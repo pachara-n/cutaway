@@ -524,3 +524,5 @@ html:not([data-theme="light"]) [data-icon-moon] {
     transition: none;
   }
 }
+
+.phrase { display: inline-block; max-width: 100%; }
