@@ -3,6 +3,7 @@ import { defineSheet } from './types';
 const api = 'p07-api-design-idempotency';
 const auth = 'p07-authn-authz-oauth-jwt';
 const cache = 'p07-caching-strategies-pitfalls';
+const calc = 'p00-napkin-math-junior';
 const scale = 'p07-load-balancing-scaling';
 const queue = 'p07-message-queues-async-workers';
 
@@ -13,6 +14,7 @@ export default defineSheet({
     { whenTh: 'มีเลขของข้อมูลอยู่ในลิงก์', useTh: 'ตรวจเจ้าของที่เซิร์ฟเวอร์ทุกคำขอ', link: { lesson: auth, step: 'check-owner' } },
     { whenTh: 'อยากใช้ข้อมูลจากบัญชี Google ของผู้ใช้', useTh: 'OAuth ถ้าต้องรู้ด้วยว่าเป็นใครใช้ OIDC', link: { lesson: auth, step: 'who-are-you' } },
     { whenTh: 'คนจำนวนมากถามเรื่องเดียวกัน', useTh: 'แคช พร้อมตั้ง TTL', link: { lesson: cache, step: 'first-ask' } },
+    { whenTh: 'อยากรู้ว่าคนใช้เท่านี้เยอะไหม', useTh: 'แปลงเป็นคำขอต่อวินาที', link: { lesson: calc, step: 'per-second' } },
     { whenTh: 'กำลังจะเพิ่มเป็นหลายเครื่อง', useTh: 'ย้ายเซสชันและไฟล์ออกจากตัวเครื่องก่อน', link: { lesson: scale, step: 'shared-memory' } },
     { whenTh: 'งานใช้เวลาหลายวินาทีและผู้ใช้ไม่ต้องรอผล', useTh: 'ใส่คิว แล้วตอบ 202', link: { lesson: queue, step: 'accepted' } },
   ],
@@ -27,6 +29,17 @@ export default defineSheet({
     ],
   },
   tables: [
+    {
+      titleTh: 'ต้องรอนานแค่ไหน',
+      cols: ['ข้อมูลอยู่ที่', 'เวลาคร่าวๆ', 'ถ้าขยายให้เห็นภาพ'],
+      rows: [
+        ['หน่วยความจำในเครื่อง', 'ต่ำกว่า 0.001 ms', '1 วินาที'],
+        ['Redis เครือข่ายเดียวกัน', 'ราว 1 ms', '3 ชั่วโมง'],
+        ['ฐานข้อมูลที่มี index', 'ไม่กี่ ms ถึง 10 ms', 'ราวครึ่งวันถึงหนึ่งวัน'],
+        ['ไปกลับข้ามทวีป', 'ราว 150 ms', '17 วัน'],
+      ],
+      noteTh: 'เป็นค่าคร่าวๆ ไว้เทียบว่าต่างกันกี่เท่า ค่าจริงขึ้นกับเครื่อง ระยะทาง และงานที่ทำ',
+    },
     {
       titleTh: 'เซสชันหรือ JWT',
       cols: ['เรื่อง', 'เซสชัน', 'JWT'],
@@ -84,6 +97,19 @@ export default defineSheet({
       points: ['หลายคำขอจะไปถามฐานข้อมูลพร้อมกัน', 'singleflight ให้คำขอเดียวไปแทน', 'บวกเวลาสุ่มใน TTL เมื่อมีหลายคีย์'],
       watchTh: 'singleflight ทำงานแยกกันในแต่ละโปรแกรม',
       link: { lesson: cache, step: 'one-goes' },
+    },
+    {
+      titleTh: 'จากต่อวันเป็นต่อวินาที',
+      points: ['1 วันมี 86,400 วินาที ปัดเป็น 100,000 ได้', '1 ล้านคำขอต่อวัน คือราว 12 ต่อวินาที', 'เผื่อช่วงคนแน่นก่อนเลือกจำนวนเครื่อง'],
+      code: '100,000 คน × 10 = 1,000,000 ต่อวัน\n÷ 86,400 ≈ 12 ต่อวินาที\n× 10 = 120 ช่วงคนแน่น',
+      watchTh: 'ค่าเฉลี่ยรวมช่วงกลางคืนไว้ด้วย จึงต่ำกว่าช่วงที่คนใช้จริงมาก',
+      link: { lesson: calc, step: 'peak' },
+    },
+    {
+      titleTh: 'กะพื้นที่เก็บไฟล์',
+      points: ['จำนวนต่อวัน × ขนาดไฟล์ × 365', '1,000 MB = 1 GB', '1,000 GB = 1 TB'],
+      code: '2,000 รูป × 2 MB = 4 GB ต่อวัน\n× 365 ≈ 1.5 TB ต่อปี',
+      link: { lesson: calc, step: 'storage' },
     },
     {
       titleTh: 'เพิ่มเครื่องให้ปลอดภัย',

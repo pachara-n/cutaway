@@ -3,11 +3,11 @@ import { checkStory, loadAll, run } from '../../scripts/verify-content';
 import { defineStory } from '@/stage/types';
 
 describe('content', () => {
-  it('has 52 lessons, 39 practice sets and 13 cheat sheets with no problems', async () => {
+  it('has 52 lessons, 40 practice sets and 13 cheat sheets with no problems', async () => {
     const { errors, stats } = await run();
     expect(errors).toEqual([]);
     expect((await loadAll()).lessons.size).toBe(52);
-    expect(stats).toContain('39 practice sets, 13 cheat sheets');
+    expect(stats).toContain('40 practice sets, 13 cheat sheets');
   }, 60_000);
 });
 

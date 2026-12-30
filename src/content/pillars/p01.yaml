@@ -1,6 +1,6 @@
 id: p01
 slug: os-runtime
-order: 1
+order: 10
 titleTh: เครื่องรันโค้ดของเราอย่างไร
 titleEn: OS, Memory & Runtime Internals
 taglineTh: ตัวแปรอยู่ตรงไหน ทำไมโปรแกรมทำหลายอย่างพร้อมกันได้ และทำไมบางครั้งผลออกมาไม่ตรง

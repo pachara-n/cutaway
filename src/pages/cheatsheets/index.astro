@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { getPillarFolderStyle } from '../../data/pillarVisuals';
+import { pillarVisual } from '../../data/pillarVisuals';
 import { getSheets } from '../../cheatsheets/catalog';
 import { breadcrumbLd, providerLd, siteOriginFrom } from '../../lib/seo';
 import { Stage } from '../../stage/Stage';
@@ -36,7 +36,7 @@ const description = 'สรุปพื้นฐานเขียนโค้�
     </header>
     <div class="pg-grid" style="margin-top: 30px">
       {sheets.map(({ pillar, sheet, cover }) => (
-        <a class="pg-card" href={`/cheatsheets/${pillar.id}`} style={`--pc: ${getPillarFolderStyle(pillar.no).fill}`}>
+        <a class="pg-card" href={`/cheatsheets/${pillar.id}`} style={`--pc: ${pillarVisual(pillar.id).fill}`}>
           <div class="pg-thumb" aria-hidden="true">{cover && <Stage story={cover.story} step={cover.step} thumb />}</div>
           <div class="pg-text"><h2>{pillar.data.titleTh}</h2><p>{sheet.introTh}</p></div>
         </a>

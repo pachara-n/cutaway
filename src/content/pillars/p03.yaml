@@ -1,6 +1,6 @@
 id: p03
 slug: algorithm-patterns
-order: 3
+order: 9
 titleTh: แก้โจทย์โดยไม่วนลูปซ้อน
 titleEn: Algorithm Patterns Visualized
 taglineTh: สามวิธีไล่ดูข้อมูล ที่ไม่ต้องลองครบทุกคู่ ทุกช่วง หรือทุกค่า

@@ -1,6 +1,6 @@
 id: p06
 slug: databases-storage
-order: 6
+order: 3
 titleTh: เก็บและค้นข้อมูลในฐานข้อมูล
 titleEn: Databases & Storage Engine Internals
 taglineTh: รวมตาราง ค้นให้เร็ว และแก้ข้อมูลพร้อมกันหลายคนโดยไม่ผิดเพี้ยน

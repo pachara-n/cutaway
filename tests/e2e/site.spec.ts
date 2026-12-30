@@ -9,7 +9,7 @@ test('main pages load without console errors, on desktop and phone', async ({ pa
   page.on('pageerror', (e) => errors.push(e.message));
   for (const size of [{ width: 1440, height: 900 }, { width: 375, height: 812 }]) {
     await page.setViewportSize(size);
-    for (const path of ['/', LESSON, '/practice', '/practice/p00-homework-night', '/cheatsheets', '/cheatsheets/p02']) {
+    for (const path of ['/', LESSON, '/practice', '/practice/p07-homework-night', '/cheatsheets', '/cheatsheets/p02']) {
       await page.goto(path, { waitUntil: 'networkidle' });
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${path} scrolls sideways at ${size.width}`).toBeLessThanOrEqual(0);
     }

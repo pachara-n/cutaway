@@ -192,7 +192,7 @@ export async function run(filter = ''): Promise<{ errors: string[]; stats: strin
         out.push(...link(at, s.link));
       }
     }
-    if (practice && practice.length !== 3) out.push(`practice ${p}: needs 3 sets, has ${practice.length}`);
+    if (practice && practice.length < 3) out.push(`practice ${p}: needs at least 3 sets, has ${practice.length}`);
     const sheet = await load<CheatSheet>('cheatsheets', p);
     if (sheet) {
       sheets++;

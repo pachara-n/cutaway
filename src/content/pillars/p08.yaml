@@ -1,6 +1,6 @@
 id: p08
 slug: debugging-observability
-order: 7
+order: 5
 titleTh: หาสาเหตุเมื่อระบบมีปัญหา
 titleEn: Debugging, Observability & Production Mindset
 taglineTh: อ่านข้อความ error ไล่หาต้นเหตุ และดูจาก log กับกราฟว่าช้าหรือพังตรงไหน

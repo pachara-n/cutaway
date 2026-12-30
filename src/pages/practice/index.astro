@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { getPillarFolderStyle } from '../../data/pillarVisuals';
+import { pillarVisual } from '../../data/pillarVisuals';
 import { getPractice } from '../../practice/catalog';
 import { TYPE_LABEL } from '../../practice/PracticeRunner';
 import { breadcrumbLd, providerLd, siteOriginFrom } from '../../lib/seo';
@@ -43,7 +43,7 @@ const description = 'โจทย์สั้นๆ จากปัญหาท�
       {TYPES.map(([id, label]) => <button type="button" data-f={id} aria-pressed="false">{label}</button>)}
     </div>
     {pillars.map((p) => {
-      const style = getPillarFolderStyle(p.no);
+      const style = pillarVisual(p.id);
       return (
         <section class="pg-sec" id={p.id} style={`--pc: ${style.fill}`}>
           <h2><i aria-hidden="true" />{p.data.titleTh}</h2>

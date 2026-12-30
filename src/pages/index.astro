@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import HeroStage from '../components/home/HeroStage';
-import { getPillarFolderStyle } from '../data/pillarVisuals';
+import { pillarVisual } from '../data/pillarVisuals';
 import { getCatalog } from '../lesson/catalog';
 import { providerLd, siteOriginFrom } from '../lib/seo';
 import { Stage } from '../stage/Stage';
@@ -102,7 +102,7 @@ const description = `เรียนพื้นฐานที่คนเข�
         <p>ช่วงแรกเป็นเรื่องที่ได้ใช้บ่อย ช่วงหลังเป็นเรื่องของระบบที่ใหญ่ขึ้น บทที่มีป้าย "ต่อยอด" ข้ามไปก่อนได้</p>
       </header>
       {pillars.map((p) => {
-        const style = getPillarFolderStyle(p.no);
+        const style = pillarVisual(p.id);
         const cover = p.lessons[0]!;
         const mins = p.lessons.reduce((n, l) => n + l.data.estimatedMinutes, 0);
         return (

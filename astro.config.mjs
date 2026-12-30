@@ -13,7 +13,7 @@ export default defineConfig({
   site,
   output: 'static',
   devToolbar: { enabled: false },
-  redirects: { '/curriculum': '/' },
+  redirects: { '/curriculum': '/', '/practice/p00-homework-night': '/practice/p07-homework-night' },
   integrations: [react()],
   vite: { plugins: [tailwindcss()] },
 });

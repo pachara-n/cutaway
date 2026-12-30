@@ -1,5 +1,5 @@
 ---
-import { getPillarFolderStyle } from '../../data/pillarVisuals';
+import { pillarVisual } from '../../data/pillarVisuals';
 import { getCatalog } from '../../lesson/catalog';
 
 interface Props { activeSlug: string }
@@ -11,12 +11,12 @@ const total = pillars.reduce((n, p) => n + p.lessons.length, 0);
 <aside id="sb" class="sb" aria-label="สารบัญบทเรียน" data-total={total}>
   <nav class="sb-list dts-scroll">
     {pillars.map((p) => {
-      const style = getPillarFolderStyle(p.no);
+      const style = pillarVisual(p.id);
       return (
         <details open={p.lessons.some((l) => l.slug === activeSlug)} style={`--pc: ${style.fill}`}>
           <summary>
             <i aria-hidden="true" />
-            <span>{style.shortLabel}</span>
+            <span>{style.shortTh}</span>
             <small data-count={p.lessons.map((l) => l.slug).join(',')}>0/{p.lessons.length}</small>
           </summary>
           <ol>

@@ -1,6 +1,6 @@
 id: p02
 slug: data-structures
-order: 2
+order: 8
 titleTh: เลือกที่เก็บข้อมูลให้ถูก
 titleEn: Practical Data Structures & Complexity
 taglineTh: Array, Map และต้นไม้ เก็บของต่างกันอย่างไร งานแบบไหนควรใช้อะไร

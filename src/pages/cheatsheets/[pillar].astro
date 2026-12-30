@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { getPillarFolderStyle } from '../../data/pillarVisuals';
+import { pillarVisual } from '../../data/pillarVisuals';
 import { getSheets } from '../../cheatsheets/catalog';
 import { breadcrumbLd, providerLd, siteOriginFrom } from '../../lib/seo';
 import { Stage } from '../../stage/Stage';
@@ -40,9 +40,9 @@ const title = `Cheatsheet · ${pillar.data.titleTh}`;
     ]),
   ]}
 >
-  <main class="pg cs" style={`--pc: ${getPillarFolderStyle(pillar.no).fill}`}>
+  <main class="pg cs" style={`--pc: ${pillarVisual(pillar.id).fill}`}>
     <nav class="pg-filter cs-tabs" aria-label="หมวดอื่น">
-      {all.map((s) => <a href={`/cheatsheets/${s.pillar.id}`} aria-current={s.pillar.id === pillar.id ? 'page' : undefined}>{getPillarFolderStyle(s.pillar.no).shortLabel}</a>)}
+      {all.map((s) => <a href={`/cheatsheets/${s.pillar.id}`} aria-current={s.pillar.id === pillar.id ? 'page' : undefined}>{pillarVisual(s.pillar.id).shortTh}</a>)}
     </nav>
     <header class="pg-head cs-head"><h1>{pillar.data.titleTh}</h1><p>{sheet.introTh}</p></header>
 
