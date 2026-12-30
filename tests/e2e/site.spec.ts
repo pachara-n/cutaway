@@ -9,7 +9,7 @@ test('main pages load without console errors, on desktop and phone', async ({ pa
   page.on('pageerror', (e) => errors.push(e.message));
   for (const size of [{ width: 1440, height: 900 }, { width: 375, height: 812 }]) {
     await page.setViewportSize(size);
-    for (const path of ['/', LESSON, '/practice', '/practice/p07-homework-night', '/cheatsheets', '/cheatsheets/p02', '/fix', '/words']) {
+    for (const path of ['/', LESSON, '/practice', '/practice/p07-homework-night', '/cheatsheets', '/cheatsheets/p02', '/fix', '/words', '/lab']) {
       await page.goto(path, { waitUntil: 'networkidle' });
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${path} scrolls sideways at ${size.width}`).toBeLessThanOrEqual(0);
     }
@@ -169,4 +169,33 @@ test('the words page finds a word and leads to the step that shows it', async ({
   await expect(page.locator('[data-word]:visible')).toHaveCount(1);
   await page.locator('[data-word]:visible a').click();
   await expect(page).toHaveURL(/p05-rendering-modes-hydration#/);
+});
+
+test('a lesson can play by itself and stops when the reader takes over', async ({ page }) => {
+  await page.clock.install();
+  await page.goto(LESSON);
+  await ready(page);
+  const now = page.locator('.rd-rail li[data-state="now"] i');
+  await page.getByRole('button', { name: 'เล่นต่อเอง' }).click();
+  await page.clock.runFor(33_000);
+  await expect(now).not.toHaveText('1');
+  await page.keyboard.press('ArrowLeft');
+  await expect(page.getByRole('button', { name: 'เล่นต่อเอง' })).toBeVisible();
+  const at = await now.textContent();
+  await page.clock.runFor(70_000);
+  await expect(now).toHaveText(at!);
+});
+
+test('the load lab rejects an answer that is fast but stale, then accepts the right one', async ({ page }) => {
+  await page.goto('/lab');
+  await expect(page.locator('[data-lab-page][data-ready]')).toBeVisible();
+  await expect(page.locator('[data-ms]')).toHaveText('1,290 ms');
+  await page.getByRole('button', { name: '5 นาที' }).click();
+  await expect(page.locator('[data-why]')).toContainText('นานกว่าที่โจทย์ยอมรับ');
+  await page.getByRole('button', { name: 'ไม่จำ' }).click();
+  await page.getByRole('button', { name: 'มี', exact: true }).click();
+  await expect(page.locator('[data-win]')).toBeVisible();
+  await expect(page.locator('.lb-dot').first()).toBeAttached();
+  await page.locator('[data-win-link]').click();
+  await expect(page).toHaveURL(/p06-indexing-deep-dive#/);
 });

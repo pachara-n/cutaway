@@ -5,7 +5,7 @@ interface Props {
 const { showSidebarToggle = false } = Astro.props;
 const pathname = Astro.url.pathname;
 const isLearn = pathname.startsWith('/learn/');
-const isPractice = pathname.startsWith('/practice');
+const isPractice = pathname.startsWith('/practice') || pathname.startsWith('/lab');
 const isSheet = pathname.startsWith('/cheatsheets');
 const isFix = pathname.startsWith('/fix');
 const isWords = pathname.startsWith('/words');

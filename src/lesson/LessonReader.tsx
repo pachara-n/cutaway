@@ -57,6 +57,12 @@ function typing(t: EventTarget | null) {
   return t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
 }
 
+/** Seconds a step stays open when the lesson plays by itself: time to read the text, plus a look at the picture */
+export function stayFor(s: LessonStep) {
+  const text = [s.headingTh, s.bodyTh, s.tip?.textTh, ...(s.bullets ?? [])].join('');
+  return Math.min(32, Math.max(8, Math.round(text.length / 16 + 3)));
+}
+
 export default function LessonReader({ slug, pillar, lesson, story, crumb, next, practiceHref }: ReaderProps) {
   const { steps } = lesson;
   const last = steps.length - 1;
@@ -64,6 +70,7 @@ export default function LessonReader({ slug, pillar, lesson, story, crumb, next,
   const [dir, setDir] = useState(1);
   const [paused, setPaused] = useState(false);
   const [replay, setReplay] = useState(0);
+  const [auto, setAuto] = useState(false);
   const [full, setFull] = useState(false);
   const [zoom, setZoom] = useState(false);
   const panRef = useRef<HTMLDivElement>(null);
@@ -77,7 +84,7 @@ export default function LessonReader({ slug, pillar, lesson, story, crumb, next,
   const [read, setRead] = useState(false);
   useEffect(() => $progress.subscribe((p) => setRead(isRead(p, slug))), [slug]);
 
-  const go = useCallback((n: number) => {
+  const move = useCallback((n: number) => {
     const to = Math.max(0, Math.min(last, n));
     setIdx((cur) => {
       setDir(to >= cur ? 1 : -1);
@@ -86,6 +93,17 @@ export default function LessonReader({ slug, pillar, lesson, story, crumb, next,
     setPicked(null);
     setPointed(null);
   }, [last]);
+  // Any step the reader picks by hand hands the pace back to them
+  const go = useCallback((n: number) => { setAuto(false); move(n); }, [move]);
+
+  useEffect(() => {
+    if (!auto || idx === last) { setAuto(false); return; }
+    const t = setTimeout(() => move(idx + 1), stayFor(steps[idx]!) * 1000);
+    const stop = () => { if (document.hidden) setAuto(false); };
+    document.addEventListener('visibilitychange', stop);
+    return () => { clearTimeout(t); document.removeEventListener('visibilitychange', stop); };
+  }, [auto, idx, last, move, steps]);
+  useEffect(() => { if (picked || paused) setAuto(false); }, [picked, paused]);
 
   // The address always points at the open step
   useEffect(() => {
@@ -156,6 +174,11 @@ export default function LessonReader({ slug, pillar, lesson, story, crumb, next,
     // A caption under a table often reads as a result, so its title names it better
     return (a.kind === 'screen' ? a.label || title : title || a.label) || '';
   };
+  const autoplay = idx < last && (
+    <button type="button" className="rd-auto" aria-pressed={auto} onClick={() => { setPaused(false); setPicked(null); setAuto((v) => !v); }}>
+      <Icon d={auto ? 'M8 5v14M16 5v14' : 'M7 4l13 8-13 8z'} size={12} />{auto ? 'หยุดเล่น' : 'เล่นต่อเอง'}
+    </button>
+  );
   // What the objects in the picture are. The first and last steps have lists of their own
   const legend = idx === 0 || idx === last ? [] : [...new Set([...frame.focus, ...frame.show])].filter((id) => frame.show.includes(id) && frame.actors[id]?.what && nameOf(id)).slice(0, 4);
   const nav = (
@@ -165,6 +188,7 @@ export default function LessonReader({ slug, pillar, lesson, story, crumb, next,
       </button>
       {idx < last ? (
         <button type="button" className="dts-btn-pop rd-next" data-next onClick={() => go(idx + 1)}>
+          {auto && <i className="rd-fill" key={idx} style={{ animationDuration: `${stayFor(step)}s` }} />}
           <span className="truncate">{steps[idx + 1]!.shortTh}</span>
           <Icon d="M5 12h14M13 6l6 6-6 6" />
         </button>
@@ -222,6 +246,7 @@ export default function LessonReader({ slug, pillar, lesson, story, crumb, next,
           {full && (
             <div className="rd-fullbar">
               <p>{step.headingTh}</p>
+              {autoplay}
               {nav}
             </div>
           )}
@@ -244,6 +269,7 @@ export default function LessonReader({ slug, pillar, lesson, story, crumb, next,
           <article key={step.id} className="rd-step" style={{ '--slide': `${dir * 22}px` } as CSSProperties} aria-live="polite">
             <p className="rd-meta">
               <span className="rd-kind" data-tone={KIND[step.kind].tone}>{KIND[step.kind].label}</span>
+              {autoplay}
               <span>{idx + 1} / {steps.length}</span>
             </p>
             <h2><Phrases text={step.headingTh} /></h2>

@@ -12,15 +12,18 @@ const LAYERS: Array<{ id: LayerId; pillar: string; nameTh: string; noteTh: strin
   { id: 'data', pillar: 'p06', nameTh: 'ฐานข้อมูล', noteTh: 'จำให้ แม้ปิดเปิดใหม่' },
   { id: 'machine', pillar: 'p01', nameTh: 'ตัวเครื่อง', noteTh: 'ซีพียู ความจำ และดิสก์' },
 ];
-/** suspects: another page drives the layers (data-out, data-on), nothing plays by itself */
-interface Props { suspects?: boolean }
-const { suspects = false } = Astro.props;
+/** lab: the page sends its own traffic through the layers. suspects: another page drives the layers (data-out, data-on), nothing plays by itself */
+interface Props { suspects?: boolean; lab?: boolean }
+const { suspects = false, lab = false } = Astro.props;
+const driven = suspects || lab;
+// The lab swaps the machine for a cache between the servers and the data
+const layers = lab ? [...LAYERS.slice(0, 3), { id: 'cache' as const, pillar: 'p08', nameTh: 'แคช', noteTh: 'จำคำตอบล่าสุดไว้' }, LAYERS[3]!] : LAYERS;
 ---
-<div class="cx" data-cutaway={!suspects || undefined} data-suspects={suspects || undefined} data-phase="idle">
+<div class="cx" data-cutaway={!driven || undefined} data-lab={lab || undefined} data-suspects={suspects || undefined} data-phase="idle">
   <div class="cx-view">
     <div class="cx-scene" aria-hidden="true">
       <div class="cx-rig">
-        {LAYERS.map((l, i) => (
+        {layers.map((l, i) => (
           <div class="cx-layer" data-layer={l.id} style={`--i: ${4 - i}; --c: ${PILLAR_VISUALS[l.pillar]!.fill}`}>
             <i class="cx-shadow"></i>
             <div class="cx-box cx-plate"><u></u><u></u><b></b></div>
@@ -43,7 +46,9 @@ const { suspects = false } = Astro.props;
                   <circle cx="200" cy="150" r="27" fill="none" stroke="currentColor" stroke-width="3" />
                 </svg>
               )}
-              {l.id === 'server' && (
+              {lab && l.id === 'server' && [0, 1, 2, 3, 4, 5].map((n) => <div class="cx-box rack" data-rack={n} style={`--x:${172 + (n % 3) * 74}px; --y:${n < 3 ? 172 : 52}px; --w:54px; --h:74px; --d:58px`}><u></u><u></u><b></b></div>)}
+              {l.id === 'cache' && Array.from({ length: 10 }, (_, n) => <div class="cx-box note" data-note={n} style={`--x:${134 + (n % 5) * 51}px; --y:${n < 5 ? 210 : 138}px; --w:40px; --h:58px; --d:10px`}><u></u><u></u><b></b></div>)}
+              {!lab && l.id === 'server' && (
                 <>
                   <div class="code">{[62, 84, 48, 74, 56].map((w, n) => <i style={`width:${w}%; --n:${n}`}></i>)}</div>
                   {[0, 1, 2].map((n) => <div class="cx-box rack" style={`--x:${150 + n * 78}px; --y:186px; --w:56px; --h:78px; --d:${[66, 52, 60][n]}px`}><u></u><u></u><b></b></div>)}
@@ -51,11 +56,11 @@ const { suspects = false } = Astro.props;
               )}
               {l.id === 'data' && (
                 <>
-                  <table><tbody>
+                  {!lab && <table><tbody>
                     <tr><td>40</td><td>สโคน</td><td>60</td></tr>
                     <tr><td>41</td><td>ทาร์ตไข่</td><td>120</td></tr>
                     <tr class="new"><td>42</td><td>ครัวซองต์</td><td>90</td></tr>
-                  </tbody></table>
+                  </tbody></table>}
                   <div class="drum">{[0, 1, 2, 3, 4, 5, 6, 7, 8].map((n) => <i style={`--n:${n}`}></i>)}</div>
                 </>
               )}
@@ -75,14 +80,14 @@ const { suspects = false } = Astro.props;
       </div>
     </div>
     <ol class="cx-labels">
-      {LAYERS.map((l, i) => (
+      {layers.map((l, i) => (
         <li style={`--i: ${4 - i}; --c: ${PILLAR_VISUALS[l.pillar]!.fill}`} data-label={l.id}>
-          {suspects ? <div><strong>{l.nameTh}</strong><span>{l.noteTh}</span></div> : <a href={`#${l.pillar}`}><strong>{l.nameTh}</strong><span>{l.noteTh}</span></a>}
+          {driven ? <div><strong>{l.nameTh}</strong><span>{l.noteTh}</span></div> : <a href={`#${l.pillar}`}><strong>{l.nameTh}</strong><span>{l.noteTh}</span></a>}
         </li>
       ))}
     </ol>
   </div>
-  {!suspects && <div class="cx-say">
+  {!driven && <div class="cx-say">
     <p aria-live="off" data-say>คำสั่งซื้อหนึ่งครั้ง เดินทางผ่านทั้งห้าชั้น</p>
     <button type="button" data-replay>ส่งคำสั่งซื้อ</button>
   </div>}

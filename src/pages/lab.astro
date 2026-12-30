@@ -1,0 +1,313 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CutawayHero from '../components/home/CutawayHero.astro';
+import { CACHE, MAX_SERVERS, MISSIONS, RPS } from '../lab/model';
+import { getLessons } from '../lesson/catalog';
+import { breadcrumbLd, siteOriginFrom } from '../lib/seo';
+
+const lessons = await getLessons();
+for (const m of MISSIONS) if (!lessons.find((l) => l.slug === m.link.lesson)?.data.steps.some((s) => s.id === m.link.step)) throw new Error(`Mission "${m.id}" links to a missing step`);
+const lessonTitle = (slug: string) => lessons.find((l) => l.slug === slug)!.data.shortTitleTh;
+const origin = siteOriginFrom(Astro.site);
+const description = 'ปรับจำนวนคน เซิร์ฟเวอร์ และแคช แล้วดูในภาพ 3 มิติว่าคำขอไปติดที่ส่วนไหนของแอป';
+---
+<BaseLayout
+  title="ห้องลองระบบ · คนเยอะแล้วติดตรงไหน"
+  description={description}
+  keywords={['System Design', 'คอขวด', 'Load balancing', 'Cache', 'Scaling', 'Cutaway Studio']}
+  jsonLd={[breadcrumbLd(origin, [{ name: 'หน้าแรก', path: '/' }, { name: 'Practice', path: '/practice' }, { name: 'ห้องลองระบบ', path: '/lab' }])]}
+>
+  <main id="main" tabindex="-1">
+    <div class="lb" data-lab-page>
+      <div class="lb-side">
+        <div class="lb-tabs" role="group" aria-label="เลือกสถานการณ์">
+          {MISSIONS.map((m, i) => <button type="button" data-mission={i} aria-pressed={i === 0 ? 'true' : 'false'}>{m.titleTh}</button>)}
+          <button type="button" data-mission="free" aria-pressed="false">ลองเอง</button>
+        </div>
+        <h1 data-title>{MISSIONS[0]!.titleTh}</h1>
+        <p class="lb-story" data-story>{MISSIONS[0]!.storyTh}</p>
+        <p class="lb-goal" data-goal><b>เป้าหมาย</b><span>{MISSIONS[0]!.goalTh}</span></p>
+
+        <div class="lb-ctl">
+          <div class="lb-row" data-ctl="rps">
+            <label for="lb-rps">คนเข้า <output data-rps>150 คำขอต่อวินาที</output></label>
+            <input id="lb-rps" type="range" min="0" max={RPS.length - 1} step="1" value="2" />
+          </div>
+          <div class="lb-row" data-ctl="servers">
+            <span id="lb-srv">เซิร์ฟเวอร์</span>
+            <div class="lb-step" role="group" aria-labelledby="lb-srv"><button type="button" data-srv="-1" aria-label="ลดหนึ่งเครื่อง">−</button><output data-servers aria-live="polite">1 เครื่อง</output><button type="button" data-srv="1" aria-label={`เพิ่มหนึ่งเครื่อง สูงสุด ${MAX_SERVERS}`}>+</button></div>
+          </div>
+          <div class="lb-row" data-ctl="cache">
+            <span id="lb-ca">จำคำตอบไว้</span>
+            <div class="lb-seg" role="group" aria-labelledby="lb-ca">{CACHE.map((c, i) => <button type="button" data-cache={i} aria-pressed={i === 0 ? 'true' : 'false'}>{c.labelTh}</button>)}</div>
+          </div>
+          <div class="lb-row" data-ctl="index">
+            <span id="lb-ix">สารบัญ (index)</span>
+            <div class="lb-seg" role="group" aria-labelledby="lb-ix"><button type="button" data-index="0" aria-pressed="true">ไม่มี</button><button type="button" data-index="1" aria-pressed="false">มี</button></div>
+          </div>
+        </div>
+        <p class="lb-note">ตัวเลขมาจากแบบจำลองอย่างง่าย ใช้ดูว่าอะไรส่งผลต่ออะไร ไม่ใช่ค่าจากเครื่องจริง</p>
+      </div>
+
+      <div class="lb-view">
+        <dl class="lb-read">
+          <div data-ms-box><dt>คนทั่วไปรอ</dt><dd data-ms>1,290 ms</dd></div>
+          <div data-ok-box><dt>ได้คำตอบ</dt><dd data-ok>100%</dd></div>
+        </dl>
+        <CutawayHero lab />
+        <div class="lb-say">
+          <p data-why role="status"></p>
+          <div class="lb-win" data-win hidden><strong>ผ่านแล้ว</strong><p data-win-text></p><p class="lb-links"><a data-win-link href="/">อ่านบทเรียนเรื่องนี้</a><button type="button" data-next>สถานการณ์ต่อไป</button></p></div>
+        </div>
+      </div>
+    </div>
+    <script type="application/json" id="lab-titles" set:html={JSON.stringify(Object.fromEntries(MISSIONS.map((m) => [m.id, lessonTitle(m.link.lesson)])))} />
+  </main>
+</BaseLayout>
+<style is:global>
+  .lb { max-width: 1440px; margin: 0 auto; padding: 0 32px; display: grid; grid-template-columns: minmax(340px, 10fr) minmax(0, 15fr); gap: 36px; min-height: calc(100svh - 66px); overflow-x: clip; }
+  .lb-side { align-self: center; padding: 28px 0; }
+  .lb-tabs { display: flex; flex-wrap: wrap; gap: 2px; margin-left: -12px; }
+  .lb-tabs button { padding: 6px 12px; border-radius: 8px; font-size: 14.5px; font-weight: 500; line-height: 1.6; color: var(--muted); cursor: pointer; }
+  .lb-tabs button:hover { color: var(--ink); } .lb-tabs [aria-pressed='true'] { background: var(--ctrl-bg); color: var(--ink); font-weight: 600; }
+  .lb-tabs [data-done]::after { content: '✓'; margin-left: 6px; color: var(--brand-ink); }
+  .lb h1 { margin-top: 18px; font-size: clamp(28px, 3vw, 42px); line-height: 1.3; }
+  .lb-story { margin-top: 10px; min-height: 5.4em; font-size: 16.5px; line-height: 1.8; color: var(--ink-2); }
+  .lb-goal { margin-top: 12px; font-size: 16px; line-height: 1.7; font-weight: 600; } .lb-goal b { margin-right: 10px; font-weight: 500; color: var(--muted); }
+  .lb-ctl { margin-top: 20px; border-top: 1px solid var(--line); }
+  .lb-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 58px; border-bottom: 1px solid var(--line); font-size: 15.5px; font-weight: 500; transition: opacity 0.2s; }
+  .lb-row[data-ctl='rps'] { display: grid; justify-content: stretch; gap: 2px; padding: 11px 0; } .lb-row label { display: flex; justify-content: space-between; } .lb-row label output { color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .lb-row[data-locked] { opacity: 0.45; }
+  .lb-row input { width: 100%; height: 26px; accent-color: var(--brand-solid); cursor: pointer; } .lb-row input:disabled { cursor: default; }
+  .lb-step { display: flex; align-items: center; gap: 4px; } .lb-step output { min-width: 78px; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .lb-step button { width: 40px; height: 40px; border-radius: 10px; background: var(--ctrl-bg); font-size: 20px; line-height: 1; cursor: pointer; transition: background-color 0.15s, transform 0.1s; } .lb-step button:hover:not(:disabled) { background: var(--ctrl-hover); } .lb-step button:active:not(:disabled) { transform: scale(0.93); } .lb-step button:disabled { opacity: 0.35; cursor: default; }
+  .lb-seg { display: flex; padding: 3px; border-radius: 11px; background: var(--ctrl-bg); }
+  .lb-seg button { height: 34px; padding: 0 12px; border-radius: 8px; font-size: 14.5px; font-weight: 500; color: var(--ink-2); cursor: pointer; white-space: nowrap; } .lb-seg button:disabled { cursor: default; }
+  .lb-seg [aria-pressed='true'] { background: var(--brand-solid); color: var(--brand-on-solid); font-weight: 600; }
+  .lb-note { margin-top: 14px; font-size: 13.5px; line-height: 1.7; color: var(--muted); }
+
+  .lb-view { position: relative; align-self: center; min-width: 0; padding: 20px 0; }
+  .lb-read { position: absolute; z-index: 2; left: 0; top: 24px; display: grid; gap: 10px; }
+  .lb-read dt { font-size: 14px; color: var(--muted); } .lb-read dd { margin: 0; font-size: 34px; font-weight: 700; line-height: 1.25; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; transition: color 0.3s; }
+  .lb-read [data-mood='bad'] dd { color: var(--tone-red-ink); } .lb-read [data-mood='warn'] dd { color: var(--tone-amber-ink); } .lb-read [data-mood='good'] dd { color: var(--brand-ink); }
+  .lb-say { min-height: 118px; max-width: 620px; margin: 0 auto; font-size: 16.5px; line-height: 1.75; }
+  .lb-say > p { text-align: center; } .lb-say > p[hidden] { display: none; }
+  .lb-win { padding-left: 18px; border-left: 3px solid var(--brand-solid); animation: rd-up 0.45s var(--st-ease); } .lb-win[hidden] { display: none; }
+  .lb-win strong { font-size: 18px; } .lb-win p { font-size: 15.5px; color: var(--ink-2); }
+  .lb-links { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-top: 6px; } .lb-links :is(a, button) { font-weight: 600; color: var(--ink); text-decoration: underline; text-underline-offset: 5px; text-decoration-color: var(--line-strong); cursor: pointer; } .lb-links :is(a, button):hover { text-decoration-color: currentColor; }
+
+  .cx[data-lab] { --gap: 118px; --u: 0.84; }
+  .cx[data-lab] .cx-view { height: 590px; }
+  .cx[data-lab] .cx-scene { left: 47%; }
+  .cx[data-lab] .cx-labels { left: 80%; } .cx[data-lab] .cx-labels span { font-variant-numeric: tabular-nums; }
+  .cx[data-lab] .cx-labels li[data-mood='bad'] span { color: var(--tone-red-ink); font-weight: 600; } .cx[data-lab] .cx-labels li[data-mood='warn'] span { color: var(--tone-amber-ink); }
+  .cx[data-lab] .cx-layer { transition: none; }
+  .cx[data-lab] .cx-layer .cx-plate > * { transition: background-color 0.4s, border-color 0.4s; }
+  .cx[data-lab] .cx-layer[data-mood='bad'] { --c: #f2666b !important; }
+  .cx[data-lab] .rack { transition: transform 0.55s cubic-bezier(0.3, 1.3, 0.5, 1); }
+  .cx[data-lab] .rack[data-off] { transform: translateZ(0.5px) scale3d(1, 1, 0.02); } .cx[data-lab] .rack[data-off] > * { opacity: 0.22; }
+  .cx[data-lab] .drum { left: 262px; top: 176px; }
+  .note { --f-top: color-mix(in srgb, var(--c) 30%, var(--plate)); --f-front: color-mix(in srgb, var(--c) 35%, var(--plate-d)); --f-left: var(--f-front); }
+  .note > * { transition: background-color 0.4s; }
+  .note[data-lit] { --f-top: color-mix(in srgb, var(--c) 88%, white); --f-front: color-mix(in srgb, var(--c) 70%, black); }
+  .lb-dot { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; transform-style: preserve-3d; }
+  .lb-dot i { position: absolute; left: -8px; top: -8px; width: 16px; height: 16px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff 0 18%, #ffc44d 55%); transform: rotateZ(41deg) rotateX(-64deg); }
+  .lb-dot[data-s='back'] i { background: radial-gradient(circle at 35% 30%, #fff 0 18%, #2fd6a0 55%); }
+  .lb-dot[data-s='lost'] i { background: radial-gradient(circle at 35% 30%, #fff 0 14%, #f2666b 50%); }
+
+  @media (min-width: 901px) and (max-height: 840px) { .cx[data-lab] { --u: 0.7; } .cx[data-lab] .cx-view { height: 490px; } .lb-side { padding: 14px 0; } .lb-story { min-height: 0; } }
+  @media (max-width: 1240px) { .cx[data-lab] { --u: 0.72; } .cx[data-lab] .cx-view { height: 510px; } .lb { gap: 20px; } }
+  @media (min-width: 901px) and (max-width: 1100px) { .cx[data-lab] { --u: 0.6; } .cx[data-lab] .cx-view { height: 440px; } .lb { grid-template-columns: 370px minmax(0, 1fr); } .lb-seg button { padding: 0 9px; } .lb-read { position: static; display: flex; gap: 32px; } }
+  @media (max-width: 900px) {
+    .lb { grid-template-columns: minmax(0, 1fr); padding: 0 18px; gap: 0; min-height: 0; }
+    .lb-side { display: contents; }
+    .lb-tabs { order: -4; margin: 14px -4px 0; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } .lb-tabs button { flex-shrink: 0; }
+    .lb h1 { order: -3; margin-top: 10px; } .lb-story { order: -2; min-height: 0; margin-top: 6px; font-size: 16px; } .lb-goal { order: -1; }
+    .lb-view { order: 0; padding: 8px 0 0; }
+    .lb-ctl { order: 1; margin-top: 12px; } .lb-note { order: 2; margin-bottom: 44px; }
+    .lb-say { min-height: 0; } .lb-say > p { text-align: left; font-size: 16px; }
+  }
+  @media (max-width: 640px) {
+    .cx[data-lab] { --u: 0.46; } .cx[data-lab] .cx-view { height: 326px; } .cx[data-lab] .cx-scene { left: 39%; } .cx[data-lab] .cx-labels { left: 75%; } .cx[data-lab] .cx-labels span { display: block; font-size: 12.5px; white-space: nowrap; }
+    .lb-view { display: contents; } .lb .cx, .lb-say { order: 0; }
+    .lb-read { position: sticky; top: 66px; z-index: 5; order: 0; grid-template-columns: 1fr 1fr; margin: 8px -18px 0; padding: 8px 18px; background: var(--paper); border-bottom: 1px solid var(--line); } .lb-read dt { font-size: 13px; } .lb-read dd { font-size: 24px; }
+    .lb-row[data-ctl='cache'] { display: grid; gap: 6px; padding: 10px 0; } .lb-row[data-ctl='cache'] .lb-seg button { flex: 1; padding: 0 4px; }
+  }
+  @media (max-width: 359px) { .cx[data-lab] { --u: 0.38; } .cx[data-lab] .cx-view { height: 280px; } }
+</style>
+<script>
+  import { CACHE, MAX_SERVERS, MISSIONS, RPS, explain, run, solved, type Setup } from '../lab/model';
+
+  interface Dot { el: HTMLElement; s: 'fall' | 'server' | 'drop' | 'data' | 'back' | 'lost'; x: number; y: number; z: number; tx: number; ty: number; tz: number; t: number }
+
+  document.addEventListener('astro:page-load', () => {
+    const root = document.querySelector<HTMLElement>('[data-lab-page]');
+    if (!root) return;
+    const $ = <T extends HTMLElement = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const all = <T extends HTMLElement = HTMLElement>(s: string) => [...root.querySelectorAll<T>(s)];
+    const cx = $('.cx');
+    const rig = $('.cx-rig');
+    const titles = JSON.parse(document.getElementById('lab-titles')!.textContent!) as Record<string, string>;
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.reducedMotion === 'true';
+    let at: number | 'free' = 0;
+    let set: Setup = { ...MISSIONS[0]!.start };
+    let res = run(set);
+
+    const label = (id: string, text: string, load: number | null) => {
+      const mood = load === null ? '' : load >= 1 ? 'bad' : load >= 0.7 ? 'warn' : '';
+      const li = $(`[data-label='${id}']`);
+      li.querySelector('span')!.textContent = text;
+      li.dataset.mood = mood;
+      $(`[data-layer='${id}']`).dataset.mood = mood;
+    };
+    const load = (u: number) => (u >= 1 ? `ล้น ${u.toFixed(1)} เท่า` : `ทำงาน ${Math.round(u * 100)}%`);
+    const show = () => {
+      res = run(set);
+      const m = at === 'free' ? null : MISSIONS[at]!;
+      $<HTMLInputElement>('#lb-rps').value = String(RPS.indexOf(set.rps));
+      $('[data-rps]').textContent = `${set.rps.toLocaleString()} คำขอต่อวินาที`;
+      $('[data-servers]').textContent = `${set.servers} เครื่อง`;
+      all('[data-cache]').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.cache) === set.cache)));
+      all('[data-index]').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.index === '1') === set.index)));
+      const can = (c: string) => !m || (m.allow as string[]).includes(c);
+      all('[data-ctl]').forEach((r) => {
+        const ok = can(r.dataset.ctl!);
+        r.toggleAttribute('data-locked', !ok);
+        r.querySelectorAll<HTMLButtonElement | HTMLInputElement>('button, input').forEach((b) => { b.disabled = !ok; });
+      });
+      if (can('servers')) { $<HTMLButtonElement>("[data-srv='-1']").disabled = set.servers <= 1; $<HTMLButtonElement>("[data-srv='1']").disabled = set.servers >= MAX_SERVERS; }
+
+      $('[data-ms]').textContent = res.ms === null ? 'รอไม่จบ' : `${res.ms.toLocaleString()} ms`;
+      $('[data-ms-box]').dataset.mood = res.ms === null ? 'bad' : res.ms > 300 ? 'warn' : 'good';
+      $('[data-ok]').textContent = `${Math.round(res.ok * 100)}%`;
+      $('[data-ok-box]').dataset.mood = res.ok < 0.995 ? 'bad' : '';
+      label('screen', `${set.rps.toLocaleString()} ต่อวินาที`, null);
+      label('network', 'พาคำขอไปถึง', null);
+      label('server', load(res.server), res.server);
+      label('cache', set.cache ? `ตอบเองได้ ${Math.round(res.hit * 100)}%` : 'ยังไม่ได้ใช้', null);
+      label('data', load(res.data), res.data);
+      all('[data-rack]').forEach((r) => r.toggleAttribute('data-off', Number(r.dataset.rack) >= set.servers));
+      all('[data-note]').forEach((n) => n.toggleAttribute('data-lit', Number(n.dataset.note) < Math.round(res.hit * 10)));
+
+      const won = !!m && solved(m, set);
+      let why = explain(set, res);
+      if (m && !won && res.ms !== null && res.ms <= m.goalMs) why = set.servers > m.maxServers ? `เร็วพอแล้ว แต่ใช้ ${set.servers} เครื่อง เกินงบที่มี` : `เร็วพอแล้ว แต่ข้อมูลอาจเก่าถึง ${CACHE[set.cache]!.labelTh} นานกว่าที่โจทย์ยอมรับ`;
+      const say = $('[data-why]');
+      if (say.textContent !== why) say.textContent = why;
+      say.hidden = won;
+      $('[data-win]').hidden = !won;
+      if (won && m) {
+        $('[data-win-text]').textContent = m.winTh;
+        const a = $<HTMLAnchorElement>('[data-win-link]');
+        a.href = `/learn/${m.link.lesson}#${m.link.step}`;
+        a.textContent = `อ่านต่อในบท ${titles[m.id]}`;
+        $('[data-next]').textContent = at === MISSIONS.length - 1 ? 'ลองปรับเอง' : 'สถานการณ์ต่อไป';
+        $(`[data-mission='${at}']`).dataset.done = '';
+      }
+    };
+    const open = (n: number | 'free') => {
+      at = n;
+      const m = n === 'free' ? null : MISSIONS[n]!;
+      set = m ? { ...m.start } : { ...set };
+      all('[data-mission]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mission === String(n))));
+      $('[data-title]').textContent = m?.titleTh ?? 'ลองปรับเอง';
+      $('[data-story]').textContent = m?.storyTh ?? 'เพิ่มคนทีละขั้นจนมีส่วนหนึ่งเต็ม แก้ส่วนนั้น แล้วเพิ่มต่อ จะเห็นว่าคอขวดย้ายที่ไปเรื่อยๆ';
+      $('[data-goal]').hidden = !m;
+      $('[data-goal] span').textContent = m?.goalTh ?? '';
+      clear();
+      show();
+    };
+    all('[data-mission]').forEach((b) => b.addEventListener('click', () => open(b.dataset.mission === 'free' ? 'free' : Number(b.dataset.mission))));
+    all('[data-srv]').forEach((b) => b.addEventListener('click', () => { set.servers = Math.max(1, Math.min(MAX_SERVERS, set.servers + Number(b.dataset.srv))); show(); }));
+    all('[data-cache]').forEach((b) => b.addEventListener('click', () => { set.cache = Number(b.dataset.cache); show(); }));
+    all('[data-index]').forEach((b) => b.addEventListener('click', () => { set.index = b.dataset.index === '1'; show(); }));
+    $('#lb-rps').addEventListener('input', (e) => { set.rps = RPS[Number((e.target as HTMLInputElement).value)]!; show(); });
+    $('[data-next]').addEventListener('click', () => { open(at === 'free' || at === MISSIONS.length - 1 ? 'free' : at + 1); $('[data-title]').scrollIntoView({ block: 'nearest' }); });
+
+    // Traffic. Every dot stands for many requests; the queues fill and drain at the rates the model gives
+    const GAP = parseFloat(getComputedStyle(cx).getPropertyValue('--gap')) || 118;
+    const Z = { screen: 2 * GAP + 24, server: 26, cache: -GAP + 22, data: -2 * GAP + 26 };
+    const PX = -128, PY = 84, ROOM = 36;
+    const dots: Dot[] = [];
+    let atServer: Dot[] = [], atData: Dot[] = [];
+    let due = 0, serverDue = 0, dataDue = 0;
+    const clear = () => { dots.forEach((d) => d.el.remove()); dots.length = 0; atServer = []; atData = []; due = serverDue = dataDue = 0; };
+    const slot = (n: number) => ({ x: -182 + (n % 4) * 21, y: 48 - Math.floor(n / 4) * 21 });
+    const aim = (d: Dot, s: Dot['s'], x: number, y: number, z: number) => { d.s = s; d.el.dataset.s = s; d.tx = x; d.ty = y; d.tz = z; d.t = 0; };
+    const line = (q: Dot[], z: number) => q.forEach((d, n) => { const p = slot(n); d.tx = p.x; d.ty = p.y; d.tz = z; });
+    const lose = (d: Dot) => aim(d, 'lost', d.x - 90, d.y + 40, d.z - 150);
+    const home = (d: Dot) => aim(d, 'back', PX + 34, PY, Z.screen);
+    const spawn = () => {
+      if (dots.length > 150) return;
+      const el = document.createElement('div');
+      el.className = 'lb-dot';
+      el.append(document.createElement('i'));
+      rig.append(el);
+      const d: Dot = { el, s: 'fall', x: PX, y: PY, z: Z.screen, tx: PX, ty: PY, tz: Z.server, t: 0 };
+      dots.push(d);
+    };
+    const step = (dt: number) => {
+      const rate = 1.6 + (set.rps / 2000) * 11;
+      due += dt * rate * (0.55 + Math.random() * 0.9);
+      while (due >= 1) { due--; spawn(); }
+      // A free worker does not save up turns while nobody is waiting
+      serverDue = atServer.length ? serverDue + (dt * rate) / res.server : Math.min(serverDue, 1);
+      while (serverDue >= 1 && atServer.length) {
+        serverDue--;
+        const d = atServer.shift()!;
+        if (Math.random() < res.hit) { aim(d, 'drop', PX, PY, Z.cache); d.el.dataset.hit = ''; } else aim(d, 'drop', PX, PY, Z.data);
+        line(atServer, Z.server);
+      }
+      const share = Math.min(1, 1 / res.server) * (1 - res.hit) || 0.01;
+      dataDue = atData.length ? dataDue + (dt * rate * share) / res.data : Math.min(dataDue, 1);
+      while (dataDue >= 1 && atData.length) { dataDue--; home(atData.shift()!); line(atData, Z.data); }
+
+      for (let n = dots.length - 1; n >= 0; n--) {
+        const d = dots[n]!;
+        d.t += dt;
+        const waiting = d.s === 'server' || d.s === 'data';
+        // Vertical trips run at a steady speed along the shaft, moves on a plate ease into place
+        if (!waiting && d.s !== 'lost') {
+          const k = Math.min(1, dt * 14);
+          d.x += (d.tx - d.x) * k; d.y += (d.ty - d.y) * k;
+          const v = (d.s === 'back' ? 520 : 400) * dt;
+          d.z += Math.sign(d.tz - d.z) * Math.min(v, Math.abs(d.tz - d.z));
+        } else {
+          const k = Math.min(1, dt * (waiting ? 9 : 3));
+          d.x += (d.tx - d.x) * k; d.y += (d.ty - d.y) * k; d.z += (d.tz - d.z) * k;
+        }
+        if (d.s === 'fall' && d.z <= d.tz + 1) {
+          if (atServer.length >= ROOM) lose(d); else { d.s = 'server'; atServer.push(d); line(atServer, Z.server); }
+        } else if (d.s === 'drop' && d.z <= d.tz + 1) {
+          if ('hit' in d.el.dataset) home(d);
+          else if (atData.length >= ROOM) lose(d);
+          else { d.s = 'data'; atData.push(d); line(atData, Z.data); }
+        }
+        const gone = (d.s === 'back' && d.z >= d.tz - 1) || (d.s === 'lost' && d.t > 0.9);
+        if (gone) { d.el.remove(); dots.splice(n, 1); continue; }
+        (d.el.firstChild as HTMLElement).style.opacity = d.s === 'lost' ? String(Math.max(0, 1 - d.t / 0.9)) : '';
+        d.el.style.transform = `translate3d(${d.x.toFixed(1)}px, ${d.y.toFixed(1)}px, ${d.z.toFixed(1)}px)`;
+      }
+    };
+
+    let raf = 0, prev = 0, x = 0;
+    const frame = (t: number) => {
+      const dt = Math.min(0.05, (t - prev) / 1000 || 0.016);
+      prev = t;
+      step(dt);
+      x += (Math.sin(t / 4200) * 3 - x) * 0.04;
+      cx.style.setProperty('--rx', x.toFixed(2));
+      raf = requestAnimationFrame(frame);
+    };
+    const io = new IntersectionObserver(([e]) => {
+      cancelAnimationFrame(raf);
+      if (calm || !e!.isIntersecting) return;
+      prev = performance.now();
+      raf = requestAnimationFrame(frame);
+    });
+    show();
+    io.observe(cx);
+    root.dataset.ready = '';
+    document.addEventListener('astro:before-swap', () => { cancelAnimationFrame(raf); io.disconnect(); }, { once: true });
+  });
+</script>
