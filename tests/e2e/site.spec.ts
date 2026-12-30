@@ -9,7 +9,7 @@ test('main pages load without console errors, on desktop and phone', async ({ pa
   page.on('pageerror', (e) => errors.push(e.message));
   for (const size of [{ width: 1440, height: 900 }, { width: 375, height: 812 }]) {
     await page.setViewportSize(size);
-    for (const path of ['/', LESSON, '/practice', '/practice/p07-homework-night', '/cheatsheets', '/cheatsheets/p02']) {
+    for (const path of ['/', LESSON, '/practice', '/practice/p07-homework-night', '/cheatsheets', '/cheatsheets/p02', '/fix', '/words']) {
       await page.goto(path, { waitUntil: 'networkidle' });
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${path} scrolls sideways at ${size.width}`).toBeLessThanOrEqual(0);
     }
@@ -122,6 +122,20 @@ test('the enlarged picture fills a phone screen and can be zoomed', async ({ bro
   await context.close();
 });
 
+test('a practice picture can be enlarged on a phone, and tapping an answer returns to the question', async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  const page = await context.newPage();
+  await page.goto('/practice/p05-lost-on-the-bus');
+  await expect(page.locator('[data-practice-ready]')).toBeVisible();
+  await page.getByLabel('ขยายภาพ').click();
+  const box = (await page.locator('.rd-stage').boundingBox())!;
+  expect([box.x, box.y, box.width, box.height]).toEqual([0, 0, 390, 844]);
+  await page.getByText('button:focus {').click();
+  await expect(page.locator('.pr-fb[data-mood="good"]')).toBeVisible();
+  await expect(page.locator('.rd-stage[data-full]')).toHaveCount(0);
+  await context.close();
+});
+
 test('the next step brings the picture back into view on a phone', async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 375, height: 667 }, hasTouch: true, isMobile: true });
   const page = await context.newPage();
@@ -131,4 +145,28 @@ test('the next step brings the picture back into view on a phone', async ({ brow
   await page.locator('.rd-foot [data-next]').click();
   await expect.poll(async () => (await page.locator('.rd-stage').boundingBox())!.y).toBeGreaterThanOrEqual(60);
   await context.close();
+});
+
+test('the fix page narrows a problem down to one layer, and an earlier answer can be changed', async ({ page }) => {
+  await page.goto('/fix');
+  await page.getByRole('button', { name: 'ช้า หรือหมุนไม่หยุด' }).click();
+  await page.getByRole('button', { name: 'รอเซิร์ฟเวอร์ตอบ' }).click();
+  await page.getByRole('button', { name: 'มีคำสั่งเดียวที่ใช้เวลานาน' }).click();
+  await expect(page.locator('.fx-c:visible h2')).toHaveText('ฐานข้อมูลอ่านมากกว่าที่ใช้');
+  await expect(page.locator('.cx-layer:not([data-out])')).toHaveCount(1);
+  await page.reload();
+  await expect(page.locator('.fx-c:visible h2')).toHaveText('ฐานข้อมูลอ่านมากกว่าที่ใช้');
+  await page.locator('.fx-trail button').nth(1).click();
+  await expect(page.locator('.fx-q:visible h2')).toHaveText('เวลาส่วนใหญ่หมดไปกับอะไร');
+  await page.goto('/fix#slow.waiting.slow-query');
+  await page.locator('.fx-go:visible').click();
+  await expect(page).toHaveURL(/p06-query-plans-explain#/);
+});
+
+test('the words page finds a word and leads to the step that shows it', async ({ page }) => {
+  await page.goto('/words');
+  await page.locator('#word-q').fill('hydra');
+  await expect(page.locator('[data-word]:visible')).toHaveCount(1);
+  await page.locator('[data-word]:visible a').click();
+  await expect(page).toHaveURL(/p05-rendering-modes-hydration#/);
 });

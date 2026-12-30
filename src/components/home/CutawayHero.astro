@@ -12,8 +12,11 @@ const LAYERS: Array<{ id: LayerId; pillar: string; nameTh: string; noteTh: strin
   { id: 'data', pillar: 'p06', nameTh: 'ฐานข้อมูล', noteTh: 'จำให้ แม้ปิดเปิดใหม่' },
   { id: 'machine', pillar: 'p01', nameTh: 'ตัวเครื่อง', noteTh: 'ซีพียู ความจำ และดิสก์' },
 ];
+/** suspects: another page drives the layers (data-out, data-on), nothing plays by itself */
+interface Props { suspects?: boolean }
+const { suspects = false } = Astro.props;
 ---
-<div class="cx" data-cutaway data-phase="idle">
+<div class="cx" data-cutaway={!suspects || undefined} data-suspects={suspects || undefined} data-phase="idle">
   <div class="cx-view">
     <div class="cx-scene" aria-hidden="true">
       <div class="cx-rig">
@@ -74,15 +77,15 @@ const LAYERS: Array<{ id: LayerId; pillar: string; nameTh: string; noteTh: strin
     <ol class="cx-labels">
       {LAYERS.map((l, i) => (
         <li style={`--i: ${4 - i}; --c: ${PILLAR_VISUALS[l.pillar]!.fill}`} data-label={l.id}>
-          <a href={`#${l.pillar}`}><strong>{l.nameTh}</strong><span>{l.noteTh}</span></a>
+          {suspects ? <div><strong>{l.nameTh}</strong><span>{l.noteTh}</span></div> : <a href={`#${l.pillar}`}><strong>{l.nameTh}</strong><span>{l.noteTh}</span></a>}
         </li>
       ))}
     </ol>
   </div>
-  <div class="cx-say">
+  {!suspects && <div class="cx-say">
     <p aria-live="off" data-say>คำสั่งซื้อหนึ่งครั้ง เดินทางผ่านทั้งห้าชั้น</p>
     <button type="button" data-replay>ส่งคำสั่งซื้อ</button>
-  </div>
+  </div>}
 </div>
 
 <style is:global>
@@ -164,8 +167,8 @@ const LAYERS: Array<{ id: LayerId; pillar: string; nameTh: string; noteTh: strin
   .cx-labels { position: absolute; left: 75%; right: 0; top: 0; bottom: 0; }
   .cx-labels li { position: absolute; left: 0; right: 0; top: calc(51% - (var(--i) - 2) * var(--gap) * 0.9 * var(--u)); translate: 0 -50%; animation: cx-label 0.6s var(--st-ease) calc(0.9s + (4 - var(--i)) * 80ms) backwards; }
   @keyframes cx-label { from { opacity: 0; transform: translateX(-14px); } }
-  .cx-labels a { display: block; position: relative; padding: 6px 0 6px 12px; }
-  .cx-labels a::before { content: ''; position: absolute; right: 100%; top: 19px; width: 40px; height: 1px; background: var(--muted); opacity: 0.6; }
+  .cx-labels :is(a, div) { display: block; position: relative; padding: 6px 0 6px 12px; }
+  .cx-labels :is(a, div)::before { content: ''; position: absolute; right: 100%; top: 19px; width: 40px; height: 1px; background: var(--muted); opacity: 0.6; }
   .cx-labels strong { display: block; font-size: 17px; line-height: 1.45; } .cx-labels span { display: block; font-size: 13.5px; line-height: 1.55; color: var(--muted); }
   .cx-labels li[data-on] strong, .cx-labels a:hover strong { color: color-mix(in srgb, var(--c) 72%, var(--ink)); }
   .cx-labels a:hover strong { text-decoration: underline; text-underline-offset: 4px; }
@@ -182,7 +185,7 @@ const LAYERS: Array<{ id: LayerId; pillar: string; nameTh: string; noteTh: strin
   @media (max-width: 640px) {
     .cx { --u: 0.5; }
     .cx-view { height: 376px; } .cx-scene { left: 37%; }
-    .cx-labels { left: 76%; } .cx-labels li { top: calc(51% - (var(--i) - 2) * var(--gap) * 0.9 * var(--u)); } .cx-labels span { display: none; } .cx-labels strong { font-size: 14px; } .cx-labels a { padding: 7px 0 7px 9px; } .cx-labels a::before { width: 14px; }
+    .cx-labels { left: 76%; } .cx-labels li { top: calc(51% - (var(--i) - 2) * var(--gap) * 0.9 * var(--u)); } .cx-labels span { display: none; } .cx-labels strong { font-size: 14px; } .cx-labels :is(a, div) { padding: 7px 0 7px 9px; } .cx-labels :is(a, div)::before { width: 14px; }
     .cx-say { position: static; flex-direction: column; gap: 8px; text-align: center; min-height: 92px; }
   }
   @media (prefers-reduced-motion: reduce) { .cx *, .cx { animation: none !important; transition: none !important; } }

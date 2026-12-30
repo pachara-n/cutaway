@@ -3,6 +3,7 @@ import { getCatalog } from '../lesson/catalog';
 import { getPractice } from '../practice/catalog';
 import { getSheets } from '../cheatsheets/catalog';
 import { TYPE_LABEL } from '../practice/PracticeRunner';
+import { WORDS } from '../data/words';
 import { pillarVisual } from '../data/pillarVisuals';
 
 /** [title, where, href, colour, extra words]. Lessons first, then steps, practice and cheat sheets */
@@ -13,5 +14,7 @@ export const GET: APIRoute = async () => {
   const steps = pillars.flatMap((p) => p.lessons.flatMap((l) => l.data.steps.filter((s) => s.kind !== 'recap').map((s) => [s.headingTh, `ขั้นในบท ${l.data.shortTitleTh}`, `/learn/${l.slug}#${s.id}`, color(p.id), s.shortTh, 0])));
   const practice = (await getPractice()).map((e) => [e.set.titleTh, `Practice · ${TYPE_LABEL[e.set.type]}`, `/practice/${e.set.id}`, color(e.pillar.id), e.set.hookTh, 0]);
   const sheets = (await getSheets()).map((s) => [`สรุป: ${s.pillar.data.titleTh}`, 'Cheatsheet', `/cheatsheets/${s.pillar.id}`, color(s.pillar.id), s.pillar.data.titleEn, 0]);
-  return new Response(JSON.stringify([...lessons, ...steps, ...practice, ...sheets]), { headers: { 'Content-Type': 'application/json; charset=utf-8' } });
+  const words = WORDS.map((w) => [w.label, 'คำศัพท์', w.at ? `/learn/${w.at}` : `/words?q=${encodeURIComponent(w.label)}`, color(w.pillar), w.plainTh, 0]);
+  const pages = [['ไล่หาสาเหตุทีละชั้น', 'Fix', '/fix', '#94a3b8', 'เจอปัญหา บั๊ก error ช้า พัง debug', 0], ['คำศัพท์ทั้งหมด', 'Words', '/words', '#94a3b8', 'glossary แปลว่า คืออะไร', 0]];
+  return new Response(JSON.stringify([...lessons, ...steps, ...practice, ...sheets, ...pages, ...words]), { headers: { 'Content-Type': 'application/json; charset=utf-8' } });
 };

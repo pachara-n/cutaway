@@ -1,9 +1,9 @@
 import Phrases from '../components/text/Phrases';
-import { useCallback, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Stage } from '@/stage/Stage';
 import { resolveFrame } from '@/stage/geometry';
 import type { Story } from '@/stage/types';
-import { Hud } from '@/lesson/LessonReader';
+import { Hud, Icon } from '@/lesson/LessonReader';
 import { setPracticeDone } from '@/stores/reading';
 import type { FixSet, PracticeSet, QuizSet, SpotSet, StepLink, TraceSet } from './types';
 
@@ -75,10 +75,33 @@ function useDigits(count: number, pick: (i: number) => void, advance?: () => voi
   });
 }
 
-function Scene({ story, step, children, ...rest }: { story: Story; step: string; children?: ReactNode } & Partial<Parameters<typeof Stage>[0]>) {
+function Scene({ story, step, children, onPick, ...rest }: { story: Story; step: string; children?: ReactNode } & Partial<Parameters<typeof Stage>[0]>) {
+  const [full, setFull] = useState(false);
+  const [zoom, setZoom] = useState(false);
+  const panRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!full) { setZoom(false); return; }
+    const root = document.documentElement;
+    root.style.overflow = 'hidden';
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setFull(false); };
+    window.addEventListener('keydown', onKey);
+    return () => { root.style.overflow = ''; window.removeEventListener('keydown', onKey); };
+  }, [full]);
+  useEffect(() => {
+    const pan = panRef.current;
+    if (pan && zoom) pan.scrollTo({ left: (pan.scrollWidth - pan.clientWidth) / 2, top: (pan.scrollHeight - pan.clientHeight) / 2 });
+  }, [zoom]);
+  // The reply to a tap is written beside the picture, so step out of the enlarged view to show it
+  const pick = onPick && ((...a: Parameters<NonNullable<typeof onPick>>) => { setFull(false); onPick(...a); });
   return (
-    <div className="rd-stage">
-      <Stage story={story} step={step} {...rest} />
+    <div className="rd-stage" data-full={full || undefined}>
+      <div className="rd-pan" ref={panRef} data-zoom={zoom || undefined}>
+        <Stage story={story} step={step} {...rest} onPick={pick} />
+      </div>
+      <div className="rd-tools">
+        {full && <button type="button" className="rd-zoom" onClick={() => setZoom((v) => !v)} aria-pressed={zoom} aria-label={zoom ? 'ดูทั้งภาพ' : 'ซูมเข้า'}><Icon d={zoom ? 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M20 20l-4-4M8 11h6' : 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M20 20l-4-4M8 11h6M11 8v6'} size={16} /></button>}
+        <button type="button" onClick={() => setFull((v) => !v)} aria-pressed={full} aria-label={full ? 'ย่อภาพ' : 'ขยายภาพ'}><Icon d={full ? 'M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5' : 'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5'} size={15} /></button>
+      </div>
       <Hud items={resolveFrame(story, step).hud} />
       {children}
     </div>

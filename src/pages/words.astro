@@ -1,0 +1,108 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { LayerStack } from '../components/LayerStack';
+import { pillarVisual } from '../data/pillarVisuals';
+import { WORDS, type Word } from '../data/words';
+import { getCatalog } from '../lesson/catalog';
+import { breadcrumbLd, siteOriginFrom } from '../lib/seo';
+
+const pillars = await getCatalog();
+const lessons = new Map(pillars.flatMap((p) => p.lessons.map((l) => [l.slug, l.data] as const)));
+const linkOf = (w: Word) => {
+  if (!w.at) return null;
+  const [slug, step] = w.at.split('#') as [string, string];
+  const l = lessons.get(slug);
+  if (!l?.steps.some((s) => s.id === step)) throw new Error(`Word "${w.label}" links to a missing step ${w.at}`);
+  return { href: `/learn/${w.at}`, title: l.shortTitleTh };
+};
+const groups = pillars
+  .map((p) => ({ id: p.id, titleTh: p.data.titleTh, words: WORDS.filter((w) => w.pillar === p.id).sort((a, b) => a.label.localeCompare(b.label, 'th')) }))
+  .filter((g) => g.words.length);
+const origin = siteOriginFrom(Astro.site);
+const description = `คำที่เจอบ่อยตอนเริ่มเขียนโค้ด ${WORDS.length} คำ อธิบายเป็นภาษาไทยสั้นๆ และกดไปดูภาพของคำนั้นได้`;
+---
+<BaseLayout
+  title="คำศัพท์ที่คนเขียนโค้ดเจอบ่อย"
+  description={description}
+  keywords={['คำศัพท์โปรแกรมเมอร์', 'ศัพท์คอมพิวเตอร์', 'API คืออะไร', 'Glossary', 'Cutaway Studio']}
+  jsonLd={[breadcrumbLd(origin, [{ name: 'หน้าแรก', path: '/' }, { name: 'คำศัพท์', path: '/words' }])]}
+>
+  <main id="main" tabindex="-1" class="pg wd" data-words>
+    <header class="pg-head">
+      <h1>คำนี้แปลว่าอะไร</h1>
+      <p>คำที่มักโผล่มาในที่ประชุมหรือในรีวิวโค้ด กดที่คำเพื่อไปดูภาพของเรื่องนั้น</p>
+    </header>
+    <div class="wd-find">
+      <label class="sr-only" for="word-q">ค้นคำศัพท์</label>
+      <input id="word-q" type="search" placeholder="พิมพ์คำที่อยากรู้ เช่น cache หรือ คุกกี้" autocomplete="off" spellcheck="false" />
+      <p data-count role="status">{WORDS.length} คำ</p>
+    </div>
+    {groups.map((g) => (
+      <section class="wd-sec ls-host" style={`--pc: ${pillarVisual(g.id).fill}`}>
+        <h2><LayerStack pillar={g.id} size={38} /><span>{g.titleTh}</span></h2>
+        <ul>
+          {g.words.map((w) => {
+            const to = linkOf(w);
+            return (
+              <li data-word={`${w.label} ${w.plainTh}`.toLowerCase()} data-label={w.label.toLowerCase()}>
+                {to ? <a href={to.href} title={`ดูภาพในบท ${to.title}`}><strong>{w.label}</strong><span>{w.plainTh}</span></a> : <div><strong>{w.label}</strong><span>{w.plainTh}</span></div>}
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    ))}
+    <p class="wd-none" data-none hidden>ยังไม่มีคำนี้ ลองค้นในบทเรียนด้วยช่องค้นหาด้านบน</p>
+  </main>
+</BaseLayout>
+<style is:global>
+  .wd-find { position: sticky; top: 66px; z-index: 20; display: flex; align-items: center; gap: 18px; margin-top: 22px; padding: 12px 0; background: var(--paper); border-bottom: 1px solid var(--line); }
+  .wd-find input { flex: 1; min-width: 0; max-width: 520px; height: 48px; padding: 0 16px; border-radius: 11px; border: 1px solid var(--line-strong); background: var(--sheet); font-size: 17px; color: var(--ink); }
+  .wd-find input::placeholder { color: var(--muted); }
+  .wd-find input:focus-visible { outline: 2px solid var(--brand-solid); outline-offset: 1px; }
+  .wd-find p { flex-shrink: 0; font-size: 14.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .wd-sec { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 12px 36px; padding: 40px 0 8px; }
+  .wd-sec h2 { position: sticky; top: 158px; align-self: start; display: flex; align-items: center; gap: 12px; font-size: 18px; line-height: 1.45; }
+  .wd-sec li { border-bottom: 1px solid var(--line-soft); }
+  .wd-sec li > * { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 4px 24px; padding: 13px 10px; border-radius: 8px; line-height: 1.7; }
+  .wd-sec li > a:hover { background: var(--ctrl-bg); }
+  .wd-sec li strong { font-size: 17px; font-weight: 600; }
+  .wd-sec li a:hover strong { text-decoration: underline; text-decoration-color: var(--pc); text-decoration-thickness: 2px; text-underline-offset: 5px; }
+  .wd-sec li span { font-size: 16px; color: var(--ink-2); }
+  .wd-sec[hidden], .wd-sec li[hidden] { display: none; }
+  .wd-none { padding: 48px 0; font-size: 17px; color: var(--ink-2); }
+  @media (max-width: 900px) {
+    .wd-sec { grid-template-columns: minmax(0, 1fr); padding-top: 32px; }
+    .wd-sec h2 { position: static; }
+    .wd-sec li > * { margin: 0 -10px; }
+  }
+  @media (max-width: 640px) {
+    .wd-sec li > * { grid-template-columns: minmax(0, 1fr); }
+    .wd-find { gap: 12px; } .wd-find input { font-size: 16px; }
+  }
+</style>
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const root = document.querySelector<HTMLElement>('[data-words]');
+    if (!root) return;
+    const input = root.querySelector<HTMLInputElement>('input')!;
+    const items = [...root.querySelectorAll<HTMLElement>('[data-word]')];
+    const sections = [...root.querySelectorAll<HTMLElement>('.wd-sec')];
+    const count = root.querySelector<HTMLElement>('[data-count]')!;
+    const none = root.querySelector<HTMLElement>('[data-none]')!;
+    const find = () => {
+      const q = input.value.trim().toLowerCase();
+      // A match in the word itself wins. Explanations are searched only when no word matches
+      const byLabel = items.some((el) => el.dataset.label!.includes(q));
+      let n = 0;
+      items.forEach((el) => { const hit = (byLabel ? el.dataset.label! : el.dataset.word!).includes(q); el.hidden = !hit; if (hit) n++; });
+      sections.forEach((s) => { s.hidden = !s.querySelector('[data-word]:not([hidden])'); });
+      count.textContent = `${n} คำ`;
+      none.hidden = n > 0;
+      history.replaceState(history.state, '', location.pathname + (q ? `?q=${encodeURIComponent(q)}` : ''));
+    };
+    input.addEventListener('input', find);
+    const start = new URLSearchParams(location.search).get('q');
+    if (start) { input.value = start; find(); }
+  });
+</script>

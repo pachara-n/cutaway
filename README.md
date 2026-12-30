@@ -84,6 +84,8 @@ npm run dev
 | [`src/stage`](src/stage) | Engine วาดภาพ 2.5D SVG |
 | [`src/practice`](src/practice) | ชุดโจทย์ฝึก 4 รูปแบบ |
 | [`src/cheatsheets`](src/cheatsheets) | หน้าสรุปประจำหมวด |
+| [`src/data/symptoms.ts`](src/data/symptoms.ts) | คำถามและสาเหตุในหน้า `/fix` |
+| [`src/data/words.ts`](src/data/words.ts) | คำศัพท์ในหน้า `/words` |
 
 <details>
 <summary>เครื่องมือสำหรับผู้เขียนบทและผู้ร่วมพัฒนา</summary>

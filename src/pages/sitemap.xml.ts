@@ -20,6 +20,8 @@ export const GET: APIRoute = async ({ site }) => {
     { path: '/', priority: '1.0', changefreq: 'weekly' },
     { path: '/practice', priority: '0.8', changefreq: 'weekly' },
     { path: '/cheatsheets', priority: '0.85', changefreq: 'weekly' },
+    { path: '/fix', priority: '0.8', changefreq: 'monthly' },
+    { path: '/words', priority: '0.8', changefreq: 'monthly' },
     ...(await getCatalog()).flatMap((p) =>
       p.lessons.map((l) => ({ path: `/learn/${l.slug}`, priority: '0.9', changefreq: 'monthly' as const })),
     ),

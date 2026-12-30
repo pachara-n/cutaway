@@ -24,7 +24,7 @@
 .pr-hint { padding: 11px 14px; border-radius: 12px; background: var(--tint-blue); color: var(--ink-2); }
 .pr-hintbtn { margin-top: 14px; padding: 8px 14px; border-radius: 10px; background: var(--ctrl-bg); font-size: 14px; font-weight: 600; color: var(--ink-2); cursor: pointer; }
 .pr-hintbtn:hover { background: var(--ctrl-hover); }
-.pr-before { position: absolute; right: 12px; top: 12px; padding: 8px 15px; border-radius: 11px; font-size: 13.5px; font-weight: 600; background: var(--sheet-elevated); border: 1px solid var(--line-strong); cursor: pointer; }
+.pr-before { position: absolute; right: 12px; bottom: 12px; padding: 8px 15px; border-radius: 11px; font-size: 13.5px; font-weight: 600; background: var(--sheet-elevated); border: 1px solid var(--line-strong); cursor: pointer; }
 .pr-before:hover { border-color: var(--brand-solid); }
 .pr-dots { display: flex; gap: 6px; margin-bottom: 18px; }
 .pr-dots li { flex: 1; height: 5px; border-radius: 9px; background: var(--line-strong); transition: background-color 0.35s; }
@@ -41,7 +41,7 @@
 @media (max-width: 1023px) {
   .pr { padding-bottom: 24px; }
   .pr .rd-main { padding-bottom: 6px; }
-  .pr-before { top: 10px; right: 10px; }
+  .pr-before { bottom: 10px; right: 10px; }
   .pr[data-type='quiz'] .rd-stage.pr-ask { display: none; }
 }
 

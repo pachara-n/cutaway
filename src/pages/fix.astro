@@ -1,0 +1,205 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CutawayHero from '../components/home/CutawayHero.astro';
+import { CAUSES, QUESTIONS, reachable } from '../data/symptoms';
+import { getLessons } from '../lesson/catalog';
+import { breadcrumbLd, siteOriginFrom } from '../lib/seo';
+
+const lessons = await getLessons();
+const LAYER = { screen: 'หน้าจอ', network: 'เครือข่าย', server: 'เซิร์ฟเวอร์', data: 'ฐานข้อมูล', machine: 'ตัวเครื่อง' };
+const layersFrom = (id: string) => [...new Set(reachable(id).map((c) => CAUSES[c]!.layer))];
+const stepOf = (id: string) => {
+  const { lesson, step } = CAUSES[id]!.link;
+  const l = lessons.find((x) => x.slug === lesson);
+  const s = l?.data.steps.find((x) => x.id === step);
+  if (!l || !s) throw new Error(`Cause "${id}" links to a missing step ${lesson}#${step}`);
+  return { href: `/learn/${lesson}#${step}`, heading: s.headingTh, lesson: l.data.shortTitleTh };
+};
+const questions = Object.entries(QUESTIONS);
+const groups = QUESTIONS.start!.choices.map((c) => ({ textTh: c.textTh, causes: reachable(c.to) }));
+const origin = siteOriginFrom(Astro.site);
+const description = 'ตอบสองสามข้อเกี่ยวกับปัญหาที่เจอ แล้วดูว่าน่าจะมาจากส่วนไหนของแอป ควรดูอะไรก่อน และอ่านต่อที่ไหน';
+---
+<BaseLayout
+  title="เจอปัญหาอะไรอยู่ · ไล่หาสาเหตุทีละชั้น"
+  description={description}
+  keywords={['หาบั๊ก', 'Debugging', 'CORS error', '502', 'เว็บช้า', 'Cutaway Studio']}
+  jsonLd={[breadcrumbLd(origin, [{ name: 'หน้าแรก', path: '/' }, { name: 'เจอปัญหาอะไรอยู่', path: '/fix' }])]}
+>
+  <main id="main" tabindex="-1">
+    <div class="fx" data-fix>
+      <div class="fx-side">
+        <h1>ไล่หาสาเหตุทีละชั้น</h1>
+        <ol class="fx-trail" data-trail aria-label="คำตอบที่ผ่านมา"></ol>
+        <div data-panel aria-live="polite">
+          {questions.map(([id, q]) => (
+            <section class="fx-q" data-node={id} data-layers={layersFrom(id).join(' ')} hidden={id !== 'start'}>
+              <h2 tabindex="-1">{q.askTh}</h2>
+              {q.hintTh && <p class="fx-hint">{q.hintTh}</p>}
+              <div class="fx-choices">
+                {q.choices.map((c, i) => <button type="button" data-to={c.to} style={`--n: ${i}`}><span>{c.textTh}</span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></button>)}
+              </div>
+            </section>
+          ))}
+          {Object.entries(CAUSES).map(([id, c]) => {
+            const s = stepOf(id);
+            return (
+              <section class="fx-c" data-node={id} data-layers={c.layer} hidden>
+                <p class="fx-where">น่าจะอยู่ที่ชั้น<b>{LAYER[c.layer]}</b></p>
+                <h2 tabindex="-1">{c.titleTh}</h2>
+                <dl><dt>ดูให้แน่ใจ</dt><dd>{c.checkTh}</dd><dt>แล้วทำอะไรต่อ</dt><dd>{c.doTh}</dd></dl>
+                <a class="dts-btn-pop fx-go" href={s.href}><span><small>ดูภาพประกอบในบท {s.lesson}</small>{s.heading}</span></a>
+              </section>
+            );
+          })}
+        </div>
+        <button type="button" class="fx-again" data-again hidden>เริ่มใหม่</button>
+      </div>
+      <CutawayHero suspects />
+    </div>
+    <section class="pg fx-all">
+      <header class="pg-head"><h2>หรือเลือกจากรายการ</h2><p>สาเหตุที่เจอบ่อยทั้งหมดในหน้านี้ กดแล้วไปที่ขั้นที่อธิบายเรื่องนั้น</p></header>
+      <div class="fx-lists">
+        {groups.map((g) => (
+          <div><h3>{g.textTh}</h3><ul>{g.causes.map((id) => <li><a href={stepOf(id).href}>{CAUSES[id]!.titleTh}</a></li>)}</ul></div>
+        ))}
+      </div>
+    </section>
+  </main>
+</BaseLayout>
+<style is:global>
+  .fx { max-width: 1400px; margin: 0 auto; padding: 0 32px; display: grid; grid-template-columns: minmax(0, 10fr) minmax(0, 13fr); gap: 20px; min-height: calc(100svh - 66px); align-items: center; overflow: clip; }
+  .fx-side { align-self: center; padding: 40px 0; min-height: 590px; }
+  .fx-side h1 { font-size: 15px; font-weight: 600; color: var(--muted); }
+  .fx-trail { display: flex; flex-wrap: wrap; gap: 6px 8px; margin-top: 10px; }
+  .fx-trail:empty { display: none; }
+  .fx-trail button { padding: 4px 11px; border-radius: 8px; background: var(--ctrl-bg); font-size: 14px; line-height: 1.7; color: var(--ink-2); cursor: pointer; animation: rd-up 0.3s var(--st-ease); }
+  .fx-trail button:hover { background: var(--ctrl-hover); color: var(--ink); }
+  .fx-side h2 { margin-top: 12px; font-size: clamp(27px, 3vw, 42px); line-height: 1.32; letter-spacing: -0.008em; text-wrap: balance; outline: none; animation: guide-in 0.4s var(--st-ease) both; }
+  .fx-hint { max-width: 30em; margin-top: 10px; font-size: 16px; line-height: 1.75; color: var(--ink-2); animation: guide-in 0.4s var(--st-ease) 60ms both; }
+  .fx-choices { display: grid; gap: 0; margin-top: 24px; max-width: 520px; border-top: 1px solid var(--line); }
+  .fx-choices button { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 14px 4px; border-bottom: 1px solid var(--line); text-align: left; font-size: 17px; font-weight: 500; line-height: 1.55; cursor: pointer; transition: padding 0.25s var(--st-ease), background-color 0.15s; animation: rd-up 0.4s var(--st-ease) calc(80ms + var(--n) * 45ms) backwards; }
+  .fx-choices button svg { flex-shrink: 0; color: var(--muted); transition: transform 0.25s var(--st-ease), color 0.15s; }
+  .fx-choices button:hover { padding-inline: 14px 10px; background: var(--ctrl-bg); }
+  .fx-choices button:hover svg { transform: translateX(3px); color: var(--ink); }
+  .fx-where { margin-top: 12px; font-size: 15.5px; color: var(--ink-2); animation: guide-in 0.4s var(--st-ease) both; }
+  .fx-where b { margin-left: 6px; font-weight: 600; color: var(--ink); }
+  .fx-c h2 { margin-top: 4px; }
+  .fx-c dl { max-width: 33em; margin-top: 18px; font-size: 16.5px; line-height: 1.8; animation: rd-up 0.45s var(--st-ease) 0.12s both; }
+  .fx-c dt { font-size: 14px; font-weight: 600; color: var(--muted); }
+  .fx-c dd { margin: 0 0 14px; }
+  .fx-go { display: inline-flex; margin-top: 8px; padding: 11px 20px; border-radius: 12px; font-size: 16.5px; font-weight: 600; line-height: 1.5; animation: rd-up 0.45s var(--st-ease) 0.2s both; }
+  .fx-go small { display: block; font-size: 13px; font-weight: 500; }
+  .fx-again { margin-top: 20px; font-size: 15px; font-weight: 600; color: var(--ink-2); text-decoration: underline; text-underline-offset: 5px; text-decoration-color: var(--line-strong); cursor: pointer; }
+  .fx-again:hover { color: var(--ink); }
+  .fx-side [hidden] { display: none; }
+  .fx-all { padding-top: 56px; border-top: 1px solid var(--line); }
+  .fx-all .pg-head h2 { font-size: 26px; line-height: 1.4; }
+  .fx-lists { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 36px 32px; margin-top: 30px; }
+  .fx-lists h3 { font-size: 17px; line-height: 1.5; padding-bottom: 8px; border-bottom: 1px solid var(--line-strong); }
+  .fx-lists a { display: block; padding: 8px 0; font-size: 15.5px; line-height: 1.6; color: var(--ink-2); border-bottom: 1px solid var(--line-soft); }
+  .fx-lists a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+
+  /* The layers that cannot be the cause slide out of the app. The camera follows what is left */
+  .cx[data-suspects] .cx-rig { transform: scale3d(var(--zoom, 1), var(--zoom, 1), var(--zoom, 1)) rotateX(calc(64deg + var(--ry, 0) * 1deg)) rotateZ(calc(-41deg + var(--rx, 0) * 1deg)) translateZ(calc((2 - var(--mid, 2)) * var(--gap))); }
+  .cx[data-suspects] .cx-layer { transition: transform 0.75s cubic-bezier(0.45, 0, 0.2, 1) calc(var(--i) * 45ms); }
+  .cx[data-suspects] .cx-layer > * { transition: opacity 0.45s linear 0.2s; }
+  .cx[data-suspects] .cx-layer[data-out] { transform: translateZ(calc((var(--i) - 2) * var(--gap))) translate(-330px, 250px); }
+  .cx[data-suspects] .cx-layer[data-out] :is(b, u, svg, table, .code, .ui, .drum i, .cx-port), .cx[data-suspects] .cx-layer[data-out] > :is(.cx-shadow, .cx-port) { opacity: 0; transition: opacity 0.4s linear 0.25s; }
+  .cx[data-suspects] :is(b, u, svg, table, .code, .ui, .drum i) { transition: opacity 0.35s linear; }
+  .cx[data-suspects] .cx-labels li { top: calc(51% - (var(--i) - var(--mid, 2)) * var(--gap) * 0.9 * var(--u) * var(--zoom, 1)); transition: opacity 0.35s; }
+  .cx[data-suspects] .cx-labels { left: 78%; }
+  .cx[data-suspects] .cx-labels li[data-out] { opacity: 0; }
+  @media (max-width: 900px) {
+    .fx { grid-template-columns: minmax(0, 1fr); padding: 0 18px; gap: 0; min-height: 0; align-items: start; }
+    .fx > .cx { order: -1; --u: 0.56; } .fx .cx-view { height: 400px; }
+    .fx-side { padding: 4px 0 44px; min-height: 520px; }
+    .fx-choices { max-width: none; margin-top: 16px; }
+    .fx-hint, .fx-c dl { font-size: 16px; }
+  }
+  @media (max-width: 1240px) { .cx[data-suspects] .cx-labels span { display: none; } }
+  @media (max-width: 640px) { .cx[data-suspects] .cx-labels { left: 74%; } .cx[data-suspects] .cx-labels strong { white-space: nowrap; } .fx > .cx { --u: 0.4; } .fx .cx-view { height: 290px; } }
+</style>
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const root = document.querySelector<HTMLElement>('[data-fix]');
+    if (!root) return;
+    const cx = root.querySelector<HTMLElement>('.cx')!;
+    const nodes = new Map([...root.querySelectorAll<HTMLElement>('[data-node]')].map((n) => [n.dataset.node!, n]));
+    const layers = [...cx.querySelectorAll<HTMLElement>('.cx-layer, .cx-labels li')];
+    const trailEl = root.querySelector<HTMLElement>('[data-trail]')!;
+    const again = root.querySelector<HTMLButtonElement>('[data-again]')!;
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.reducedMotion === 'true';
+    const DEPTH: Record<string, number> = { screen: 4, network: 3, server: 2, data: 1, machine: 0 };
+    let trail = ['start'];
+    let midTo = 2, zoomTo = 1, mid = 2, zoom = 1;
+
+    const paint = () => { cx.style.setProperty('--mid', mid.toFixed(3)); cx.style.setProperty('--zoom', zoom.toFixed(3)); };
+    const show = (focus: boolean) => {
+      const id = trail[trail.length - 1]!;
+      nodes.forEach((n, k) => { n.hidden = k !== id; });
+      const node = nodes.get(id)!;
+      const left = node.dataset.layers!.split(' ');
+      layers.forEach((el) => {
+        const l = el.dataset.layer ?? el.dataset.label!;
+        el.toggleAttribute('data-out', !left.includes(l));
+        el.toggleAttribute('data-on', left.length === 1 && left[0] === l);
+      });
+      const d = left.map((l) => DEPTH[l]!);
+      const lo = Math.min(...d), hi = Math.max(...d);
+      midTo = (lo + hi) / 2;
+      zoomTo = 1 + (4 - (hi - lo)) * 0.03;
+      if (calm) { mid = midTo; zoom = zoomTo; paint(); }
+      trailEl.replaceChildren(...trail.slice(1).map((to, i) => {
+        const li = document.createElement('li');
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = nodes.get(trail[i]!)!.querySelector(`[data-to="${to}"] span`)!.textContent;
+        b.title = 'กลับไปแก้คำตอบนี้';
+        b.addEventListener('click', () => go(trail.slice(0, i + 1)));
+        li.append(b);
+        return li;
+      }));
+      again.hidden = trail.length === 1;
+      if (focus) node.querySelector<HTMLElement>('h2')!.focus({ preventScroll: true });
+    };
+    const go = (next: string[]) => {
+      trail = next;
+      history.replaceState(history.state, '', location.pathname + (trail.length > 1 ? `#${trail.slice(1).join('.')}` : ''));
+      show(true);
+      if (matchMedia('(max-width: 900px)').matches && root.getBoundingClientRect().top < -120) root.scrollIntoView({ behavior: calm ? 'auto' : 'smooth' });
+    };
+    nodes.forEach((n) => n.querySelectorAll<HTMLButtonElement>('[data-to]').forEach((b) => b.addEventListener('click', () => go([...trail, b.dataset.to!]))));
+    again.addEventListener('click', () => go(['start']));
+
+    // A link can point at an answer: keep only the part that follows real choices
+    const read = () => {
+      const out = ['start'];
+      for (const id of decodeURIComponent(location.hash.slice(1)).split('.').filter(Boolean)) {
+        if (!nodes.get(out[out.length - 1]!)!.querySelector(`[data-to="${CSS.escape(id)}"]`)) break;
+        out.push(id);
+      }
+      trail = out;
+      show(false);
+    };
+    read();
+    addEventListener('hashchange', read);
+
+    let raf = 0, tx = 0, ty = 0, x = 0, y = 0, last = -9999;
+    const move = (e: PointerEvent) => { if (e.pointerType !== 'mouse') return; tx = (e.clientX / innerWidth - 0.5) * 14; ty = -(e.clientY / innerHeight - 0.5) * 8; last = performance.now(); };
+    const frame = (t: number) => {
+      const idle = t - last > 2500;
+      x += ((idle ? Math.sin(t / 3400) * 4 : tx) - x) * 0.045;
+      y += ((idle ? Math.cos(t / 4300) * 1.6 : ty) - y) * 0.045;
+      mid += (midTo - mid) * 0.07;
+      zoom += (zoomTo - zoom) * 0.07;
+      cx.style.setProperty('--rx', x.toFixed(2)); cx.style.setProperty('--ry', y.toFixed(2));
+      paint();
+      raf = requestAnimationFrame(frame);
+    };
+    const io = new IntersectionObserver(([e]) => { cancelAnimationFrame(raf); if (!calm && e!.isIntersecting) raf = requestAnimationFrame(frame); });
+    io.observe(cx);
+    if (!calm) addEventListener('pointermove', move, { passive: true });
+    document.addEventListener('astro:before-swap', () => { cancelAnimationFrame(raf); io.disconnect(); removeEventListener('pointermove', move); removeEventListener('hashchange', read); }, { once: true });
+  });
+</script>

@@ -89,6 +89,8 @@
 .rd-next:hover svg { transform: translateX(3px); }
 
 .rd[data-full] .rd-stage { position: fixed; inset: 0; z-index: 60; height: auto; min-height: 0; border-radius: 0; border: 0; }
+.rd-stage[data-full] { position: fixed; inset: 0; z-index: 60; height: auto; min-height: 0; border-radius: 0; border: 0; }
+.rd-stage[data-full] .pr-before { display: none; }
 .rd[data-full] .rd-pan { bottom: 84px; }
 .rd[data-full] .rd-foot { display: none; }
 .rd-fullbar { position: absolute; inset: auto 0 0; height: 84px; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; gap: 20px; background: var(--sheet); border-top: 1px solid var(--line); }
@@ -119,6 +121,9 @@
 
   /* Enlarged picture: heading on its own line, and a second zoom level that is dragged around */
   .rd { --bar: calc(142px + env(safe-area-inset-bottom)); }
+  .rd-stage[data-full] { height: auto; min-height: 0; }
+  .rd-stage[data-full] .rd-pan { top: env(safe-area-inset-top); bottom: env(safe-area-inset-bottom); }
+  .rd-stage[data-full] :is(.rd-hud, .rd-tools) { top: calc(10px + env(safe-area-inset-top)); }
   .rd[data-full] .rd-pan { bottom: var(--bar); top: env(safe-area-inset-top); }
   .rd[data-full] :is(.rd-hud, .rd-tools) { top: calc(10px + env(safe-area-inset-top)); }
   .rd[data-full] .rd-hud { right: 172px; }
