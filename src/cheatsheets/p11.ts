@@ -8,7 +8,7 @@ const release = 'p11-cicd-and-release-strategies';
 export default defineSheet({
   introTh: 'คำสั่งและทางเลือกที่ใช้บ่อยเมื่อพาแอปขึ้นเครื่องจริง ตั้งแต่หาว่าใครจองพอร์ต จนถึงปล่อยเวอร์ชันใหม่โดยเว็บไม่ดับ',
   picks: [
-    { whenTh: 'ขึ้นว่าพอร์ตถูกใช้อยู่', useTh: 'ss -ltnp หา PID แล้ว kill', link: { lesson: linux, step: 'find-owner' } },
+    { whenTh: 'ขึ้นว่าพอร์ตถูกใช้อยู่', useTh: 'หา PID แล้วสั่งปิด: Linux ใช้ ss -ltnp, macOS ใช้ lsof -i :3000, Windows ใช้ netstat -ano', link: { lesson: linux, step: 'find-owner' } },
     { whenTh: 'แอปหยุดเองพร้อมเลข 137', useTh: 'ดูหน่วยความจำ และเวลาที่ใช้ปิดตัว', link: { lesson: linux, step: 'exit-code' } },
     { whenTh: 'แอปในคอนเทนเนอร์รันอยู่ แต่เข้าไม่ได้', useTh: 'ให้แอปฟังที่ 0.0.0.0', link: { lesson: linux, step: 'localhost' } },
     { whenTh: 'แก้โค้ดนิดเดียวแต่สร้างอิมเมจนาน', useTh: 'ย้ายการติดตั้งไลบรารีไว้ก่อน COPY โค้ด', link: { lesson: docker, step: 'cache-order' } },
