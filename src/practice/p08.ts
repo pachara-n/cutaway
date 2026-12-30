@@ -100,8 +100,8 @@ export default definePractice([
         },
         scale: {
           like: 'start', show: ['server', 'server2', 'phone', 'time'], focus: ['server', 'server2', 'phone', 'time'],
-          set: { server: { at: [90, 200] }, server2: { at: [265, 200] }, phone: { at: [585, 210] }, time: { label: 'เครื่องที่สองพร้อมหลัง 5 นาที', lanes: [{ name: 'SMS เตือนนัด', items: [{ at: 0, len: 5, text: '120', tone: 'rose' }, { at: 5, len: 25, text: 'นาทีละ 240', tone: 'rose' }] }, { name: 'จองคิว', items: [{ at: 0, len: 30, text: 'ใช้ได้', tone: 'emerald' }] }] } },
-          wires: { send: false, two: { from: 'server2', to: 'phone', color: 'rose', label: 'รวม 240' } }, hud: [{ label: 'ซ้ำใน 30 นาที', value: '6,600', tone: 'bad' }],
+          set: { server: { at: [110, 200] }, server2: { at: [610, 200] }, phone: { at: [360, 210] }, time: { label: 'เครื่องที่สองพร้อมหลัง 5 นาที', lanes: [{ name: 'SMS เตือนนัด', items: [{ at: 0, len: 5, text: '120', tone: 'rose' }, { at: 5, len: 25, text: 'นาทีละ 240', tone: 'rose' }] }, { name: 'จองคิว', items: [{ at: 0, len: 30, text: 'ใช้ได้', tone: 'emerald' }] }] } },
+          wires: { send: { label: '120' }, two: { from: 'server2', to: 'phone', color: 'rose', label: '120' } }, hud: [{ label: 'ซ้ำใน 30 นาที', value: '6,600', tone: 'bad' }],
         },
       },
     },
