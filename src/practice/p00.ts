@@ -81,6 +81,34 @@ export default definePractice([
     },
   },
   {
+    type: 'fix',
+    id: 'p00-map-missing',
+    titleTh: 'ในเครื่องมีแผนที่ บนเว็บจริงไม่มี',
+    hookTh: 'โค้ดชุดเดียวกัน แต่เว็บจริงขาดแผนที่ร้าน ควรเริ่มดูตรงไหน',
+    minutes: 3,
+    takeawayTh: 'เมื่อโค้ดเหมือนกันแต่ผลต่างกัน ให้หาว่าอะไรรอบๆ โค้ดที่ไม่เหมือนกัน',
+    promptTh: 'เว็บร้านดอกไม้ของมุกขึ้นเครื่องจริงแล้ว ทุกอย่างทำงานยกเว้นแผนที่ร้าน ในโน้ตบุ๊กแผนที่ขึ้นปกติ และโค้ดเป็นเวอร์ชันเดียวกัน มุกควรทำอะไร',
+    story: {
+      cast: {
+        dev: { kind: 'laptop', at: [150, 170], color: 'blue', label: 'โน้ตบุ๊กของมุก', sub: 'แผนที่ขึ้น', what: 'เครื่องที่มุกใช้เขียนโค้ด' },
+        live: { kind: 'server', at: [570, 170], color: 'rose', label: 'เครื่องจริง', sub: 'แผนที่ไม่ขึ้น', what: 'เครื่องที่ลูกค้าเข้าใช้' },
+        diff: { kind: 'table', at: [360, 440], color: 'slate', title: 'สิ่งที่รู้ตอนนี้', cols: ['เรื่อง', 'โน้ตบุ๊ก', 'เครื่องจริง'], rows: [['โค้ด', 'v5', 'v5'], ['ค่า MAP_KEY', '?', '?'], ['แผนที่', 'ขึ้น', 'ไม่ขึ้น']], w: 500, what: 'เทียบสองเครื่องทีละเรื่อง' },
+      },
+      steps: {
+        start: { focus: ['dev', 'live', 'diff'], set: { diff: { bad: [2] } } },
+        rewrite: { focus: ['dev', 'live', 'diff'], set: { diff: { rows: [['โค้ด', 'v6', 'v6'], ['ค่า MAP_KEY', '?', '?'], ['แผนที่', 'ขึ้น', 'ไม่ขึ้น']], bad: [2] } }, hud: [{ label: 'เวลาที่ใช้', value: '3 ชั่วโมง', tone: 'bad' }] },
+        restart: { focus: ['dev', 'live', 'diff'], set: { live: { sub: 'เปิดใหม่แล้ว' }, diff: { bad: [2] } }, hud: [{ label: 'แผนที่', value: 'ยังไม่ขึ้น', tone: 'warn' }] },
+        compare: { focus: ['dev', 'live', 'diff'], set: { live: { color: 'teal', sub: 'แผนที่ขึ้นแล้ว' }, diff: { color: 'teal', title: 'หลังใส่ค่าที่ขาด', rows: [['โค้ด', 'v5', 'v5'], ['ค่า MAP_KEY', 'มี', 'เพิ่งใส่'], ['แผนที่', 'ขึ้น', 'ขึ้น']], hot: [1] } }, hud: [{ label: 'เวลาที่ใช้', value: '5 นาที', tone: 'good' }] },
+      },
+    },
+    start: 'start',
+    options: [
+      { textTh: 'เขียนส่วนแผนที่ใหม่ด้วยไลบรารีอื่น', step: 'rewrite', result: 'worse', titleTh: 'เสียเวลาแก้สิ่งที่ไม่ได้พัง', whyTh: 'โค้ดเดิมทำงานได้ในโน้ตบุ๊ก แปลว่าตัวโค้ดไม่น่าใช่ต้นเหตุ เปลี่ยนแล้วก็ยังขาดของอย่างเดิม', link: { lesson: 'p00-from-laptop-to-users', step: 'works-on-mine' } },
+      { textTh: 'เปิดเครื่องจริงใหม่อีกครั้ง', step: 'restart', result: 'partial', titleTh: 'ไม่เสียหาย แต่ไม่ได้รู้อะไรเพิ่ม', whyTh: 'การเปิดใหม่ช่วยเมื่อโปรแกรมยังใช้ค่าเก่าอยู่ แต่ถ้าค่านั้นไม่เคยถูกใส่ไว้ เปิดกี่ครั้งก็ได้ผลเดิม', link: { lesson: 'p00-from-laptop-to-users', step: 'config' } },
+      { textTh: 'เทียบค่าที่ตั้งไว้ของสองเครื่อง', step: 'compare', result: 'solved', titleTh: 'เครื่องจริงไม่มีค่า MAP_KEY', whyTh: 'ค่าที่ตั้งไว้ไม่ได้เดินทางไปกับโค้ด มุกเคยใส่ไว้ในโน้ตบุ๊กแต่ลืมใส่ที่เครื่องจริง พอใส่แล้วแผนที่ก็ขึ้น', link: { lesson: 'p00-from-laptop-to-users', step: 'works-on-mine' } },
+    ],
+  },
+  {
     type: 'quiz',
     id: 'p00-first-check',
     titleTh: 'ห้าสถานการณ์แรกของคนทำเว็บ',

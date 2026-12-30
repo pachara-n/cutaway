@@ -104,6 +104,35 @@ export default definePractice([
     },
   },
   {
+    type: 'fix',
+    id: 'p11-key-in-commit',
+    titleTh: 'คีย์แผนที่หลุดขึ้นไปกับโค้ด',
+    hookTh: 'เพิ่งรู้ว่าคีย์อยู่ในโปรเจกต์สาธารณะมาสองชั่วโมง ทำอะไรก่อน',
+    minutes: 3,
+    takeawayTh: 'คีย์ที่หลุดแล้วต้องทำให้ใช้ไม่ได้ การซ่อนหรือลบไม่ได้เรียกมันกลับมา',
+    promptTh: 'พีทส่งโค้ดแอปหาที่จอดรถขึ้นที่สาธารณะ แล้วเห็นว่ามีคีย์แผนที่ติดไปด้วย ตอนนี้มีคนใช้คีย์นี้จากที่อื่นแล้ว 900 ครั้ง ควรทำอะไรเป็นอย่างแรก',
+    story: {
+      cast: {
+        maps: { kind: 'server', at: [360, 170], color: 'violet', label: 'บริการแผนที่', sub: 'รับคีย์เดิมอยู่', what: 'บริการที่คิดเงินตามจำนวนครั้งที่คีย์ถูกใช้' },
+        app: { kind: 'phone', at: [130, 180], color: 'blue', label: 'แอปของพีท', what: 'แอปที่ใช้คีย์นี้อย่างถูกต้อง' },
+        other: { kind: 'person', at: [590, 180], color: 'rose', label: 'คนอื่น', what: 'คนที่ได้คีย์ไปจากโค้ดสาธารณะ' },
+        log: { kind: 'table', at: [360, 450], color: 'slate', title: 'สถานะตอนนี้', cols: ['เรื่อง', 'เป็นอย่างไร'], rows: [['คีย์ในไฟล์ล่าสุด', 'เห็นได้'], ['คีย์ในคอมมิตเก่า', 'เห็นได้'], ['คนอื่นใช้คีย์ได้ไหม', 'ได้']], bad: [2], w: 460, what: 'สามเรื่องที่ต้องดูพร้อมกัน' },
+      },
+      steps: {
+        start: { focus: ['maps', 'app', 'other', 'log'], wires: { a: { from: 'app', to: 'maps', color: 'blue' }, b: { from: 'other', to: 'maps', color: 'rose' } }, hud: [{ label: 'คนอื่นใช้ไป', value: '900 ครั้ง', tone: 'bad' }] },
+        remove: { focus: ['maps', 'app', 'other', 'log'], set: { log: { rows: [['คีย์ในไฟล์ล่าสุด', 'ลบแล้ว'], ['คีย์ในคอมมิตเก่า', 'เห็นได้'], ['คนอื่นใช้คีย์ได้ไหม', 'ได้']], bad: [1, 2] } }, wires: { a: { from: 'app', to: 'maps', color: 'blue' }, b: { from: 'other', to: 'maps', color: 'rose' } }, hud: [{ label: 'คนอื่นใช้ไป', value: '2,400 ครั้ง', tone: 'bad' }] },
+        hide: { focus: ['maps', 'app', 'other', 'log'], set: { log: { rows: [['คีย์ในไฟล์ล่าสุด', 'คนใหม่ไม่เห็น'], ['คีย์ในคอมมิตเก่า', 'คนใหม่ไม่เห็น'], ['คนอื่นใช้คีย์ได้ไหม', 'ได้ ถ้าเคยคัดลอกไว้']], bad: [2] } }, wires: { a: { from: 'app', to: 'maps', color: 'blue' }, b: { from: 'other', to: 'maps', color: 'rose' } }, hud: [{ label: 'คนอื่นใช้ไป', value: '1,700 ครั้ง', tone: 'warn' }] },
+        revoke: { focus: ['maps', 'app', 'other', 'log'], set: { maps: { sub: 'ไม่รับคีย์เดิมแล้ว' }, app: { sub: 'รอคีย์ใหม่' }, log: { color: 'teal', rows: [['คีย์ในไฟล์ล่าสุด', 'เห็นได้ แต่ใช้ไม่ได้'], ['คีย์ในคอมมิตเก่า', 'เห็นได้ แต่ใช้ไม่ได้'], ['คนอื่นใช้คีย์ได้ไหม', 'ไม่ได้']], bad: [], ok: [2] } }, wires: { b: { from: 'other', to: 'maps', color: 'rose', bad: true } }, hud: [{ label: 'คนอื่นใช้ไป', value: 'หยุดที่ 900', tone: 'good' }] },
+      },
+    },
+    start: 'start',
+    options: [
+      { textTh: 'ลบคีย์ออกจากไฟล์ แล้วส่งโค้ดใหม่', step: 'remove', result: 'worse', titleTh: 'คอมมิตเก่ายังมีคีย์อยู่', whyTh: 'หน้าไฟล์ล่าสุดดูสะอาด แต่ย้อนดูคอมมิตเก่าก็ยังเห็น และคีย์ยังใช้ได้เหมือนเดิม ยอดจึงเพิ่มต่อ', link: { lesson: 'p11-config-and-secrets', step: 'history' } },
+      { textTh: 'เปลี่ยนโปรเจกต์เป็นส่วนตัว', step: 'hide', result: 'partial', titleTh: 'คนใหม่ไม่เห็น แต่คนเก่ายังใช้ได้', whyTh: 'ช่วยไม่ให้มีคนได้คีย์เพิ่ม แต่คนที่คัดลอกไปแล้วยังใช้ต่อได้ ทำตามหลังได้ แต่ไม่ควรเป็นอย่างแรก', link: { lesson: 'p11-config-and-secrets', step: 'history' } },
+      { textTh: 'ยกเลิกคีย์นี้ที่บริการแผนที่', step: 'revoke', result: 'solved', titleTh: 'คีย์ที่หลุดใช้ไม่ได้อีก', whyTh: 'แผนที่ในแอปจะหายไปสักพัก แต่ความเสียหายหยุดทันที จากนั้นออกคีย์ใหม่ เก็บไว้นอกโค้ด และจำกัดว่าใช้จากที่ไหนได้บ้าง', link: { lesson: 'p11-config-and-secrets', step: 'revoke' } },
+    ],
+  },
+  {
     type: 'quiz',
     id: 'p11-first-week-on-server',
     titleTh: 'สัปดาห์แรกที่ดูแลเครื่องจริง',

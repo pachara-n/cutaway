@@ -106,6 +106,33 @@ export default definePractice([
     ],
   },
   {
+    id: 'p05-seat-count', type: 'spot', titleTh: 'เลือก 3 ที่ แต่ยอดคิดแค่ 2', hookTh: 'หน้าจองตั๋วเรือแสดงที่นั่งถูก แต่ราคารวมไม่ขยับ บรรทัดไหนเป็นต้นเหตุ', minutes: 3,
+    takeawayTh: 'ค่าที่คิดจากของที่มีอยู่แล้วได้ ให้คิดใหม่ทุกครั้ง แทนการจำแยกไว้',
+    promptTh: 'ที่นั่งละ 150 บาท ผู้ใช้เลือก A1 กับ A2 แล้วกดเพิ่ม A3 รายการที่นั่งขึ้นครบ 3 ที่ แต่ราคารวมยังเป็น 300 แตะบรรทัดที่ควรเปลี่ยน',
+    hintTh: 'มีสองเรื่องที่โค้ดจำไว้ เรื่องหนึ่งคิดจากอีกเรื่องได้',
+    start: 'broken',
+    story: {
+      cast: {
+        page: { kind: 'screen', at: [180, 180], color: 'amber', w: 260, title: 'จองตั๋วเรือ', lines: ['ที่นั่ง A1 A2 A3', 'รวม ฿300'], bad: [1], button: 'จ่ายเงิน', what: 'หน้าจองที่ผู้ใช้เห็น' },
+        code: { kind: 'code', at: [360, 440], color: 'blue', w: 560, title: 'Booking.jsx', lines: ['const [seats, setSeats] = useState(["A1", "A2"])', 'const [total, setTotal] = useState(300)', 'function add(seat) {', '  setSeats([...seats, seat])', '}'], what: 'โค้ดของหน้าจอง' },
+        mem: { kind: 'table', at: [540, 180], color: 'violet', w: 260, title: 'สิ่งที่หน้าจอจำไว้', cols: ['ชื่อ', 'ค่า'], rows: [['seats', 'A1, A2, A3'], ['total', '300']], bad: [1], what: 'ค่าทั้งหมดหลังกดเพิ่ม A3' },
+      },
+      steps: {
+        broken: { focus: ['page', 'code', 'mem'] },
+        fixed: { focus: ['page', 'code', 'mem'], set: { page: { lines: ['ที่นั่ง A1 A2 A3', 'รวม ฿450'], bad: [], hot: [1] }, code: { lines: ['const [seats, setSeats] = useState(["A1", "A2"])', 'const total = seats.length * 150', 'function add(seat) {', '  setSeats([...seats, seat])', '}'], hot: [1] }, mem: { rows: [['seats', 'A1, A2, A3'], ['total', 'คิดใหม่ 3 × 150']], bad: [], hot: [1] } } },
+      },
+    },
+    targets: [
+      { pick: 'code.1', titleTh: 'ใช่ ราคารวมถูกจำแยกไว้', whyTh: 'ราคารวมถูกจดเป็น 300 ตั้งแต่แรก แล้วไม่มีใครแก้ตอนเพิ่มที่นั่ง ถ้าคิดจากจำนวนที่นั่งทุกครั้งที่วาดจอ เลขจะตรงกันเสมอ', step: 'fixed', link: { lesson: 'p05-where-state-lives', step: 'derive' } },
+    ],
+    misses: {
+      'code.0': 'ที่นั่งต้องจำจริง เพราะผู้ใช้เป็นคนเลือก และคิดจากอย่างอื่นไม่ได้',
+      'code.3': 'บรรทัดนี้เพิ่มที่นั่งถูกแล้ว จะเติม setTotal ตรงนี้ก็ได้ แต่ทุกที่ที่แก้ที่นั่งต้องไม่ลืมทำด้วย ลองหาวิธีที่ไม่ต้องจำ',
+      page: 'หน้าจอแสดงตามค่าที่ได้รับมา ต้องหาว่าค่านั้นมาจากไหน',
+      mem: 'ตรงนี้คือผลที่ผิด ลองหาบรรทัดที่ทำให้ total แยกจาก seats',
+    },
+  },
+  {
     id: 'p05-quiz', type: 'quiz', titleTh: 'ทบทวน: เบราว์เซอร์ทำงานอย่างไร', hookTh: 'ห้าสถานการณ์ที่เจอได้ในงานหน้าเว็บ', minutes: 4, takeawayTh: 'แยกให้ออกว่าปัญหาอยู่ที่การวาด การจัดคิว หรือการรอโค้ด แล้วค่อยเลือกวิธีแก้',
     questions: [
       { askTh: 'กล่องแจ้งเตือนเลื่อนขึ้นจากขอบล่างของจอแล้วกระตุก ตอนนี้ใช้ bottom ควรลองอะไรก่อน', choices: ['เปลี่ยนไปใช้ margin-bottom แทน', 'เปลี่ยนไปใช้ transform: translateY()', 'ยืดเวลาแอนิเมชันให้นานขึ้น'], answer: 1, whyTh: 'bottom และ margin-bottom ต้องจัดตำแหน่งใหม่ทุกเฟรม การยืดเวลาก็ยังทำงานเท่าเดิมต่อเฟรม ส่วน transform เลื่อนแผ่นที่วาดไว้แล้วได้', link: { lesson: PIPE, step: 'cost' } },
