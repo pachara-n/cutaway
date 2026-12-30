@@ -16,6 +16,8 @@ export default defineSheet({
     { whenTh: 'เพิ่งเจอบั๊กใหม่', useTh: 'เขียนการทดสอบที่ไม่ผ่านก่อน แล้วค่อยแก้', link: { lesson: testing, step: 'bug-first' } },
     { whenTh: 'กำลังเรียกบริการของคนอื่น', useTh: 'ตั้งเวลารอสูงสุดทุกครั้ง', link: { lesson: calm, step: 'timeout' } },
     { whenTh: 'บริการปลายทางล้มมาหลายนาทีแล้ว', useTh: 'หยุดเรียกชั่วคราว และใช้คำตอบสำรอง', link: { lesson: calm, step: 'stop-calling' } },
+    { whenTh: 'กำลังจะลองอะไรเสี่ยงๆ กับโค้ด', useTh: 'คอมมิตในสาขาของตัวเองก่อน', link: { lesson: git, step: 'not-yet' } },
+    { whenTh: 'สาขาอยู่มานานจนรวมยาก', useTh: 'แบ่งงานให้เล็ก และดึงงานหลักเข้ามาบ่อยๆ', link: { lesson: git, step: 'long-branch' } },
   ],
   flow: {
     titleTh: 'ก่อนเรียกบริการภายนอก',

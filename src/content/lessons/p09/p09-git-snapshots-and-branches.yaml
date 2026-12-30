@@ -6,7 +6,7 @@ shortTitleTh: Git จำอะไรไว้
 titleEn: How Git Thinks
 summaryTh: เข้าใจว่า Git จำโปรเจกต์อย่างไร แตกงานและรวมกลับด้วยอะไร แล้วคำสั่งต่างๆ จะเดาได้เองโดยไม่ต้องท่อง
 keywords: [git, commit, branch, merge, conflict, revert, รวมโค้ด, แตกสาขา]
-estimatedMinutes: 9
+estimatedMinutes: 12
 relatedLessons: [p09-testing-strategy-pyramid, p11-cicd-and-release-strategies, p03-binary-search-and-answer, p00-from-laptop-to-users]
 cover: two-lines
 objectives:
@@ -40,6 +40,15 @@ steps:
 
       อยากรู้ว่าอะไรเปลี่ยน Git ก็เทียบภาพสองภาพให้ดู เลขยาวๆ ที่เห็น เช่น 3f2a คือชื่อของแต่ละภาพ
     tip: { tone: good, textTh: "ข้อความที่บอกเหตุผลมีค่ากว่าบอกว่าแก้อะไร เพราะสิ่งที่แก้ดูจากภาพได้อยู่แล้ว" }
+  - id: not-yet
+    kind: watch
+    shortTh: ยังไม่ได้บันทึก
+    headingTh: กดทิ้งงานที่แก้ค้างไว้ แล้วเอาคืนไม่ได้
+    bodyTh: |-
+      มินแก้ไฟล์มาทั้งบ่ายโดยยังไม่ได้คอมมิต แล้วสั่งทิ้งการแก้ไขผิดไฟล์ Git ช่วยไม่ได้ เพราะยังไม่เคยมีภาพของงานช่วงนั้น
+
+      งานเดินผ่านสามที่ คือไฟล์ที่กำลังแก้ ของที่เลือกไว้ว่าจะบันทึก และคอมมิต เมื่อถึงที่สุดท้ายแล้วจึงย้อนกลับมาหาได้
+    tip: { tone: key, textTh: "ก่อนลองอะไรเสี่ยงๆ ให้คอมมิตไว้ในสาขาของตัวเองก่อน ยังไม่เรียบร้อยก็ได้ ค่อยจัดใหม่ทีหลัง" }
   - id: branch
     kind: how
     shortTh: ป้ายชื่อ
@@ -73,6 +82,14 @@ steps:
 
       นี่ไม่ใช่ความเสียหาย แค่เป็นเรื่องที่ต้องคุยกัน ถามกันก่อนว่าแต่ละคนแก้เพราะอะไร แล้วเขียนคำตอบสุดท้ายลงไป
     tip: { tone: watch, textTh: "ไม่มีคอนฟลิกต์ก็ยังพังได้ เช่น มินเปลี่ยนชื่อฟังก์ชัน แต่โอมเรียกชื่อเดิมในอีกไฟล์ รวมแล้วจึงต้องรันเทสต์" }
+  - id: long-branch
+    kind: idea
+    shortTh: แยกกันนานไป
+    headingTh: สาขาที่อยู่สามสัปดาห์ รวมยากกว่าสาขาที่อยู่สองวัน
+    bodyTh: |-
+      ระหว่างที่มินทำอยู่คนเดียว งานหลักก็เดินไปเรื่อยๆ ยิ่งห่างจากจุดที่แยกกันมาก โอกาสที่จะแก้ที่เดียวกันก็ยิ่งมาก
+
+      จึงควรแบ่งงานให้เล็กจนรวมได้ในไม่กี่วัน ถ้าต้องอยู่นานจริงๆ ให้ดึงงานหลักเข้ามารวมในสาขาของเราบ่อยๆ จะได้แก้ทีละนิด
   - id: remote
     kind: how
     shortTh: สองที่แยกกัน
@@ -81,6 +98,15 @@ steps:
       คอมมิตอยู่ในเครื่องของเราก่อน ส่วนที่เก็บกลางอย่าง GitHub เป็นอีกชุดหนึ่ง ทั้งสองไม่ได้ตรงกันเอง
 
       ส่งขึ้นไปเรียกว่า พุช (push) ดึงลงมารวมเรียกว่า พูล (pull) ถ้าส่งไม่ได้เพราะมีงานใหม่กว่า ให้ดึงมารวมในเครื่องก่อน
+  - id: review
+    kind: how
+    shortTh: ขอให้ดูก่อน
+    headingTh: ก่อนรวมเข้างานหลัก ขอให้เพื่อนดูก่อน
+    bodyTh: |-
+      มินส่งสาขาขึ้นที่กลาง แล้วเปิดคำขอรวมงาน เรียกว่า พูลรีเควสต์ (pull request) หน้านั้นแสดงว่าอะไรเปลี่ยนไปบ้าง โอมอ่าน ถาม และขอให้แก้ได้ก่อนจะรวม
+
+      ระบบยังรันเทสต์ให้เองระหว่างนี้ได้ด้วย คนอ่านจึงใช้เวลากับเรื่องที่เครื่องตอบไม่ได้ เช่น แก้ตรงกับที่ลูกค้าขอไหม
+    tip: { tone: good, textTh: "เขียนบอกว่าแก้เพราะอะไร และลองตรวจอย่างไร คนอ่านจะไม่ต้องเดาเอง" }
   - id: small
     kind: idea
     shortTh: เล็กและเรื่องเดียว
@@ -112,6 +138,6 @@ steps:
       - งานที่คนอื่นดึงไปแล้ว ถอยด้วยการเพิ่มคอมมิตใหม่
 sources:
   - { title: "Pro Git: What is Git?", url: "https://git-scm.com/book/en/v2/Getting-Started-What-is-Git%3F" }
-  - { title: "Pro Git: Branches in a Nutshell", url: "https://git-scm.com/book/en/v2/Git-Branching-Branches-in-a-Nutshell" }
+  - { title: "Pro Git: Undoing Things", url: "https://git-scm.com/book/en/v2/Git-Basics-Undoing-Things" }
   - { title: "Pro Git: Basic Branching and Merging", url: "https://git-scm.com/book/en/v2/Git-Branching-Basic-Branching-and-Merging" }
   - { title: "git revert", url: "https://git-scm.com/docs/git-revert" }
