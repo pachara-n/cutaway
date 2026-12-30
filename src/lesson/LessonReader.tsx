@@ -134,7 +134,9 @@ export default function LessonReader({ slug, pillar, lesson, story, crumb, next,
   const pickedActor = picked ? frame.actors[picked] : undefined;
   const nameOf = (id: string) => {
     const a = frame.actors[id]!;
-    return a.label || ('title' in a && a.title) || '';
+    const title = 'title' in a ? a.title : undefined;
+    // A caption under a table often reads as a result, so its title names it better
+    return (a.kind === 'screen' ? a.label || title : title || a.label) || '';
   };
   // What the objects in the picture are. The first and last steps have lists of their own
   const legend = idx === 0 || idx === last ? [] : [...new Set([...frame.focus, ...frame.show])].filter((id) => frame.show.includes(id) && frame.actors[id]?.what && nameOf(id)).slice(0, 4);

@@ -3,6 +3,7 @@ import { defineSheet } from './types';
 const mod = 'p09-modularity-coupling-cohesion';
 const state = 'p09-state-machines-domain-modeling';
 const testing = 'p09-testing-strategy-pyramid';
+const git = 'p09-git-snapshots-and-branches';
 const calm = 'p09-resilience-timeouts-retries';
 
 export default defineSheet({
@@ -84,6 +85,12 @@ export default defineSheet({
       code: 'expect(total(299)).toBe(299)\nexpect(total(300)).toBe(270)',
       watchTh: 'ถ้าผ่านบ้างไม่ผ่านบ้าง ให้รอจนเห็นผล แทนการรอด้วยเวลาตายตัว',
       link: { lesson: testing, step: 'compare' },
+    },
+    {
+      titleTh: 'Git ในหนึ่งภาพ',
+      points: ['คอมมิตคือภาพของทั้งโปรเจกต์ ต่อกันเป็นสาย', 'สาขาคือป้ายชื่อที่ชี้ไปที่คอมมิตหนึ่ง', 'แก้คนละที่ รวมให้เอง แก้ที่เดียวกันต้องให้คนเลือก'],
+      watchTh: 'งานที่คนอื่นดึงไปแล้ว ให้ถอยด้วย revert',
+      link: { lesson: git, step: 'two-lines' },
     },
     {
       titleTh: 'เมื่อปลายทางช้าหรือล้ม',
