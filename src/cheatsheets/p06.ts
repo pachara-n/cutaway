@@ -3,6 +3,7 @@ import { defineSheet } from './types';
 export default defineSheet({
   introTh: 'ใช้หน้านี้ตอนคำสั่งช้า ผลลัพธ์ไม่ครบ หรือกำลังเลือกฐานข้อมูล ถ้ายังไม่รู้ว่าช้าเพราะอะไร ให้เริ่มที่ EXPLAIN',
   picks: [
+    { whenTh: 'ข้อมูลเดียวกันถูกจดหลายที่แล้วไม่ตรงกัน', useTh: 'แยกเป็นตารางของมันเอง แล้วใช้รหัสชี้หา', link: { lesson: 'p06-sql-semantics-joins-windows', step: 'split' } },
     { whenTh: 'อยากได้ทุกคน แม้บางคนไม่มีข้อมูลอีกฝั่ง', useTh: 'LEFT JOIN และใส่เงื่อนไขฝั่งขวาใน ON', link: { lesson: 'p06-sql-semantics-joins-windows', step: 'on-fix' } },
     { whenTh: 'อยากได้ยอดรวมแต่ยังต้องเห็นทุกแถว', useTh: 'Window function: SUM() OVER (PARTITION BY …)', link: { lesson: 'p06-sql-semantics-joins-windows', step: 'window' } },
     { whenTh: 'คำสั่งช้าแต่ไม่รู้ว่าช้าตรงไหน', useTh: 'EXPLAIN ANALYZE แล้วเทียบแถวที่อ่านกับที่ใช้', link: { lesson: 'p06-query-plans-explain', step: 'analyze' } },
@@ -22,6 +23,7 @@ export default defineSheet({
     ],
   },
   tables: [
+    { titleTh: 'ความสัมพันธ์ของข้อมูล', cols: ['แบบ', 'ตัวอย่าง', 'จดรหัสไว้ที่ไหน'], rows: [['หนึ่งต่อหลาย', 'ลูกค้ากับออเดอร์', 'ฝั่งที่มีหลายแถว'], ['หลายต่อหลาย', 'ออเดอร์กับสินค้า', 'ตารางตรงกลาง'], ['หนึ่งต่อหนึ่ง', 'ผู้ใช้กับการตั้งค่า', 'ฝั่งใดฝั่งหนึ่ง และห้ามซ้ำ']] },
     {
       titleTh: 'คำที่เจอบ่อยใน EXPLAIN',
       cols: ['PostgreSQL', 'MySQL', 'แปลว่า'],

@@ -65,6 +65,7 @@ export default function LessonReader({ slug, pillar, lesson, story, crumb, next,
   const [replay, setReplay] = useState(0);
   const [full, setFull] = useState(false);
   const [picked, setPicked] = useState<string | null>(null);
+  const [pointed, setPointed] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
   const bodyRef = useRef<HTMLDivElement>(null);
   const railRef = useRef<HTMLOListElement>(null);
@@ -79,6 +80,7 @@ export default function LessonReader({ slug, pillar, lesson, story, crumb, next,
       return to;
     });
     setPicked(null);
+    setPointed(null);
   }, [last]);
 
   // The address always points at the open step
@@ -129,6 +131,12 @@ export default function LessonReader({ slug, pillar, lesson, story, crumb, next,
   const step = steps[idx]!;
   const frame = resolveFrame(story, step.id);
   const pickedActor = picked ? frame.actors[picked] : undefined;
+  const nameOf = (id: string) => {
+    const a = frame.actors[id]!;
+    return a.label || ('title' in a && a.title) || '';
+  };
+  // What the objects in the picture are. The first and last steps have lists of their own
+  const legend = idx === 0 || idx === last ? [] : [...new Set([...frame.focus, ...frame.show])].filter((id) => frame.show.includes(id) && frame.actors[id]?.what && nameOf(id)).slice(0, 4);
   const nav = (
     <div className="rd-nav">
       <button type="button" className="rd-back" onClick={() => go(idx - 1)} disabled={idx === 0} aria-label="ย้อนกลับ">
@@ -168,7 +176,7 @@ export default function LessonReader({ slug, pillar, lesson, story, crumb, next,
             step={step.id}
             paused={paused}
             replay={replay}
-            selected={picked}
+            selected={pointed ?? picked}
             onPick={(id) => setPicked((p) => (p === id ? null : id))}
             label={`ภาพประกอบ: ${step.headingTh}`}
           />
@@ -179,8 +187,8 @@ export default function LessonReader({ slug, pillar, lesson, story, crumb, next,
             <button type="button" onClick={() => setFull((v) => !v)} aria-pressed={full} title={full ? 'ย่อภาพ (F)' : 'ขยายภาพ (F)'} aria-label={full ? 'ย่อภาพ' : 'ขยายภาพ'}><Icon d={full ? 'M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5' : 'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5'} size={15} /></button>
           </div>
           {pickedActor?.what ? (
-            <div className="rd-what" key={picked} role="status">
-              <strong>{pickedActor.label ?? ('title' in pickedActor ? pickedActor.title : '')}</strong>
+            <div className="rd-what" key={picked} role="status" data-listed={legend.includes(picked!) || undefined}>
+              <strong>{nameOf(picked!)}</strong>
               <span>{pickedActor.what}</span>
               <button type="button" onClick={() => setPicked(null)} aria-label="ปิดคำอธิบาย"><Icon d="M6 6l12 12M18 6L6 18" size={14} /></button>
             </div>
@@ -240,6 +248,21 @@ export default function LessonReader({ slug, pillar, lesson, story, crumb, next,
                   {lesson.objectives.map((o) => (
                     <li key={o.step + o.textTh}>
                       <button type="button" onClick={() => go(steps.findIndex((s) => s.id === o.step))}>{o.textTh}</button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {legend.length > 0 && (
+              <div className="rd-legend">
+                <h3>ในภาพ</h3>
+                <ul>
+                  {legend.map((id) => (
+                    <li key={id}>
+                      <button type="button" aria-pressed={picked === id} data-tone={frame.actors[id]!.color ?? 'slate'} onClick={() => setPicked((p) => (p === id ? null : id))} onMouseEnter={() => setPointed(id)} onMouseLeave={() => setPointed(null)}>
+                        <strong>{nameOf(id)}</strong>
+                        <span>{frame.actors[id]!.what}</span>
+                      </button>
                     </li>
                   ))}
                 </ul>

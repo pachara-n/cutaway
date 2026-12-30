@@ -10,7 +10,9 @@ const queue = 'p07-message-queues-async-workers';
 export default defineSheet({
   introTh: 'ตัวช่วยเลือกวิธีเมื่อเว็บเริ่มมีคนใช้เยอะ ตั้งแต่กันของซ้ำ ตรวจสิทธิ์ จำคำตอบ เพิ่มเครื่อง ไปจนถึงฝากงานไว้ในคิว',
   picks: [
-    { whenTh: 'คำขอสร้างของอาจถูกส่งซ้ำ', useTh: 'แนบรหัสกันทำซ้ำ และใช้ตัวเดิมตอนส่งใหม่', link: { lesson: api, step: 'same-key' } },
+    { whenTh: 'จะเปลี่ยนชื่อช่องที่แอปเก่ายังใช้', useTh: 'ส่งทั้งสองชื่อ รอให้เลิกใช้ แล้วค่อยถอน', link: { lesson: 'p07-api-design-idempotency', step: 'evolve' } },
+    { whenTh: 'รายการยาวขึ้นเรื่อยๆ', useTh: 'แบ่งส่งทีละหน้า พร้อมทางไปหน้าถัดไป', link: { lesson: 'p07-api-design-idempotency', step: 'pages' } },
+    { whenTh: 'คำขอสร้างของอาจถูกส่งซ้ำ', useTh: 'แนบรหัสกันทำซ้ำ และใช้ตัวเดิมตอนส่งใหม่', link: { lesson: api, step: 'key' } },
     { whenTh: 'มีเลขของข้อมูลอยู่ในลิงก์', useTh: 'ตรวจเจ้าของที่เซิร์ฟเวอร์ทุกคำขอ', link: { lesson: auth, step: 'check-owner' } },
     { whenTh: 'อยากใช้ข้อมูลจากบัญชี Google ของผู้ใช้', useTh: 'OAuth ถ้าต้องรู้ด้วยว่าเป็นใครใช้ OIDC', link: { lesson: auth, step: 'who-are-you' } },
     { whenTh: 'คนจำนวนมากถามเรื่องเดียวกัน', useTh: 'แคช พร้อมตั้ง TTL', link: { lesson: cache, step: 'first-ask' } },

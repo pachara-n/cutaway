@@ -129,3 +129,16 @@ html[data-reduced-motion='true'] .rd * { animation: none !important; transition:
 
 .rd-kind { font-size: 14px; font-weight: 600; color: var(--brand-ink); }
 .rd-kind[data-tone='red'] { color: var(--tone-red-ink); } .rd-kind[data-tone='amber'] { color: var(--tone-amber-ink); } .rd-kind[data-tone='blue'] { color: var(--tone-blue-ink); } .rd-kind[data-tone='violet'] { color: var(--ink-2); }
+
+/* Names of the objects in the picture. Sits at the bottom of the panel; phones use a tap on the picture instead */
+.rd-legend { display: none; }
+@media (min-width: 1024px) {
+  .rd-step { min-height: 100%; display: flex; flex-direction: column; }
+  .rd-legend { display: block; margin-top: auto; }
+  .rd-legend h3 { margin-top: 26px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 14px; font-weight: 500; color: var(--muted); }
+  .rd-legend button { display: block; width: 100%; padding: 8px 0; text-align: left; font-size: 15px; line-height: 1.6; cursor: pointer; }
+  .rd-legend strong { display: block; font-weight: 600; color: var(--tone-ink); }
+  .rd-legend span { color: var(--ink-2); }
+  .rd-legend :is(button:hover, [aria-pressed='true']) strong { text-decoration: underline; text-underline-offset: 4px; }
+  .rd:not([data-full]) .rd-what[data-listed] { display: none; }
+}

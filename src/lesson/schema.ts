@@ -43,7 +43,7 @@ export const lessonSchema = (z: Z) =>
         })
       )
       .min(7)
-      .max(13),
+      .max(16),
     sources: z.array(z.object({ title: z.string().min(3), url: z.string().url() })).min(2).max(4),
   });
 
