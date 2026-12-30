@@ -46,6 +46,13 @@
 }
 
 /* Phones have a free strip under the picture, and number chips along the top */
+/* A phone on its side: picture on the left, question on the right, as in the lessons */
+@media (min-width: 768px) and (max-width: 1023px) and (max-height: 520px) {
+  .rd.pr { flex: none; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 11fr) minmax(0, 9fr); height: calc(100dvh - 66px); min-height: 280px; padding-bottom: 0; }
+  .rd.pr .rd-main { padding: 8px 12px 10px 16px; gap: 6px; } .rd.pr .rd-head p { display: none; } .rd.pr .rd-head h1 { font-size: 15.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rd.pr .rd-stage:not([data-full]) { flex: 1; height: auto; min-height: 0; } .rd.pr[data-type='quiz'] .rd-stage.pr-ask { display: grid; padding: 16px; } .pr-ask p { font-size: 20px; } .pr-ask small { margin-bottom: 6px; }
+  .rd.pr .rd-side { display: block; overflow-y: auto; background: var(--sheet); border-left: 1px solid var(--line); } .rd.pr .rd-body { padding: 14px 16px 18px; } .pr-q h2 { font-size: 17px; margin-bottom: 10px; } .pr-q h2[data-quiet] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
 @media (max-width: 640px) { .pr-before { top: auto; bottom: 4px; right: 6px; height: 32px; padding: 0 11px; font-size: 12.5px; } }
 
 /* ---------- Index pages ---------- */
