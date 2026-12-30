@@ -1,0 +1,226 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { WAYS, type Way } from '../../lab/frozen';
+import { getLessons } from '../../lesson/catalog';
+import { breadcrumbLd, siteOriginFrom } from '../../lib/seo';
+
+const LESSON = 'p05-browser-event-loop-microtasks';
+const STEP = 'long-task';
+if (!(await getLessons()).find((l) => l.slug === LESSON)?.data.steps.some((s) => s.id === STEP)) throw new Error(`Frozen lab links to a missing step ${LESSON}#${STEP}`);
+const ways = Object.keys(WAYS) as Way[];
+const origin = siteOriginFrom(Astro.site);
+const description = 'สั่งงานหนักสองวินาทีในหน้านี้จริงๆ แล้วกดปุ่มรัวๆ ดูว่าทำแบบไหนหน้าเว็บค้าง แบบไหนยังตอบได้';
+---
+<BaseLayout
+  title="หน้าเว็บค้าง · กดแล้วทำไมไม่ตอบ"
+  description={description}
+  keywords={['Event loop', 'Long task', 'Main thread', 'Web Worker', 'JavaScript', 'Cutaway Studio']}
+  jsonLd={[breadcrumbLd(origin, [{ name: 'หน้าแรก', path: '/' }, { name: 'Practice', path: '/practice' }, { name: 'หน้าเว็บค้าง', path: '/lab/frozen' }])]}
+>
+  <main id="main" tabindex="-1">
+    <div class="fz" data-fz>
+      <header class="fz-head">
+        <h1>กดแล้วทำไมไม่ตอบ</h1>
+        <p>เลือกวิธีทำรายงานที่ต้องคำนวณ 2 วินาที แล้วกดสั่งเพิ่มรัวๆ ระหว่างนั้น หน้านี้จะค้างจริงถ้าวิธีนั้นทำให้ค้าง</p>
+      </header>
+
+      <div class="fz-play">
+        <div class="fz-view" aria-hidden="true"><div class="fz-scene"><div class="fz-rig" data-rig>
+          <i class="fz-shadow"></i>
+          <div class="fz-bx fz-belt"><u></u><u></u><b data-belt></b></div>
+          <div class="fz-bx fz-gate"><u></u><u></u><b></b></div>
+        </div></div></div>
+        <button type="button" class="fz-tap" data-tap>สั่งเพิ่ม <span data-count>0</span></button>
+        <p class="fz-say" data-say role="status">เริ่มจากวิธีแรก แล้วดูว่าสายพานเป็นอย่างไร</p>
+      </div>
+
+      <div class="fz-side">
+        <ul>
+          {ways.map((w) => (
+            <li data-row={w}>
+              <button type="button" data-run={w}><b>{WAYS[w].nameTh}</b><small>{WAYS[w].noteTh}</small><span class="fz-go">เริ่ม</span></button>
+              <div class="fz-strip" data-strip aria-hidden="true"></div>
+              <p class="fz-res" data-res>ยังไม่ได้ลอง</p>
+            </li>
+          ))}
+        </ul>
+        <p class="fz-key" aria-hidden="true"><span><i class="k-stall"></i>หน้าเว็บนิ่ง</span><span><i class="k-tap"></i>กด</span><span><i class="k-ans"></i>ได้คำตอบ</span></p>
+      </div>
+      <p class="fz-foot">ตัวเลขวัดจากเบราว์เซอร์ของคุณ แต่ละเครื่องจึงไม่เท่ากัน <a href={`/learn/${LESSON}#${STEP}`}>อ่านเรื่องนี้ในบทเรียน</a></p>
+    </div>
+  </main>
+</BaseLayout>
+
+<style is:global>
+  .fz { --belt: #232c45; --belt-2: #2e3957; --side: #10162a; --cup: #5a6a92; --new: #f6a723; --gate: #3b82f6; max-width: 1240px; margin: 0 auto; padding: 30px 32px 64px; display: grid; grid-template-columns: minmax(0, 1fr) 430px; gap: 22px 40px; }
+  html[data-theme='light'] .fz { --belt: #dfe6f2; --belt-2: #cdd7e8; --side: #97a6c3; --cup: #a7b5d0; }
+  .fz-head { grid-column: 1 / -1; } .fz h1 { font-size: clamp(27px, 3vw, 40px); line-height: 1.35; } .fz-head p { max-width: 46em; margin-top: 6px; font-size: 16.5px; line-height: 1.75; color: var(--ink-2); }
+  .fz-play { display: grid; justify-items: center; align-content: start; min-width: 0; }
+  .fz-view { position: relative; width: 100%; height: 376px; }
+  .fz-scene { --u: 1; position: absolute; left: 49%; top: 62%; width: 0; height: 0; perspective: 2200px; transform: scale(var(--u)); }
+  .fz-rig, .fz-bx { transform-style: preserve-3d; }
+  .fz-rig { position: absolute; transform: rotateX(60deg) rotateZ(-32deg); } .fz-rig > * { margin: -60px 0 0 -250px; }
+  .fz-bx { position: absolute; left: 0; top: 0; width: var(--w); height: var(--h); transform: translate3d(var(--x, 0), var(--y, 0), var(--z, 0)); }
+  .fz-bx > * { position: absolute; display: block; } .fz-bx > b { inset: 0; background: var(--c); transform: translateZ(var(--d)); }
+  .fz-bx > u:nth-child(1) { left: 0; right: 0; bottom: 0; height: var(--d); background: color-mix(in srgb, var(--c) 68%, var(--side)); transform-origin: bottom; transform: rotateX(-90deg); }
+  .fz-bx > u:nth-child(2) { left: 0; top: 0; bottom: 0; width: var(--d); background: color-mix(in srgb, var(--c) 42%, var(--side)); transform-origin: left; transform: rotateY(-90deg); }
+  .fz-belt { --w: 500px; --h: 120px; --d: 16px; --c: var(--belt); } .fz-belt > b { background: repeating-linear-gradient(90deg, var(--belt) 0 34px, var(--belt-2) 34px 40px); }
+  .fz-gate { --w: 84px; --h: 132px; --d: 92px; --x: 428px; --y: -6px; --z: 16px; --c: var(--gate); }
+  .fz-cup { --w: 34px; --h: 34px; --d: 22px; --c: var(--cup); } .fz-cup[data-new] { --c: var(--new); }
+  .fz-shadow { position: absolute; width: 500px; height: 124px; background: #000; opacity: 0.36; filter: blur(16px); transform: translateZ(-26px); } html[data-theme='light'] .fz-shadow { background: #5d6f94; opacity: 0.28; }
+  .fz-tap { min-width: 230px; height: 62px; padding: 0 26px; border-radius: 12px; background: #f6a723; color: #231703; font-size: 20px; font-weight: 700; cursor: pointer; touch-action: manipulation; user-select: none; } .fz-tap:active { transform: translateY(2px); } .fz-tap span { margin-left: 8px; font-variant-numeric: tabular-nums; }
+
+  .fz-side ul { border-top: 1px solid var(--line-strong); } .fz-side li { padding: 10px 0 12px; border-bottom: 1px solid var(--line-strong); }
+  .fz-side li button { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 14px; width: 100%; padding: 6px 0; text-align: left; cursor: pointer; } .fz-side li button[aria-disabled='true'] { cursor: default; opacity: 0.55; }
+  .fz-side li b { font-size: 18px; line-height: 1.5; } .fz-side li small { grid-row: 2; font-size: 14.5px; line-height: 1.6; color: var(--muted); }
+  .fz-go { grid-column: 2; grid-row: 1 / 3; padding: 7px 17px; border-radius: 9px; background: var(--ctrl-bg); font-size: 15px; font-weight: 600; } .fz-side li button:hover:not([aria-disabled='true']) .fz-go { background: var(--ctrl-hover); } [data-now] .fz-go { background: var(--brand-solid); color: var(--brand-on-solid); }
+  .fz-strip { position: relative; height: 34px; margin-top: 4px; border-radius: 6px; background: var(--ctrl-bg); overflow: hidden; }
+  .fz-strip i { position: absolute; } .fz-strip .stall { top: 0; bottom: 0; background: var(--tone-red-ink); opacity: 0.28; } .fz-strip .tap, .fz-strip .ans, .fz-key i { width: 7px; height: 7px; border-radius: 50%; }
+  .fz-strip .tap { top: 6px; margin-left: -3px; background: var(--ink-2); } .fz-strip .ans { bottom: 6px; margin-left: -3px; } .fz-strip .ans, .fz-key .k-ans { background: var(--new); }
+  .fz-res { margin-top: 5px; font-size: 14.5px; line-height: 1.6; color: var(--muted); font-variant-numeric: tabular-nums; } .fz-res[data-mood='bad'] { color: var(--tone-red-ink); font-weight: 600; } .fz-res[data-mood='good'] { color: var(--brand-ink); font-weight: 600; }
+  .fz-key { display: flex; gap: 18px; margin-top: 10px; font-size: 14px; color: var(--muted); } .fz-key span { display: flex; align-items: center; gap: 7px; } .fz-key i { background: var(--ink-2); } .fz-key .k-stall { width: 14px; height: 12px; border-radius: 3px; background: var(--tone-red-ink); opacity: 0.4; }
+  .fz-say { width: 100%; max-width: 560px; min-height: 5.25em; margin-top: 16px; text-align: center; text-wrap: balance; font-size: 16px; line-height: 1.75; }
+  .fz-foot { grid-column: 1 / -1; font-size: 14.5px; line-height: 1.75; color: var(--muted); } .fz-foot a { margin-left: 8px; font-weight: 600; color: var(--ink); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 5px; white-space: nowrap; } .fz-foot a:hover { text-decoration-color: currentColor; }
+  @media (max-width: 1160px) { .fz { grid-template-columns: minmax(0, 1fr) 360px; gap: 20px 26px; } .fz-scene { --u: 0.8; } .fz-view { height: 340px; } }
+  @media (max-width: 900px) { .fz { grid-template-columns: minmax(0, 1fr); padding: 22px 18px 48px; } .fz-view { height: 330px; } .fz-say { text-align: left; } }
+  @media (max-width: 560px) { .fz-scene { --u: 0.58; } .fz-view { height: 226px; } .fz-tap { width: 100%; } }
+  @media (max-width: 340px) { .fz-scene { --u: 0.48; } .fz-view { height: 200px; } }
+</style>
+
+<script>
+  import { CHUNK_MS, JOB_MS, WAYS, burn, explain, longestStall, sayMs, slowest, type Result, type Way } from '../../lab/frozen';
+
+  const SPAN = 3200;
+  const SPEED = 0.13;
+  interface Cup { el: HTMLElement; x: number; level: number; drop: number; fresh: boolean }
+
+  document.addEventListener('astro:page-load', () => {
+    const root = document.querySelector<HTMLElement>('[data-fz]');
+    if (!root) return;
+    const one = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const rig = one('[data-rig]');
+    const belt = one('[data-belt]');
+    const say = one('[data-say]');
+    const cups: Cup[] = [];
+    let live = true, running = false, spoiled = false;
+    let count = 0, shift = 0, last = performance.now(), sinceCup = 1e9;
+    let start = 0;
+    let frames: number[] | null = null;
+    let taps: Result['taps'] = [];
+
+    const place = (c: Cup) => c.el.style.setProperty('transform', `translate3d(${c.x}px, ${c.fresh ? 70 : 16}px, ${16 + c.level * 23 + c.drop}px)`);
+    const add = (fresh: boolean, x = 14) => {
+      const el = document.createElement('div');
+      el.className = 'fz-bx fz-cup';
+      el.toggleAttribute('data-new', fresh);
+      el.innerHTML = '<u></u><u></u><b></b>';
+      // Orders answered at the same moment land in one pile
+      const top = fresh ? cups.filter((c) => c.fresh && c.x < 50).sort((a, b) => b.level - a.level)[0] : undefined;
+      const cup: Cup = { el, x: top?.x ?? x, level: top ? Math.min(top.level + 1, 10) : 0, drop: fresh ? 34 : 0, fresh };
+      cups.push(cup);
+      place(cup);
+      rig.append(el);
+    };
+    for (const x of [14, 124, 234, 344]) add(false, x);
+    sinceCup = 0;
+
+    const frame = (now: number) => {
+      if (!live) return;
+      frames?.push(performance.now() - start);
+      // After a freeze the belt carries on from where it stood
+      const dt = Math.min(50, Math.max(0, now - last));
+      last = now;
+      shift = (shift + dt * SPEED) % 40;
+      belt.style.backgroundPositionX = `${shift}px`;
+      sinceCup += dt * SPEED;
+      if (sinceCup >= 110) { sinceCup = 0; add(false); }
+      for (let i = cups.length - 1; i >= 0; i--) {
+        const c = cups[i]!;
+        c.x += dt * SPEED;
+        c.drop = Math.max(0, c.drop - dt * 0.4);
+        if (c.x > 440) { c.el.remove(); cups.splice(i, 1); } else place(c);
+      }
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+
+    one('[data-tap]').addEventListener('click', (e) => {
+      count++;
+      one('[data-count]').textContent = String(count);
+      add(true);
+      if (frames && e.timeStamp >= start) taps.push({ at: e.timeStamp - start, answered: performance.now() - start });
+    });
+
+    const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+    const work: Record<Way, () => Promise<void>> = {
+      all: async () => burn(JOB_MS),
+      chunks: async () => { for (let left = JOB_MS; left > 0; left -= CHUNK_MS) { burn(Math.min(left, CHUNK_MS)); await wait(0); } },
+      worker: () => new Promise((resolve, reject) => {
+        const w = new Worker(new URL('../../lab/frozen.worker.ts', import.meta.url), { type: 'module' });
+        w.onmessage = () => { w.terminate(); resolve(); };
+        w.onerror = () => { w.terminate(); reject(new Error('worker')); };
+        w.postMessage(JOB_MS);
+      }),
+    };
+
+    const show = (way: Way, r: Result) => {
+      const row = one(`[data-row='${way}']`);
+      const at = (ms: number) => `${Math.min(100, (ms / SPAN) * 100)}%`;
+      const strip = row.querySelector('[data-strip]')!;
+      strip.replaceChildren();
+      const mark = (cls: string, left: number, width?: number) => {
+        const i = document.createElement('i');
+        i.className = cls;
+        i.style.left = at(left);
+        if (width) i.style.width = at(width);
+        strip.append(i);
+      };
+      if (r.stall > 100) mark('stall', r.stallAt, r.stall);
+      for (const t of r.taps) { mark('tap', t.at); mark('ans', t.answered); }
+      const res = row.querySelector<HTMLElement>('[data-res]')!;
+      res.dataset.mood = r.stall > 100 ? 'bad' : 'good';
+      res.textContent = `นิ่งนานสุด ${sayMs(r.stall)}${r.taps.length ? ` · ตอบช้าสุด ${sayMs(slowest(r.taps))}` : ''} · เสร็จใน ${sayMs(r.total)}`;
+      say.textContent = explain(way, r);
+    };
+
+    const busy = (way: Way | null) => {
+      running = way !== null;
+      root.querySelectorAll<HTMLElement>('[data-run]').forEach((b) => {
+        b.setAttribute('aria-disabled', String(running));
+        b.parentElement!.toggleAttribute('data-now', b.dataset.run === way);
+      });
+    };
+    const hidden = () => { if (document.hidden) spoiled = true; };
+    document.addEventListener('visibilitychange', hidden);
+
+    root.querySelectorAll<HTMLElement>('[data-run]').forEach((b) => b.addEventListener('click', async () => {
+      if (running) return;
+      const way = b.dataset.run as Way;
+      busy(way);
+      spoiled = false;
+      say.textContent = `กำลังจะเริ่ม${WAYS[way].nameTh} กดสั่งเพิ่มรัวๆ ได้เลย`;
+      // Time to move from this button to the order button
+      await wait(900);
+      if (!live) return;
+      start = performance.now();
+      taps = [];
+      frames = [0];
+      try {
+        await work[way]();
+        const total = performance.now() - start;
+        // Taps that queued up are answered in the next few turns
+        await wait(250);
+        if (!live) return;
+        if (spoiled) say.textContent = 'หน้านี้ถูกพับไปกลางทาง ตัวเลขจึงใช้ไม่ได้ ลองใหม่อีกครั้ง';
+        else show(way, { total, ...longestStall(frames), taps });
+      } catch {
+        say.textContent = 'เบราว์เซอร์นี้เปิดงานเบื้องหลังไม่ได้ ลองสองวิธีแรกแทน';
+      }
+      frames = null;
+      busy(null);
+    }));
+
+    document.addEventListener('astro:before-swap', () => { live = false; document.removeEventListener('visibilitychange', hidden); }, { once: true });
+    root.dataset.ready = '';
+  });
+</script>

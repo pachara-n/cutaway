@@ -169,7 +169,7 @@ main:focus { outline: none; }
 
 .lab-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; margin-top: 28px; }
 .lab-link { display: flex; align-items: center; gap: 20px; padding: 18px 0; border-block: 1px solid var(--line-strong); }
-@media (min-width: 1001px) { .lab-link:nth-child(n + 3) { border-top: 0; } }
+@media (min-width: 1001px) { .lab-link:nth-child(n + 3) { border-top: 0; } .lab-link:last-child:nth-child(odd) { grid-column: 1 / -1; } }
 @media (max-width: 1000px) { .lab-links { grid-template-columns: minmax(0, 1fr); } .lab-link + .lab-link { border-top: 0; } }
 .lab-link > span { flex: 1; display: grid; font-size: 15.5px; line-height: 1.7; color: var(--ink-2); }
 .lab-link strong { font-size: 21px; line-height: 1.45; color: var(--ink); }

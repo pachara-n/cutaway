@@ -4,6 +4,7 @@ const SEAT = { href: '/lab/seats', titleTh: 'ลองสลับลำดั�
 
 const PAGE = { href: '/lab/page-load', titleTh: 'ลองปรับให้หน้าเว็บเร็วขึ้น', noteTh: 'ระยะทาง ลำดับการขอ และขนาดรูป อะไรช่วยได้จริง' };
 const INDEX = { href: '/lab/indexes', titleTh: 'ลองเลือกสารบัญเอง', noteTh: 'สร้างเล่มไหนแล้วทุกคำถามเร็วพอ โดยไม่ต้องเขียนหลายที่' };
+const FROZEN = { href: '/lab/frozen', titleTh: 'ลองทำให้หน้านี้ค้างจริง', noteTh: 'กดปุ่มรัวๆ ระหว่างงานหนัก แล้วเทียบสามวิธี' };
 
 export const LABS: Record<string, { href: string; titleTh: string; noteTh: string }> = {
   'p07-load-balancing-scaling': LOAD,
@@ -11,6 +12,7 @@ export const LABS: Record<string, { href: string; titleTh: string; noteTh: strin
   'p06-indexing-deep-dive': INDEX,
   'p04-request-lifecycle-e2e': PAGE,
   'p04-http-evolution': PAGE,
+  'p05-browser-event-loop-microtasks': FROZEN,
   'p01-concurrency-race-conditions': SEAT,
   'p06-acid-isolation-levels': SEAT,
 };
