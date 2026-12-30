@@ -1,0 +1,21 @@
+/** What people type that the title and keywords do not contain: other spellings, code words, the symptom itself. Keyed by the page or step that answers it. */
+export const SEARCH_ALIASES: Record<string, string> = {
+  '/learn/p07-authn-authz-oauth-jwt': 'login signin เข้าสู่ระบบ ลอคอิน ล็อคอิน',
+  '/learn/p04-cors-cookies-sessions-tokens': 'คอร์ส cookie คุกกี้',
+  '/learn/p06-indexing-deep-dive': 'อินเด็กซ์ อินเดกซ์ ดัชนี',
+  '/learn/p05-where-state-lives': 'usestate setstate สเตต',
+  '/learn/p00-from-laptop-to-users': 'ดีพลอย ดีพลอยด์ ขึ้นเซิร์ฟเวอร์ hosting โฮสต์',
+  '/learn/p11-vm-vs-containers-docker': 'ด็อกเกอร์ คอนเทนเนอร์',
+  '/learn/p07-caching-strategies-pitfalls': 'cache',
+  '/learn/p01-concurrency-race-conditions': 'จองซ้ำ จองชนกัน ข้อมูลชนกัน',
+  '/learn/p01-memory-stack-heap#garbage': 'memory leak เมมรั่ว หน่วยความจำรั่ว',
+  '/learn/p07-api-design-idempotency#lost-reply': 'ตัดเงินซ้ำ จ่ายซ้ำ ส่งซ้ำ',
+  '/learn/p07-load-balancing-scaling#files-and-timers': 'อัปโหลดรูป อัพโหลดรูป upload',
+  '/learn/p08-reading-stack-traces-waterfalls#message': 'undefined cannot read properties typeerror',
+  '/learn/p12-deterministic-guardrails#lint': 'ลืม await ลืมใส่ await',
+  '/lab/seats': 'จองซ้ำ จองชนกัน',
+  '/lab/payment': 'ตัดเงินซ้ำ จ่ายซ้ำ กดจ่ายสองครั้ง',
+  '/plan#login': 'login signin รหัสผ่าน',
+  '/plan#upload': 'อัปโหลดรูป อัพโหลดรูป upload',
+  '/plan#booking': 'จองซ้ำ',
+};
