@@ -1,0 +1,169 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CutawayHero from '../components/home/CutawayHero.astro';
+import { ROOMS } from '../data/labs';
+import { FEATURES, type PlanQuestion } from '../data/plan';
+import { PILLAR_VISUALS } from '../data/pillarVisuals';
+import { getLessons } from '../lesson/catalog';
+import { breadcrumbLd, siteOriginFrom } from '../lib/seo';
+
+const lessons = await getLessons();
+const LAYER = { screen: 'หน้าจอ', network: 'เครือข่าย', server: 'เซิร์ฟเวอร์', data: 'ฐานข้อมูล', machine: 'ตัวเครื่อง' };
+const COLOR = { screen: 'p05', network: 'p04', server: 'p07', data: 'p06', machine: 'p01' };
+const stepOf = (link: NonNullable<PlanQuestion['link']>) => {
+  const l = lessons.find((x) => x.slug === link.lesson);
+  const s = l?.data.steps.find((x) => x.id === link.step);
+  if (!l || !s) throw new Error(`Plan links to a missing step ${link.lesson}#${link.step}`);
+  return { href: `/learn/${link.lesson}#${link.step}`, heading: s.headingTh };
+};
+const labOf = (href: string) => {
+  const r = ROOMS.find((x) => x.href === href);
+  if (!r) throw new Error(`Plan links to a missing lab ${href}`);
+  return r;
+};
+const origin = siteOriginFrom(Astro.site);
+const description = 'เลือกฟีเจอร์ที่กำลังจะทำ เช่น ล็อกอิน สั่งซื้อ หรือจองคิว แล้วดูคำถามที่ควรตอบให้ได้ก่อนลงมือ';
+---
+<BaseLayout
+  title="ก่อนเริ่มทำฟีเจอร์ ต้องตอบอะไรบ้าง"
+  description={description}
+  keywords={['ออกแบบฟีเจอร์', 'System Design', 'ทำระบบล็อกอิน', 'ทำระบบจองคิว', 'Cutaway Studio']}
+  jsonLd={[breadcrumbLd(origin, [{ name: 'หน้าแรก', path: '/' }, { name: 'ก่อนเริ่มทำฟีเจอร์', path: '/plan' }])]}
+>
+  <main id="main" tabindex="-1">
+    <div class="pl" data-plan>
+      <div class="pl-side">
+        <h1>ก่อนเริ่มทำ ต้องตอบอะไรบ้าง</h1>
+        <p class="pl-lead">เลือกสิ่งที่กำลังจะทำ แล้วลองตอบทีละข้อ ข้อไหนตอบไม่ได้ กดดูว่าทำไมต้องคิด</p>
+        <div class="pl-pick" role="group" aria-label="ฟีเจอร์">
+          {FEATURES.map((f, i) => <button type="button" data-pick-feature={f.id} aria-pressed={i === 0 ? 'true' : 'false'}>{f.nameTh}</button>)}
+        </div>
+        {FEATURES.map((f, i) => (
+          <section data-feature={f.id} hidden={i > 0}>
+            <h2>{f.nameTh}</h2>
+            {f.questions.map((q) => {
+              const s = q.link && stepOf(q.link);
+              return (
+                <details name={`plan-${f.id}`} data-layer-of={q.layer} style={`--c: ${PILLAR_VISUALS[COLOR[q.layer]]!.fill}`}>
+                  <summary><span>{q.askTh}</span><em>{LAYER[q.layer]}</em><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg></summary>
+                  <div class="pl-why">
+                    <p>{q.whyTh}</p>
+                    {(s || q.lab) && <p class="pl-links">{s && <a href={s.href}>{s.heading}</a>}{q.lab && <a href={q.lab}>ห้องลอง: {labOf(q.lab).nameTh}</a>}</p>}
+                  </div>
+                </details>
+              );
+            })}
+          </section>
+        ))}
+        <button type="button" class="pl-copy" data-copy><span aria-live="polite">คัดลอกเป็นเช็กลิสต์</span></button>
+      </div>
+      <div class="pl-pic"><CutawayHero suspects /></div>
+    </div>
+  </main>
+</BaseLayout>
+<style is:global>
+  .pl { max-width: 1400px; margin: 0 auto; padding: 0 32px; display: grid; grid-template-columns: minmax(0, 10fr) minmax(0, 12fr); gap: 28px; align-items: start; overflow: clip; }
+  .pl-side { padding: 44px 0 64px; min-height: 860px; }
+  .pl-pic { position: sticky; top: 66px; height: calc(100svh - 66px); display: grid; align-items: center; }
+  .pl h1 { font-size: clamp(28px, 3vw, 42px); line-height: 1.32; letter-spacing: -0.008em; text-wrap: balance; }
+  .pl-lead { max-width: 32em; margin-top: 10px; font-size: 16.5px; line-height: 1.75; color: var(--ink-2); }
+  .pl-pick { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+  .pl-pick button { min-height: 40px; padding: 5px 14px; border-radius: 9px; background: var(--ctrl-bg); font-size: 15.5px; font-weight: 500; line-height: 1.6; color: var(--ink-2); cursor: pointer; transition: background-color 0.15s; }
+  .pl-pick button:hover { background: var(--ctrl-hover); color: var(--ink); }
+  .pl-pick button[aria-pressed='true'] { background: var(--ink); color: var(--sheet); }
+  .pl section[hidden] { display: none; }
+  .pl h2 { margin-top: 32px; padding-bottom: 10px; font-size: 22px; line-height: 1.45; border-bottom: 1px solid var(--line-strong); }
+  .pl details { border-bottom: 1px solid var(--line); }
+  .pl summary { display: grid; grid-template-columns: minmax(0, 1fr) auto 14px; gap: 14px; align-items: center; padding: 14px 4px; font-size: 17px; font-weight: 500; line-height: 1.6; cursor: pointer; list-style: none; transition: padding 0.25s var(--st-ease), background-color 0.15s; }
+  .pl summary::-webkit-details-marker { display: none; }
+  .pl summary:hover { background: var(--ctrl-bg); padding-inline: 12px 8px; }
+  .pl summary em { font-style: normal; font-size: 13.5px; font-weight: 500; color: var(--muted); }
+  .pl summary em::before { content: ''; display: inline-block; width: 9px; height: 9px; margin-right: 7px; border-radius: 2px; background: var(--c); }
+  .pl summary svg { color: var(--muted); transition: transform 0.25s var(--st-ease); }
+  .pl details[open] summary svg { transform: rotate(180deg); color: var(--ink); }
+  .pl details[open] summary { font-weight: 600; }
+  .pl details[open] summary em { color: var(--ink); }
+  .pl-why { padding: 0 4px 20px; animation: rd-up 0.35s var(--st-ease); }
+  .pl-why > p:first-child { max-width: 34em; font-size: 16px; line-height: 1.8; color: var(--ink-2); }
+  .pl-links { display: grid; justify-items: start; gap: 6px; margin-top: 10px; font-size: 15.5px; font-weight: 600; line-height: 1.6; }
+  .pl-links a { text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 5px; }
+  .pl-links a:hover { text-decoration-color: currentColor; }
+  .pl-copy { min-height: 46px; margin-top: 24px; padding: 0 18px; border-radius: 10px; background: var(--ctrl-bg); font-size: 15.5px; font-weight: 600; cursor: pointer; transition: background-color 0.15s; }
+  .pl-copy:hover { background: var(--ctrl-hover); }
+  /* The layer a question belongs to slides out like a drawer */
+  .pl .cx[data-pick] .cx-layer[data-on] { transform: translateZ(calc((var(--i) - 2) * var(--gap))) translate(-72px, 84px); }
+  .pl .cx :is(b, u, svg, table, .code, .ui, .drum i) { transition: opacity 0.35s linear; }
+  @media (max-width: 1240px) { .pl .cx-labels span { display: none; } }
+  @media (max-width: 900px) {
+    .pl { grid-template-columns: minmax(0, 1fr); padding: 0 18px; gap: 0; }
+    .pl-pic { order: -1; position: static; height: auto; }
+    .pl .cx { --u: 0.56; } .pl .cx-view { height: 400px; }
+    .pl-side { padding: 4px 0 48px; min-height: 0; }
+  }
+  @media (max-width: 640px) {
+    .pl .cx { --u: 0.4; } .pl .cx-view { height: 290px; } .pl .cx-labels { left: 74%; }
+    .pl summary { grid-template-columns: minmax(0, 1fr) 14px; gap: 2px 12px; } .pl summary em { grid-row: 2; } .pl summary svg { grid-area: 1 / 2 / 3; }
+  }
+</style>
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const root = document.querySelector<HTMLElement>('[data-plan]');
+    if (!root) return;
+    const cx = root.querySelector<HTMLElement>('.cx')!;
+    const rig = cx.querySelector<HTMLElement>('.cx-rig')!;
+    const layers = [...cx.querySelectorAll<HTMLElement>('.cx-layer, .cx-labels li')];
+    const picks = [...root.querySelectorAll<HTMLButtonElement>('[data-pick-feature]')];
+    const sections = [...root.querySelectorAll<HTMLElement>('[data-feature]')];
+    const copy = root.querySelector<HTMLButtonElement>('[data-copy]')!;
+    const said = copy.querySelector('span')!;
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.reducedMotion === 'true';
+    const current = () => sections.find((s) => !s.hidden)!;
+
+    const light = () => {
+      const on = current().querySelector<HTMLElement>('details[open]')?.dataset.layerOf;
+      cx.toggleAttribute('data-pick', Boolean(on));
+      layers.forEach((el) => el.toggleAttribute('data-on', (el.dataset.layer ?? el.dataset.label) === on));
+    };
+    const show = (id: string) => {
+      sections.forEach((s) => { s.hidden = s.dataset.feature !== id; });
+      picks.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.pickFeature === id)));
+      said.textContent = 'คัดลอกเป็นเช็กลิสต์';
+      light();
+    };
+    const read = () => {
+      const id = location.hash.slice(1);
+      show(sections.some((s) => s.dataset.feature === id) ? id : sections[0]!.dataset.feature!);
+    };
+    picks.forEach((b) => b.addEventListener('click', () => {
+      history.replaceState(history.state, '', `${location.pathname}#${b.dataset.pickFeature}`);
+      show(b.dataset.pickFeature!);
+    }));
+    root.querySelectorAll('details').forEach((d) => d.addEventListener('toggle', light));
+    copy.addEventListener('click', async () => {
+      const s = current();
+      const lines = [...s.querySelectorAll('summary')].map((q) => `- [ ] ${q.querySelector('em')!.textContent}: ${q.querySelector('span')!.textContent}`);
+      try {
+        await navigator.clipboard.writeText([`## ${s.querySelector('h2')!.textContent}`, '', ...lines, ''].join('\n'));
+        said.textContent = 'คัดลอกแล้ว';
+      } catch {
+        said.textContent = 'เบราว์เซอร์ไม่ให้คัดลอก';
+      }
+    });
+    read();
+    addEventListener('hashchange', read);
+
+    let raf = 0, tx = 0, ty = 0, x = 0, y = 0, last = -9999;
+    const move = (e: PointerEvent) => { if (e.pointerType !== 'mouse') return; tx = (e.clientX / innerWidth - 0.5) * 14; ty = -(e.clientY / innerHeight - 0.5) * 8; last = performance.now(); };
+    const frame = (t: number) => {
+      const idle = t - last > 2500;
+      x += ((idle ? Math.sin(t / 3400) * 4 : tx) - x) * 0.045;
+      y += ((idle ? Math.cos(t / 4300) * 1.6 : ty) - y) * 0.045;
+      rig.style.setProperty('--rx', x.toFixed(2)); rig.style.setProperty('--ry', y.toFixed(2));
+      raf = requestAnimationFrame(frame);
+    };
+    const io = new IntersectionObserver(([e]) => { cancelAnimationFrame(raf); if (!calm && e!.isIntersecting) raf = requestAnimationFrame(frame); });
+    io.observe(cx);
+    if (!calm) addEventListener('pointermove', move, { passive: true });
+    document.addEventListener('astro:before-swap', () => { cancelAnimationFrame(raf); io.disconnect(); removeEventListener('pointermove', move); removeEventListener('hashchange', read); }, { once: true });
+  });
+</script>

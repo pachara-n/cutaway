@@ -11,7 +11,7 @@ const total = pillars.reduce((n, p) => n + p.lessons.length, 0);
 ---
 <div id="sb-backdrop" class="sb-backdrop"></div>
 <aside id="sb" class="sb" aria-label="สารบัญบทเรียน" data-total={total}>
-  <nav class="sb-nav" aria-label="เมนูหลัก"><a href="/">หน้าแรก</a><a href="/practice">Practice</a><a href="/cheatsheets">Cheatsheet</a><a href="/fix">Fix</a><a href="/words">Words</a></nav>
+  <nav class="sb-nav" aria-label="เมนูหลัก"><a href="/">หน้าแรก</a><a href="/practice">Practice</a><a href="/cheatsheets">Cheatsheet</a><a href="/plan">Plan</a><a href="/fix">Fix</a><a href="/words">Words</a></nav>
   <nav class="sb-list dts-scroll">
     {chapters.map((c) => (
     <section>

@@ -13,7 +13,7 @@ export default defineConfig({
   site,
   output: 'static',
   devToolbar: { enabled: false },
-  redirects: { '/curriculum': '/', '/practice/p00-homework-night': '/practice/p07-homework-night' },
+  redirects: { '/curriculum': '/', '/learn': '/#map', '/practice/p00-homework-night': '/practice/p07-homework-night' },
   integrations: [react()],
   // astro check pre-bundles React in production mode; sharing its cache breaks a running dev server
   vite: { plugins: [tailwindcss()], cacheDir: process.argv.includes('dev') ? 'node_modules/.vite-dev' : 'node_modules/.vite' },

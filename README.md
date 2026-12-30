@@ -85,6 +85,7 @@ npm run dev
 | [`src/practice`](src/practice) | ชุดโจทย์ฝึก 4 รูปแบบ |
 | [`src/cheatsheets`](src/cheatsheets) | หน้าสรุปประจำหมวด |
 | [`src/lab`](src/lab) | แบบจำลองและสถานการณ์ในหน้า `/lab`, `/lab/seats`, `/lab/indexes`, `/lab/frozen`, `/lab/growth`, `/lab/payment` และ `/lab/page-load` |
+| [`src/data/plan.ts`](src/data/plan.ts) | ฟีเจอร์และคำถามในหน้า `/plan` |
 | [`src/data/symptoms.ts`](src/data/symptoms.ts) | คำถามและสาเหตุในหน้า `/fix` |
 | [`src/data/words.ts`](src/data/words.ts) | คำศัพท์ในหน้า `/words` |
 

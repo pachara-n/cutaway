@@ -9,7 +9,7 @@ test('main pages load without console errors, on desktop and phone', async ({ pa
   page.on('pageerror', (e) => errors.push(e.message));
   for (const size of [{ width: 1440, height: 900 }, { width: 375, height: 812 }]) {
     await page.setViewportSize(size);
-    for (const path of ['/', LESSON, '/practice', '/practice/p07-homework-night', '/cheatsheets', '/cheatsheets/p02', '/fix', '/words', '/lab', '/lab/seats', '/lab/indexes', '/lab/frozen', '/lab/growth', '/lab/payment', '/lab/page-load']) {
+    for (const path of ['/', LESSON, '/practice', '/practice/p07-homework-night', '/cheatsheets', '/cheatsheets/p02', '/plan', '/fix', '/words', '/lab', '/lab/seats', '/lab/indexes', '/lab/frozen', '/lab/growth', '/lab/payment', '/lab/page-load']) {
       await page.goto(path, { waitUntil: 'networkidle' });
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${path} scrolls sideways at ${size.width}`).toBeLessThanOrEqual(0);
     }
@@ -164,6 +164,21 @@ test('the fix page narrows a problem down to one layer, and an earlier answer ca
   await page.goto('/fix#slow.waiting.slow-query');
   await page.locator('.fx-lab:visible').click();
   await expect(page).toHaveURL(/\/lab\/indexes$/);
+});
+
+test('the plan page shows the questions of one feature, lights up a layer and copies a checklist', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('/plan#booking');
+  await expect(page.locator('[data-feature]:visible h2')).toHaveText('จองคิวหรือที่นั่ง');
+  const q = page.locator('[data-feature="booking"] details', { hasText: 'ใครได้' });
+  await q.locator('summary').click();
+  await expect(page.locator('.cx-layer[data-on]')).toHaveAttribute('data-layer', 'data');
+  await page.locator('[data-copy]').click();
+  await expect(page.locator('[data-copy]')).toHaveText('คัดลอกแล้ว');
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('- [ ] ฐานข้อมูล: สองคนกดที่เดียวกันพร้อมกัน ใครได้');
+  await page.getByRole('button', { name: 'ล็อกอิน', exact: true }).click();
+  await expect(page).toHaveURL(/#login$/);
+  await expect(page.locator('.cx-layer[data-on]')).toHaveCount(0);
 });
 
 test('the words page finds a word and leads to the step that shows it', async ({ page }) => {

@@ -20,6 +20,7 @@ export const ROOMS = [
 ] as const;
 
 export const LABS: Record<string, { href: string; titleTh: string; noteTh: string }> = {
+  'p00-think-before-code': { href: '/plan', titleTh: 'ลองกับฟีเจอร์ที่กำลังจะทำ', noteTh: 'เลือกฟีเจอร์ แล้วดูคำถามที่ควรตอบก่อนลงมือ' },
   'p07-load-balancing-scaling': LOAD,
   'p07-caching-strategies-pitfalls': LOAD,
   'p06-indexing-deep-dive': INDEX,
