@@ -9,7 +9,7 @@ test('main pages load without console errors, on desktop and phone', async ({ pa
   page.on('pageerror', (e) => errors.push(e.message));
   for (const size of [{ width: 1440, height: 900 }, { width: 375, height: 812 }]) {
     await page.setViewportSize(size);
-    for (const path of ['/', LESSON, '/practice', '/practice/p07-homework-night', '/cheatsheets', '/cheatsheets/p02', '/fix', '/words', '/lab', '/lab/seats', '/lab/page-load']) {
+    for (const path of ['/', LESSON, '/practice', '/practice/p07-homework-night', '/cheatsheets', '/cheatsheets/p02', '/fix', '/words', '/lab', '/lab/seats', '/lab/indexes', '/lab/page-load']) {
       await page.goto(path, { waitUntil: 'networkidle' });
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${path} scrolls sideways at ${size.width}`).toBeLessThanOrEqual(0);
     }
@@ -212,6 +212,21 @@ test('the last-seat lab oversells when both read first, and a lock makes the sec
   await expect(b).toHaveAttribute('aria-disabled', 'true');
   await page.locator("[data-orders='lock'] [data-order='bbaa']").click();
   await expect(page.locator('[data-say]')).toContainText('ขายครั้งเดียวถูกต้อง', { timeout: 8000 });
+});
+
+test('the index lab opens fewer pages with the right indexes, and one pair meets every target', async ({ page }) => {
+  await page.goto('/lab/indexes');
+  await page.locator('[data-ix][data-ready]').waitFor();
+  const cost = page.locator("[data-query='mintWeek'] [data-cost]");
+  await expect(cost).toHaveText('240 หน้า');
+  await page.locator("[data-index='customer']").click();
+  await expect(cost).toHaveText('16 หน้า');
+  await page.locator("[data-index='customer']").click();
+  for (const id of ['date', 'both']) await page.locator(`[data-index='${id}']`).click();
+  await expect(cost).toHaveText('4 หน้า');
+  await expect(page.locator('[data-say]')).toContainText('ครบทุกเป้า');
+  await page.locator("[data-query='week']").click();
+  await expect(page.locator('.ix-rig > .ix-pg[data-on]')).toHaveCount(10);
 });
 
 test('on a phone, tapping an object moves in on it and tapping beside it moves back', async ({ page }) => {
