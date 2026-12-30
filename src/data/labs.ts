@@ -32,3 +32,14 @@ export const LABS: Record<string, { href: string; titleTh: string; noteTh: strin
   'p01-concurrency-race-conditions': SEAT,
   'p06-acid-isolation-levels': SEAT,
 };
+
+/** Causes on the Fix page that a lab can reproduce */
+export const CAUSE_LABS: Record<string, { href: string; titleTh: string; noteTh: string }> = {
+  'slow-query': INDEX,
+  'big-file': PAGE,
+  chain: PAGE,
+  'busy-screen': FROZEN,
+  crowd: LOAD,
+  twice: PAY,
+  race: SEAT,
+};

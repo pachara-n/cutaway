@@ -161,6 +161,9 @@ test('the fix page narrows a problem down to one layer, and an earlier answer ca
   await page.goto('/fix#slow.waiting.slow-query');
   await page.locator('.fx-go:visible').click();
   await expect(page).toHaveURL(/p06-query-plans-explain#/);
+  await page.goto('/fix#slow.waiting.slow-query');
+  await page.locator('.fx-lab:visible').click();
+  await expect(page).toHaveURL(/\/lab\/indexes$/);
 });
 
 test('the words page finds a word and leads to the step that shows it', async ({ page }) => {

@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import CutawayHero from '../components/home/CutawayHero.astro';
 import { CAUSES, QUESTIONS, reachable } from '../data/symptoms';
+import { CAUSE_LABS } from '../data/labs';
 import { getLessons } from '../lesson/catalog';
 import { breadcrumbLd, siteOriginFrom } from '../lib/seo';
 
@@ -15,6 +16,7 @@ const stepOf = (id: string) => {
   if (!l || !s) throw new Error(`Cause "${id}" links to a missing step ${lesson}#${step}`);
   return { href: `/learn/${lesson}#${step}`, heading: s.headingTh, lesson: l.data.shortTitleTh };
 };
+for (const id of Object.keys(CAUSE_LABS)) if (!CAUSES[id]) throw new Error(`A lab is linked to an unknown cause "${id}"`);
 const questions = Object.entries(QUESTIONS);
 const groups = QUESTIONS.start!.choices.map((c) => ({ textTh: c.textTh, causes: reachable(c.to) }));
 const origin = siteOriginFrom(Astro.site);
@@ -49,6 +51,7 @@ const description = 'ตอบสองสามข้อเกี่ยวก�
                 <h2 tabindex="-1">{c.titleTh}</h2>
                 <dl><dt>ดูให้แน่ใจ</dt><dd>{c.checkTh}</dd><dt>แล้วทำอะไรต่อ</dt><dd>{c.doTh}</dd></dl>
                 <a class="dts-btn-pop fx-go" href={s.href}><span><small>ดูภาพประกอบในบท {s.lesson}</small>{s.heading}</span></a>
+                {CAUSE_LABS[id] && <a class="fx-lab" href={CAUSE_LABS[id].href}><strong>{CAUSE_LABS[id].titleTh}</strong><span>{CAUSE_LABS[id].noteTh}</span></a>}
               </section>
             );
           })}
@@ -89,6 +92,7 @@ const description = 'ตอบสองสามข้อเกี่ยวก�
   .fx-c dt { font-size: 14px; font-weight: 600; color: var(--muted); }
   .fx-c dd { margin: 0 0 14px; }
   .fx-go { display: inline-flex; margin-top: 8px; padding: 11px 20px; border-radius: 12px; font-size: 16.5px; font-weight: 600; line-height: 1.5; animation: rd-up 0.45s var(--st-ease) 0.2s both; }
+  .fx-lab { display: block; width: fit-content; margin-top: 18px; font-size: 15px; line-height: 1.65; color: var(--ink-2); } .fx-lab strong { display: block; font-size: 16px; color: var(--ink); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 5px; } .fx-lab:hover strong { text-decoration-color: currentColor; }
   .fx-go small { display: block; font-size: 13px; font-weight: 500; }
   .fx-again { margin-top: 20px; font-size: 15px; font-weight: 600; color: var(--ink-2); text-decoration: underline; text-underline-offset: 5px; text-decoration-color: var(--line-strong); cursor: pointer; }
   .fx-again:hover { color: var(--ink); }
