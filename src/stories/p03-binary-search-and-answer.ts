@@ -34,7 +34,7 @@ export default defineStory({
       like: 'dictionary', set: { book: { dim: [0, 1, 2, 3, 4, 5], hot: [], ok: [6], pointers: { 'เจอแล้ว': 6 } }, opened: { rows: [['1', 'น', 'ร อยู่หลัง น'], ['2', 'ม', 'ร อยู่หลัง ม'], ['3', 'ร', 'เจอแล้ว']], hot: [2] } },
       hud: [{ label: 'เปิดไป', value: '3 ครั้ง', tone: 'good' }],
     },
-    'why-fast': { show: ['book', 'pages'], set: { book: { at: [360, 130], ok: [6] } }, hud: [{ label: '800 หน้า', value: 'ไม่เกิน 10 ครั้ง', tone: 'good' }, { label: '1,600 หน้า', value: 'ไม่เกิน 11 ครั้ง', tone: 'good' }] },
+    'why-fast': { show: ['book', 'pages'], set: { book: { at: [360, 130], ok: [6] } }, hud: [{ label: '800 หน้า', value: '≤ 10 ครั้ง', tone: 'good' }, { label: '1,600 หน้า', value: '≤ 11 ครั้ง', tone: 'good' }] },
     'yes-no': { show: ['items', 'ans', 'question'], focus: ['items', 'ans', 'question'], set: { ans: { cells: [no, no, no, no, no, yes, yes, yes], ok: [5], hot: [6, 7] } }, hud: [{ label: 'กำลังหา', value: '"ใช่" ตัวแรก' }] },
     'ask-middle': {
       show: ['items', 'ans', 'code', 'result'], focus: ['items', 'ans', 'code'],

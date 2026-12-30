@@ -66,7 +66,7 @@ export default defineStory({
       set: { chat: { lines: ['ห้องฉันหันทิศเหนือ', 'วางต้นไม้ตรงไหนดี', 'ชิดหน้าต่างได้เลย'], bad: [], hot: [2] }, sent: { rows: [['คำสั่งของร้าน', '200'], ['ห้องฉันหันทิศเหนือ', '100'], ['คำตอบครั้งก่อน', '200'], ['วางต้นไม้ตรงไหนดี', '100']], hot: [1, 3] } },
       hud: [{ label: 'ข้อความใหม่', value: '100' }, { label: 'ส่งจริง', value: '600', tone: 'warn' }],
     },
-    window: { show: ['rounds', 'llm', 'limit'], focus: ['rounds', 'llm', 'limit'], set: { rounds: { at: [360, 200] }, llm: { at: [160, 440] }, limit: { at: [500, 450] } }, wires: { need: { from: 'llm', to: 'limit', color: 'rose', label: 'รอบ 3' } }, hud: [{ label: 'พื้นที่', value: '1,000' }, { label: 'รอบ 3 ส่งไป', value: '900', tone: 'warn' }, { label: 'เหลือให้ตอบ', value: '100', tone: 'bad' }] },
+    window: { show: ['rounds', 'llm', 'limit'], focus: ['rounds', 'llm', 'limit'], set: { rounds: { at: [360, 200] }, llm: { at: [160, 440] }, limit: { at: [500, 450] } }, wires: { need: { from: 'llm', to: 'limit', color: 'rose', label: 'รอบ 3' } }, hud: [{ label: 'รอบ 3 ส่งไป', value: '900', tone: 'warn' }, { label: 'เหลือให้ตอบ', value: '100', tone: 'bad' }] },
     crowded: {
       show: ['docs', 'llm', 'chat'], focus: ['docs', 'llm', 'chat'], set: { chat: { at: [180, 170], lines: ['วางต้นไม้ตรงไหนดี', 'ชิดหน้าต่างได้เลย'], hot: [1] }, llm: { at: [560, 270] } },
       wires: { pick: { from: 'docs.0', to: 'llm', color: 'teal', label: 'ส่งหน้าเดียว' }, ask: { straight: true } },
