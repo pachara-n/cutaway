@@ -224,7 +224,7 @@ export default function LessonReader({ slug, pillar, lesson, story, crumb, next,
               <span>{idx + 1} / {steps.length}</span>
             </p>
             <h2><Phrases text={step.headingTh} /></h2>
-            {step.bodyTh.split(/\n\s*\n/).map((p, i) => <p key={i} className="rd-p"><GlossaryText text={p.trim()} /></p>)}
+            {step.bodyTh.split(/\n\s*\n/).map((p, i) => <p key={i} className="rd-p"><GlossaryText lesson={slug} text={p.trim()} /></p>)}
             {step.bullets && (
               <ul className="rd-bullets">
                 {step.bullets.map((b, i) => <li key={i} style={{ '--i': i } as CSSProperties}><Icon d="M5 13l4 4L19 7" size={13} /><span>{b}</span></li>)}
@@ -233,7 +233,7 @@ export default function LessonReader({ slug, pillar, lesson, story, crumb, next,
             {step.tip && (
               <div className={`rd-tip ${TIP[step.tip.tone].cls}`}>
                 <strong>{TIP[step.tip.tone].label}</strong>
-                <p><GlossaryText text={step.tip.textTh} /></p>
+                <p><GlossaryText lesson={slug} text={step.tip.textTh} /></p>
               </div>
             )}
             {step.deep && (

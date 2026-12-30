@@ -23,7 +23,11 @@ const TOKEN_TO_ENTRY = new Map<string, GlossaryEntry>(
   MATCH_TABLE.map((m) => [m.token, m.entry])
 );
 
-function tokenizeWithGlossary(text: string, maxHighlights = 4): Segment[] {
+// "500" is a status in "ตอบ 500" but a plain number in "500 ms"
+const isStatus = (before: string, after: string) =>
+  /(ตอบ|รหัส|เลข|เจอ|ขึ้น|HTTP)\s*$/.test(before) && !/^\s*(ms|บาท|คน|แถว|ครั้ง|คำขอ|วินาที|รายการ|ใบ|ชิ้น|MB|KB|GB)/.test(after);
+
+function tokenizeWithGlossary(text: string, lesson?: string, maxHighlights = 3): Segment[] {
   const segments: Segment[] = [];
   const seenKeys = new Set<string>();
   let lastIndex = 0;
@@ -42,7 +46,8 @@ function tokenizeWithGlossary(text: string, maxHighlights = 4): Segment[] {
     }
 
     const entry = TOKEN_TO_ENTRY.get(token);
-    if (!entry || seenKeys.has(entry.key) || seenKeys.size >= maxHighlights) {
+    if (!entry || (lesson && entry.lesson === lesson) || (entry.status && !isStatus(text.slice(0, start), text.slice(end)))) continue;
+    if (seenKeys.has(entry.key) || seenKeys.size >= maxHighlights) {
       continue;
     }
 
@@ -123,20 +128,20 @@ function GlossaryPopoverTerm({ text, entry }: { text: string; entry: GlossaryEnt
               ปิด
             </button>
           </span>
-          <span className="block text-[13px] leading-[1.65]" style={{ color: 'var(--ink)' }}>
+          <span className="block text-[14.5px] leading-[1.7]" style={{ color: 'var(--ink)' }}>
             {entry.plainTh}
           </span>
-          <span className="block text-[12px] leading-[1.55]" style={{ color: 'var(--muted)' }}>
-            ทำไมต้องรู้: {entry.whyTh}
-          </span>
+          {entry.lesson && <span className="block text-[13px]" style={{ color: 'var(--brand-ink)' }}>
+            <a href={`/learn/${entry.lesson}`} className="underline underline-offset-4">อ่านบทนี้</a>
+          </span>}
         </span>
       )}
     </span>
   );
 }
 
-export function GlossaryText({ text }: { text: string }) {
-  const segments = useMemo(() => tokenizeWithGlossary(text), [text]);
+export function GlossaryText({ text, lesson }: { text: string; lesson?: string }) {
+  const segments = useMemo(() => tokenizeWithGlossary(text, lesson), [text, lesson]);
   return (
     <>
       {segments.map((seg, i) =>
