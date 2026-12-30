@@ -1,0 +1,179 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { CUTS, PRICE, type Cut } from '../../lab/payment';
+import { getLessons } from '../../lesson/catalog';
+import { breadcrumbLd, siteOriginFrom } from '../../lib/seo';
+
+const LESSON = 'p07-api-design-idempotency';
+const STEP = 'lost-reply';
+if (!(await getLessons()).find((l) => l.slug === LESSON)?.data.steps.some((s) => s.id === STEP)) throw new Error(`Payment lab links to a missing step ${LESSON}#${STEP}`);
+const cuts = Object.keys(CUTS) as Cut[];
+const origin = siteOriginFrom(Astro.site);
+const description = 'เลือกว่าเน็ตหลุดตอนไหน แล้วกดจ่ายซ้ำ ดูว่าเมื่อไรลูกค้าถูกตัดเงินสองรอบ และเลขกำกับคำสั่งช่วยได้อย่างไร';
+---
+<BaseLayout
+  title="จ่ายเงินแล้วเน็ตหลุด"
+  description={description}
+  keywords={['Idempotency key', 'Retry', 'API design', 'Payment', 'Cutaway Studio']}
+  jsonLd={[breadcrumbLd(origin, [{ name: 'หน้าแรก', path: '/' }, { name: 'Practice', path: '/practice' }, { name: 'จ่ายเงินแล้วเน็ตหลุด', path: '/lab/payment' }])]}
+>
+  <main id="main" tabindex="-1">
+    <div class="py" data-py data-cut="coming">
+      <header class="py-head">
+        <h1>จ่ายเงินแล้วเน็ตหลุด กดอีกครั้งดีไหม</h1>
+        <p>เลือกว่าเน็ตหลุดตอนไหน กดจ่าย แล้วกดซ้ำเมื่อจอบอกว่าไม่สำเร็จ</p>
+      </header>
+
+      <div class="py-view" aria-hidden="true">
+        <div class="py-scene"><div class="py-rig">
+          <i class="py-shadow"></i>
+          <div class="py-bx py-floor"><u></u><u></u><b></b></div>
+          <i class="py-wire going"><s></s></i><i class="py-wire coming"><s></s></i>
+          <div class="py-bx py-phone"><u></u><u></u><b></b></div>
+          <div class="py-bx py-shop"><u></u><u></u><b></b></div>
+          <div class="py-bx py-pack" data-pack><u></u><u></u><b></b></div>
+          <div data-coins class="py-coins"></div>
+        </div></div>
+        <p class="py-money"><span>ตัดเงินจริงไปแล้ว</span><b data-money>฿0</b></p>
+      </div>
+
+      <div class="py-side">
+        <div class="py-row"><span id="py-cut">เน็ต</span><div class="py-seg" role="group" aria-labelledby="py-cut">{cuts.map((c) => <button type="button" data-cut-pick={c} aria-pressed={c === 'coming' ? 'true' : 'false'}>{CUTS[c].nameTh}</button>)}</div></div>
+        <div class="py-row"><span id="py-key">เลขกำกับคำสั่ง</span><div class="py-seg" role="group" aria-labelledby="py-key"><button type="button" data-key="0" aria-pressed="true">ไม่ใส่</button><button type="button" data-key="1" aria-pressed="false">ใส่</button></div></div>
+        <div class="py-screen">
+          <p>จอของลูกค้า</p>
+          <strong>ยอดชำระ ฿{PRICE}</strong>
+          <span data-status role="status">ยังไม่ได้จ่าย</span>
+          <button type="button" data-pay>จ่ายเงิน</button>
+        </div>
+        <p class="py-say" data-say role="status">ลองแบบไม่ใส่เลขกำกับก่อน แล้วกดจ่ายเงิน</p>
+        <p class="py-links"><a href={`/learn/${LESSON}#${STEP}`}>อ่านเรื่องนี้ในบทเรียน</a><button type="button" data-reset>เริ่มใหม่</button></p>
+      </div>
+    </div>
+  </main>
+</BaseLayout>
+
+<style is:global>
+  .py { --plate: #1a2135; --side: #0e1326; --ok: #2dd4bf; --cutc: #f2666b; --wire: #4a5a85; --coin: #fbbf24; max-width: 1240px; margin: 0 auto; padding: 30px 32px 64px; display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 22px 40px; }
+  html[data-theme='light'] .py { --plate: #ffffff; --side: #93a2c0; --ok: #14b8a6; --cutc: #e0474d; --wire: #a9b7d2; --coin: #f59e0b; }
+  .py-head { grid-column: 1 / -1; } .py h1 { font-size: clamp(27px, 3vw, 40px); line-height: 1.35; } .py-head p { margin-top: 6px; font-size: 16.5px; line-height: 1.75; color: var(--ink-2); }
+  .py-view { position: relative; height: 480px; min-width: 0; }
+  .py-money { position: absolute; left: 0; top: 4px; font-size: 15px; color: var(--muted); } .py-money b { display: block; font-size: 46px; line-height: 1.2; color: var(--ink); font-variant-numeric: tabular-nums; } .py[data-mood='bad'] .py-money b { color: var(--tone-red-ink); }
+  .py-scene { --u: 1; position: absolute; left: 50%; top: 57%; width: 0; height: 0; perspective: 2200px; transform: scale(var(--u)); }
+  .py-rig, .py-bx, .py-coins { transform-style: preserve-3d; }
+  .py-rig { position: absolute; transform: rotateX(57deg) rotateZ(-32deg); } .py-rig > * { margin: -110px 0 0 -260px; }
+  .py-bx { position: absolute; left: 0; top: 0; width: var(--w); height: var(--h); transform: translate3d(var(--x, 0), var(--y, 0), var(--z, 0)); }
+  .py-bx > * { position: absolute; display: block; } .py-bx > b { inset: 0; background: var(--c); transform: translateZ(var(--d)); }
+  .py-bx > u:nth-child(1) { left: 0; right: 0; bottom: 0; height: var(--d); background: color-mix(in srgb, var(--c) 68%, var(--side)); transform-origin: bottom; transform: rotateX(-90deg); }
+  .py-bx > u:nth-child(2) { left: 0; top: 0; bottom: 0; width: var(--d); background: color-mix(in srgb, var(--c) 42%, var(--side)); transform-origin: left; transform: rotateY(-90deg); }
+  .py-floor { --w: 520px; --h: 264px; --d: 12px; --c: var(--plate); } .py-floor > b { box-shadow: inset 0 0 0 1.5px var(--line-strong); }
+  .py-shadow { position: absolute; width: 520px; height: 268px; background: #000; opacity: 0.34; filter: blur(18px); transform: translateZ(-26px); } html[data-theme='light'] .py-shadow { background: #5d6f94; opacity: 0.26; }
+  .py-phone { --w: 62px; --h: 112px; --d: 13px; --x: 24px; --y: 54px; --z: 12px; --c: #f8fafc; } .py-phone > b { background: linear-gradient(#f6a723 0 0) 50% 84% / 40px 16px no-repeat, linear-gradient(#cbd5e1 0 0) 50% 18% / 40px 8px no-repeat, linear-gradient(#e2e8f0 0 0) 50% 32% / 40px 6px no-repeat, #f8fafc; }
+  .py-shop { --w: 76px; --h: 124px; --d: 96px; --x: 366px; --y: 48px; --z: 12px; --c: #3b82f6; } .py-shop > u:nth-child(1) { background: repeating-linear-gradient(0deg, #1d4ed8 0 20px, #1e3a8a 20px 24px); }
+  .py-wire { position: absolute; left: 100px; width: 256px; height: 9px; background: var(--wire); } .py-wire.going { top: 76px; transform: translateZ(13px); } .py-wire.coming { top: 136px; transform: translateZ(13px); }
+  .py-wire s { position: absolute; left: 112px; top: -12px; width: 34px; height: 33px; background: var(--plate); opacity: 0; } .py-wire s::before, .py-wire s::after { content: ''; position: absolute; left: 13px; top: -1px; width: 8px; height: 35px; background: var(--cutc); transform: rotate(45deg); } .py-wire s::after { transform: rotate(-45deg); }
+  .py[data-cut='going'] .going s, .py[data-cut='coming'] .coming s { opacity: 1; } .py[data-mended] .py-wire s { opacity: 0 !important; }
+  .py-pack { --w: 28px; --h: 28px; --d: 24px; --c: var(--coin); opacity: 0; } .py-pack[data-back] { --c: var(--ok); } .py-pack[data-lost] { --c: var(--cutc); }
+  .py-coins { position: absolute; } .py-coin { --w: 46px; --h: 46px; --d: 20px; --c: var(--coin); }
+
+  .py-side { align-self: center; } .py-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 15.5px; }
+  .py-seg { display: flex; gap: 2px; padding: 3px; border-radius: 10px; background: var(--ctrl-bg); } .py-seg button { min-height: 36px; padding: 2px 13px; border-radius: 7px; font-size: 15px; font-weight: 500; color: var(--ink-2); cursor: pointer; white-space: nowrap; } .py-seg button:hover { color: var(--ink); } .py-seg [aria-pressed='true'] { background: var(--brand-solid); color: var(--brand-on-solid); font-weight: 600; }
+  .py-screen { display: grid; justify-items: center; gap: 3px; margin-top: 18px; padding: 16px 20px 20px; border-radius: 14px; background: #f8fafc; color: #172036; } .py-screen p { font-size: 13.5px; color: #55617a; } .py-screen strong { font-size: 25px; line-height: 1.5; } .py-screen span { min-height: 1.7em; font-size: 15.5px; } .py-screen span[data-bad] { color: #b4232a; font-weight: 600; } .py-screen span[data-ok] { color: #0b6b5f; font-weight: 600; }
+  .py-screen button { width: 100%; height: 52px; margin-top: 8px; border-radius: 10px; background: #f6a723; color: #231703; font-size: 18px; font-weight: 700; cursor: pointer; } .py-screen button[aria-disabled='true'] { background: #dfe5ee; color: #55617a; cursor: default; }
+  .py-say { min-height: 5.25em; margin-top: 16px; font-size: 16px; line-height: 1.75; } .py-say[data-mood='bad'] { color: var(--tone-red-ink); font-weight: 600; } .py-say[data-mood='good'] { color: var(--brand-ink); font-weight: 600; }
+  .py-links { display: flex; gap: 22px; font-size: 15.5px; } .py-links > * { font-weight: 600; text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 5px; cursor: pointer; } .py-links > :hover { text-decoration-color: currentColor; }
+  @media (max-width: 1160px) { .py { grid-template-columns: minmax(0, 1fr) 370px; gap: 20px 24px; } .py-scene { --u: 0.76; } .py-view { height: 420px; } }
+  @media (min-width: 901px) and (max-width: 1000px) { .py-scene { --u: 0.66; } }
+  @media (max-width: 900px) { .py { grid-template-columns: minmax(0, 1fr); padding: 22px 18px 48px; gap: 14px; } .py-view { height: 400px; } .py-scene { --u: 0.92; } }
+  @media (max-width: 560px) { .py-scene { --u: 0.55; top: 62%; } .py-view { height: 268px; } .py-money b { font-size: 34px; } .py-seg button { padding: 2px 11px; } }
+  @media (max-width: 380px) { .py-scene { --u: 0.47; } .py-view { height: 240px; } .py-row { font-size: 14.5px; gap: 8px; } .py-seg button { padding: 2px 8px; font-size: 14px; } }
+</style>
+
+<script>
+  import { PRICE, explain, fresh, pay, type Cut } from '../../lab/payment';
+
+  document.addEventListener('astro:page-load', () => {
+    const root = document.querySelector<HTMLElement>('[data-py]');
+    if (!root) return;
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.reducedMotion === 'true';
+    const one = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const pack = one('[data-pack]'), button = one('[data-pay]'), status = one('[data-status]'), say = one('[data-say]');
+    let state = fresh(), cut: Cut = 'coming', key = false, busy = false, round = 0;
+
+    const move = (el: HTMLElement, from: string, to: string, ms: number) => el.animate([{ transform: from }, { transform: to }], { duration: calm ? 1 : ms, easing: 'cubic-bezier(0.45, 0, 0.35, 1)', fill: 'forwards' }).finished;
+    const at = (x: number, y: number) => `translate3d(${x}px, ${y}px, 16px)`;
+    const travel = async (back: boolean, lost: boolean) => {
+      const y = back ? 127 : 67;
+      const [from, to] = back ? [330, 100] : [100, 330];
+      const end = lost ? 212 : to!;
+      pack.toggleAttribute('data-back', back);
+      pack.removeAttribute('data-lost');
+      pack.style.opacity = '1';
+      await move(pack, at(from!, y), at(end, y), lost ? 520 : 900);
+      if (lost) {
+        pack.setAttribute('data-lost', '');
+        await move(pack, at(end, y), `translate3d(${end}px, ${y + 70}px, 16px)`, 420);
+        await new Promise((r) => setTimeout(r, calm ? 0 : 260));
+      }
+      pack.style.opacity = '0';
+    };
+    const coin = (n: number) => {
+      const el = document.createElement('div');
+      el.className = 'py-bx py-coin';
+      el.innerHTML = '<u></u><u></u><b></b>';
+      one('[data-coins]').append(el);
+      void move(el, `translate3d(381px, 196px, ${150 + n * 24}px)`, `translate3d(381px, 196px, ${12 + n * 23}px)`, 420);
+    };
+    const tell = (text: string, tone: '' | 'ok' | 'bad') => { status.textContent = text; status.toggleAttribute('data-ok', tone === 'ok'); status.toggleAttribute('data-bad', tone === 'bad'); };
+    const lock = (on: boolean, text: string) => { busy = on; button.textContent = text; button.setAttribute('aria-disabled', String(on || state.paid)); };
+
+    const reset = () => {
+      round++;
+      state = fresh();
+      root.removeAttribute('data-mended');
+      root.dataset.mood = '';
+      root.dataset.cut = cut;
+      one('[data-coins]').replaceChildren();
+      one('[data-money]').textContent = '฿0';
+      pack.style.opacity = '0';
+      tell('ยังไม่ได้จ่าย', '');
+      say.dataset.mood = '';
+      say.textContent = key ? 'แอปแนบเลขกำกับไปกับคำสั่ง กดซ้ำก็ใช้เลขเดิม' : 'ไม่มีอะไรบอกร้านว่าการกดสองครั้งเป็นคำสั่งเดียวกัน';
+      lock(false, 'จ่ายเงิน');
+    };
+
+    button.addEventListener('click', async () => {
+      if (busy || state.paid) return;
+      const mine = round;
+      const trip = pay(state, cut, key);
+      if (state.tries > 0) root.setAttribute('data-mended', '');
+      lock(true, 'กำลังจ่าย');
+      tell('รอคำตอบจากร้าน', '');
+      await travel(false, trip.stop === 'cut-going');
+      if (mine !== round) return;
+      if (trip.stop !== 'cut-going') {
+        if (trip.charged) coin(trip.state.charges - 1);
+        one('[data-money]').textContent = `฿${trip.state.charges * PRICE}`;
+        await new Promise((r) => setTimeout(r, calm ? 0 : 380));
+        if (mine !== round) return;
+        await travel(true, trip.stop === 'cut-coming');
+        if (mine !== round) return;
+      }
+      state = trip.state;
+      const why = explain(trip);
+      say.textContent = why.textTh;
+      say.dataset.mood = why.mood;
+      root.dataset.mood = why.mood;
+      if (state.paid) tell('จ่ายสำเร็จ', 'ok'); else tell('จ่ายไม่สำเร็จ กรุณาลองใหม่', 'bad');
+      lock(false, state.paid ? 'จ่ายแล้ว' : 'กดจ่ายอีกครั้ง');
+    });
+    root.querySelectorAll<HTMLElement>('[data-cut-pick], [data-key]').forEach((b) => b.addEventListener('click', () => {
+      if (b.dataset.cutPick) cut = b.dataset.cutPick as Cut; else key = b.dataset.key === '1';
+      b.parentElement!.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      reset();
+    }));
+    one('[data-reset]').addEventListener('click', reset);
+    document.addEventListener('astro:before-swap', () => { round++; }, { once: true });
+    root.dataset.ready = '';
+  });
+</script>

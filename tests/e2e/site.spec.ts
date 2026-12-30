@@ -9,7 +9,7 @@ test('main pages load without console errors, on desktop and phone', async ({ pa
   page.on('pageerror', (e) => errors.push(e.message));
   for (const size of [{ width: 1440, height: 900 }, { width: 375, height: 812 }]) {
     await page.setViewportSize(size);
-    for (const path of ['/', LESSON, '/practice', '/practice/p07-homework-night', '/cheatsheets', '/cheatsheets/p02', '/fix', '/words', '/lab', '/lab/seats', '/lab/indexes', '/lab/frozen', '/lab/growth', '/lab/page-load']) {
+    for (const path of ['/', LESSON, '/practice', '/practice/p07-homework-night', '/cheatsheets', '/cheatsheets/p02', '/fix', '/words', '/lab', '/lab/seats', '/lab/indexes', '/lab/frozen', '/lab/growth', '/lab/payment', '/lab/page-load']) {
       await page.goto(path, { waitUntil: 'networkidle' });
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${path} scrolls sideways at ${size.width}`).toBeLessThanOrEqual(0);
     }
@@ -249,6 +249,20 @@ test('the growth lab times all three ways and fills the table', async ({ page })
     await expect(page.locator(`[data-size='${n}']`)).toHaveAttribute('aria-disabled', 'false');
   }
   await expect(page.locator("[data-tr='1000'] td").first()).toHaveText('-');
+});
+
+test('the payment lab charges twice after a lost answer, and once with a key', async ({ page }) => {
+  await page.goto('/lab/payment');
+  await page.locator('[data-py][data-ready]').waitFor();
+  const button = page.locator('[data-pay]');
+  for (const [key, money] of [['0', '฿780'], ['1', '฿390']]) {
+    await page.locator(`[data-key='${key}']`).click();
+    await button.click();
+    await expect(page.locator('[data-status]')).toContainText('ไม่สำเร็จ');
+    await button.click();
+    await expect(page.locator('[data-status]')).toHaveText('จ่ายสำเร็จ');
+    await expect(page.locator('[data-money]')).toHaveText(money!);
+  }
 });
 
 test('on a phone, tapping an object moves in on it and tapping beside it moves back', async ({ page }) => {

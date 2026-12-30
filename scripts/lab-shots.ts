@@ -1,6 +1,6 @@
 /**
  * Photographs the 3D scene of each lab, in both themes, for the cards on the home and Practice pages: public/labs/<id>-<theme>.webp
- * Usage: start the dev server, then npx tsx scripts/lab-shots.ts [base url]   Run it again after changing a lab's scene.
+ * Usage: start the dev server, then npx tsx scripts/lab-shots.ts [base url] [lab id ...]   Run it again after changing a lab's scene.
  */
 import { mkdirSync } from 'node:fs';
 import { chromium, type Page } from '@playwright/test';
@@ -15,12 +15,14 @@ const LABS: { id: string; path: string; scene: string; pose: (p: Page) => Promis
   { id: 'indexes', path: '/lab/indexes', scene: '.ix-scene', pose: async (p) => { await press(p, "[data-index='customer']", "[data-index='date']", "[data-index='both']", "[data-query='mint']"); await p.waitForTimeout(2200); } },
   { id: 'frozen', path: '/lab/frozen', scene: '.fz-scene', pose: async (p) => { await p.evaluate(() => { for (let i = 0; i < 8; i++) document.querySelector<HTMLElement>('[data-tap]')!.click(); }); await p.waitForTimeout(950); } },
   { id: 'growth', path: '/lab/growth', scene: '.gw-scene', pose: async (p) => { await press(p, "[data-size='100000']"); await p.waitForTimeout(1700); } },
+  { id: 'payment', path: '/lab/payment', scene: '.py-scene', pose: async (p) => { await press(p, '[data-pay]'); await p.waitForTimeout(1900); } },
   { id: 'page-load', path: '/lab/page-load', scene: '.pl-scene', pose: async (p) => { await p.waitForTimeout(1500); } },
 ];
 
 mkdirSync('public/labs', { recursive: true });
 const browser = await chromium.launch();
-for (const lab of LABS) for (const theme of ['dark', 'light']) {
+const only = process.argv.slice(3);
+for (const lab of LABS.filter((l) => !only.length || only.includes(l.id))) for (const theme of ['dark', 'light']) {
   const page = await browser.newPage({ viewport: { width: 1366, height: 900 }, deviceScaleFactor: 2 });
   await page.goto(base + lab.path, { waitUntil: 'networkidle' });
   await page.evaluate((t) => { document.documentElement.dataset.theme = t; }, theme);
