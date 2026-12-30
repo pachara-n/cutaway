@@ -3,6 +3,7 @@ import { defineSheet } from '@/cheatsheets/types';
 const BIGO = 'p02-big-o-intuition';
 const ARRAY = 'p02-arrays-linked-lists-cache';
 const HASH = 'p02-hash-tables-collisions';
+const LINE = 'p02-stack-and-queue';
 const TREE = 'p02-trees-bst-btree-trie';
 
 export default defineSheet({
@@ -54,6 +55,7 @@ export default defineSheet({
     { titleTh: 'Big-O', points: ['บอกรูปแบบการโตของจำนวนก้าวเมื่อข้อมูลเพิ่ม', 'O(n²) ข้อมูลเพิ่ม 10 เท่า งานเพิ่ม 100 เท่า', 'ตัดตัวคูณทิ้ง O(2n) เขียนเป็น O(n)'], code: 'const s = new Set(picked)\nparcels.filter(p => !s.has(p.id))', watchTh: 'ข้อมูลน้อยๆ ทุกแบบดูเร็วเหมือนกัน ต้องคิดที่ขนาดจริง', link: { lesson: BIGO, step: 'big-o' } },
     { titleTh: 'Array', points: ['ช่องติดกันและกว้างเท่ากัน จึงคำนวณที่อยู่ได้', 'เพิ่มท้ายแถวเฉลี่ย O(1) แม้บางครั้งต้องย้ายที่', 'อ่านเรียงกันเร็ว เพราะ CPU ยกมาทั้งก้อน'], watchTh: 'shift และ unshift ทำให้ทุกตัวที่เหลือต้องเลื่อน', link: { lesson: ARRAY, step: 'address' } },
     { titleTh: 'Linked List', points: ['แต่ละตัวจดที่อยู่ของตัวถัดไป', 'แทรกโดยแก้ตัวชี้ ไม่ต้องเลื่อนตัวอื่น', 'มักอยู่ข้างในเครื่องมืออื่น เช่น LinkedHashMap'], watchTh: 'ต้องเดินจากตัวแรกไปหาตำแหน่งก่อน', link: { lesson: ARRAY, step: 'relink' } },
+    { titleTh: 'Stack กับ Queue', points: ['สแตก มาทีหลังออกก่อน ใช้กับการย้อนกลับ', 'คิว มาก่อนออกก่อน ใช้กับงานที่รอตามลำดับ'], watchTh: 'คิวที่ยาวขึ้นตลอด แปลว่างานเข้าเร็วกว่าที่ทำไหว', link: { lesson: LINE, step: 'choose' } },
     { titleTh: 'Hash Table', points: ['คำนวณเลขช่องจากคีย์ แล้วเปิดช่องนั้นเลย', 'สองคีย์ได้ช่องเดียวกันได้ จึงต้องเทียบคีย์ด้วย', 'เพิ่มจำนวนช่องเมื่อเริ่มแน่น'], code: 'const phone = new Map()\nphone.set("มะลิ", "081…")\nphone.get("มะลิ")', watchTh: 'ถ้าใช้ object เป็นคีย์ของ Map ใน JavaScript ต้องเป็น object ตัวเดิม หน้าตาเหมือนกันแต่คนละตัวจะหาไม่เจอ', link: { lesson: HASH, step: 'compute' } },
     { titleTh: 'ต้นไม้ BST', points: ['น้อยกว่าไปซ้าย มากกว่าไปขวา', 'ถ้าสมดุล แต่ละก้าวตัดทิ้งได้ราวครึ่ง', 'หาเป็นช่วงและเรียงลำดับได้'], watchTh: 'ใส่ข้อมูลที่เรียงมาแล้วโดยไม่ปรับสมดุล จะเอียงจนเป็น O(n)', link: { lesson: TREE, step: 'search' } },
     { titleTh: 'B-tree', points: ['หนึ่งโหนดมีหลายร้อยทางแยก ต้นไม้จึงเตี้ย', 'อ่านดิสก์น้อยรอบ', 'โหนดล่างสุดต่อกัน อ่านช่วงต่อเนื่องได้'], code: 'CREATE INDEX bags_price\n  ON bags (price);', link: { lesson: TREE, step: 'wide-node' } },

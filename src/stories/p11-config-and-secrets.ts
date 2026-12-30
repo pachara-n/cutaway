@@ -1,0 +1,35 @@
+import { defineStory } from '@/stage/types';
+
+export default defineStory({
+  cast: {
+    app: { kind: 'server', at: [150, 190], color: 'blue', label: 'ระบบเตือนนัด', what: 'โปรแกรมของฝนที่ส่ง SMS เตือนคนไข้' },
+    sms: { kind: 'server', at: [560, 190], color: 'violet', label: 'บริการ SMS', what: 'บริษัทที่ส่งข้อความให้ และคิดเงินตามคีย์' },
+    thief: { kind: 'person', at: [150, 440], color: 'rose', label: 'คนแปลกหน้า', what: 'คนที่เจอคีย์แล้วเอาไปใช้' },
+    usage: { kind: 'table', at: [360, 450], color: 'rose', title: 'ยอดส่งของคลินิก', cols: ['วัน', 'ข้อความ', 'บาท'], rows: [['เมื่อวาน', '40', '12'], ['คืนนี้', '60,000', '18,000']], bad: [1], w: 380, what: 'บริการนับทุกข้อความที่ใช้คีย์ของคลินิก' },
+    repo: { kind: 'code', at: [470, 450], color: 'rose', title: 'sms.js บนที่สาธารณะ', lines: ['const key = "sk_7d21..."', 'send(key, phone, text)'], bad: [0], what: 'ไฟล์ที่ใครเปิดอ่านก็ได้ และมีคีย์อยู่ในนั้น' },
+    kinds: { kind: 'table', at: [360, 310], color: 'violet', title: 'วางไว้ที่ไหนดี', cols: ['เรื่อง', 'ต่างตามเครื่อง', 'หลุดแล้วเสียหาย', 'คือ'], rows: [['วิธีคิดเวลานัด', 'ไม่', 'ไม่', 'โค้ด'], ['ที่อยู่ฐานข้อมูล', 'ต่าง', 'น้อย', 'ค่าที่ตั้ง'], ['คีย์ SMS', 'ต่าง', 'มาก', 'ความลับ']], hot: [1], bad: [2], w: 600, what: 'สองคำถามช่วยแยกของสามแบบออกจากกัน' },
+    code: { kind: 'code', at: [360, 170], color: 'violet', title: 'sms.js', lines: ['const key = process.env.SMS_KEY', 'send(key, phone, text)'], hot: [0], what: 'โค้ดที่รู้แค่ชื่อของค่า เปิดให้ใครอ่านก็ได้' },
+    dev: { kind: 'card', at: [170, 440], color: 'blue', title: 'โน้ตบุ๊กของฝน', lines: ['SMS_KEY = คีย์ทดลอง'], w: 250, what: 'ค่าที่ใช้ตอนลอง ไม่ส่งข้อความจริง' },
+    prod: { kind: 'card', at: [550, 440], color: 'teal', title: 'เครื่องจริง', lines: ['SMS_KEY = คีย์จริง'], w: 250, what: 'ค่าจริง ตั้งไว้ที่เครื่องนี้ที่เดียว' },
+    sample: { kind: 'card', at: [550, 440], color: 'teal', title: '.env.example', lines: ['SMS_KEY=', 'DATABASE_URL='], w: 240, label: 'เก็บใน Git', what: 'บอกว่าต้องมีค่าอะไรบ้าง โดยไม่บอกค่าจริง' },
+    commits: { kind: 'cells', at: [360, 190], color: 'blue', cells: ['A', 'B มีคีย์', 'C ลบคีย์'], cellW: 170, bad: [1], ok: [2], what: 'ภาพของโปรเจกต์ทุกครั้งที่บันทึก' },
+    steps: { kind: 'table', at: [360, 450], color: 'teal', title: 'ทำตามลำดับนี้', cols: ['ลำดับ', 'ทำอะไร', 'ได้อะไร'], rows: [['1', 'ยกเลิกคีย์เก่า', 'คนอื่นใช้ต่อไม่ได้'], ['2', 'ออกคีย์ใหม่ ใส่เครื่องจริง', 'ระบบกลับมา'], ['3', 'ดูประวัติการใช้', 'รู้ความเสียหาย']], hot: [0], w: 520, what: 'หยุดความเสียหายก่อน แล้วค่อยซ่อม' },
+    page: { kind: 'screen', at: [150, 440], color: 'amber', title: 'หน้าเว็บ', lines: ['นัด 14:00'], button: 'ส่งเตือน', w: 200, what: 'ทุกอย่างในนี้ ผู้ใช้เปิดดูได้' },
+    cap: { kind: 'table', at: [360, 450], color: 'teal', title: 'ถ้าคีย์หลุดหนึ่งคืน', cols: ['คีย์', 'ทำได้', 'เสียสูงสุด'], rows: [['ดอกเดิม', 'ทุกอย่าง', 'ไม่มีเพดาน'], ['ดอกใหม่', 'ส่งอย่างเดียว วันละ 200', '60 บาท']], bad: [0], hot: [1], w: 540, what: 'เพดานและสิทธิ์ช่วยจำกัดความเสียหาย' },
+    late: { kind: 'lanes', at: [360, 440], color: 'blue', w: 620, span: 12, lanes: [{ name: 'ไม่เช็ก', items: [{ at: 0, len: 9, text: 'ดูเหมือนปกติ', tone: 'slate' }, { at: 9, len: 3, text: 'พังตอนส่ง', tone: 'rose' }] }, { name: 'เช็กก่อน', items: [{ at: 0, len: 3, text: 'บอกว่าขาด', tone: 'amber' }, { at: 3, len: 9, text: 'ใส่ค่าแล้วใช้ได้จริง', tone: 'teal' }] }], label: 'นับตั้งแต่เปิดแอป', what: 'เทียบเวลาที่เรารู้ตัวว่าลืมตั้งค่า' },
+  },
+  wires: {},
+  steps: {
+    bill: { show: ['app', 'sms', 'usage'], focus: ['sms', 'usage', 'app'], wires: { s: { from: 'app', to: 'sms', color: 'blue', label: 'วันละ 40' } } },
+    found: { show: ['app', 'sms', 'thief', 'repo'], focus: ['sms', 'thief', 'repo'], set: { app: { at: [150, 160] }, sms: { at: [560, 160] } }, wires: { s: { from: 'app', to: 'sms', color: 'blue' }, r: { from: 'repo', to: 'thief', color: 'rose' }, u: { from: 'thief', to: 'sms', color: 'rose', straight: true, label: 'ส่งในชื่อคลินิก' } } },
+    'three-kinds': { show: ['kinds'], focus: ['kinds'] },
+    outside: { show: ['code', 'dev', 'prod'], focus: ['code', 'dev', 'prod'], wires: { a: { from: 'dev', to: 'code', color: 'blue' }, b: { from: 'prod', to: 'code', color: 'teal' } } },
+    'example-file': { show: ['code', 'dev', 'sample'], focus: ['code', 'dev', 'sample'], set: { dev: { title: '.env', lines: ['SMS_KEY=คีย์ทดลอง', 'DATABASE_URL=ในเครื่อง'], label: 'ไม่เข้า Git' } } },
+    history: { show: ['commits', 'repo'], focus: ['commits', 'repo'], set: { repo: { at: [360, 440], title: 'ย้อนดูคอมมิต B' } }, wires: { o: { from: 'commits.1', to: 'repo', color: 'rose' } } },
+    revoke: { show: ['app', 'sms', 'steps'], focus: ['app', 'sms', 'steps'], set: { app: { sub: 'รอคีย์ใหม่' }, sms: { sub: 'ยกเลิกคีย์เก่าแล้ว' } }, wires: { s: { from: 'app', to: 'sms', color: 'slate', dashed: true, flow: 'none', label: 'หยุดชั่วคราว' } } },
+    browser: { show: ['page', 'app', 'sms'], focus: ['page', 'app', 'sms'], set: { page: { at: [140, 310] }, app: { at: [370, 300], label: 'เซิร์ฟเวอร์ของเรา', sub: 'ถือคีย์ไว้' }, sms: { at: [600, 300] } }, wires: { a: { from: 'page', to: 'app', color: 'amber' }, b: { from: 'app', to: 'sms', color: 'teal' } } },
+    limits: { show: ['app', 'sms', 'cap'], focus: ['app', 'sms', 'cap'], wires: { s: { from: 'app', to: 'sms', color: 'teal', label: 'ไม่เกิน 200 ต่อวัน' } } },
+    missing: { show: ['app', 'prod', 'late'], focus: ['app', 'prod', 'late'], set: { app: { label: 'เครื่องใหม่' }, prod: { at: [500, 190], color: 'rose', title: 'ค่าที่ตั้งไว้', lines: ['DATABASE_URL = มีแล้ว', 'SMS_KEY ยังไม่ได้ใส่'], bad: [1], w: 280, what: 'ลืมใส่ไปหนึ่งค่าตอนย้ายเครื่อง' } }, wires: { n: { from: 'prod', to: 'app', color: 'rose' } } },
+    recap: { like: 'outside' },
+  },
+});

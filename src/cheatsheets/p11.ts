@@ -2,6 +2,7 @@ import { defineSheet } from './types';
 
 const linux = 'p11-linux-processes-signals-ports';
 const docker = 'p11-vm-vs-containers-docker';
+const secrets = 'p11-config-and-secrets';
 const release = 'p11-cicd-and-release-strategies';
 
 export default defineSheet({
@@ -12,6 +13,7 @@ export default defineSheet({
     { whenTh: 'แอปในคอนเทนเนอร์รันอยู่ แต่เข้าไม่ได้', useTh: 'ให้แอปฟังที่ 0.0.0.0', link: { lesson: linux, step: 'localhost' } },
     { whenTh: 'แก้โค้ดนิดเดียวแต่สร้างอิมเมจนาน', useTh: 'ย้ายการติดตั้งไลบรารีไว้ก่อน COPY โค้ด', link: { lesson: docker, step: 'cache-order' } },
     { whenTh: 'อิมเมจใหญ่เพราะมีเครื่องมือตอนสร้าง', useTh: 'แบ่ง Dockerfile เป็นสองขั้น', link: { lesson: docker, step: 'two-stage' } },
+    { whenTh: 'คีย์หลุดไปกับโค้ด', useTh: 'ยกเลิกคีย์เก่าก่อน แล้วค่อยออกคีย์ใหม่', link: { lesson: secrets, step: 'revoke' } },
     { whenTh: 'ต้องเปลี่ยนชื่อคอลัมน์ที่ใช้อยู่', useTh: 'เพิ่มใหม่ เขียนทั้งคู่ แล้วลบของเก่า', link: { lesson: release, step: 'expand' } },
     { whenTh: 'โค้ดใหม่เสี่ยง อยากให้คนเจอบั๊กน้อย', useTh: 'Canary เริ่มจากลูกค้าส่วนน้อย', link: { lesson: release, step: 'canary' } },
   ],
@@ -76,6 +78,12 @@ export default defineSheet({
       points: ['namespaces คุมสิ่งที่โปรเซสมองเห็น', 'cgroups คุมหน่วยความจำและ CPU ที่ใช้ได้', 'Docker ไม่ตั้งเพดานให้ ต้องใส่เอง'],
       code: 'docker run --memory 256m --cpus 1 clinic-queue',
       link: { lesson: docker, step: 'quota' },
+    },
+    {
+      titleTh: 'ค่าที่ตั้งและความลับ',
+      points: ['โค้ดรู้แค่ชื่อ ค่าจริงอยู่ที่เครื่องที่รัน', 'อะไรที่ส่งถึงเบราว์เซอร์ ไม่ใช่ความลับ', 'ให้สิทธิ์คีย์น้อยที่สุด และตั้งเพดาน'],
+      watchTh: 'ลบบรรทัดที่มีคีย์แล้ว คอมมิตเก่ายังมีอยู่',
+      link: { lesson: secrets, step: 'outside' },
     },
     {
       titleTh: 'ปล่อยโดยเว็บไม่ดับ',
