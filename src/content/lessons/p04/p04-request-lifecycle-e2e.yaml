@@ -1,7 +1,7 @@
 pillarId: p04
 orderInPillar: 1
 level: basic
-titleTh: "กด Enter แล้วเกิดอะไรขึ้น ก่อนหน้าเว็บจะโผล่"
+titleTh: "กด Enter แล้วเกิดอะไรขึ้น กว่าจะเห็นหน้าเว็บ"
 shortTitleTh: เส้นทางของหน้าเว็บ
 titleEn: How a Request Travels (URL to Page)
 summaryTh: ตามคำขอหนึ่งครั้งจากช่องที่อยู่เว็บ ผ่านเครื่องต่างๆ จนกลับมาเป็นหน้าเว็บ และรู้ว่าเวลาที่ช้าหรือรหัส 502 กับ 504 บอกอะไร

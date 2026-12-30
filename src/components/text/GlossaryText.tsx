@@ -140,6 +140,17 @@ function GlossaryPopoverTerm({ text, entry }: { text: string; entry: GlossaryEnt
   );
 }
 
+// Browsers break these Thai compounds in the middle ("ฐาน / ข้อมูล"), which reads as two words
+const KEEP_WHOLE = /(ฐานข้อมูล|เซิร์ฟเวอร์|เบราว์เซอร์|หน่วยความจำ|รหัสผ่าน|หน้าเว็บ|หน้าจอ)/;
+
+function Plain({ text }: { text: string }) {
+  return (
+    <>
+      {text.split(KEEP_WHOLE).map((part, i) => (i % 2 ? <span key={i} className="whitespace-nowrap">{part}</span> : part))}
+    </>
+  );
+}
+
 export function GlossaryText({ text, lesson }: { text: string; lesson?: string }) {
   const segments = useMemo(() => tokenizeWithGlossary(text, lesson), [text, lesson]);
   return (
@@ -148,7 +159,7 @@ export function GlossaryText({ text, lesson }: { text: string; lesson?: string }
         seg.entry ? (
           <GlossaryPopoverTerm key={`${seg.entry.key}-${i}`} text={seg.text} entry={seg.entry} />
         ) : (
-          <span key={i}>{seg.text}</span>
+          <Plain key={i} text={seg.text} />
         )
       )}
     </>
