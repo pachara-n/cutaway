@@ -12,12 +12,12 @@ Model to copy: `src/content/lessons/p02/p02-hash-tables-collisions.yaml` + `src/
 | `src/practice/pXX.ts` | `export default definePractice([...])`, types in `src/practice/types.ts` |
 | `src/cheatsheets/pXX.ts` | `export default defineSheet({...})`, types in `src/cheatsheets/types.ts` |
 
-The old lesson is the `.mdx` next to the YAML and `src/labs/<slug>/`. It is raw material: keep correct facts, rewrite the telling. Do not edit or delete old files, and touch no file outside your pillar's four kinds.
+Teach the concept before the syntax: why it is built this way, what it costs, where it breaks. Command details belong in `deep` or the cheat sheet. Each pillar has at least three practice sets.
 
 ## Text rules
 
 1. Reader: about one year of coding, has built a small CRUD app. Knows variables, functions, arrays. Does not know the lesson's terms yet.
-2. One idea per step. 9-12 steps. Body 25-55 words in 1-2 short paragraphs (checker limit 75).
+2. One idea per step. 9-16 steps (schema limit 16). Body 25-55 words in 1-2 short paragraphs (checker limit 75).
 3. Start from a concrete situation with a person, a number or a line of code. Then the idea. Then how it works. Then where it goes wrong. Then one real example. Last step is `recap` with 3-4 bullets.
 4. Say the Thai meaning first, English term in parentheses once: `การชนกัน (collision)`. At most 2 new terms per step. Never use a term before explaining it.
 5. Heading = what the reader sees or wonders, not a term. `shortTh` = 2-4 Thai words, for the progress rail.
@@ -31,6 +31,7 @@ The old lesson is the `.mdx` next to the YAML and `src/labs/<slug>/`. It is raw 
 ## Picture rules (canvas 720 x 600)
 
 - `at` is the object's centre. Keep everything inside x 20..700, y 20..580. If the step has HUD chips, keep the top-left clear: objects at x < 150 per chip start at y 66+.
+- `what` is one plain sentence per object. The reader's side panel lists it under "ในภาพ", so it must read well on its own.
 - Fill the space: use two or three depths (upper left, middle, lower right), not one row. Aim for at least 65% of the width and 45% of the height.
 - 2-5 objects per step. Text inside objects is short.
 - Objects persist: put them in `cast` once and keep the same id through the lesson, so they glide or change instead of being replaced. At least 60% of transitions keep an object. Move an object only when the move means something.
