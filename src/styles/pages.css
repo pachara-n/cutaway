@@ -138,3 +138,11 @@ html[data-theme='light'] .ls-lid { fill: #dfe6f2; } html[data-theme='light'] .ls
 .ls [data-on] .ls-lid { fill: var(--c); } .ls [data-on] .ls-side { fill: color-mix(in srgb, var(--c) 58%, #0b0e18); }
 .ls g { transition: transform 0.35s var(--st-ease); }
 .ls-host:hover .ls [data-on] { transform: translateY(-3px); }
+
+/* The breadcrumb link stays one line tall but gets a 24px tap area */
+.rd-head p a { display: inline-block; padding-block: 4px; margin-block: -4px; }
+
+/* First Tab stop: jumps over the header and the lesson list */
+.skip { position: fixed; top: 12px; left: 12px; z-index: 100; padding: 10px 16px; border-radius: 10px; background: var(--ink); color: var(--paper); font-weight: 600; transform: translateY(-80px); }
+.skip:focus { transform: none; }
+main:focus { outline: none; }

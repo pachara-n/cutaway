@@ -213,7 +213,9 @@ function portOf(actors: Record<string, Actor>, ref: string, other: Pt): Port | n
   const index = a.kind === 'cells' && a.index ? 22 : 0;
   if (a.kind === 'cells' && a.dir !== 'col') {
     const sign = other.y >= (body.y1 + body.y2) / 2 ? 1 : -1;
-    return { p: { x: mx, y: sign > 0 ? body.y2 + 8 + index : body.y1 - 6 }, axis: 'y', sign };
+    // A pointer tag hangs under its cell, so the wire leaves below the tag
+    const tag = Object.values(a.pointers ?? {}).includes(Number(ref.slice(dot + 1))) ? 32 : 0;
+    return { p: { x: mx, y: sign > 0 ? body.y2 + 8 + index + tag : body.y1 - 6 }, axis: 'y', sign };
   }
   const sign = other.x >= (body.x1 + body.x2) / 2 ? 1 : -1;
   return { p: { x: sign > 0 ? body.x2 + 6 : body.x1 - 6 - index, y: my }, axis: 'x', sign };

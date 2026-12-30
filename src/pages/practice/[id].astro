@@ -48,7 +48,7 @@ const origin = siteOriginFrom(Astro.site);
   ]}
   fixedShell={true}
 >
-  <main class="flex-1 min-h-0 flex flex-col lg:overflow-hidden">
+  <main id="main" tabindex="-1" class="flex-1 min-h-0 flex flex-col lg:overflow-hidden">
     <PracticeRunner client:load set={set} crumb={pillar.data.titleTh} titles={titles} pictures={pictures} next={next && { href: `/practice/${next.set.id}`, title: next.set.titleTh }} />
   </main>
 </BaseLayout>

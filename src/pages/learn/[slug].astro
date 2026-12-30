@@ -50,7 +50,7 @@ const keywords = [...data.keywords, data.titleEn, pillar.data.titleTh, 'Cutaway 
 >
   <div class="flex-1 min-h-0 grid grid-cols-1 xl:grid-cols-[264px_minmax(0,1fr)] lg:overflow-hidden">
     <CourseSidebar activeSlug={l.slug} />
-    <main class="min-w-0 min-h-0 flex flex-col lg:overflow-hidden">
+    <main id="main" tabindex="-1" class="min-w-0 min-h-0 flex flex-col lg:overflow-hidden">
       <LessonReader
         client:load
         slug={l.slug}

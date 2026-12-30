@@ -13,7 +13,7 @@ const story = defineStory({
 });
 ---
 <BaseLayout title="ไม่พบหน้านี้" description="ไม่พบหน้าที่ต้องการบน Cutaway Studio" noindex={true}>
-  <main class="nf">
+  <main id="main" tabindex="-1" class="nf">
     <div class="nf-pic"><Stage story={story} step="lost" thumb /></div>
     <h1>หาหน้านี้ไม่เจอ</h1>
     <p>ลิงก์อาจเก่าไปแล้ว หรือพิมพ์ที่อยู่ผิด</p>
