@@ -131,4 +131,33 @@ export default definePractice([
       },
     ],
   },
+  {
+    type: 'fix',
+    id: 'p06-deleted-bookings',
+    titleTh: 'ลบการจองคลาสขนมผิดปี',
+    hookTh: 'ตั้งใจลบของปีก่อน แต่การจองปีนี้หายไป 640 รายการ จะเอาคืนอย่างไร',
+    minutes: 4,
+    takeawayTh: 'กู้ไว้ข้างๆ ให้ใกล้ตอนก่อนพลาดที่สุด แล้วคัดลอกเฉพาะส่วนที่หาย ของใหม่ที่เข้ามาหลังจากนั้นจะยังอยู่',
+    story: {
+      cast: {
+        day: { kind: 'lanes', at: [360, 160], color: 'blue', w: 640, span: 12, lanes: [{ name: 'วันนี้', items: [{ at: 0, len: 2, text: 'สำรอง ตี 1', tone: 'teal' }, { at: 2, len: 5.5, text: 'จองเพิ่ม 30', tone: 'blue' }, { at: 7.5, len: 1.8, text: 'ลบผิด', tone: 'rose' }, { at: 9.3, len: 2.7, text: 'จองใหม่ 25', tone: 'blue' }] }], what: 'ลบผิดตอน 11:20 ตอนนี้ 11:45 และยังมีคนจองเข้ามาเรื่อยๆ' },
+        have: { kind: 'bars', at: [360, 420], color: 'slate', title: 'การจองปีนี้ที่มีในระบบ', w: 600, max: 665, bars: [{ label: 'ควรมี', value: 665, text: '665', tone: 'slate' }, { label: 'มีตอนนี้', value: 25, text: '25', tone: 'rose' }], what: 'ก่อนลบมี 640 รายการ หลังลบมีเพิ่มอีก 25 รายการ' },
+      },
+      steps: {
+        start: { show: ['day', 'have'], focus: ['day', 'have'], hud: [{ label: 'ขาด', value: '640', tone: 'bad' }] },
+        standby: { like: 'start', hud: [{ label: 'ขาด', value: '640', tone: 'bad' }, { label: 'เครื่องที่ตามสด', value: 'ลบตามแล้ว', tone: 'bad' }] },
+        over: { like: 'start', set: { have: { bars: [{ label: 'ควรมี', value: 665, text: '665', tone: 'slate' }, { label: 'มีตอนนี้', value: 610, text: '610', tone: 'amber' }] } }, hud: [{ label: 'ขาด', value: '55', tone: 'warn' }] },
+        aside: { like: 'start', set: { have: { bars: [{ label: 'ควรมี', value: 665, text: '665', tone: 'slate' }, { label: 'มีตอนนี้', value: 665, text: '665', tone: 'teal' }] } }, hud: [{ label: 'ขาด', value: '0', tone: 'good' }] },
+        ask: { like: 'start', set: { have: { bars: [{ label: 'ควรมี', value: 665, text: '665', tone: 'slate' }, { label: 'มีตอนนี้', value: 145, text: '145', tone: 'rose' }] } }, hud: [{ label: 'ขาด', value: '520', tone: 'bad' }] },
+      },
+    },
+    start: 'start',
+    promptTh: 'โรงเรียนสอนทำขนมมีไฟล์สำรองทุกตี 1 เก็บบันทึกการเปลี่ยนแปลงไว้ด้วย และมีเครื่องที่ตามเครื่องหลักแบบสด ก่อนลบมีการจอง 640 รายการ โดย 30 รายการเพิ่งจองเช้านี้ ควรกู้แบบไหน',
+    options: [
+      { textTh: 'สลับไปใช้เครื่องที่ตามสด', step: 'standby', result: 'worse', titleTh: 'เครื่องนั้นก็ลบไปแล้ว', whyTh: 'เครื่องที่ตามสดทำตามทุกคำสั่งในเวลาไม่นาน รวมถึงคำสั่งลบ มันช่วยตอนเครื่องหลักเสีย แต่ครั้งนี้คนสั่งผิด', link: { lesson: 'p06-backups-and-safe-changes', step: 'replica' } },
+      { textTh: 'กู้ไฟล์ตี 1 ทับฐานข้อมูลจริง', step: 'over', result: 'partial', titleTh: 'ได้คืน 610 แต่หายไป 55', whyTh: 'ไฟล์ตี 1 ไม่มี 30 รายการที่จองเช้านี้ และการเขียนทับทำให้ 25 รายการที่เข้ามาหลังลบหายไปด้วย', link: { lesson: 'p06-backups-and-safe-changes', step: 'gap' } },
+      { textTh: 'กู้ไว้ข้างๆ ถึง 11:19 แล้วคัดลอกที่หายกลับมา', step: 'aside', result: 'solved', titleTh: 'ครบทั้ง 665 รายการ', whyTh: 'ไฟล์ตี 1 ต่อด้วยบันทึกถึงก่อนลบ ทำให้ได้ครบ 640 พอคัดลอกเฉพาะที่หายกลับไป อีก 25 รายการที่จองใหม่ก็ยังอยู่', link: { lesson: 'p06-backups-and-safe-changes', step: 'side-by-side' } },
+      { textTh: 'ส่งข้อความให้ลูกค้าจองเข้ามาใหม่', step: 'ask', result: 'worse', titleTh: 'กลับมาแค่บางคน', whyTh: 'ในตัวอย่างนี้มีคนจองใหม่ 120 คน ที่เหลือไม่เห็นข้อความหรือคิดว่าจองไว้แล้ว ทั้งที่ข้อมูลเดิมยังกู้ได้', link: { lesson: 'p06-backups-and-safe-changes', step: 'rewind' } },
+    ],
+  },
 ]);

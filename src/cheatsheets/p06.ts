@@ -12,6 +12,7 @@ export default defineSheet({
     { whenTh: 'หักยอดหรือตัดสต็อกที่หลายคนกดพร้อมกัน', useTh: 'UPDATE ที่มีเงื่อนไข แล้วเช็กจำนวนแถวที่ถูกแก้', link: { lesson: 'p06-acid-isolation-levels', step: 'atomic-update' } },
     { whenTh: 'รวมยอดจากหลายล้านแถวเพื่อทำรายงาน', useTh: 'ฐานข้อมูลแบบคอลัมน์ แยกจากฐานข้อมูลหลัก', link: { lesson: 'p06-db-paradigms-storage', step: 'column-layout' } },
     { whenTh: 'ไม่แน่ใจว่าจะสร้าง index ตัวไหน', useTh: 'เริ่มจากคำสั่งที่ถูกเรียกบ่อยและมีคนรอ', link: { lesson: 'p06-indexing-deep-dive', step: 'from-questions' } },
+    { whenTh: 'เผลอแก้หรือลบข้อมูลจริงผิดแถว', useTh: 'กู้ไว้ข้างๆ แล้วหยิบเฉพาะส่วนที่พัง', link: { lesson: 'p06-backups-and-safe-changes', step: 'side-by-side' } },
     { whenTh: 'ลดรอบแล้วแต่ยังช้า', useTh: 'ดูว่าดึงข้อมูลที่หน้านี้ไม่ได้ใช้มาด้วยหรือเปล่า', link: { lesson: 'p06-n-plus-one-and-pooling', step: 'too-much' } },
   ],
   flow: {
@@ -66,6 +67,7 @@ export default defineSheet({
     { titleTh: 'N+1', points: ['ดึงรายการ 1 ครั้ง แล้วถามเพิ่มอีก N ครั้งในลูป', 'มักซ่อนอยู่ใน ORM ที่ดึงข้อมูลตอนเรียกใช้', 'รวบไปถามครั้งเดียว จำนวนรอบจะคงที่'], code: 'WHERE id IN (7, 12, 31)', link: { lesson: 'p06-n-plus-one-and-pooling', step: 'loop-code' } },
     { titleTh: 'Connection Pool', points: ['ยืมสายที่เปิดไว้แล้ว ใช้เสร็จก็คืน', 'สายหมด คำขอใหม่ต้องรอ', 'สายรวม = จำนวนเครื่อง x ขนาด pool'], code: 'try { await c.query(sql) }\nfinally { c.release() }', watchTh: 'อย่ารออีเมลหรือ API อื่นระหว่างถือสาย', link: { lesson: 'p06-n-plus-one-and-pooling', step: 'pool' } },
     { titleTh: 'Transaction', points: ['ทำครบทั้งชุด หรือยกเลิกทั้งชุด', 'BEGIN กับ COMMIT อย่างเดียวไม่กันการเขียนทับ', 'ต้องคิดหลายขั้น ใช้ SELECT … FOR UPDATE'], code: 'UPDATE accounts\nSET balance = balance - 800\nWHERE id = 1 AND balance >= 800', watchTh: 'แก้ได้ 0 แถว แปลว่าเงื่อนไขไม่ผ่าน แอปต้องเช็กเอง', link: { lesson: 'p06-acid-isolation-levels', step: 'lost-update' } },
+    { titleTh: 'สำรองและแก้ตาราง', points: ['เครื่องที่ตามสดทำตามคำสั่งผิดด้วย จึงไม่ใช่ข้อมูลสำรอง', 'เก็บคนละที่ คนละสิทธิ์ และลองกู้เป็นรอบ', 'แก้ด้วยมือให้เปิดทรานแซกชัน ดูจำนวนแถว แล้วค่อยบันทึก', 'เพิ่มช่องก่อน เลิกใช้ของเก่า แล้วค่อยลบ'], watchTh: 'ถอยโค้ดกลับได้ แต่ช่องที่ลบไปแล้วไม่กลับมาด้วย', link: { lesson: 'p06-backups-and-safe-changes', step: 'snapshot' } },
     { titleTh: 'เลือกฐานข้อมูล', points: ['ดูก่อนว่าอ่านแถวเดียวทุกช่อง หรือช่องเดียวทุกแถว', 'ไม่แน่ใจ ให้เริ่มที่ฐานข้อมูลเชิงสัมพันธ์', 'เพิ่มตัวใหม่เมื่อมีปัญหาจริง'], watchTh: 'สำเนาในฐานข้อมูลอีกตัวอาจตามหลังข้อมูลจริง', link: { lesson: 'p06-db-paradigms-storage', step: 'access-pattern' } },
   ],
 });
