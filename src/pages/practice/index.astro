@@ -1,4 +1,5 @@
 ---
+import LabCards from '../../components/LabCards.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { pillarVisual } from '../../data/pillarVisuals';
 import { getPractice } from '../../practice/catalog';
@@ -39,38 +40,10 @@ const description = 'โจทย์สั้นๆ จากปัญหาท�
       <h1>ลองทำโจทย์</h1>
       <p>โจทย์สั้นๆ จากปัญหาที่เจอตอนทำงาน ตอบแล้วภาพจะเปลี่ยนให้เห็นผลเลย ผิดก็ลองใหม่ได้</p>
     </header>
-    <div class="lab-links">
-    <a class="lab-link" href="/lab">
-      <LayerStack pillar="p07" size={56} />
-      <span><strong>ห้องลองระบบ</strong><span>ปล่อยคนเข้าเว็บ แล้วดูว่าคำขอไปติดที่ชั้นไหน มี 3 สถานการณ์ให้แก้</span></span>
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-    </a>
-    <a class="lab-link" href="/lab/seats">
-      <LayerStack pillar="p01" size={56} />
-      <span><strong>ที่นั่งสุดท้าย</strong><span>สองคนกดจองพร้อมกัน เลือกว่าใครขยับก่อน แล้วดูว่าแบบไหนพัง</span></span>
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-    </a>
-    <a class="lab-link" href="/lab/indexes">
-      <LayerStack pillar="p06" size={56} />
-      <span><strong>ควรสร้างสารบัญไหน</strong><span>เลือกสารบัญให้ฐานข้อมูล แล้วดูว่าแต่ละคำถามต้องเปิดกี่หน้า</span></span>
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-    </a>
-    <a class="lab-link" href="/lab/frozen">
-      <LayerStack pillar="p05" size={56} />
-      <span><strong>หน้าเว็บค้าง</strong><span>สั่งงานหนักในหน้านี้จริงๆ แล้วกดปุ่มรัวๆ ดูว่าวิธีไหนยังตอบได้</span></span>
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-    </a>
-    <a class="lab-link" href="/lab/growth">
-      <LayerStack pillar="p02" size={56} />
-      <span><strong>ข้อมูลโตขึ้น</strong><span>ให้สามวิธีแข่งกันจริงในเครื่องคุณ ตั้งแต่ 100 ถึง 100,000 รายการ</span></span>
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-    </a>
-    <a class="lab-link" href="/lab/page-load">
-      <LayerStack pillar="p04" size={56} />
-      <span><strong>หน้าเว็บโหลดช้า</strong><span>ปรับระยะทาง ลำดับการขอ และรูป แล้วดูหน้าเว็บขึ้นด้วยความเร็วจริง</span></span>
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-    </a>
-    </div>
+    <section class="pr-rooms" aria-labelledby="rooms-h">
+      <h2 id="rooms-h">ห้องลอง</h2>
+      <LabCards compact heading="h3" />
+    </section>
     <div class="pg-filter" role="group" aria-label="ชนิดของโจทย์">
       <button type="button" data-f="all" aria-pressed="true">ทุกแบบ</button>
       {TYPES.map(([id, label]) => <button type="button" data-f={id} aria-pressed="false">{label}</button>)}

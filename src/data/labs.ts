@@ -7,6 +7,16 @@ const INDEX = { href: '/lab/indexes', titleTh: 'ลองเลือกสา�
 const FROZEN = { href: '/lab/frozen', titleTh: 'ลองทำให้หน้านี้ค้างจริง', noteTh: 'กดปุ่มรัวๆ ระหว่างงานหนัก แล้วเทียบสามวิธี' };
 const GROWTH = { href: '/lab/growth', titleTh: 'ลองให้สามวิธีแข่งกัน', noteTh: 'ข้อมูลเพิ่มจาก 100 เป็น 100,000 แล้ววิธีไหนไม่ไหว' };
 
+/** Every lab, in the order shown on the home and Practice pages */
+export const ROOMS = [
+  { id: 'system', href: '/lab', nameTh: 'คนเยอะแล้วระบบล้น', noteTh: 'ปล่อยคนเข้าเว็บ แล้วหาว่าคำขอไปติดที่ชั้นไหน' },
+  { id: 'frozen', href: '/lab/frozen', nameTh: 'กดแล้วทำไมไม่ตอบ', noteTh: 'ทำให้หน้าเว็บค้างจริง แล้วดูว่าการกดหายไปไหน' },
+  { id: 'seats', href: '/lab/seats', nameTh: 'ที่นั่งสุดท้าย', noteTh: 'สองคนกดจองพร้อมกัน ใครขยับก่อนแล้วพัง' },
+  { id: 'indexes', href: '/lab/indexes', nameTh: 'ควรสร้างสารบัญไหน', noteTh: 'เลือกสารบัญ แล้วดูว่าฐานข้อมูลต้องเปิดกี่หน้า' },
+  { id: 'growth', href: '/lab/growth', nameTh: 'ข้อมูลโตขึ้น', noteTh: 'ให้สามวิธีแข่งกันในเครื่องของคุณ' },
+  { id: 'page-load', href: '/lab/page-load', nameTh: 'หน้าเว็บโหลดช้า', noteTh: 'ปรับทีละอย่าง แล้วดูว่าอะไรช่วยได้จริง' },
+] as const;
+
 export const LABS: Record<string, { href: string; titleTh: string; noteTh: string }> = {
   'p07-load-balancing-scaling': LOAD,
   'p07-caching-strategies-pitfalls': LOAD,
