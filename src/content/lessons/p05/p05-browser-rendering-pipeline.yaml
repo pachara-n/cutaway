@@ -153,7 +153,7 @@ steps:
       - ลำดับคือ อ่าน HTML จับคู่สไตล์ จัดตำแหน่ง ลงสี แล้วซ้อนชั้น
       - แก้ขนาดหรือตำแหน่ง ต้องจัดตำแหน่งใหม่ แก้สี เริ่มที่ลงสี
       - แอนิเมชันที่ใช้ transform และ opacity มักลื่นกว่า left หรือ width
-      - อ่านขนาดให้เสร็จก่อนแล้วค่อยเขียน อย่าทำสลับกันในลูป
+      - อ่านขนาดให้เสร็จก่อนแล้วค่อยเขียน และเว้นที่ให้รูปไว้ตั้งแต่แรก
 sources:
   - { title: "MDN: How browsers work", url: "https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/How_browsers_work" }
   - { title: "web.dev: Rendering performance", url: "https://web.dev/articles/rendering-performance" }

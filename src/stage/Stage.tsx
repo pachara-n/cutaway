@@ -139,7 +139,12 @@ function useCamera(frame: Frame, enabled: boolean, thumb: boolean) {
     if (size.w >= 560) return fitAll(frame, { w: Math.max(CANVAS.w, (CANVAS.h * size.w) / size.h), h: Math.max(CANVAS.h, (CANVAS.w * size.h) / size.w) });
     // The view takes the shape of the container, sized in canvas units. Number chips and buttons sit on top of it.
     const unit = CANVAS.w / size.w;
-    return fit(frame.focus.length ? frame.focus : frame.show, frame, { w: CANVAS.w, h: size.h * unit }, 16, 56 * unit, 20 * unit);
+    const view = (ids: string[]) => fit(ids, frame, { w: CANVAS.w, h: size.h * unit }, 16, 56 * unit, 20 * unit);
+    const all = view(frame.show);
+    if (!frame.focus.length) return all;
+    // Cropping the other objects is only worth it when the text gets clearly larger
+    const close = view(frame.focus);
+    return close.k > all.k * 1.15 ? close : all;
   }, [size, frame, thumb]);
   return { ref, cam };
 }

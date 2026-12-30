@@ -147,7 +147,7 @@ steps:
     bullets:
       - หยิบงานหนึ่งชิ้น ทำคิวด่วนจนหมด แล้ววาดจอถ้าถึงรอบ
       - ".then และโค้ดหลัง await อยู่คิวด่วน ส่วน setTimeout กับคลิกอยู่คิวงาน"
-      - rAF รันก่อนวาดภาพ จึงเหมาะกับการขยับสิ่งของ แต่ไม่ได้รันทุกวงรอบ
+      - คำตอบจากเน็ตอาจกลับมาไม่ตามลำดับที่ขอ เช็กก่อนว่ายังเป็นเรื่องล่าสุด
       - Promise ไม่ได้ทำให้งานหนักเบาลง ต้องแบ่งก้อนหรือย้ายไป Web Worker
 sources:
   - { title: "HTML Standard: Event loops", url: "https://html.spec.whatwg.org/multipage/webappapis.html#event-loops" }
