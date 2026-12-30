@@ -8,7 +8,7 @@ summaryTh: เข้าใจว่าทำไมต้องแยกข้อ
 keywords: [sql, database, primary key, foreign key, join, left join, "null", group by, window function, constraint]
 estimatedMinutes: 11
 relatedLessons: [p06-indexing-deep-dive, p06-query-plans-explain, p00-client-server-api-db]
-cover: left-join
+cover: key
 objectives:
   - { textTh: ทำไมไม่เก็บทุกอย่างไว้ในตารางเดียว, step: split }
   - { textTh: ออกแบบความสัมพันธ์ระหว่างข้อมูลอย่างไร, step: many }

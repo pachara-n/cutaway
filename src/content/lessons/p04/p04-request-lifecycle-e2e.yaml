@@ -8,7 +8,7 @@ summaryTh: ตามคำขอหนึ่งครั้งจากช่อ
 keywords: [dns, ip, request, response, ttfb, "502", "504", reverse proxy, เว็บช้า]
 estimatedMinutes: 11
 relatedLessons: [p00-client-server-api-db, p04-tcp-vs-udp, p04-tls-https-handshake, p05-browser-rendering-pipeline]
-cover: response
+cover: recap
 objectives:
   - { textTh: เบราว์เซอร์รู้ได้อย่างไรว่าต้องคุยกับเครื่องไหน, step: address }
   - { textTh: คำขอผ่านเครื่องอะไรบ้างก่อนได้ข้อมูล, step: front-server }

@@ -253,3 +253,21 @@ test('the page-load lab shows a big picture arriving last, and shrinking it help
   await expect(page.locator('[data-was-seen]')).toHaveText('เท่าเดิม');
   await expect(page.locator('[data-was-done]')).toContainText('เร็วขึ้น');
 });
+
+test('the starting route on the home page marks what has been read and opens the next lesson', async ({ page }) => {
+  await page.addInitScript(() => {
+    const at = '2026-01-01T00:00:00.000Z';
+    localStorage.setItem('cutaway:v1:progress', JSON.stringify({
+      schemaVersion: 1,
+      lastActiveSlug: 'p00-client-server-api-db',
+      lessons: { 'p00-client-server-api-db': { status: 'mastered', checkedRubricIds: [], scenarioCompleted: false, lastVisitedAt: at, updatedAt: at } },
+    }));
+  });
+  await page.goto('/');
+  const route = page.locator('.route a');
+  await expect(route).toHaveCount(5);
+  await expect(route.nth(0)).toHaveAttribute('data-done', 'true');
+  await expect(route.nth(1)).toHaveAttribute('data-done', 'false');
+  await route.nth(1).click();
+  await expect(page).toHaveURL(/p04-request-lifecycle-e2e/);
+});

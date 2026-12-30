@@ -8,7 +8,7 @@ summaryTh: แยกให้ออกว่าการแปลงรูปแ
 keywords: [hash, encryption, encoding, base64, salt, argon2, bcrypt, password, รหัสผ่าน, แฮช]
 estimatedMinutes: 8
 relatedLessons: [p10-injection-sql-nosql-command, p02-hash-tables-collisions, p07-authn-authz-oauth-jwt]
-cover: salt
+cover: leaked
 objectives:
   - { textTh: ทำไม Base64 จึงไม่ช่วยซ่อนรหัสผ่าน, step: encode }
   - { textTh: เข้ารหัสลับกับแฮชต่างกันตรงไหน, step: hash }

@@ -8,7 +8,7 @@ summaryTh: อ่านข้อความ error ให้เจอบรร�
 keywords: [stack trace, error, traceback, devtools, network, waterfall, ttfb, har, ดีบัก]
 estimatedMinutes: 8
 relatedLessons: [p08-systematic-bug-triage, p08-three-pillars-observability, p04-request-lifecycle-e2e]
-cover: address
+cover: red-wall
 objectives:
   - { textTh: ข้อความ error แต่ละบรรทัดบอกอะไร, step: calls }
   - { textTh: ควรเปิดไฟล์ไหนก่อน, step: our-line }
