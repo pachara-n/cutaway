@@ -1,0 +1,276 @@
+---
+/**
+ * The app as one object, cut into five layers. Real CSS 3D: every layer is a plate in space,
+ * the order travels down through them and back up. Without JavaScript or motion it is a still exploded view.
+ */
+import { PILLAR_VISUALS, type LayerId } from '../../data/pillarVisuals';
+
+const LAYERS: Array<{ id: LayerId; pillar: string; nameTh: string; noteTh: string }> = [
+  { id: 'screen', pillar: 'p05', nameTh: 'หน้าจอ', noteTh: 'สิ่งที่ผู้ใช้เห็นและกดได้' },
+  { id: 'network', pillar: 'p04', nameTh: 'เครือข่าย', noteTh: 'พาคำขอไปถึงร้าน' },
+  { id: 'server', pillar: 'p07', nameTh: 'เซิร์ฟเวอร์', noteTh: 'ตรวจ คิด และบังคับกฎของร้าน' },
+  { id: 'data', pillar: 'p06', nameTh: 'ฐานข้อมูล', noteTh: 'จำให้ แม้ปิดเปิดใหม่' },
+  { id: 'machine', pillar: 'p01', nameTh: 'ตัวเครื่อง', noteTh: 'ซีพียู ความจำ และดิสก์' },
+];
+---
+<div class="cx" data-cutaway data-phase="idle">
+  <div class="cx-view">
+    <div class="cx-glow" aria-hidden="true"></div>
+    <div class="cx-scene" aria-hidden="true">
+      <div class="cx-rig">
+        {LAYERS.map((l, i) => (
+          <div class="cx-layer" data-layer={l.id} style={`--i: ${4 - i}; --c: ${PILLAR_VISUALS[l.pillar]!.fill}`}>
+            <i class="cx-shadow"></i>
+            <div class="cx-box cx-plate"><u></u><u></u><b></b></div>
+            <i class="cx-port"></i>
+            <div class="cx-top">
+              {l.id === 'screen' && (
+                <div class="ui">
+                  <p class="ui-bar"><i></i><i></i><i></i><span>baan-kanom.shop</span></p>
+                  <div class="ui-body">
+                    <div class="ui-info"><strong>ครัวซองต์เนยสด</strong><span>2 ชิ้น</span><em>฿90</em><button type="button" tabindex="-1" data-order><span class="a">สั่งซื้อ</span><span class="b">กำลังส่ง</span><span class="c">สั่งแล้ว #42</span></button></div>
+                    <div class="ui-pic"><svg viewBox="0 0 120 84"><path d="M12 58c4-26 26-42 48-42s44 16 48 42c-9 6-17 4-22-3-6-9-15-13-26-13s-20 4-26 13c-5 7-13 9-22 3z" fill="#e9a13b"/><path d="M31 26c2 7 4 14 5 24M52 17c0 8 0 16 1 25M76 18c-1 8-3 16-5 25M94 30c-4 6-7 13-10 21" stroke="#b9711d" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M24 40c8-11 20-17 34-17" stroke="#ffd58c" stroke-width="4" stroke-linecap="round" fill="none"/></svg></div>
+                  </div>
+                </div>
+              )}
+              {l.id === 'network' && (
+                <svg class="net" viewBox="0 0 400 300">
+                  <g fill="none" stroke="currentColor" stroke-width="2" opacity=".5"><path d="M40 60 L130 110 L200 150 L290 90 L365 70"/><path d="M40 235 L120 215 L200 150 L280 210 L360 245"/><path d="M130 110 L120 215 M290 90 L280 210"/></g>
+                  <g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" class="net-run"><path d="M40 60 L130 110 L200 150 L280 210 L360 245"/></g>
+                  <g fill="currentColor">{[[40, 60], [130, 110], [290, 90], [365, 70], [40, 235], [120, 215], [280, 210], [360, 245]].map(([x, y]) => <circle cx={x} cy={y} r="9" />)}</g>
+                  <circle cx="200" cy="150" r="27" fill="none" stroke="currentColor" stroke-width="3" />
+                </svg>
+              )}
+              {l.id === 'server' && (
+                <>
+                  <div class="code">{[62, 84, 48, 74, 56].map((w, n) => <i style={`width:${w}%; --n:${n}`}></i>)}</div>
+                  {[0, 1, 2].map((n) => <div class="cx-box rack" style={`--x:${150 + n * 78}px; --y:186px; --w:56px; --h:78px; --d:${[66, 52, 60][n]}px`}><u></u><u></u><b></b></div>)}
+                </>
+              )}
+              {l.id === 'data' && (
+                <>
+                  <table><tbody>
+                    <tr><td>40</td><td>สโคน</td><td>60</td></tr>
+                    <tr><td>41</td><td>ทาร์ตไข่</td><td>120</td></tr>
+                    <tr class="new"><td>42</td><td>ครัวซองต์</td><td>90</td></tr>
+                  </tbody></table>
+                  <div class="drum">{[0, 1, 2, 3, 4, 5, 6, 7, 8].map((n) => <i style={`--n:${n}`}></i>)}</div>
+                </>
+              )}
+              {l.id === 'machine' && (
+                <>
+                  <svg class="pcb" viewBox="0 0 400 300" fill="none" stroke="currentColor" stroke-width="2.5" opacity=".55"><path d="M20 40h70l30 30v50M20 70h55l30 30v40M20 260h90l30-30v-50M380 30h-70l-40 40v40M380 60h-60l-34 34v30M380 270h-100l-30-30v-40M200 20v90M200 280v-80"/></svg>
+                  <div class="cx-box chip" style="--x:136px; --y:176px; --w:104px; --h:96px; --d:18px"><u></u><u></u><b></b></div>
+                  {[0, 1, 2].map((n) => <div class="cx-box ram" style={`--x:${276 + n * 32}px; --y:164px; --w:14px; --h:118px; --d:44px`}><u></u><u></u><b></b></div>)}
+                  <div class="cx-box ssd" style="--x:22px; --y:64px; --w:78px; --h:104px; --d:16px"><u></u><u></u><b></b></div>
+                </>
+              )}
+            </div>
+          </div>
+        ))}
+        <div class="cx-beam"><i></i><i></i></div>
+        <div class="cx-orb"><i></i></div>
+      </div>
+    </div>
+    <ol class="cx-labels">
+      {LAYERS.map((l, i) => (
+        <li style={`--i: ${4 - i}; --c: ${PILLAR_VISUALS[l.pillar]!.fill}`} data-label={l.id}>
+          <a href={`#${l.pillar}`}><strong>{l.nameTh}</strong><span>{l.noteTh}</span></a>
+        </li>
+      ))}
+    </ol>
+  </div>
+  <div class="cx-say">
+    <p aria-live="off" data-say>คำสั่งซื้อหนึ่งครั้ง เดินทางผ่านทั้งห้าชั้น</p>
+    <button type="button" data-replay>ส่งคำสั่งซื้อ</button>
+  </div>
+</div>
+
+<style is:global>
+  .cx { --gap: 124px; --u: 1; --px: -128px; --py: 84px; position: relative; }
+  .cx-view { position: relative; height: 712px; }
+  .cx-glow { position: absolute; inset: 4% -6% 0 -10%; background: radial-gradient(48% 46% at 44% 52%, rgba(86, 122, 255, 0.42), transparent 70%), radial-gradient(34% 30% at 50% 84%, rgba(45, 212, 191, 0.24), transparent 70%); }
+  html[data-theme='light'] .cx-glow { background: radial-gradient(48% 46% at 44% 52%, rgba(96, 140, 255, 0.2), transparent 70%), radial-gradient(34% 30% at 50% 84%, rgba(20, 184, 166, 0.14), transparent 70%); }
+  .cx-scene { position: absolute; left: 39%; top: 51%; width: 0; height: 0; perspective: 2400px; transform: scale(var(--u)); }
+  .cx-rig, .cx-layer, .cx-box, .cx-top, .cx-beam, .cx-orb, .drum { transform-style: preserve-3d; }
+  .cx-rig { position: absolute; transform: rotateX(calc(64deg + var(--ry, 0) * 1deg)) rotateZ(calc(-41deg + var(--rx, 0) * 1deg)); }
+  .cx-layer { position: absolute; left: -200px; top: -150px; width: 400px; height: 300px; transform: translateZ(calc((var(--i) - 2) * var(--gap) + var(--lift, 0px))); transition: transform 0.6s var(--st-ease); animation: cx-open 1.25s cubic-bezier(0.3, 0.9, 0.25, 1) 0.35s backwards; }
+  @keyframes cx-open { from { transform: translateZ(calc((var(--i) - 2) * 19px)); } }
+  .cx-shadow { position: absolute; inset: 6px; border-radius: 40px; background: #000; opacity: 0.34; filter: blur(16px); transform: translateZ(-34px); }
+  html[data-theme='light'] .cx-shadow { background: #51658f; opacity: 0.2; }
+
+  /* A solid box from three faces: front, left and top. u = sides, b = lid */
+  .cx-box { position: absolute; left: var(--x, 0); top: var(--y, 0); width: var(--w); height: var(--h); }
+  .cx-box > * { position: absolute; display: block; }
+  .cx-box > b { inset: 0; transform: translateZ(var(--d)); background: var(--f-top); border-radius: var(--r, 5px); }
+  .cx-box > u:nth-child(1) { left: var(--r, 0); right: var(--r, 0); bottom: 0; height: var(--d); transform-origin: bottom; transform: rotateX(-90deg); background: var(--f-front); }
+  .cx-box > u:nth-child(2) { left: 0; top: var(--r, 0); bottom: var(--r, 0); width: var(--d); transform-origin: left; transform: rotateY(-90deg); background: var(--f-left); }
+  .cx-plate { --w: 400px; --h: 300px; --d: 14px; --r: 0px; --f-top: color-mix(in srgb, var(--c) 20%, var(--plate)); --f-front: color-mix(in srgb, var(--c) 62%, var(--plate-d)); --f-left: color-mix(in srgb, var(--c) 40%, var(--plate-d)); }
+  .cx { --plate: #1a2135; --plate-d: #0b0e18; }
+  html[data-theme='light'] .cx { --plate: #ffffff; --plate-d: #8d9cba; }
+  .cx-plate > b { border: 1.5px solid color-mix(in srgb, var(--c) 72%, transparent); box-shadow: inset 0 0 60px color-mix(in srgb, var(--c) 16%, transparent); transition: background-color 0.3s, box-shadow 0.3s; }
+  .cx-top { position: absolute; inset: 0; transform: translateZ(15px); color: var(--c); }
+  .cx-top > svg, .cx-top > table, .cx-top > .code, .cx-top > .ui { transition: opacity 0.3s; }
+
+  .ui { position: absolute; inset: 12px; border-radius: 14px; background: #fbfcff; color: #172036; box-shadow: 0 0 0 1px rgba(23, 37, 68, 0.12); overflow: hidden; }
+  .ui-bar { height: 34px; display: flex; align-items: center; gap: 7px; padding: 0 14px; background: #e9eef8; font-size: 13px; }
+  .ui-bar i { width: 10px; height: 10px; border-radius: 50%; background: #fb7185; } .ui-bar i + i { background: #fbbf24; } .ui-bar i + i + i { background: #34d399; }
+  .ui-bar span { margin-left: 12px; padding: 1px 14px; flex: 1; border-radius: 99px; background: #fff; color: #6a7893; line-height: 1.6; }
+  .ui-body { display: grid; grid-template-columns: 178px 1fr; gap: 18px; padding: 18px; }
+  .ui-pic { height: 206px; border-radius: 12px; display: grid; place-items: center; background: linear-gradient(150deg, #ffeccb, #ffd9a0); }
+  .ui-pic svg { width: 142px; }
+  .ui-info { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.45; font-size: 17px; }
+  .ui-info strong { font-size: 21px; } .ui-info span { color: #6a7893; } .ui-info em { margin-top: 8px; font-style: normal; font-weight: 700; font-size: 30px; }
+  .ui-info button { margin-top: auto; width: 100%; height: 52px; border-radius: 13px; background: var(--c); color: #2b1a00; font-weight: 700; font-size: 19px; cursor: pointer; transition: background-color 0.3s, transform 0.15s; }
+  .ui-info button span { color: inherit; } .ui-info button .b, .ui-info button .c { display: none; }
+  .cx[data-phase='run'] .ui-info button { transform: scale(0.96); background: #ffd98a; } .cx[data-phase='run'] .ui-info button .a { display: none; } .cx[data-phase='run'] .ui-info button .b { display: inline; }
+  .cx[data-phase='done'] .ui-info button { background: #34d399; } .cx[data-phase='done'] .ui-info button .a { display: none; } .cx[data-phase='done'] .ui-info button .c { display: inline; }
+
+  .net, .pcb { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .net-run { stroke-dasharray: 3 22; animation: cx-dash 1.4s linear infinite; }
+  @keyframes cx-dash { to { stroke-dashoffset: -50; } }
+  .code { position: absolute; left: 24px; top: 26px; width: 200px; display: grid; gap: 17px; }
+  .code i { height: 13px; border-radius: 9px; background: var(--c); opacity: 0.6; transform-origin: left; }
+  .cx-layer[data-on] .code i { animation: cx-type 0.5s var(--st-ease) calc(var(--n) * 90ms) backwards; opacity: 1; }
+  @keyframes cx-type { from { transform: scaleX(0); } }
+  .rack { --f-top: #cfe6ff; --f-front: linear-gradient(0deg, transparent 0 9px, #0d2f6b 9px 12px, transparent 12px) 0 0 / 100% 15px, #3d8bff; --f-left: linear-gradient(90deg, transparent 0 9px, #0a2454 9px 12px, transparent 12px) 0 0 / 15px 100%, #1f5fd0; }
+  .cx table { position: absolute; left: 140px; top: 128px; width: 240px; font-size: 18px; font-weight: 600; line-height: 1; color: var(--ink); border-collapse: separate; border-spacing: 0 7px; }
+  .cx td { padding: 13px 10px; background: color-mix(in srgb, var(--c) 24%, var(--plate)); } .cx td:first-child { border-radius: 9px 0 0 9px; } .cx td:last-child { border-radius: 0 9px 9px 0; text-align: right; }
+  .cx .new td { transition: background-color 0.4s, color 0.4s; }
+  .cx[data-stored] .new td { background: var(--c); color: #04211e; }
+  .cx:not([data-stored])[data-phase='run'] .new { visibility: hidden; }
+  .drum { position: absolute; left: 26px; top: 62px; width: 96px; height: 96px; }
+  .drum i { position: absolute; inset: 0; border-radius: 50%; background: #109c8a; transform: translateZ(calc(var(--n) * 8px)); }
+  .drum i:nth-child(3n) { background: #57ead6; } .drum i:last-child { background: #c5fff4; }
+  .chip { --f-top: radial-gradient(circle at 50% 50%, #f7fbff 0 20%, #8ea3c4 21% 24%, #51627f 25%); --f-front: #33415c; --f-left: #222d43; }
+  .ram { --f-top: #d6e0f0; --f-front: #7d91b3; --f-left: repeating-linear-gradient(0deg, #2a3650 0 14px, #57698a 14px 30px); }
+  .ssd { --f-top: linear-gradient(120deg, #c3d0e6, #8fa3c4); --f-front: #56688a; --f-left: #3d4c6b; }
+
+  .cx-port { position: absolute; left: calc(200px + var(--px) - 25px); top: calc(150px + var(--py) - 25px); width: 50px; height: 50px; border-radius: 50%; transform: translateZ(16px); border: 2.5px solid color-mix(in srgb, var(--c) 85%, white); background: radial-gradient(circle, #05070d 0 46%, transparent 50%); }
+  .cx-layer[data-layer='screen'] .cx-port, .cx-layer[data-layer='machine'] .cx-port { background: none; }
+  .cx-layer[data-layer='screen'] .cx-port { display: none; }
+  .cx-layer[data-on] .cx-port { box-shadow: 0 0 10px 2px var(--c); }
+
+  /* The order: a ball of light on a vertical beam through the middle of every plate */
+  .cx-orb { position: absolute; left: var(--px); top: var(--py); transform: translateZ(calc((var(--at, 4) - 2) * var(--gap) + 40px)); transition: transform var(--hop, 0.8s) cubic-bezier(0.5, 0, 0.25, 1), opacity 0.3s; opacity: 0; }
+  .cx-orb i { position: absolute; left: -17px; top: -17px; width: 34px; height: 34px; border-radius: 50%; background: radial-gradient(circle at 36% 30%, #fff 0 26%, var(--oc, #ffc44d) 60%); box-shadow: 0 0 14px 3px color-mix(in srgb, var(--oc, #ffc44d) 60%, transparent); transform: rotateZ(41deg) rotateX(-64deg); }
+  .cx-beam { position: absolute; left: var(--px); top: var(--py); opacity: 0; transition: opacity 0.3s; }
+  .cx-beam i { position: absolute; left: -2px; bottom: 0; width: 4px; height: calc(var(--gap) * 4); background: linear-gradient(0deg, transparent, var(--oc, #ffc44d) 12% 88%, transparent); transform-origin: bottom; transform: translateZ(calc(var(--gap) * -2 + 20px)) rotateX(-90deg); opacity: 0.55; }
+  .cx-beam i + i { transform: translateZ(calc(var(--gap) * -2 + 20px)) rotateZ(90deg) rotateX(-90deg); }
+  .cx[data-phase='run'] :is(.cx-orb, .cx-beam) { opacity: 1; }
+  .cx[data-back] { --oc: #42e6b0; }
+
+  /* Focus: the chosen plate slides out, the others step back. Never fade a 3D parent, that would flatten it */
+  .cx-layer[data-on] .cx-plate > b { background: color-mix(in srgb, var(--c) 44%, var(--plate)); box-shadow: inset 0 0 70px color-mix(in srgb, var(--c) 46%, transparent), 0 0 46px color-mix(in srgb, var(--c) 38%, transparent); }
+  .cx[data-pick] .cx-layer[data-on] { transform: translateZ(calc((var(--i) - 2) * var(--gap))) translate(-34px, 40px); }
+  .cx[data-pick] .cx-layer:not([data-on]) :is(b, u, svg, table, .code, .ui, .drum i) { opacity: 0.34; }
+
+  .cx-labels { position: absolute; left: 75%; right: 0; top: 0; bottom: 0; }
+  .cx-labels li { position: absolute; left: 0; right: 0; top: calc(51% - (var(--i) - 2) * var(--gap) * 0.9 * var(--u)); translate: 0 -50%; animation: cx-label 0.6s var(--st-ease) calc(0.9s + (4 - var(--i)) * 80ms) backwards; }
+  @keyframes cx-label { from { opacity: 0; transform: translateX(-14px); } }
+  .cx-labels a { display: block; position: relative; padding: 8px 8px 9px 18px; border-left: 3px solid var(--c); border-radius: 2px 12px 12px 2px; transition: background-color 0.2s; }
+  .cx-labels a::before { content: ''; position: absolute; right: calc(100% + 3px); top: 50%; width: 34px; height: 1.5px; background: linear-gradient(90deg, transparent, var(--c)); }
+  .cx-labels strong { display: block; font-size: 17px; line-height: 1.45; } .cx-labels span { display: block; font-size: 13.5px; line-height: 1.55; color: var(--muted); }
+  .cx-labels li[data-on] a, .cx-labels a:hover { background: color-mix(in srgb, var(--c) 15%, transparent); }
+  .cx-labels li[data-on] span { color: var(--ink-2); }
+  .cx-say { margin-top: -6px; margin-right: 22%; display: flex; align-items: center; justify-content: center; gap: 16px; min-height: 48px; font-size: 15.5px; line-height: 1.55; color: var(--ink-2); }
+  .cx-say button { flex-shrink: 0; height: 40px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--line-strong); background: var(--sheet); font-size: 14.5px; font-weight: 600; color: var(--ink); cursor: pointer; transition: border-color 0.15s, transform 0.12s; }
+  .cx-say button:hover { border-color: var(--brand-solid); } .cx-say button:active { transform: scale(0.97); }
+  .cx-say p[data-swap] { animation: rd-up 0.32s var(--st-ease); }
+
+  @media (max-width: 1240px) { .cx { --u: 0.84; } .cx-view { height: 600px; } }
+  @media (min-width: 901px) and (max-height: 860px) { .cx { --u: 0.82; } .cx-view { height: 580px; } }
+  @media (min-width: 901px) and (max-height: 700px) { .cx { --u: 0.7; } .cx-view { height: 500px; } }
+  @media (max-width: 900px) { .cx { --u: 0.9; } .cx-view { height: 650px; } }
+  @media (max-width: 640px) {
+    .cx { --u: 0.5; }
+    .cx-view { height: 376px; } .cx-scene { left: 37%; }
+    .cx-labels { left: 76%; } .cx-labels li { top: calc(51% - (var(--i) - 2) * var(--gap) * 0.9 * var(--u)); } .cx-labels span { display: none; } .cx-labels strong { font-size: 14px; } .cx-labels a { padding: 7px 0 7px 9px; } .cx-labels a::before { width: 14px; }
+    .cx-say { position: static; flex-direction: column; gap: 8px; text-align: center; min-height: 92px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .cx *, .cx { animation: none !important; transition: none !important; } }
+  html[data-reduced-motion='true'] .cx * { animation: none !important; transition: none !important; }
+</style>
+
+<script>
+  const RUN: Array<{ at: number; layer: string; say: string; back?: boolean; stored?: boolean; ms: number }> = [
+    { at: 4, layer: 'screen', say: 'กดสั่งซื้อ หน้าจอเขียนคำขอหนึ่งฉบับ', ms: 1500 },
+    { at: 3, layer: 'network', say: 'คำขอถูกเข้ารหัส แล้วเดินทางไปหาร้าน', ms: 1700 },
+    { at: 2, layer: 'server', say: 'เซิร์ฟเวอร์ตรวจสิทธิ์และคิดราคาเอง', ms: 1900 },
+    { at: 1, layer: 'data', say: 'ฐานข้อมูลเพิ่มออเดอร์ 42 หนึ่งแถว', stored: true, ms: 1800 },
+    { at: 0, layer: 'machine', say: 'แถวนั้นถูกเขียนลงดิสก์ ปิดเครื่องก็ไม่หาย', stored: true, ms: 1800 },
+    { at: 4, layer: 'screen', say: 'คำตอบกลับขึ้นมา หน้าจอบอกว่าสั่งสำเร็จ', stored: true, back: true, ms: 1500 },
+  ];
+  document.addEventListener('astro:page-load', () => {
+    const cx = document.querySelector<HTMLElement>('[data-cutaway]');
+    if (!cx) return;
+    const say = cx.querySelector<HTMLElement>('[data-say]')!;
+    const layers = [...cx.querySelectorAll<HTMLElement>('[data-layer]')];
+    const labels = [...cx.querySelectorAll<HTMLElement>('[data-label]')];
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.reducedMotion === 'true';
+    let timer = 0;
+    let picked = '';
+    const light = (id: string) => [...layers, ...labels].forEach((el) => el.toggleAttribute('data-on', (el.dataset.layer ?? el.dataset.label) === id));
+    const tell = (t: string) => { if (say.textContent === t) return; say.textContent = t; say.removeAttribute('data-swap'); void say.offsetWidth; say.dataset.swap = ''; };
+    const stop = () => { clearTimeout(timer); timer = 0; };
+    const play = (n = 0) => {
+      stop();
+      const s = RUN[n];
+      if (!s) { cx.dataset.phase = 'done'; light(''); timer = window.setTimeout(() => { cx.dataset.phase = 'idle'; delete cx.dataset.stored; delete cx.dataset.back; timer = window.setTimeout(() => play(), 4200); }, 5200); return; }
+      if (n === 0) { delete cx.dataset.stored; }
+      cx.dataset.phase = 'run';
+      cx.toggleAttribute('data-back', !!s.back);
+      cx.toggleAttribute('data-stored', !!s.stored);
+      cx.style.setProperty('--hop', s.back ? '1.4s' : '0.8s');
+      cx.style.setProperty('--at', String(s.at));
+      light(s.layer);
+      tell(s.say);
+      timer = window.setTimeout(() => play(n + 1), s.ms);
+    };
+    const pick = (id: string) => {
+      if (id === picked) return;
+      picked = id;
+      if (!id) { delete cx.dataset.pick; light(''); if (!calm && seen) timer = window.setTimeout(() => play(), 1600); return; }
+      stop();
+      cx.dataset.pick = id;
+      cx.dataset.phase = 'idle';
+      cx.toggleAttribute('data-stored', true);
+      light(id);
+      const l = labels.find((x) => x.dataset.label === id)!;
+      tell(`${l.querySelector('strong')!.textContent}: ${l.querySelector('span')!.textContent}`);
+    };
+    labels.forEach((l) => {
+      l.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && pick(l.dataset.label!));
+      l.addEventListener('focusin', () => pick(l.dataset.label!));
+    });
+    cx.querySelector('.cx-labels')!.addEventListener('pointerleave', () => pick(''));
+    cx.addEventListener('focusout', (e) => { if (!cx.contains((e as FocusEvent).relatedTarget as Node)) pick(''); });
+    const order = () => { picked = ''; delete cx.dataset.pick; play(); };
+    cx.querySelector('[data-order]')!.addEventListener('click', order);
+    cx.querySelector('[data-replay]')!.addEventListener('click', order);
+
+    // Tilt with the pointer, drift slowly when nobody touches it
+    let seen = false;
+    let raf = 0;
+    let tx = 0, ty = 0, x = 0, y = 0, last = 0;
+    const move = (e: PointerEvent) => { if (e.pointerType !== 'mouse') return; tx = (e.clientX / innerWidth - 0.5) * 16; ty = -(e.clientY / innerHeight - 0.5) * 9; last = performance.now(); };
+    const frame = (t: number) => {
+      const idle = t - last > 2500;
+      const gx = idle ? Math.sin(t / 3400) * 4 : tx;
+      const gy = idle ? Math.cos(t / 4300) * 1.6 : ty;
+      x += (gx - x) * 0.045; y += (gy - y) * 0.045;
+      cx.style.setProperty('--rx', x.toFixed(2)); cx.style.setProperty('--ry', y.toFixed(2));
+      raf = requestAnimationFrame(frame);
+    };
+    const io = new IntersectionObserver(([e]) => {
+      seen = e!.isIntersecting;
+      cancelAnimationFrame(raf);
+      if (calm) return;
+      if (seen) { raf = requestAnimationFrame(frame); if (!timer && !picked) timer = window.setTimeout(() => play(), 2300); }
+      else stop();
+    }, { threshold: 0.25 });
+    io.observe(cx);
+    if (!calm) addEventListener('pointermove', move, { passive: true });
+    document.addEventListener('astro:before-swap', () => { stop(); cancelAnimationFrame(raf); io.disconnect(); removeEventListener('pointermove', move); }, { once: true });
+  });
+</script>

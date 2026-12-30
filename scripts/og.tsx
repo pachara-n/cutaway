@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { chromium } from '@playwright/test';
-import { heroStory } from '../src/components/home/heroStory';
+import heroStory from '../src/stories/p00-client-server-api-db';
 import { Stage } from '../src/stage/Stage';
 
 const css = readFileSync('src/styles/global.css', 'utf8').replace(/@import[^;]+;/g, '').replace(/@(custom-variant|plugin|source)[^;]+;/g, '') + readFileSync('src/styles/stage.css', 'utf8');
@@ -14,7 +14,7 @@ body{margin:0;width:1200px;height:630px;background:var(--diorama-bg);color:var(-
 section{padding-left:64px}img{width:52px;display:block}h1{margin:26px 0 0;font-size:62px;line-height:1.25;font-weight:700}p{margin:20px 0 0;font-size:25px;line-height:1.6;color:var(--ink-2)}
 .f{height:630px}.f>*{width:100%;height:100%}</style>
 <section><img src="data:image/svg+xml;base64,${readFileSync('public/favicon.svg').toString('base64')}"><h1>กดปุ่มทีเดียว<br>หลังบ้าน<br>ทำอะไรบ้าง</h1><p>Cutaway · พื้นฐานคนเขียนโค้ด<br>เรียนจากภาพ</p></section>
-<div class="f">${renderToStaticMarkup(<Stage story={heroStory} step="back" still />)}</div></html>`;
+<div class="f">${renderToStaticMarkup(<Stage story={heroStory} step="three-parts" still />)}</div></html>`;
 const b = await chromium.launch();
 const page = await b.newPage({ viewport: { width: 1200, height: 630 } });
 await page.setContent(html);
