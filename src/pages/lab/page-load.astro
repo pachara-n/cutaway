@@ -138,6 +138,12 @@ const origin = siteOriginFrom(Astro.site);
     .pl-row { flex-wrap: wrap; padding: 9px 0; gap: 6px 12px; }
   }
   @media (max-width: 359px) { .pl-scene { --u: 0.4; } .pl-stage { height: 186px; } }
+  /* A phone on its side: the picture stays put while the controls beside it scroll */
+  @media (min-width: 700px) and (max-width: 1000px) and (max-height: 480px) {
+    .pl { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 16px; padding: 12px 18px 24px; align-items: start; min-height: 0; } .pl-side { display: block; } .pl h1 { font-size: 21px; } .pl-lead { margin-top: 2px; font-size: 14.5px; line-height: 1.6; } .pl-ctl { margin-top: 8px; } .pl-row { flex-wrap: wrap; min-height: 0; padding: 7px 0; gap: 4px 12px; }
+    .pl-view { position: sticky; top: 76px; margin-top: 0; } .ph { display: none; } .pl-top { grid-template-columns: 1fr auto; align-items: start; } .pl-read { display: flex; gap: 24px; } .pl-read dd { font-size: 24px; } .pl-play button { height: 38px; padding: 0 14px; }
+    .pl-stage { height: 210px; } .pl-scene { --u: 0.54; } .lane span, .lane em { font-size: 21px; } .pl-ticks span { font-size: 19px; }
+  }
 </style>
 
 <script>

@@ -108,6 +108,11 @@ const description = 'เลือกว่าจะสร้างสารบ�
   @media (max-width: 340px) { .ix-scene { --u: 0.44; } .ix-view { height: 280px; } }
   @media (min-width: 901px) and (max-width: 1000px) { .ix-scene { --u: 0.68; } }
   @media (prefers-reduced-motion: reduce) { .ix-pg, .ix-pg::before, .ix-pg::after, .ix-book, .ix-set i::after { transition: none; } }
+  /* A phone on its side: the picture stays put while the controls beside it scroll */
+  @media (min-width: 700px) and (max-width: 1000px) and (max-height: 480px) {
+    .ix { grid-template-columns: minmax(0, 1fr) 340px; gap: 8px 18px; padding: 12px 18px 28px; align-items: start; } .ix h1 { font-size: 21px; } .ix-head p { margin-top: 2px; font-size: 14.5px; line-height: 1.6; }
+    .ix-view { position: sticky; top: 74px; height: 290px; } .ix-scene { --u: 0.52; }
+  }
 </style>
 
 <script>

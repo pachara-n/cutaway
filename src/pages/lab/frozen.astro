@@ -85,6 +85,11 @@ const description = 'สั่งงานหนักสองวินาท�
   @media (max-width: 900px) { .fz { grid-template-columns: minmax(0, 1fr); padding: 22px 18px 48px; } .fz-view { height: 330px; } .fz-say { text-align: left; } }
   @media (max-width: 560px) { .fz-scene { --u: 0.58; } .fz-view { height: 226px; } .fz-tap { width: 100%; } }
   @media (max-width: 340px) { .fz-scene { --u: 0.48; } .fz-view { height: 200px; } }
+  /* A phone on its side: the picture stays put while the controls beside it scroll */
+  @media (min-width: 700px) and (max-width: 1000px) and (max-height: 480px) {
+    .fz { grid-template-columns: minmax(0, 1fr) 320px; gap: 8px 18px; padding: 12px 18px 28px; align-items: start; } .fz h1 { font-size: 21px; } .fz-head p { margin-top: 2px; font-size: 14.5px; line-height: 1.6; }
+    .fz-view { position: sticky; top: 74px; height: 264px; } .fz-scene { --u: 0.66; }
+  }
 </style>
 
 <script>

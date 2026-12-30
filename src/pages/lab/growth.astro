@@ -88,6 +88,11 @@ const description = 'ให้สามวิธีหารหัสซ้ำ�
   @media (max-width: 560px) { .gw-sizes { display: flex; } .gw-sizes button { flex: 1; padding: 4px 0; } .gw-scene { --u: 0.5; left: 44%; } .gw-view { height: 226px; } .gw-tag { font-size: 29px; } .gw-side table { font-size: 14.5px; } .gw-side :is(th, td) { padding-inline: 5px; } }
   @media (max-width: 380px) { .gw-side th i { display: none; } .gw-scene { --u: 0.45; } }
   @media (max-width: 340px) { .gw-scene { --u: 0.4; } .gw-view { height: 206px; } .gw-side table { font-size: 13px; } .gw-side :is(th, td) { padding-inline: 3px; } }
+  /* A phone on its side: the picture stays put while the controls beside it scroll */
+  @media (min-width: 700px) and (max-width: 1000px) and (max-height: 480px) {
+    .gw { grid-template-columns: minmax(0, 1fr) 340px; gap: 8px 18px; padding: 12px 18px 28px; align-items: start; } .gw h1 { font-size: 21px; } .gw-head p { margin-top: 2px; font-size: 14.5px; line-height: 1.6; }
+    .gw-view { position: sticky; top: 74px; height: 270px; } .gw-scene { --u: 0.58; }
+  }
 </style>
 
 <script>

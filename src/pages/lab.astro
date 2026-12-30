@@ -136,6 +136,12 @@ const description = 'ปรับจำนวนคน เซิร์ฟเว�
     .lb-row[data-ctl='cache'] { display: grid; gap: 6px; padding: 10px 0; } .lb-row[data-ctl='cache'] .lb-seg button { flex: 1; padding: 0 4px; }
   }
   @media (max-width: 359px) { .cx[data-lab] { --u: 0.38; } .cx[data-lab] .cx-view { height: 280px; } }
+  /* A phone on its side: the picture stays put while the controls beside it scroll */
+  @media (min-width: 700px) and (max-width: 1000px) and (max-height: 480px) {
+    .lb { grid-template-columns: 340px minmax(0, 1fr); gap: 16px; padding: 0 18px; align-items: start; } .lb-side { display: block; padding: 10px 0 24px; } .lb-tabs { margin-top: 0; } .lb h1 { font-size: 21px; } .lb-story { font-size: 14.5px; line-height: 1.65; }
+    .lb-view { position: sticky; top: 66px; align-self: start; padding: 6px 0 0; } .cx[data-lab] { --u: 0.4; } .cx[data-lab] .cx-view { height: 276px; } .cx[data-lab] .cx-labels { left: 76%; } .cx[data-lab] .cx-labels span { display: block; font-size: 12px; white-space: nowrap; }
+    .lb-read { position: absolute; top: 8px; display: grid; gap: 4px; } .lb-read dt { font-size: 12.5px; } .lb-read dd { font-size: 21px; } .lb-say > p { font-size: 14px; line-height: 1.6; }
+  }
 </style>
 <script>
   import { CACHE, MAX_SERVERS, MISSIONS, RPS, explain, run, solved, type Setup } from '../lab/model';

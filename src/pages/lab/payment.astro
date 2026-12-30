@@ -87,6 +87,11 @@ const description = 'เลือกว่าเน็ตหลุดตอน�
   @media (max-width: 900px) { .py { grid-template-columns: minmax(0, 1fr); padding: 22px 18px 48px; gap: 14px; } .py-view { height: 400px; } .py-scene { --u: 0.92; } }
   @media (max-width: 560px) { .py-scene { --u: 0.55; top: 62%; } .py-view { height: 268px; } .py-money b { font-size: 34px; } .py-seg button { padding: 2px 11px; } }
   @media (max-width: 380px) { .py-scene { --u: 0.47; } .py-view { height: 240px; } .py-row { font-size: 14.5px; gap: 8px; } .py-seg button { padding: 2px 8px; font-size: 14px; } }
+  /* A phone on its side: the picture stays put while the controls beside it scroll */
+  @media (min-width: 700px) and (max-width: 1000px) and (max-height: 480px) {
+    .py { grid-template-columns: minmax(0, 1fr) 330px; gap: 8px 18px; padding: 12px 18px 28px; align-items: start; } .py h1 { font-size: 21px; } .py-head p { margin-top: 2px; font-size: 14.5px; line-height: 1.6; }
+    .py-view { position: sticky; top: 74px; height: 296px; } .py-scene { --u: 0.6; }
+  }
 </style>
 
 <script>

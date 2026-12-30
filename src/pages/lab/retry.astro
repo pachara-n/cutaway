@@ -87,6 +87,11 @@ const ROWS = [
   @media (max-width: 700px) { .rt-scene { --u: 0.6; top: 62%; } .rt-view { height: 350px; } .rt-nums { gap: 2px 24px; } .rt-nums dd { min-height: 40px; line-height: 40px; font-size: 14.5px; } .rt-nums b { font-size: 29px; } }
   @media (max-width: 400px) { .rt-scene { --u: 0.53; top: 68%; } .rt-view { height: 400px; } .rt-seg button { padding: 2px 5px; font-size: 14px; } }
   @media (max-width: 350px) { .rt-scene { --u: 0.43; } }
+  /* A phone on its side: the picture stays put while the controls beside it scroll */
+  @media (min-width: 700px) and (max-width: 1000px) and (max-height: 480px) {
+    .rt { grid-template-columns: minmax(0, 1fr) 330px; gap: 8px 18px; padding: 12px 18px 28px; align-items: start; } .rt h1 { font-size: 21px; } .rt-head p { margin-top: 2px; font-size: 14.5px; line-height: 1.6; }
+    .rt-view { position: sticky; top: 74px; height: 300px; } .rt-scene { --u: 0.54; }
+  }
 </style>
 
 <script>
