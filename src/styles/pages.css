@@ -133,3 +133,13 @@ html[data-reduced-motion='true']::view-transition-group(*), html[data-reduced-mo
 .map-row { contain-intrinsic-size: auto 350px; }
 .cs-cards > article { contain-intrinsic-size: auto 560px; }
 @media print { .cs-cards > article { content-visibility: visible; } }
+
+/* ---------- Layer icon: where in the app a pillar sits ---------- */
+.ls { flex-shrink: 0; overflow: visible; }
+.ls-lid { fill: #2f3a54; } .ls-side { fill: #192032; }
+html[data-theme='light'] .ls-lid { fill: #dfe6f2; } html[data-theme='light'] .ls-side { fill: #b8c4d8; }
+.ls [data-on] .ls-lid { fill: var(--c); } .ls [data-on] .ls-side { fill: color-mix(in srgb, var(--c) 58%, #0b0e18); }
+.ls g { transition: transform 0.35s var(--st-ease); }
+.ls-host:hover .ls [data-on] { transform: translateY(-3px); }
+.ls--in g { animation: ls-in 0.7s var(--st-ease) calc(var(--i) * 80ms + 120ms) both; }
+@keyframes ls-in { from { transform: translateY(-26px); opacity: 0; } to { transform: none; opacity: 1; } }

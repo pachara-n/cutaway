@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties } from 're
 import { Stage } from '@/stage/Stage';
 import { resolveFrame } from '@/stage/geometry';
 import type { HudItem, Story } from '@/stage/types';
+import { LayerStack } from '@/components/LayerStack';
 import { GlossaryText } from '@/components/text/GlossaryText';
 import { $progress, isRead, setLessonStatus, toggleRead } from '@/stores/progress';
 import { setLastStep } from '@/stores/reading';
@@ -9,6 +10,7 @@ import type { LessonData, LessonStep } from './schema';
 
 export interface ReaderProps {
   slug: string;
+  pillar: string;
   lesson: Pick<LessonData, 'titleTh' | 'summaryTh' | 'steps' | 'objectives' | 'sources' | 'estimatedMinutes' | 'level'>;
   story: Story;
   crumb: string;
@@ -54,7 +56,7 @@ function typing(t: EventTarget | null) {
   return t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
 }
 
-export default function LessonReader({ slug, lesson, story, crumb, next, practiceHref }: ReaderProps) {
+export default function LessonReader({ slug, pillar, lesson, story, crumb, next, practiceHref }: ReaderProps) {
   const { steps } = lesson;
   const last = steps.length - 1;
   const [idx, setIdx] = useState(0);
@@ -68,7 +70,11 @@ export default function LessonReader({ slug, lesson, story, crumb, next, practic
   const railRef = useRef<HTMLOListElement>(null);
   const arrived = useRef(false);
   const [read, setRead] = useState(false);
-  useEffect(() => $progress.subscribe((p) => setRead(isRead(p, slug))), [slug]);
+  const [readCount, setReadCount] = useState(0);
+  useEffect(() => $progress.subscribe((p) => {
+    setRead(isRead(p, slug));
+    setReadCount(Object.keys(p.lessons).filter((s) => isRead(p, s)).length);
+  }), [slug]);
 
   const go = useCallback((n: number) => {
     const to = Math.max(0, Math.min(last, n));
@@ -155,6 +161,7 @@ export default function LessonReader({ slug, lesson, story, crumb, next, practic
     <div className="rd" data-reader-ready={ready || undefined} data-full={full || undefined}>
       <section className="rd-main">
         <header className="rd-head">
+          <LayerStack pillar={pillar} size={44} />
           <p><span className="rd-level" data-level={lesson.level}>{lesson.level === 'next' ? 'ต่อยอด' : 'พื้นฐาน'}</span>{crumb}</p>
           <h1>{lesson.titleTh}</h1>
         </header>
@@ -195,8 +202,8 @@ export default function LessonReader({ slug, lesson, story, crumb, next, practic
         <ol className="rd-rail" ref={railRef} aria-label="ขั้นในบทนี้">
           {steps.map((s, i) => (
             <li key={s.id} data-state={i === idx ? 'now' : i < idx ? 'done' : undefined}>
-              <button type="button" onClick={() => go(i)} aria-current={i === idx ? 'step' : undefined} aria-label={`ขั้นที่ ${i + 1}: ${s.shortTh}`} title={s.shortTh}>
-                <i />
+              <button type="button" onClick={() => go(i)} aria-current={i === idx ? 'step' : undefined} aria-label={`ขั้นที่ ${i + 1}: ${s.shortTh}`}>
+                <i>{i + 1}</i>
                 <span>{s.shortTh}</span>
               </button>
             </li>
@@ -244,6 +251,10 @@ export default function LessonReader({ slug, lesson, story, crumb, next, practic
             )}
             {idx === last && (
               <div className="rd-end">
+                <div className="rd-done" data-read={read || undefined}>
+                  <LayerStack pillar={pillar} size={68} cls="ls--in" />
+                  <p><strong>{read ? 'อ่านจบอีกหนึ่งบทแล้ว' : 'ถึงขั้นสุดท้ายแล้ว'}</strong><span>{!read ? 'อ่านครบแล้วติ๊กไว้ด้านล่างได้เลย' : readCount > 1 ? `ตอนนี้อ่านไป ${readCount} บท` : 'บทแรกผ่านไปแล้ว เริ่มต้นได้ดี'}</span></p>
+                </div>
                 <button type="button" className="rd-read" aria-pressed={read} onClick={() => toggleRead(slug)}>
                   <b><Icon d="M5 13l4 4L19 7" size={12} /></b><span>{read ? 'อ่านบทนี้แล้ว' : 'ยังไม่ได้ติ๊กว่าอ่านแล้ว'}</span><small>{read ? 'ยกเลิก' : 'ติ๊กว่าอ่านแล้ว'}</small>
                 </button>

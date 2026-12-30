@@ -1,21 +1,26 @@
 ---
-import { pillarVisual } from '../../data/pillarVisuals';
+import { CHAPTERS, pillarVisual } from '../../data/pillarVisuals';
+import { LayerStack } from '../LayerStack';
 import { getCatalog } from '../../lesson/catalog';
 
 interface Props { activeSlug: string }
 const { activeSlug } = Astro.props;
 const pillars = (await getCatalog()).filter((p) => p.lessons.length);
+const chapters = CHAPTERS.map((c) => ({ ...c, items: c.pillars.map((id) => pillars.find((p) => p.id === id)!).filter(Boolean) }));
 const total = pillars.reduce((n, p) => n + p.lessons.length, 0);
 ---
 <div id="sb-backdrop" class="sb-backdrop"></div>
 <aside id="sb" class="sb" aria-label="สารบัญบทเรียน" data-total={total}>
   <nav class="sb-list dts-scroll">
-    {pillars.map((p) => {
+    {chapters.map((c) => (
+    <section>
+    <h2>{c.titleTh}</h2>
+    {c.items.map((p) => {
       const style = pillarVisual(p.id);
       return (
         <details open={p.lessons.some((l) => l.slug === activeSlug)} style={`--pc: ${style.fill}`}>
           <summary>
-            <i aria-hidden="true" />
+            <LayerStack pillar={p.id} size={25} />
             <span>{style.shortTh}</span>
             <small data-count={p.lessons.map((l) => l.slug).join(',')}>0/{p.lessons.length}</small>
           </summary>
@@ -33,6 +38,8 @@ const total = pillars.reduce((n, p) => n + p.lessons.length, 0);
         </details>
       );
     })}
+    </section>
+    ))}
   </nav>
   <div class="sb-foot">
     <p><span>อ่านแล้ว</span><span data-read>0 / {total} บท</span></p>
@@ -70,11 +77,11 @@ const total = pillars.reduce((n, p) => n + p.lessons.length, 0);
 <style>
   .sb { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--line); background: var(--paper); }
   .sb-list { flex: 1; min-height: 0; overflow-y: auto; padding: 12px 10px; }
-  summary { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 10px; cursor: pointer; font-size: 14.5px; font-weight: 600; line-height: 1.4; color: var(--ink-2); list-style: none; }
+  h2 { padding: 16px 10px 5px; font-size: 13px; font-weight: 600; line-height: 1.5; color: var(--muted); }
+  section:first-child h2 { padding-top: 4px; }
+  summary { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 10px; cursor: pointer; font-size: 15px; font-weight: 600; line-height: 1.4; color: var(--ink-2); list-style: none; }
   summary::-webkit-details-marker { display: none; }
   summary:hover { background: var(--ctrl-bg); color: var(--ink); }
-  summary i { width: 11px; height: 11px; border-radius: 4px; background: var(--pc); transform: rotate(45deg) scale(0.86); transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1); }
-  details[open] summary i { transform: rotate(0) scale(1.1); }
   details[open] summary { color: var(--ink); }
   summary span { flex: 1; min-width: 0; }
   summary small { font-size: 12px; font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -82,7 +89,7 @@ const total = pillars.reduce((n, p) => n + p.lessons.length, 0);
   li { display: flex; align-items: center; }
   li button { flex-shrink: 0; width: 32px; height: 34px; display: grid; place-items: center; border-radius: 9px; cursor: pointer; }
   li button:hover b { border-color: var(--brand-solid); }
-  a { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 7px 8px; border-radius: 10px; font-size: 14px; line-height: 1.5; color: var(--ink-2); transition: background-color 0.15s, color 0.15s; }
+  a { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 7px 8px; border-radius: 10px; font-size: 14.5px; line-height: 1.5; color: var(--ink-2); transition: background-color 0.15s, color 0.15s; }
   a:hover { background: var(--ctrl-bg); color: var(--ink); }
   a[aria-current] { background: var(--tint-brand); color: var(--brand-ink); font-weight: 600; }
   b { width: 15px; height: 15px; flex-shrink: 0; display: grid; place-items: center; border-radius: 50%; border: 1.5px solid var(--line-strong); color: transparent; }

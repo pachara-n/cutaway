@@ -1,8 +1,12 @@
 .rd { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) clamp(340px, 29vw, 430px); }
 .rd-main { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 12px; padding: 16px 20px 14px; }
-.rd-head p { font-size: 12.5px; color: var(--muted); line-height: 1.4; }
-.rd-head h1 { font-size: 21px; line-height: 1.35; }
-.rd-stage { position: relative; flex: 1; min-height: 240px; border-radius: 18px; overflow: hidden; border: 1px solid var(--line); background: var(--diorama-bg); }
+.rd-head { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 14px; align-items: center; }
+.rd-head .ls { grid-row: 1 / 3; }
+.rd-head > :not(.ls) { grid-column: 2; }
+.pr .rd-head { display: block; }
+.rd-head p { font-size: 13px; color: var(--muted); line-height: 1.5; }
+.rd-head h1 { font-size: 22px; line-height: 1.4; }
+.rd-stage { position: relative; flex: 1; min-height: 240px; border-radius: 20px; overflow: hidden; border: 1px solid var(--line); background: var(--diorama-bg); box-shadow: var(--stage-shadow, none); }
 .rd-stage > .st-root { position: absolute; inset: 0; }
 
 .rd-hud { position: absolute; top: 12px; left: 12px; right: 128px; display: flex; flex-wrap: wrap; gap: 6px; pointer-events: none; }
@@ -25,26 +29,30 @@
 .rd-what button:hover { background: var(--ctrl-hover); }
 @keyframes rd-up { from { opacity: 0; translate: 0 10px; } to { opacity: 1; translate: 0 0; } }
 
-.rd-rail { display: flex; gap: 5px; overflow-x: auto; scrollbar-width: none; position: relative; }
-.rd-rail li { flex: 1 1 0; min-width: 0; transition: flex-grow 420ms var(--st-ease); }
-.rd-rail li[data-state='now'] { flex-grow: 2.3; }
-.rd-rail button { width: 100%; padding: 7px 2px 4px; text-align: left; cursor: pointer; }
-.rd-rail i { display: block; height: 5px; border-radius: 9px; background: var(--line-strong); transition: background-color 0.3s; }
-.rd-rail span { display: block; margin-top: 5px; font-size: 12px; line-height: 1.45; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.rd-rail button:hover i { background: var(--stroke-hi); }
-.rd-rail [data-state='done'] i { background: color-mix(in srgb, var(--brand-solid) 48%, transparent); }
-.rd-rail [data-state='now'] i { background: var(--brand-solid); }
-.rd-rail [data-state='now'] span { color: var(--ink); font-weight: 600; }
+/* Numbered stops on a line. The open one spells out its name, the others say it on hover */
+.rd-rail { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 3px 0; }
+.rd-rail::before { content: ''; position: absolute; left: 14px; right: 14px; top: 50%; height: 2px; margin-top: -1px; border-radius: 9px; background: var(--line-strong); }
+.rd-rail li { position: relative; flex-shrink: 0; }
+.rd-rail button { display: flex; align-items: center; height: 32px; min-width: 32px; padding: 0; border-radius: 99px; border: 2px solid var(--line-strong); background: var(--paper); color: var(--muted); cursor: pointer; transition: background-color 0.25s, border-color 0.25s, color 0.25s; }
+.rd-rail i { width: 28px; text-align: center; font-style: normal; font-size: 13px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
+.rd-rail span { position: absolute; bottom: calc(100% + 9px); left: 50%; translate: -50% 0; padding: 5px 11px; border-radius: 9px; background: var(--sheet-elevated); border: 1px solid var(--line-strong); box-shadow: var(--popover-shadow); font-size: 13.5px; font-weight: 500; line-height: 1.5; color: var(--ink); white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity 0.14s; z-index: 5; }
+.rd-rail li:first-child span { left: 0; translate: none; } .rd-rail li:last-child:not([data-state='now']) span { left: auto; right: 0; translate: none; }
+.rd-rail button:hover { border-color: var(--brand-solid); color: var(--ink); }
+.rd-rail button:hover span, .rd-rail button:focus-visible span { opacity: 1; }
+.rd-rail [data-state='done'] button { border-color: color-mix(in srgb, var(--brand-solid) 55%, var(--paper)); background: color-mix(in srgb, var(--brand-solid) 20%, var(--paper)); color: var(--brand-ink); }
+.rd-rail [data-state='now'] button { padding: 0 14px 0 4px; border-color: var(--brand-solid); background: var(--brand-solid); color: var(--brand-on-solid); animation: rd-stop 0.38s var(--st-ease); }
+.rd-rail [data-state='now'] span { position: static; translate: none; padding: 0; border: 0; background: none; box-shadow: none; opacity: 1; color: inherit; font-weight: 700; font-size: 14.5px; }
+@keyframes rd-stop { from { scale: 0.86; } }
 
 .rd-side { min-height: 0; display: flex; flex-direction: column; background: var(--sheet); border-left: 1px solid var(--line); }
-.rd-body { flex: 1; min-height: 0; overflow-y: auto; padding: 24px 26px 28px; }
+.rd-body { flex: 1; min-height: 0; overflow-y: auto; padding: 28px 30px 30px; }
 .rd-step > * { animation: guide-in 380ms var(--st-ease) both; }
 .rd-step > :nth-child(2) { animation-delay: 40ms; }
 .rd-step > :nth-child(3) { animation-delay: 80ms; }
 .rd-step > :nth-child(n + 4) { animation-delay: 120ms; }
 .rd-meta { display: flex; align-items: center; justify-content: space-between; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
-.rd-step h2 { margin: 12px 0 12px; font-size: 23px; line-height: 1.42; }
-.rd-p { font-size: 16px; line-height: 1.85; color: var(--ink-2); margin-bottom: 12px; }
+.rd-step h2 { margin: 16px 0 14px; font-size: 26px; line-height: 1.42; }
+.rd-p { font-size: 17px; line-height: 1.85; color: var(--ink-2); margin-bottom: 12px; }
 .rd-bullets { display: grid; gap: 10px; margin: 4px 0 16px; font-size: 15.5px; line-height: 1.7; }
 .rd-bullets li { display: grid; grid-template-columns: 22px 1fr; gap: 10px; }
 .rd-bullets svg { width: 22px; height: 22px; padding: 4px; margin-top: 2px; border-radius: 7px; background: var(--tint-brand); color: var(--brand-ink); }
@@ -68,12 +76,12 @@
 .rd-practice:hover { background: var(--ctrl-hover); }
 .rd-practice strong, .rd-practice small { display: block; line-height: 1.55; }
 .rd-practice small { font-size: 13px; color: var(--muted); }
-.rd-foot { padding: 14px 26px 16px; border-top: 1px solid var(--line); }
+.rd-foot { padding: 14px 30px 16px; border-top: 1px solid var(--line); }
 .rd-nav { display: flex; gap: 10px; }
-.rd-back { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 13px; background: var(--ctrl-bg); color: var(--ink-2); cursor: pointer; transition: background-color 0.15s; flex-shrink: 0; }
+.rd-back { width: 54px; height: 54px; display: grid; place-items: center; border-radius: 13px; background: var(--ctrl-bg); color: var(--ink-2); cursor: pointer; transition: background-color 0.15s; flex-shrink: 0; }
 .rd-back:hover:not(:disabled) { background: var(--ctrl-hover); }
 .rd-back:disabled { opacity: 0.35; cursor: default; }
-.rd-next { flex: 1; min-width: 0; height: 48px; padding: 0 18px; display: flex; align-items: center; justify-content: space-between; gap: 10px; border-radius: 13px; font-size: 15.5px; cursor: pointer; }
+.rd-next { flex: 1; min-width: 0; height: 54px; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; gap: 10px; border-radius: 14px; font-size: 16.5px; cursor: pointer; }
 .rd-next svg { flex-shrink: 0; transition: transform 0.2s var(--st-ease); }
 .rd-next:hover svg { transform: translateX(3px); }
 
@@ -92,9 +100,9 @@
   .rd-hud { right: 118px; gap: 5px; }
   .rd-hud > div { padding: 3px 9px 4px; }
   .rd-hud dt { font-size: 11px; } .rd-hud dd { font-size: 13.5px; }
-  .rd-rail li { flex: 1 0 14px; }
+  .rd-rail { overflow-x: auto; scrollbar-width: none; justify-content: flex-start; gap: 9px; }
+  .rd-rail::before { display: none; }
   .rd-rail li:not([data-state='now']) span { display: none; }
-  .rd-rail li[data-state='now'] { flex: 0 0 auto; }
   .rd-side { display: block; background: none; border: 0; }
   .rd-body { overflow: visible; padding: 14px 16px 24px; }
   .rd-step h2 { font-size: 21px; }
@@ -119,3 +127,6 @@ html[data-reduced-motion='true'] .rd * { animation: none !important; transition:
 .rd-read span { flex: 1; }
 .rd-read small { font-size: 13.5px; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
 .rd-read:hover small { color: var(--ink); }
+
+.rd-done { display: flex; align-items: center; gap: 18px; margin: 2px 0 14px; padding: 18px 18px 18px 20px; border-radius: 16px; background: var(--tint-brand); }
+.rd-done strong, .rd-done span { display: block; } .rd-done strong { font-size: 18px; line-height: 1.5; } .rd-done span { font-size: 14.5px; color: var(--ink-2); }

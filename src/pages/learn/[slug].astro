@@ -54,6 +54,7 @@ const keywords = [...data.keywords, data.titleEn, pillar.data.titleTh, 'Cutaway 
       <LessonReader
         client:load
         slug={l.slug}
+        pillar={pillar.id}
         lesson={{ titleTh, summaryTh, steps, objectives, sources, estimatedMinutes, level }}
         story={l.story}
         crumb={`${pillar.data.titleTh} · ${estimatedMinutes} นาที`}
