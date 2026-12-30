@@ -17,6 +17,9 @@ export default defineSheet({
     { whenTh: 'เปิดหน้ามาแล้วจอว่างนาน', useTh: 'ส่ง HTML ที่มีเนื้อหามาเลย ด้วย SSR หรือ SSG', link: { lesson: MODE, step: 'ssr' } },
     { whenTh: 'ปุ่มเลื่อนหนีตอนรูปโหลดเสร็จ', useTh: 'จองที่ให้รูปด้วย width และ height', link: { lesson: 'p05-browser-rendering-pipeline', step: 'shift' } },
     { whenTh: 'ผลค้นหาเก่ามาทับของใหม่', useTh: 'ตรวจว่ายังเป็นคำค้นล่าสุดก่อนนำไปแสดง', link: { lesson: 'p05-browser-event-loop-microtasks', step: 'stale' } },
+    { whenTh: 'ขึ้นว่ากำลังส่งพร้อมกับส่งไม่สำเร็จ', useTh: 'จำเป็นสถานะเดียว แทนการจำแยกหลายตัว', link: { lesson: STATE, step: 'one-status' } },
+    { whenTh: 'รีเฟรชแล้วของในตะกร้าหาย', useTh: 'เก็บในเบราว์เซอร์ หรือที่เซิร์ฟเวอร์ถ้าต้องใช้หลายเครื่อง', link: { lesson: STATE, step: 'survive' } },
+    { whenTh: 'แชร์ลิงก์แล้วไม่ขึ้นชื่อหรือรูป', useTh: 'ให้ชื่อและเนื้อหาอยู่ใน HTML ตั้งแต่แรก', link: { lesson: MODE, step: 'link-preview' } },
   ],
   flow: {
     titleTh: 'จาก HTML ถึงภาพบนจอ',

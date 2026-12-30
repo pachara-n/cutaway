@@ -11,6 +11,8 @@ export default defineStory({
     results: { kind: 'bars', at: [225, 430], color: 'emerald', w: 380, title: 'ผลจาก 10 คำขอ', max: 10, bars: [{ label: 'สำเร็จ', value: 1, text: '1', tone: 'emerald' }, { label: 'ถูกปฏิเสธ', value: 9, text: '9', tone: 'slate' }], what: 'ผลที่ควรได้เมื่อแก้ถูกต้องแล้ว' },
     s1: { kind: 'server', at: [330, 180], color: 'blue', label: 'เครื่อง 1', sub: 'ล็อก = มีคนใช้', what: 'เซิร์ฟเวอร์เครื่องแรก ตัวแปรล็อกอยู่ในหน่วยความจำของเครื่องนี้' },
     s2: { kind: 'server', at: [330, 440], color: 'blue', label: 'เครื่อง 2', sub: 'ล็อก = ว่าง', what: 'เซิร์ฟเวอร์อีกเครื่อง มองไม่เห็นตัวแปรของเครื่องแรก' },
+    formA: { kind: 'screen', at: [180, 150], color: 'amber', w: 250, title: 'นิดบันทึกก่อน', lines: ['แก้จากรุ่น 3', 'ชื่อ: แก้วกาแฟ', 'ราคา: 150'], hot: [2], what: 'นิดแก้ราคาจาก 120 เป็น 150' },
+    formB: { kind: 'screen', at: [540, 150], color: 'violet', w: 250, title: 'โอ๊ตบันทึกทีหลัง', lines: ['แก้จากรุ่น 3', 'ชื่อ: แก้วเซรามิก', 'ราคา: 120'], bad: [0, 2], what: 'ฟอร์มนี้โหลดมาก่อนที่นิดจะบันทึก ราคาจึงเป็นค่าเก่า' },
   },
   wires: {
     askA: { from: 'a', to: 'acct', color: 'amber' },
@@ -101,6 +103,16 @@ export default defineStory({
         ] },
         acct: { badge: 'แถวที่ถูกจอง', badgeTone: 'amber' },
       },
+    },
+    'stale-edit': {
+      show: ['formA', 'formB', 'acct'], focus: ['formA', 'formB', 'acct'], hud: [],
+      set: { acct: { at: [360, 440], w: 420, title: 'สินค้าในฐานข้อมูล', cols: ['ชื่อ', 'ราคา', 'รุ่น'], rows: [['แก้วกาแฟ', '150', '4']], hot: [0], what: 'พอนิดบันทึก เลขรุ่นขยับจาก 3 เป็น 4' } },
+      wires: { ok: { from: 'formA', to: 'acct', color: 'emerald', label: 'รุ่นตรง' }, no: { from: 'formB', to: 'acct', color: 'rose', bad: true, label: 'รุ่นเก่าไปแล้ว' } },
+    },
+    'unique-rule': {
+      show: ['a', 'b', 'acct'], focus: ['a', 'b', 'acct'], hud: [],
+      set: { a: { at: [130, 170], sub: 'สมัครชื่อ mali', what: 'คนแรกที่มาถึงฐานข้อมูล' }, b: { at: [130, 440], sub: 'สมัครชื่อ mali', what: 'คนที่สอง มาถึงหลังกันนิดเดียว' }, acct: { at: [540, 310], w: 270, title: 'ผู้ใช้ (ชื่อห้ามซ้ำ)', cols: ['id', 'ชื่อ'], rows: [['81', 'mali']], hot: [0], what: 'ฐานข้อมูลเป็นคนตัดสิน จึงมีได้แค่แถวเดียว' } },
+      wires: { ok: { from: 'a', to: 'acct', color: 'emerald', label: 'เพิ่มได้' }, no: { from: 'b', to: 'acct', color: 'rose', bad: true, label: 'ซ้ำ เพิ่มไม่ได้' } },
     },
     test: {
       show: ['code', 'results', 'acct'], focus: ['code', 'results', 'acct'],

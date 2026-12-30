@@ -6,7 +6,7 @@ shortTitleTh: CSR, SSR, Hydration
 titleEn: "Rendering Modes: CSR, SSR, SSG, Hydration and Islands"
 summaryTh: จอว่างกับหน้าที่เห็นแล้วแต่กดไม่ได้ เกิดจากอะไร และเลือกวิธีสร้างหน้าเว็บอย่างไรให้คนรอน้อยลง
 keywords: [csr, ssr, ssg, hydration, hydration mismatch, islands, react, เรนเดอร์]
-estimatedMinutes: 8
+estimatedMinutes: 9
 relatedLessons: [p05-browser-rendering-pipeline, p05-browser-event-loop-microtasks, p04-request-lifecycle-e2e]
 cover: two-waits
 objectives:
@@ -75,6 +75,15 @@ steps:
       หน้าเล่าเรื่องหนังสือเหมือนกันทุกคน จึงสร้าง HTML ไว้ก่อนตั้งแต่ตอนเตรียมไฟล์ขึ้นเว็บ (build) แล้ววางบนเซิร์ฟเวอร์ใกล้ผู้ใช้ เรียกว่า SSG (Static Site Generation)
 
       ฟ้าเห็นหน้าใน 0.3 วินาที แต่เมื่อเนื้อหาเปลี่ยน ต้องสร้างไฟล์ใหม่
+  - id: who-works
+    kind: idea
+    shortTh: งานตกที่ใคร
+    headingTh: งานสร้างหน้าไม่ได้หายไป แค่ย้ายไปอยู่เครื่องอื่น
+    bodyTh: |-
+      ถ้ามีคนเปิด 1,000 ครั้ง SSR ต้องสร้างหน้า 1,000 รอบที่เซิร์ฟเวอร์เรา ส่วน CSR แบ่งให้มือถือของแต่ละคนทำเอง ซึ่งบางเครื่องก็ช้ามาก
+
+      SSG สร้างรอบเดียวแล้วแจกไฟล์เดิม จึงรับคนเยอะได้สบายกว่า แลกกับการที่ทุกคนเห็นเหมือนกัน
+    tip: { tone: key, textTh: "SSR ก็เก็บหน้าที่สร้างแล้วไว้ใช้ซ้ำสักพักได้ ถ้าข้อมูลเก่าไปนิดหน่อยแล้วไม่เสียหาย" }
   - id: islands
     kind: how
     shortTh: ส่งเฉพาะที่ใช้
@@ -86,6 +95,14 @@ steps:
     deep:
       titleTh: ชื่อนี้มาจากไหน ใช้กับอะไร
       bodyTh: ชิ้นที่โต้ตอบได้เปรียบเหมือนเกาะเล็กๆ ในหน้าที่เป็น HTML นิ่งๆ Astro ใช้แนวทางนี้ และให้เลือกได้ว่าแต่ละเกาะจะโหลดทันที หรือรอจนเลื่อนมาเห็น
+  - id: link-preview
+    kind: example
+    shortTh: แชร์แล้วไม่มีรูป
+    headingTh: ส่งลิงก์หนังสือเข้ากลุ่มแชต แล้วขึ้นแค่ชื่อร้าน
+    bodyTh: |-
+      แอปแชตส่งโปรแกรมมาเปิดลิงก์เพื่อทำภาพตัวอย่าง โปรแกรมพวกนี้มักอ่านแค่ HTML ที่ได้มา ไม่รอให้ JavaScript ทำงาน
+
+      ถ้า HTML เป็นกล่องเปล่า มันก็ไม่รู้ว่าเป็นหนังสือเล่มไหน หน้าที่อยากให้คนแชร์หรือค้นเจอ จึงควรมีชื่อและเนื้อหามาใน HTML เลย
   - id: mismatch
     kind: watch
     shortTh: สองฝั่งไม่ตรงกัน

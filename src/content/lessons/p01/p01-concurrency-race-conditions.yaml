@@ -6,7 +6,7 @@ shortTitleTh: Race Condition
 titleEn: Concurrency and Race Conditions
 summaryTh: บัญชีมี 1,000 บาท แต่ถอนได้สองครั้งครั้งละ 800 บาท เกิดขึ้นได้อย่างไร และให้ฐานข้อมูลช่วยกันไว้ได้แบบไหน
 keywords: [race condition, concurrency, parallelism, lock, atomic, transaction, for update, ถอนเงิน, สต็อก]
-estimatedMinutes: 8
+estimatedMinutes: 10
 relatedLessons: [p01-process-vs-thread, p01-event-loop-vs-thread-pool, p06-acid-isolation-levels, p07-api-design-idempotency]
 cover: interleave
 objectives:
@@ -98,6 +98,25 @@ steps:
     deep:
       titleTh: ข้อควรระวังของการล็อก
       bodyTh: ล็อกจะปล่อยเมื่อทรานแซกชันจบ จึงควรให้สั้น และถ้าต้องล็อกหลายแถว ให้ล็อกตามลำดับเดียวกันทุกที่ เพื่อไม่ให้สองรายการรอกันเอง (deadlock)
+  - id: stale-edit
+    kind: example
+    shortTh: แก้ทับกัน
+    headingTh: สองคนแก้สินค้าเดียวกัน แล้วงานของคนแรกหาย
+    bodyTh: |-
+      นิดเปิดหน้าแก้ราคา โอ๊ตเปิดหน้าเดียวกันเพื่อแก้ชื่อ นิดบันทึกก่อน พอโอ๊ตบันทึก ราคาเก่าที่ค้างอยู่ในฟอร์มก็ถูกเขียนทับลงไปด้วย
+
+      จะล็อกไว้ระหว่างที่คนนั่งพิมพ์ก็นานเกินไป จึงให้แถวมีเลขรุ่น ตอนบันทึกต้องบอกว่าแก้จากรุ่นไหน ถ้ารุ่นเปลี่ยนไปแล้ว ให้แจ้งโอ๊ตแทนการเขียนทับ
+    deep:
+      titleTh: วิธีนี้เรียกว่าอะไร
+      bodyTh: เรียกว่า optimistic locking คือไม่กันใครไว้ล่วงหน้า แต่ตรวจตอนเขียน เหมาะกับงานที่ชนกันไม่บ่อย ส่วนการจองแถวไว้ก่อนเรียกว่า pessimistic locking
+  - id: unique-rule
+    kind: how
+    shortTh: ห้ามซ้ำ
+    headingTh: ชื่อผู้ใช้ซ้ำกันได้ ทั้งที่เช็กก่อนแล้ว
+    bodyTh: |-
+      สองคนสมัครชื่อ mali พร้อมกัน ทั้งคู่ค้นแล้วไม่เจอ จึงเพิ่มแถวทั้งคู่ คราวนี้ไม่มีแถวเดิมให้จองไว้ด้วย เพราะยังไม่มีใครใช้ชื่อนี้
+
+      ให้ตั้งกฎห้ามซ้ำ (unique) ที่ฐานข้อมูล คนที่สองจะเพิ่มไม่สำเร็จเสมอ ส่วนการเช็กในโค้ดยังมีประโยชน์ ไว้บอกผู้ใช้ให้รู้ตัวเร็วขึ้น
   - id: test
     kind: example
     shortTh: ลองยิงพร้อมกัน
@@ -120,3 +139,4 @@ steps:
 sources:
   - { title: "PostgreSQL: Transaction Isolation", url: "https://www.postgresql.org/docs/current/transaction-iso.html" }
   - { title: "PostgreSQL: Explicit Locking", url: "https://www.postgresql.org/docs/current/explicit-locking.html" }
+  - { title: "PostgreSQL: Unique Constraints", url: "https://www.postgresql.org/docs/current/ddl-constraints.html#DDL-CONSTRAINTS-UNIQUE-CONSTRAINTS" }

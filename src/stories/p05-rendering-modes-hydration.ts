@@ -34,6 +34,10 @@ export default defineStory({
       kind: 'table', at: [360, 300], color: 'teal', title: 'ร้านหนังสือของฟ้า', w: 640, cols: ['หน้า', 'ลักษณะ', 'เริ่มจาก'],
       rows: [['รีวิวหนังสือ', 'เหมือนกันทุกคน นานๆ แก้ที', 'SSG'], ['ราคาและสต็อก', 'เปลี่ยนทั้งวัน คนนอกเปิดดู', 'SSR'], ['หลังร้าน', 'ต้องล็อกอิน แก้ข้อมูลตลอด', 'CSR']], what: 'หนึ่งเว็บใช้หลายวิธีปนกันได้',
     },
+    share: { kind: 'table', at: [360, 420], color: 'blue', title: 'มีคนเปิด 1,000 ครั้ง', w: 620, cols: ['แบบ', 'ใครสร้างหน้า', 'สร้างกี่รอบ'], rows: [['CSR', 'เครื่องของผู้ใช้', '1,000 รอบ กระจายกัน'], ['SSR', 'เซิร์ฟเวอร์ของเรา', '1,000 รอบ'], ['SSG', 'ทำไว้ก่อนขึ้นเว็บ', '1 รอบ']], hot: [2], what: 'งานเท่าเดิม แต่คนทำและจำนวนรอบต่างกัน' },
+    bot: { kind: 'robot', at: [110, 300], color: 'slate', label: 'แอปแชต', sub: 'อ่านแค่ HTML', what: 'โปรแกรมที่เปิดลิงก์เพื่อทำภาพตัวอย่าง' },
+    poor: { kind: 'card', at: [565, 160], color: 'rose', title: 'ภาพตัวอย่าง', lines: ['ร้านหนังสือ'], bad: [0], w: 220, label: 'HTML เปล่า', what: 'มีแค่ชื่อร้าน เพราะไม่มีเนื้อหาให้อ่าน' },
+    rich: { kind: 'card', at: [565, 420], color: 'teal', title: 'ภาพตัวอย่าง', lines: ['นิยายสืบสวน', '250 บาท'], w: 220, label: 'HTML มีเนื้อหา', what: 'รู้ชื่อหนังสือและราคาจาก HTML ได้เลย' },
   },
   steps: {
     blank: {
@@ -67,9 +71,16 @@ export default defineStory({
       show: ['edge', 'html', 'page', 'time'], focus: ['edge', 'html', 'page', 'time'], set: { html: { at: [300, 160], lines: full }, time: { lanes: ssg } },
       wires: { make: { from: 'edge', to: 'html', color: 'blue' }, draw: { from: 'html', to: 'page', color: 'teal' } }, hud: [{ label: 'เห็นที่', value: '0.3 วิ', tone: 'good' }, { label: 'กดได้ที่', value: '1.8 วิ' }],
     },
+    'who-works': {
+      show: ['phone', 'server', 'edge', 'share'], focus: ['phone', 'server', 'edge', 'share'], set: { phone: { at: [120, 170], label: 'ผู้ใช้' }, server: { at: [360, 170] }, edge: { at: [600, 170] } }, hud: [],
+    },
     islands: {
       show: ['parts', 'page', 'time'], focus: ['parts', 'page', 'time'], set: { time: { lanes: isl } }, wires: { only: { from: 'parts.3', to: 'page', color: 'teal' } },
       hud: [{ label: 'เห็นที่', value: '0.3 วิ', tone: 'good' }, { label: 'กดได้ที่', value: '0.8 วิ', tone: 'good' }],
+    },
+    'link-preview': {
+      show: ['bot', 'poor', 'rich'], focus: ['bot', 'poor', 'rich'], hud: [],
+      wires: { a: { from: 'bot', to: 'poor', color: 'rose', label: 'CSR' }, b: { from: 'bot', to: 'rich', color: 'teal', label: 'SSR, SSG' } },
     },
     mismatch: {
       show: ['today', 'html', 'page'], focus: ['today', 'html', 'page'],

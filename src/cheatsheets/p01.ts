@@ -16,6 +16,8 @@ export default defineSheet({
     { whenTh: 'กันขายเกินสต็อกหรือถอนเกินยอด', useTh: 'UPDATE ที่มี WHERE แล้วเช็กจำนวนแถว', link: { lesson: RACE, step: 'atomic' } },
     { whenTh: 'ต้องเช็กหลายอย่างก่อนเขียน', useTh: 'ทรานแซกชันกับ SELECT ... FOR UPDATE', link: { lesson: RACE, step: 'row-lock' } },
     { whenTh: 'งานคำนวณหนักบน Node.js', useTh: 'Worker Threads หรือคิวงานเบื้องหลัง', link: { lesson: LOOP, step: 'worker' } },
+    { whenTh: 'สองคนแก้ข้อมูลเดียวกันแล้วทับกัน', useTh: 'เก็บเลขรุ่นไว้ในแถว แล้วตรวจตอนบันทึก', link: { lesson: RACE, step: 'stale-edit' } },
+    { whenTh: 'ห้ามมีชื่อหรืออีเมลซ้ำ', useTh: 'ตั้งกฎ unique ที่ฐานข้อมูล', link: { lesson: RACE, step: 'unique-rule' } },
   ],
   flow: {
     titleTh: 'เซิร์ฟเวอร์ตอบช้า ไล่ถามตามนี้',
