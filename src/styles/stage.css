@@ -35,11 +35,10 @@ html[data-theme='light'] {
   --st-glass: #ffffff;
   --st-glass-edge: #aebacd;
 }
-.st-root { position: relative; width: 100%; height: 100%; display: flex; overflow: hidden; user-select: none; background: var(--diorama-light), var(--diorama-bg); }
+.st-root { position: relative; width: 100%; height: 100%; display: flex; overflow: hidden; user-select: none; background: var(--diorama-bg); }
 .st-root svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .st-root text { font-family: 'JetBrains Mono', 'Anuphan', ui-monospace, monospace; }
 .st-root .st-label { font-family: 'Plus Jakarta Sans', 'Anuphan', sans-serif; }
-.st-grid { fill: none; stroke: var(--hero-iso-stroke); stroke-width: 0.8; }
 .st-camera { transition: transform 620ms var(--st-ease); }
 .st-move { transition: transform 520ms var(--st-ease); }
 
@@ -107,7 +106,7 @@ html[data-theme='light'] {
 .st-pill rect { fill: color-mix(in srgb, var(--tone) 16%, var(--diorama-bg)); stroke: var(--tone); stroke-width: 1.2; }
 .st-pill text { fill: var(--tone-ink); }
 
-.st-wire-bed { fill: none; stroke: var(--tone); stroke-width: 11; stroke-linecap: round; stroke-linejoin: round; opacity: 0.13; animation: st-fade-bed 400ms ease calc(var(--d) + 240ms) both; }
+.st-wire-bed { fill: none; stroke: var(--tone); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; opacity: 0.1; animation: st-fade-bed 400ms ease calc(var(--d) + 240ms) both; }
 .st-wire-line { fill: none; stroke: var(--tone); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 1; animation: st-draw 480ms var(--st-ease) var(--d) both; }
 .st-wire-line[data-dashed] { stroke-dasharray: 0.02 0.025; animation: st-fade 300ms ease var(--d) both; }
 .st-wire-tip { fill: var(--tone); animation: st-fade 200ms ease calc(var(--d) + 380ms) both; }
@@ -118,7 +117,7 @@ html[data-theme='light'] {
 
 @keyframes st-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes st-fade { from { opacity: 0; } to { opacity: 1; } }
-@keyframes st-fade-bed { from { opacity: 0; } to { opacity: 0.13; } }
+@keyframes st-fade-bed { from { opacity: 0; } to { opacity: 0.1; } }
 @keyframes st-pop { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: none; } }
 
 [data-still] *, html[data-reduced-motion='true'] .st-root * { animation: none !important; transition: none !important; }

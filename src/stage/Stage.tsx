@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { CANVAS, DEVICE_SCALE, FONT, bodySize, fullRect, resolveFrame, textW, underlay, wireGeometry } from './geometry';
 import { DEVICE_KINDS, DeviceArt } from './devices';
 import { PanelArt } from './panels';
@@ -145,7 +145,6 @@ function useCamera(frame: Frame, enabled: boolean, thumb: boolean) {
 }
 
 export function Stage({ story, step, thumb = false, still = thumb, paused = false, replay = 0, selected, onPick, pickParts, marks, label }: StageProps) {
-  const uid = useId().replace(/:/g, '');
   const frame = useMemo(() => resolveFrame(story, step), [story, step]);
   const svgRef = useRef<SVGSVGElement>(null);
   const { ref, cam } = useCamera(frame, !still, thumb);
@@ -182,20 +181,7 @@ export function Stage({ story, step, thumb = false, still = thumb, paused = fals
         aria-label={still ? undefined : label}
         aria-hidden={still || undefined}
       >
-        <defs>
-          <pattern id={`g${uid}`} width="64" height="32" patternUnits="userSpaceOnUse">
-            <path d="M 0 16 L 32 0 L 64 16 L 32 32 Z" className="st-grid" />
-          </pattern>
-          <radialGradient id={`f${uid}`}>
-            <stop offset="55%" stopColor="#fff" />
-            <stop offset="100%" stopColor="#fff" stopOpacity="0" />
-          </radialGradient>
-          <mask id={`m${uid}`}>
-            <ellipse cx="360" cy="310" rx="540" ry="400" fill={`url(#f${uid})`} />
-          </mask>
-        </defs>
         <g className="st-camera" style={{ transform: `translate(${cam.x}px, ${cam.y}px) scale(${cam.k})` }}>
-          <rect x="-400" y="-300" width="1600" height="1160" fill={`url(#g${uid})`} mask={`url(#m${uid})`} />
           {wires.map(({ id, w, geo }, i) => {
             if (!geo) return null;
             const c = w.bad ? 'rose' : w.color ?? 'teal';

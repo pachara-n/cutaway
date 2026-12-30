@@ -70,11 +70,7 @@ export default function LessonReader({ slug, pillar, lesson, story, crumb, next,
   const railRef = useRef<HTMLOListElement>(null);
   const arrived = useRef(false);
   const [read, setRead] = useState(false);
-  const [readCount, setReadCount] = useState(0);
-  useEffect(() => $progress.subscribe((p) => {
-    setRead(isRead(p, slug));
-    setReadCount(Object.keys(p.lessons).filter((s) => isRead(p, s)).length);
-  }), [slug]);
+  useEffect(() => $progress.subscribe((p) => setRead(isRead(p, slug))), [slug]);
 
   const go = useCallback((n: number) => {
     const to = Math.max(0, Math.min(last, n));
@@ -162,7 +158,7 @@ export default function LessonReader({ slug, pillar, lesson, story, crumb, next,
       <section className="rd-main">
         <header className="rd-head">
           <LayerStack pillar={pillar} size={44} />
-          <p><span className="rd-level" data-level={lesson.level}>{lesson.level === 'next' ? 'ต่อยอด' : 'พื้นฐาน'}</span>{crumb}</p>
+          <p>{crumb}{lesson.level === 'next' && ' · ต่อยอด'}</p>
           <h1>{lesson.titleTh}</h1>
         </header>
 
@@ -215,7 +211,7 @@ export default function LessonReader({ slug, pillar, lesson, story, crumb, next,
         <div className="rd-body dts-scroll" ref={bodyRef}>
           <article key={step.id} className="rd-step" style={{ '--slide': `${dir * 22}px` } as CSSProperties} aria-live="polite">
             <p className="rd-meta">
-              <span className={`dts-pill dts-pill--${KIND[step.kind].tone}`}>{KIND[step.kind].label}</span>
+              <span className="rd-kind" data-tone={KIND[step.kind].tone}>{KIND[step.kind].label}</span>
               <span>{idx + 1} / {steps.length}</span>
             </p>
             <h2>{step.headingTh}</h2>
@@ -251,10 +247,6 @@ export default function LessonReader({ slug, pillar, lesson, story, crumb, next,
             )}
             {idx === last && (
               <div className="rd-end">
-                <div className="rd-done" data-read={read || undefined}>
-                  <LayerStack pillar={pillar} size={68} cls="ls--in" />
-                  <p><strong>{read ? 'อ่านจบอีกหนึ่งบทแล้ว' : 'ถึงขั้นสุดท้ายแล้ว'}</strong><span>{!read ? 'อ่านครบแล้วติ๊กไว้ด้านล่างได้เลย' : readCount > 1 ? `ตอนนี้อ่านไป ${readCount} บท` : 'บทแรกผ่านไปแล้ว เริ่มต้นได้ดี'}</span></p>
-                </div>
                 <button type="button" className="rd-read" aria-pressed={read} onClick={() => toggleRead(slug)}>
                   <b><Icon d="M5 13l4 4L19 7" size={12} /></b><span>{read ? 'อ่านบทนี้แล้ว' : 'ยังไม่ได้ติ๊กว่าอ่านแล้ว'}</span><small>{read ? 'ยกเลิก' : 'ติ๊กว่าอ่านแล้ว'}</small>
                 </button>

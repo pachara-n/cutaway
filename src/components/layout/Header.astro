@@ -18,7 +18,6 @@ const NAV = [
   class="sticky top-0 z-40 h-[66px] flex items-center justify-between lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] gap-2 lg:gap-4 px-4 lg:px-6 border-b shrink-0"
   style="background: color-mix(in srgb, var(--sheet) 94%, transparent); backdrop-filter: saturate(175%) blur(16px); border-color: var(--line-strong);"
 >
-  <!-- Left Zone: Mobile Toggle + Bold Two-Tone Cutaway Brand -->
   <div class="flex items-center gap-3 min-w-0">
     {showSidebarToggle && (
       <button
@@ -41,7 +40,7 @@ const NAV = [
       style="color: var(--ink);"
       title="Cutaway · Software Engineering, Cut Open"
     >
-      <svg width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true" class="transition-transform duration-200 group-hover:scale-105 drop-shadow-[0_2px_8px_rgba(20,184,166,0.28)]">
+      <svg width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true" class="transition-transform duration-200 group-hover:scale-105">
         <polygon points="16,2 28,9 16,16 4,9" fill="#2dd4bf" />
         <polygon points="4,9 16,16 16,30 4,23" fill="#8b5cf6" />
         <polygon points="28,9 28,23 16,30 16,16" fill="#f59e0b" />
@@ -51,8 +50,8 @@ const NAV = [
       <span class="flex items-baseline gap-1.5 leading-none">
         <span class="font-bold text-[20px] tracking-display">Cutaway</span>
         <span
-          class="hidden sm:inline-block font-bold text-[19px] tracking-display pb-0.5 border-b-[2.5px]"
-          style="color: var(--brand-ink); border-color: var(--brand-solid);"
+          class="hidden sm:inline-block text-[19px] tracking-display"
+          style="color: var(--muted);"
         >
           Studio
         </span>
@@ -69,7 +68,6 @@ const NAV = [
     ))}
   </nav>
 
-  <!-- Right Zone: Crisp Search Command Bar + Vibrant Teal Theme Toggle -->
   <div class="flex items-center justify-end gap-2.5 shrink-0 min-w-0">
     <button
       type="button"

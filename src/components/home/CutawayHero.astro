@@ -15,7 +15,6 @@ const LAYERS: Array<{ id: LayerId; pillar: string; nameTh: string; noteTh: strin
 ---
 <div class="cx" data-cutaway data-phase="idle">
   <div class="cx-view">
-    <div class="cx-glow" aria-hidden="true"></div>
     <div class="cx-scene" aria-hidden="true">
       <div class="cx-rig">
         {LAYERS.map((l, i) => (
@@ -89,8 +88,6 @@ const LAYERS: Array<{ id: LayerId; pillar: string; nameTh: string; noteTh: strin
 <style is:global>
   .cx { --gap: 124px; --u: 1; --px: -128px; --py: 84px; position: relative; }
   .cx-view { position: relative; height: 712px; }
-  .cx-glow { position: absolute; inset: 4% -6% 0 -10%; background: radial-gradient(48% 46% at 44% 52%, rgba(86, 122, 255, 0.42), transparent 70%), radial-gradient(34% 30% at 50% 84%, rgba(45, 212, 191, 0.24), transparent 70%); }
-  html[data-theme='light'] .cx-glow { background: radial-gradient(48% 46% at 44% 52%, rgba(96, 140, 255, 0.2), transparent 70%), radial-gradient(34% 30% at 50% 84%, rgba(20, 184, 166, 0.14), transparent 70%); }
   .cx-scene { position: absolute; left: 39%; top: 51%; width: 0; height: 0; perspective: 2400px; transform: scale(var(--u)); }
   .cx-rig, .cx-layer, .cx-box, .cx-top, .cx-beam, .cx-orb, .drum { transform-style: preserve-3d; }
   .cx-rig { position: absolute; transform: rotateX(calc(64deg + var(--ry, 0) * 1deg)) rotateZ(calc(-41deg + var(--rx, 0) * 1deg)); }
@@ -108,7 +105,7 @@ const LAYERS: Array<{ id: LayerId; pillar: string; nameTh: string; noteTh: strin
   .cx-plate { --w: 400px; --h: 300px; --d: 14px; --r: 0px; --f-top: color-mix(in srgb, var(--c) 20%, var(--plate)); --f-front: color-mix(in srgb, var(--c) 62%, var(--plate-d)); --f-left: color-mix(in srgb, var(--c) 40%, var(--plate-d)); }
   .cx { --plate: #1a2135; --plate-d: #0b0e18; }
   html[data-theme='light'] .cx { --plate: #ffffff; --plate-d: #8d9cba; }
-  .cx-plate > b { border: 1.5px solid color-mix(in srgb, var(--c) 72%, transparent); box-shadow: inset 0 0 60px color-mix(in srgb, var(--c) 16%, transparent); transition: background-color 0.3s, box-shadow 0.3s; }
+  .cx-plate > b { border: 1.5px solid color-mix(in srgb, var(--c) 72%, transparent); transition: background-color 0.3s, box-shadow 0.3s; }
   .cx-top { position: absolute; inset: 0; transform: translateZ(15px); color: var(--c); }
   .cx-top > svg, .cx-top > table, .cx-top > .code, .cx-top > .ui { transition: opacity 0.3s; }
 
@@ -149,29 +146,29 @@ const LAYERS: Array<{ id: LayerId; pillar: string; nameTh: string; noteTh: strin
   .cx-port { position: absolute; left: calc(200px + var(--px) - 25px); top: calc(150px + var(--py) - 25px); width: 50px; height: 50px; border-radius: 50%; transform: translateZ(16px); border: 2.5px solid color-mix(in srgb, var(--c) 85%, white); background: radial-gradient(circle, #05070d 0 46%, transparent 50%); }
   .cx-layer[data-layer='screen'] .cx-port, .cx-layer[data-layer='machine'] .cx-port { background: none; }
   .cx-layer[data-layer='screen'] .cx-port { display: none; }
-  .cx-layer[data-on] .cx-port { box-shadow: 0 0 10px 2px var(--c); }
 
   /* The order: a ball of light on a vertical beam through the middle of every plate */
   .cx-orb { position: absolute; left: var(--px); top: var(--py); transform: translateZ(calc((var(--at, 4) - 2) * var(--gap) + 40px)); transition: transform var(--hop, 0.8s) cubic-bezier(0.5, 0, 0.25, 1), opacity 0.3s; opacity: 0; }
-  .cx-orb i { position: absolute; left: -17px; top: -17px; width: 34px; height: 34px; border-radius: 50%; background: radial-gradient(circle at 36% 30%, #fff 0 26%, var(--oc, #ffc44d) 60%); box-shadow: 0 0 14px 3px color-mix(in srgb, var(--oc, #ffc44d) 60%, transparent); transform: rotateZ(41deg) rotateX(-64deg); }
+  .cx-orb i { position: absolute; left: -17px; top: -17px; width: 34px; height: 34px; border-radius: 50%; background: radial-gradient(circle at 36% 30%, #fff 0 26%, var(--oc, #ffc44d) 60%); transform: rotateZ(41deg) rotateX(-64deg); }
   .cx-beam { position: absolute; left: var(--px); top: var(--py); opacity: 0; transition: opacity 0.3s; }
-  .cx-beam i { position: absolute; left: -2px; bottom: 0; width: 4px; height: calc(var(--gap) * 4); background: linear-gradient(0deg, transparent, var(--oc, #ffc44d) 12% 88%, transparent); transform-origin: bottom; transform: translateZ(calc(var(--gap) * -2 + 20px)) rotateX(-90deg); opacity: 0.55; }
+  .cx-beam i { position: absolute; left: -2px; bottom: 0; width: 4px; height: calc(var(--gap) * 4); background: var(--oc, #ffc44d); transform-origin: bottom; transform: translateZ(calc(var(--gap) * -2 + 20px)) rotateX(-90deg); opacity: 0.55; }
   .cx-beam i + i { transform: translateZ(calc(var(--gap) * -2 + 20px)) rotateZ(90deg) rotateX(-90deg); }
   .cx[data-phase='run'] :is(.cx-orb, .cx-beam) { opacity: 1; }
   .cx[data-back] { --oc: #42e6b0; }
 
   /* Focus: the chosen plate slides out, the others step back. Never fade a 3D parent, that would flatten it */
-  .cx-layer[data-on] .cx-plate > b { background: color-mix(in srgb, var(--c) 44%, var(--plate)); box-shadow: inset 0 0 70px color-mix(in srgb, var(--c) 46%, transparent), 0 0 46px color-mix(in srgb, var(--c) 38%, transparent); }
+  .cx-layer[data-on] .cx-plate > b { background: color-mix(in srgb, var(--c) 44%, var(--plate));  }
   .cx[data-pick] .cx-layer[data-on] { transform: translateZ(calc((var(--i) - 2) * var(--gap))) translate(-34px, 40px); }
   .cx[data-pick] .cx-layer:not([data-on]) :is(b, u, svg, table, .code, .ui, .drum i) { opacity: 0.34; }
 
   .cx-labels { position: absolute; left: 75%; right: 0; top: 0; bottom: 0; }
   .cx-labels li { position: absolute; left: 0; right: 0; top: calc(51% - (var(--i) - 2) * var(--gap) * 0.9 * var(--u)); translate: 0 -50%; animation: cx-label 0.6s var(--st-ease) calc(0.9s + (4 - var(--i)) * 80ms) backwards; }
   @keyframes cx-label { from { opacity: 0; transform: translateX(-14px); } }
-  .cx-labels a { display: block; position: relative; padding: 8px 8px 9px 18px; border-left: 3px solid var(--c); border-radius: 2px 12px 12px 2px; transition: background-color 0.2s; }
-  .cx-labels a::before { content: ''; position: absolute; right: calc(100% + 3px); top: 50%; width: 34px; height: 1.5px; background: linear-gradient(90deg, transparent, var(--c)); }
+  .cx-labels a { display: block; position: relative; padding: 6px 0 6px 12px; }
+  .cx-labels a::before { content: ''; position: absolute; right: 100%; top: 19px; width: 40px; height: 1px; background: var(--muted); opacity: 0.6; }
   .cx-labels strong { display: block; font-size: 17px; line-height: 1.45; } .cx-labels span { display: block; font-size: 13.5px; line-height: 1.55; color: var(--muted); }
-  .cx-labels li[data-on] a, .cx-labels a:hover { background: color-mix(in srgb, var(--c) 15%, transparent); }
+  .cx-labels li[data-on] strong, .cx-labels a:hover strong { color: color-mix(in srgb, var(--c) 72%, var(--ink)); }
+  .cx-labels a:hover strong { text-decoration: underline; text-underline-offset: 4px; }
   .cx-labels li[data-on] span { color: var(--ink-2); }
   .cx-say { margin-top: -6px; margin-right: 22%; display: flex; align-items: center; justify-content: center; gap: 16px; min-height: 48px; font-size: 15.5px; line-height: 1.55; color: var(--ink-2); }
   .cx-say button { flex-shrink: 0; height: 40px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--line-strong); background: var(--sheet); font-size: 14.5px; font-weight: 600; color: var(--ink); cursor: pointer; transition: border-color 0.15s, transform 0.12s; }
