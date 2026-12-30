@@ -104,6 +104,36 @@ export default definePractice([
     ],
   },
   {
+    type: 'fix',
+    id: 'p09-three-week-page',
+    titleTh: 'หน้าใหม่ใช้เวลาสามสัปดาห์ จะรวมงานอย่างไร',
+    hookTh: 'รอบที่แล้วเมย์แยกทำคนเดียวจนเสร็จ แล้วใช้เวลาอีกสองวันแก้ไฟล์ที่ชนกัน',
+    minutes: 4,
+    takeawayTh: 'งานใหญ่ไม่จำเป็นต้องรวมทีเดียว แบ่งให้เล็กพอที่จะรวมได้ทุกสองสามวัน',
+    promptTh: 'เมย์กำลังจะเริ่มทำหน้าจองโต๊ะ ซึ่งใช้เวลาราวสามสัปดาห์ ระหว่างนั้นเพื่อนในทีมยังแก้เว็บเดียวกันทุกวัน รอบนี้ควรทำอย่างไรไม่ให้ชนกันหนักเหมือนเดิม',
+    start: 'start',
+    options: [
+      { textTh: 'แยกสาขาไว้ ทำให้เสร็จก่อน แล้วรวมทีเดียว', step: 'once', result: 'worse', titleTh: 'กลับไปเจอเรื่องเดิม', whyTh: 'ตลอดสามสัปดาห์ไม่มีใครรู้ว่าแก้ที่เดียวกันอยู่ ทุกจุดที่ชนจึงมารอในวันสุดท้ายพร้อมกัน', link: { lesson: 'p09-git-snapshots-and-branches', step: 'long-branch' } },
+      { textTh: 'รวมทีเดียว ถ้าชนกันให้ใช้ไฟล์ของเมย์ทั้งหมด', step: 'mine', result: 'worse', titleTh: 'รวมเสร็จเร็ว แต่งานเพื่อนหาย', whyTh: 'ในไฟล์ที่ชนกันมีงานของเพื่อนอยู่ด้วย พอเลือกของเมย์ทั้งไฟล์ สิ่งที่เพื่อนแก้ไว้ก็หายจากงานหลัก โดยไม่มีข้อความเตือน', link: { lesson: 'p09-git-snapshots-and-branches', step: 'conflict' } },
+      { textTh: 'ดึงงานหลักเข้ามาในสาขาของเมย์ทุกเช้า', step: 'daily', result: 'partial', titleTh: 'ชนทีละนิด แต่เพื่อนยังไม่เห็นงาน', whyTh: 'เมย์เจอจุดที่ชนตั้งแต่วันแรกๆ จึงแก้ง่าย แต่งานสามสัปดาห์ยังไปถึงเพื่อนในก้อนเดียว คนตรวจต้องอ่านทั้งหมดรวดเดียว', link: { lesson: 'p09-git-snapshots-and-branches', step: 'long-branch' } },
+      { textTh: 'แบ่งเป็นชิ้นเล็ก รวมทีละชิ้น และยังไม่เปิดให้ลูกค้าเห็น', step: 'slices', result: 'solved', titleTh: 'ไม่มีวันรวมใหญ่อีกแล้ว', whyTh: 'แต่ละชิ้นเล็กพอให้เพื่อนตรวจได้ และทุกคนทำงานต่อจากของล่าสุดเสมอ หน้าที่ยังไม่เสร็จซ่อนไว้ด้วยสวิตช์เปิดปิดในโค้ด ซึ่งต้องลบทิ้งหลังเปิดใช้จริง', link: { lesson: 'p09-git-snapshots-and-branches', step: 'review' } },
+    ],
+    story: {
+      cast: {
+        main: { kind: 'cells', at: [360, 130], color: 'teal', cellW: 96, cells: ['งานหลัก', 'สัปดาห์ 1', 'สัปดาห์ 2', 'สัปดาห์ 3', 'รวม'], what: 'งานหลักของทีม เดินหน้าไปเรื่อยๆ ระหว่างที่เมย์ทำหน้าใหม่' },
+        may: { kind: 'cells', at: [360, 300], color: 'amber', cellW: 96, cells: ['ส่วน 1', 'ส่วน 2', 'ส่วน 3'], label: 'สาขาของเมย์', what: 'งานหน้าจองโต๊ะที่เมย์ทำ' },
+        result: { kind: 'table', at: [360, 490], color: 'slate', w: 560, title: 'จากรอบที่แล้ว (ตัวเลขสมมติ)', cols: ['สิ่งที่เกิด', 'ผล'], rows: [['จุดที่ชนกันในวันรวม', '14 ไฟล์'], ['เวลาแก้', '2 วัน']], bad: [0, 1], what: 'ผลที่ทีมเจอในวันรวมงาน' },
+      },
+      steps: {
+        start: { show: ['main', 'may', 'result'], focus: ['main', 'may', 'result'], wires: { out: { from: 'main.0', to: 'may.0', color: 'amber' }, back: { from: 'may.2', to: 'main.4', color: 'rose' } } },
+        once: { like: 'start', set: { main: { bad: [4] }, result: { color: 'rose', title: 'ถ้าทำแบบนี้', rows: [['จุดที่ชนกันในวันรวม', 'มากองวันเดียว'], ['เพื่อนเห็นงาน', 'สัปดาห์ที่ 3']] } } },
+        mine: { like: 'start', set: { main: { bad: [1, 2, 3] }, result: { color: 'rose', title: 'ถ้าทำแบบนี้', rows: [['จุดที่ชนกันในวันรวม', 'ไม่ได้ตรวจ'], ['งานเพื่อนในไฟล์นั้น', 'หายไป']] } } },
+        daily: { like: 'start', wires: { a: { from: 'main.1', to: 'may.0', color: 'teal' }, b: { from: 'main.2', to: 'may.1', color: 'teal' }, c: { from: 'main.3', to: 'may.2', color: 'teal' }, out: false }, set: { main: { hot: [1, 2, 3] }, result: { color: 'amber', title: 'ถ้าทำแบบนี้', rows: [['จุดที่ชนกัน', 'เจอวันละนิด'], ['เพื่อนเห็นงาน', 'สัปดาห์ที่ 3']], bad: [1], hot: [0] } } },
+        slices: { like: 'start', wires: { a: { from: 'may.0', to: 'main.1', color: 'amber' }, b: { from: 'may.1', to: 'main.2', color: 'amber' }, c: { from: 'may.2', to: 'main.3', color: 'amber' }, out: false, back: false }, set: { main: { hot: [1, 2, 3], cells: ['งานหลัก', '+ ส่วน 1', '+ ส่วน 2', '+ ส่วน 3', 'เปิดใช้'] }, may: { label: 'สาขาเล็กของเมย์ ทีละชิ้น' }, result: { color: 'teal', title: 'ถ้าทำแบบนี้', rows: [['จุดที่ชนกัน', 'น้อย และแก้ได้ทันที'], ['เพื่อนเห็นงาน', 'ตั้งแต่สัปดาห์แรก']], bad: [], hot: [0, 1] } } },
+      },
+    },
+  },
+  {
     type: 'quiz',
     id: 'p09-code-review-day',
     titleTh: 'ห้าเรื่องจากวันรีวิวโค้ด',
