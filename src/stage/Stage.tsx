@@ -70,7 +70,12 @@ function ActorView({ id, a, on, dim, delay, selected, mark, onPick, pickParts }:
             }
           : { 'aria-hidden': !on })}
       >
-        {device && <ellipse cx={0} cy={h / 2 - 20} rx={w * 0.62} ry={h * 0.26} className="st-floor" />}
+        {device && (
+          <>
+            <ellipse cx={0} cy={h / 2 - 20} rx={w * 0.66} ry={h * 0.28} className="st-floor" />
+            <ellipse cx={0} cy={h / 2 - 11} rx={w * 0.5} ry={h * 0.2} className="st-cast" />
+          </>
+        )}
         <rect x={-w / 2 - 8} y={-h / 2 - 8} width={w + 16} height={h + 23} rx={16} className="st-ring" />
         {device ? (
           <g transform={`translate(0 ${14 * DEVICE_SCALE}) scale(${(('scale' in a && a.scale) || 1) * DEVICE_SCALE * 0.9})`}>
@@ -95,7 +100,6 @@ function ActorView({ id, a, on, dim, delay, selected, mark, onPick, pickParts }:
 
 const WIDE = { k: 1, x: 0, y: 0, vb: CANVAS };
 
-/** Zoom to the objects a step is about */
 /** Direction of an arrowhead sitting on the first point of a wire */
 function startAngle(pts: Array<{ x: number; y: number }>): number {
   const a = pts[0]!;
@@ -103,7 +107,7 @@ function startAngle(pts: Array<{ x: number; y: number }>): number {
   return (Math.atan2(a.y - b.y, a.x - b.x) * 180) / Math.PI;
 }
 
-function fit(ids: string[], frame: Frame, vb: { w: number; h: number }, pad: number, top = 0, bottom = 0) {
+function fit(ids: string[], frame: Frame, vb: { w: number; h: number }, pad: number, top = 0, bottom = 0, max = 2.2) {
   const rs = ids.map((id) => fullRect(frame.actors[id]!));
   if (!rs.length) return WIDE;
   const x1 = Math.min(...rs.map((r) => r.x1)) - pad;
@@ -111,11 +115,14 @@ function fit(ids: string[], frame: Frame, vb: { w: number; h: number }, pad: num
   const y1 = Math.min(...rs.map((r) => r.y1)) - pad;
   const y2 = Math.max(...rs.map((r) => r.y2)) + pad;
   const room = vb.h - top - bottom;
-  const k = Math.min(vb.w / Math.max(x2 - x1, 330), room / Math.max(y2 - y1, 200), 2.2);
+  const k = Math.min(vb.w / Math.max(x2 - x1, 330), room / Math.max(y2 - y1, 200), max);
   return { k, x: vb.w / 2 - ((x1 + x2) / 2) * k, y: top + room / 2 - ((y1 + y2) / 2) * k, vb };
 }
 
-/** Zoom to the focused objects when the stage is narrow, so labels stay readable */
+/** Everything a step shows, as large as the canvas allows */
+const fitAll = (frame: Frame, vb: { w: number; h: number }) => fit(frame.show, frame, vb, 22, frame.hud.length ? 44 : 14, 14, 1.42);
+
+/** Wide stage: frame everything on it. Narrow stage: zoom to the focused objects, so labels stay readable */
 function useCamera(frame: Frame, enabled: boolean, thumb: boolean) {
   const ref = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState<{ w: number; h: number } | null>(null);
@@ -128,7 +135,8 @@ function useCamera(frame: Frame, enabled: boolean, thumb: boolean) {
   }, [enabled]);
   const cam = useMemo(() => {
     if (thumb) return fit(frame.show, frame, { w: CANVAS.w, h: 450 }, 26);
-    if (!size || size.w >= 560) return WIDE;
+    if (!size) return fitAll(frame, CANVAS);
+    if (size.w >= 560) return fitAll(frame, { w: Math.max(CANVAS.w, (CANVAS.h * size.w) / size.h), h: Math.max(CANVAS.h, (CANVAS.w * size.h) / size.w) });
     // The view takes the shape of the container, sized in canvas units. Number chips and buttons sit on top of it.
     const unit = CANVAS.w / size.w;
     return fit(frame.focus.length ? frame.focus : frame.show, frame, { w: CANVAS.w, h: size.h * unit }, 16, 56 * unit, 20 * unit);
@@ -196,6 +204,7 @@ export function Stage({ story, step, thumb = false, still = thumb, paused = fals
             const both = flow === 'both';
             return (
               <g key={`${id}|${geo.d}`} className="st-wire" data-tone={c} data-bad={w.bad || undefined} style={{ '--d': `${settle + i * 90}ms` } as CSSProperties}>
+                <path d={geo.d} className="st-wire-bed" />
                 <path d={geo.d} className="st-wire-line" pathLength={1} data-dashed={w.dashed || undefined} />
                 <g className="st-wire-tip" style={flow === 'none' && !w.bad ? { display: 'none' } : undefined}>
                   {both && <path d="M 0 0 L -10 -5.5 L -10 5.5 Z" transform={`translate(${geo.pts[0]!.x.toFixed(1)} ${geo.pts[0]!.y.toFixed(1)}) rotate(${startAngle(geo.pts).toFixed(1)})`} />}
@@ -203,7 +212,7 @@ export function Stage({ story, step, thumb = false, still = thumb, paused = fals
                   {w.bad && <path d="M -6 -6 L 6 6 M 6 -6 L -6 6" className="st-wire-x" transform={`translate(${geo.label.x.toFixed(1)} ${(geo.label.y - (w.label ? 24 : 0)).toFixed(1)})`} />}
                 </g>
                 {!still && !w.bad && flow !== 'none' && (
-                  <circle r={5.5} className="st-packet">
+                  <circle r={6} className="st-packet">
                     <animateMotion
                       dur={`${both ? dur * 2 : dur}s`}
                       repeatCount="indefinite"

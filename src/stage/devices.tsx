@@ -15,107 +15,104 @@ export interface TilePalette {
 
 export const COLOR_PALETTE: Record<Tone, TilePalette> = {
   teal: {
-    topA: '#99f6e4',
-    topB: '#14b8a6',
-    leftA: '#0d9488',
-    leftB: '#115e59',
-    rightA: '#0f766e',
-    rightB: '#134e4a',
-    stroke: '#042f2e',
+    topA: '#c9fff3',
+    topB: '#4be3cd',
+    leftA: '#22c9b3',
+    leftB: '#128a7c',
+    rightA: '#14a08f',
+    rightB: '#0d6f65',
+    stroke: '#07453f',
     glow: '#14b8a6',
     linkColor: 'var(--diorama-link-teal)',
     text: 'var(--diorama-label-teal)',
   },
   amber: {
-    topA: '#fde68a',
-    topB: '#f59e0b',
-    leftA: '#d97706',
-    leftB: '#92400e',
-    rightA: '#b45309',
-    rightB: '#78350f',
-    stroke: '#451a03',
+    topA: '#fff0c2',
+    topB: '#ffcf5c',
+    leftA: '#f9b233',
+    leftB: '#c47a0c',
+    rightA: '#e0931a',
+    rightB: '#9c5d08',
+    stroke: '#5c3503',
     glow: '#f59e0b',
     linkColor: 'var(--diorama-link-amber)',
     text: 'var(--diorama-label-amber)',
   },
   blue: {
-    topA: '#bae6fd',
-    topB: '#38bdf8',
-    leftA: '#3b82f6',
-    leftB: '#1d4ed8',
-    rightA: '#2563eb',
-    rightB: '#1e3a8a',
-    stroke: '#0f172a',
+    topA: '#d6ebff',
+    topB: '#7cc0ff',
+    leftA: '#4d9dff',
+    leftB: '#2b6fdd',
+    rightA: '#2f7af0',
+    rightB: '#1f55b8',
+    stroke: '#123a7d',
     glow: '#38bdf8',
     linkColor: 'var(--diorama-link-blue)',
     text: 'var(--diorama-label-blue)',
   },
   violet: {
-    topA: '#e9d5ff',
-    topB: '#a855f7',
-    leftA: '#9333ea',
-    leftB: '#581c87',
-    rightA: '#7e22ce',
-    rightB: '#3b0764',
-    stroke: '#2e1065',
+    topA: '#ecdfff',
+    topB: '#bd9bff',
+    leftA: '#9b72f5',
+    leftB: '#6a43c4',
+    rightA: '#7e54de',
+    rightB: '#4f2f9c',
+    stroke: '#2f1a63',
     glow: '#a78bfa',
     linkColor: 'var(--diorama-link-violet)',
     text: 'var(--diorama-label-violet)',
   },
   rose: {
-    topA: '#fecdd3',
-    topB: '#f43f5e',
-    leftA: '#e11d48',
-    leftB: '#881337',
-    rightA: '#be123c',
-    rightB: '#4c0519',
-    stroke: '#4c0519',
+    topA: '#ffdbe1',
+    topB: '#ff93a5',
+    leftA: '#f8607a',
+    leftB: '#bb2f4b',
+    rightA: '#dd4361',
+    rightB: '#8f1f38',
+    stroke: '#560d1f',
     glow: '#fb7185',
     linkColor: 'var(--diorama-link-rose)',
     text: 'var(--diorama-label-rose)',
   },
   emerald: {
-    topA: '#a7f3d0',
-    topB: '#10b981',
-    leftA: '#059669',
-    leftB: '#065f46',
-    rightA: '#047857',
-    rightB: '#064e3b',
-    stroke: '#022c22',
+    topA: '#cdfbe0',
+    topB: '#63e6a6',
+    leftA: '#2fcf87',
+    leftB: '#178f5b',
+    rightA: '#1fae70',
+    rightB: '#10704a',
+    stroke: '#064030',
     glow: '#34d399',
     linkColor: 'var(--diorama-link-emerald)',
     text: 'var(--diorama-label-emerald)',
   },
   slate: {
-    topA: '#cbd5e1',
-    topB: '#64748b',
-    leftA: '#334155',
-    leftB: '#1e293b',
-    rightA: '#1e293b',
-    rightB: '#0f172a',
-    stroke: '#0f172a',
+    topA: '#eef3fa',
+    topB: '#b3c0d4',
+    leftA: '#8595ad',
+    leftB: '#56647c',
+    rightA: '#6b7b94',
+    rightB: '#414d62',
+    stroke: '#232b3a',
     glow: '#64748b',
     linkColor: 'var(--diorama-link-slate)',
     text: 'var(--diorama-label-slate)',
   },
 };
 
-/** Shared rounded isometric base plinth */
+/** Neutral plate every device stands on, so the coloured object is what stands out */
 function IsoPlinth({ pal, width = 52 }: { pal: TilePalette; width?: number }) {
   const s = width / 52;
   return (
     <g transform={`scale(${s})`}>
       <path
         d="M -52 2 L -52 14 C -52 20 -47 25 -40 28 L -8 44 C -2 47 2 47 8 44 L 40 28 C 47 25 52 20 52 14 L 52 2 Z"
-        fill={pal.rightB}
-        stroke={pal.stroke}
-        strokeWidth="1.2"
+        className="st-plate-side"
       />
       <path
         d="M -44 -4 L -8 -22 C -2 -25 2 -25 8 -22 L 44 -4 C 52 0 52 6 44 10 L 8 28 C 2 31 -2 31 -8 28 L -44 10 C -52 6 -52 0 -44 -4 Z"
-        fill={pal.topB}
-        stroke={pal.leftB}
-        strokeWidth="1.15"
+        className="st-plate"
+        stroke={pal.topB}
       />
     </g>
   );
@@ -131,8 +128,8 @@ export function DeviceArt({ kind, color, fault = false }: { kind: DeviceKind; co
     case 'laptop':
       return (
         <g>
-          <path d="M -56 2 L -56 12 C -56 18 -51 23 -43 27 L -8 45 C -2 48 2 48 8 45 L 43 27 C 51 23 56 18 56 12 L 56 2 Z" fill="#1e2430" stroke={pal.glow} strokeOpacity="0.45" strokeWidth="1.2" />
-          <path d="M -48 -4 L -8 -24 C -2 -27 2 -27 8 -24 L 48 -4 C 56 0 56 6 48 10 L 8 30 C 2 33 -2 33 -8 30 L -48 10 C -56 6 -56 0 -48 -4 Z" fill="#283040" stroke="#3b4559" strokeWidth="1.1" />
+          <path d="M -56 2 L -56 12 C -56 18 -51 23 -43 27 L -8 45 C -2 48 2 48 8 45 L 43 27 C 51 23 56 18 56 12 L 56 2 Z" className="st-plate-side" />
+          <path d="M -48 -4 L -8 -24 C -2 -27 2 -27 8 -24 L 48 -4 C 56 0 56 6 48 10 L 8 30 C 2 33 -2 33 -8 30 L -48 10 C -56 6 -56 0 -48 -4 Z" className="st-plate" stroke={pal.topB} />
           <path d="M -40 -4 L 4 -26 L 46 -5 L 2 17 Z" fill="#e2e8f0" stroke="#334155" strokeWidth="1.2" />
           <path d="M -40 -4 L 2 17 L 2 22 L -40 1 Z" fill="#94a3b8" stroke="#334155" strokeWidth="1" />
           <path d="M 46 -5 L 2 17 L 2 22 L 46 0 Z" fill="#64748b" stroke="#334155" strokeWidth="1" />
@@ -152,6 +149,7 @@ export function DeviceArt({ kind, color, fault = false }: { kind: DeviceKind; co
           <path d="M -28 -52 L 0 -38 L 0 20 L -28 6 Z" fill={pal.leftA} stroke={pal.stroke} strokeWidth="1.3" strokeLinejoin="round" />
           <path d="M 28 -52 L 0 -38 L 0 20 L 28 6 Z" fill={pal.rightA} stroke={pal.stroke} strokeWidth="1.3" strokeLinejoin="round" />
           <path d="M -28 -52 L 0 -66 L 28 -52 L 0 -38 Z" fill={pal.topA} stroke={pal.stroke} strokeWidth="1.3" strokeLinejoin="round" />
+          <path d="M -26 -51 L 0 -38 L 0 18" fill="none" stroke="#fff" strokeOpacity="0.5" strokeWidth="1.1" strokeLinejoin="round" />
           {[-38, -26, -14, -2].map((y, idx) => (
             <g key={y}>
               <path d={`M -22 ${y} L -6 ${y + 8}`} stroke="#0f172a" strokeWidth="4.2" strokeLinecap="round" />
@@ -171,7 +169,9 @@ export function DeviceArt({ kind, color, fault = false }: { kind: DeviceKind; co
           <path d="M -28 -12 C -28 -2 28 -2 28 -12" fill="none" stroke="rgba(255,255,255,0.48)" strokeWidth="1.5" />
           <circle cx="-16" cy="-19" r="2" fill={fault ? '#fecdd3' : '#5eead4'} />
           <circle cx="-16" cy="-3" r="2" fill={fault ? '#fecdd3' : '#5eead4'} />
+          <path d="M -28 -44 L -28 4 C -28 8 -24 10 -18 11 L -18 -36 Z" fill="#fff" opacity="0.16" />
           <ellipse cx="0" cy="-44" rx="28" ry="11.5" fill={pal.topA} stroke={pal.stroke} strokeWidth="1.3" />
+          <ellipse cx="0" cy="-44" rx="17" ry="6.5" fill="none" stroke={pal.leftB} strokeOpacity="0.5" strokeWidth="1.4" />
         </g>
       );
 
@@ -234,7 +234,7 @@ export function DeviceArt({ kind, color, fault = false }: { kind: DeviceKind; co
         <g>
           <IsoPlinth pal={pal} width={54} />
           {/* Silicon IC Chip Package */}
-          <path d="M -34 -12 L 0 -29 L 34 -12 L 0 5 Z" fill="#1e293b" stroke={pal.topA} strokeWidth="1.4" />
+          <path d="M -34 -12 L 0 -29 L 34 -12 L 0 5 Z" fill="#33405a" stroke={pal.topA} strokeWidth="1.4" />
           <path d="M -34 -12 L 0 5 L 0 15 L -34 -2 Z" fill="#0f172a" stroke={pal.stroke} strokeWidth="1.1" />
           <path d="M 34 -12 L 0 5 L 0 15 L 34 -2 Z" fill="#1e293b" stroke={pal.stroke} strokeWidth="1.1" />
           {/* Glowing Die Center */}
@@ -255,7 +255,7 @@ export function DeviceArt({ kind, color, fault = false }: { kind: DeviceKind; co
       return (
         <g>
           <ellipse cx="0" cy="14" rx="74" ry="26" fill={pal.rightB} stroke={pal.stroke} strokeWidth="1.4" />
-          <ellipse cx="0" cy="6" rx="74" ry="26" fill="#1f2737" stroke={pal.topB} strokeWidth="1.5" />
+          <ellipse cx="0" cy="6" rx="74" ry="26" fill={pal.leftB} stroke={pal.topA} strokeWidth="1.5" />
           <ellipse cx="0" cy="6" rx="52" ry="18" fill="none" stroke="rgba(148,163,184,0.28)" strokeWidth="1.2" />
           <ellipse cx="0" cy="6" rx="30" ry="10.5" fill="none" stroke="rgba(148,163,184,0.22)" strokeWidth="1" />
           <ellipse cx="0" cy="6" rx="12" ry="4.5" fill={pal.topA} />

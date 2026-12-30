@@ -1,26 +1,41 @@
 /* 2.5D stage. Motion budget: leave 0-200ms, arrive 120-600ms, wires 260-900ms, dots after that. */
 :root {
   --st-ease: cubic-bezier(0.22, 0.8, 0.24, 1);
-  --st-slab: #1a2030;
-  --st-slab-edge: #0c0f17;
-  --st-slab-line: rgba(255, 255, 255, 0.16);
-  --st-cell: #242c40;
-  --st-cell-empty: #151a27;
-  --st-lane: rgba(255, 255, 255, 0.05);
-  --st-ink: #e8edf6;
-  --st-muted: #9aa6bc;
+  --st-slab: #222a3e;
+  --st-slab-edge: #0a0d15;
+  --st-slab-line: rgba(255, 255, 255, 0.13);
+  --st-cell: #303a54;
+  --st-cell-empty: #1a2132;
+  --st-lane: rgba(255, 255, 255, 0.06);
+  --st-ink: #f1f5fc;
+  --st-muted: #a9b5ca;
+  --st-plate: #2b3449;
+  --st-plate-side: #141926;
+  --st-cast: rgba(0, 0, 0, 0.34);
+  --st-lit: rgba(255, 255, 255, 0.2);
+  --st-code: #141a29;
+  --st-glass: #f7f9fd;
+  --st-glass-edge: #9aa7bd;
 }
 html[data-theme='light'] {
-  --st-slab: #f3f5f9;
-  --st-slab-edge: #a7b2c2;
-  --st-slab-line: rgba(15, 23, 42, 0.24);
-  --st-cell: #dfe5ee;
-  --st-cell-empty: #edf0f5;
-  --st-lane: rgba(15, 23, 42, 0.07);
-  --st-ink: #161e2b;
-  --st-muted: #4d5a6e;
+  --st-sheet-base: #ffffff;
+  --st-slab: #ffffff;
+  --st-slab-edge: #b9c4d6;
+  --st-slab-line: rgba(23, 37, 68, 0.15);
+  --st-cell: #e8edf6;
+  --st-cell-empty: #f4f7fb;
+  --st-lane: rgba(23, 37, 68, 0.06);
+  --st-ink: #151d2e;
+  --st-muted: #56647c;
+  --st-plate: #ffffff;
+  --st-plate-side: #c3cddd;
+  --st-cast: rgba(40, 58, 96, 0.13);
+  --st-lit: #ffffff;
+  --st-code: #f5f7fc;
+  --st-glass: #ffffff;
+  --st-glass-edge: #aebacd;
 }
-.st-root { position: relative; width: 100%; height: 100%; display: flex; overflow: hidden; user-select: none; background: var(--diorama-bg); }
+.st-root { position: relative; width: 100%; height: 100%; display: flex; overflow: hidden; user-select: none; background: var(--diorama-light), var(--diorama-bg); }
 .st-root svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .st-root text { font-family: 'JetBrains Mono', 'Anuphan', ui-monospace, monospace; }
 .st-root .st-label { font-family: 'Plus Jakarta Sans', 'Anuphan', sans-serif; }
@@ -38,17 +53,26 @@ html[data-theme='light'] {
 
 .st-actor { opacity: 1; transform: none; transition: opacity 380ms ease var(--d), transform 520ms var(--st-ease) var(--d); outline: none; }
 .st-actor[data-on='false'] { opacity: 0; transform: translateY(-22px); pointer-events: none; transition-duration: 180ms; transition-delay: 0ms; }
-.st-actor[data-dim='true'][data-on='true'] { opacity: 0.4; }
+.st-actor[data-dim='true'][data-on='true'] { opacity: 0.46; }
 .st-actor[role='button'] { cursor: pointer; }
 .st-ring { fill: none; stroke: transparent; stroke-width: 2; transition: stroke 160ms ease; }
 .st-actor[role='button']:hover .st-ring { stroke: color-mix(in srgb, var(--tone) 50%, transparent); }
 .st-actor[role='button']:focus-visible .st-ring, .st-actor[data-selected] .st-ring { stroke: var(--tone); }
-.st-floor { fill: var(--tone); opacity: 0.13; }
+.st-floor { fill: var(--tone); opacity: 0.16; }
+.st-cast { fill: var(--st-cast); }
+.st-plate { fill: var(--st-plate); stroke-width: 1.5; stroke-opacity: 0.75; }
+.st-plate-side { fill: color-mix(in srgb, var(--tone) 16%, var(--st-plate-side)); }
+.st-lit { fill: none; stroke: var(--st-lit); stroke-width: 1.2; }
+.st-head { fill: color-mix(in srgb, var(--tone) 22%, var(--st-slab)); }
+/* Each kind of panel is its own material: a lit screen, tinted paper, a dark editor, a plain sheet */
+[data-k='screen'] { --st-slab: var(--st-glass); --st-slab-edge: var(--st-glass-edge); --st-ink: #182033; --st-muted: #66738b; --st-slab-line: rgba(23, 37, 68, 0.14); --st-lit: #fff; }
+[data-k='card'] { --st-slab: color-mix(in srgb, var(--tone) 17%, var(--st-sheet-base, #1c2335)); }
+[data-k='code'] { --st-slab: var(--st-code); }
 .st-label { fill: var(--tone-ink); stroke: var(--diorama-halo); stroke-width: 3.5; paint-order: stroke; stroke-linejoin: round; }
 .st-sub { fill: var(--diorama-sublabel); stroke: var(--diorama-halo); stroke-width: 3; paint-order: stroke; stroke-linejoin: round; }
 
-.st-slab { fill: var(--st-slab); stroke: color-mix(in srgb, var(--tone) 60%, var(--st-slab-line)); stroke-width: 1.4; transition: stroke 300ms ease; }
-.st-slab-edge { fill: color-mix(in srgb, var(--tone) 38%, var(--st-slab-edge)); transition: fill 300ms ease; }
+.st-slab { fill: var(--st-slab); stroke: color-mix(in srgb, var(--tone) 70%, var(--st-slab-line)); stroke-width: 1.4; transition: stroke 300ms ease; }
+.st-slab-edge { fill: color-mix(in srgb, var(--tone) 52%, var(--st-slab-edge)); transition: fill 300ms ease; }
 .st-rule { stroke: var(--st-slab-line); stroke-width: 1; }
 .st-ink, .st-row-ink { fill: var(--st-ink); }
 .st-muted { fill: var(--st-muted); }
@@ -83,7 +107,8 @@ html[data-theme='light'] {
 .st-pill rect { fill: color-mix(in srgb, var(--tone) 16%, var(--diorama-bg)); stroke: var(--tone); stroke-width: 1.2; }
 .st-pill text { fill: var(--tone-ink); }
 
-.st-wire-line { fill: none; stroke: var(--tone); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 1; animation: st-draw 480ms var(--st-ease) var(--d) both; }
+.st-wire-bed { fill: none; stroke: var(--tone); stroke-width: 11; stroke-linecap: round; stroke-linejoin: round; opacity: 0.13; animation: st-fade-bed 400ms ease calc(var(--d) + 240ms) both; }
+.st-wire-line { fill: none; stroke: var(--tone); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 1; animation: st-draw 480ms var(--st-ease) var(--d) both; }
 .st-wire-line[data-dashed] { stroke-dasharray: 0.02 0.025; animation: st-fade 300ms ease var(--d) both; }
 .st-wire-tip { fill: var(--tone); animation: st-fade 200ms ease calc(var(--d) + 380ms) both; }
 .st-wire-x { fill: none; stroke: var(--diorama-link-rose); stroke-width: 4; stroke-linecap: round; }
@@ -93,6 +118,7 @@ html[data-theme='light'] {
 
 @keyframes st-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes st-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes st-fade-bed { from { opacity: 0; } to { opacity: 0.13; } }
 @keyframes st-pop { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: none; } }
 
 [data-still] *, html[data-reduced-motion='true'] .st-root * { animation: none !important; transition: none !important; }

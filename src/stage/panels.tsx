@@ -15,20 +15,22 @@ function T({ x, y, children, size = FONT.body, anchor = 'start', cls = 'st-ink',
 }
 
 /** Slab with visible thickness: the shared 2.5D body of every panel */
-function Slab({ w, h, r = 10, children }: { w: number; h: number; r?: number; children?: ReactNode }) {
+function Slab({ k, w, h, r = 11, children }: { k: string; w: number; h: number; r?: number; children?: ReactNode }) {
   return (
-    <>
+    <g data-k={k}>
+      <rect x={-w / 2 + 5} y={-h / 2 + 15} width={w - 10} height={h} rx={r + 3} className="st-cast" />
       <rect x={-w / 2} y={-h / 2 + 7} width={w} height={h} rx={r} className="st-slab-edge" />
       <rect x={-w / 2} y={-h / 2} width={w} height={h} rx={r} className="st-slab" />
+      <path d={`M ${-w / 2 + r} ${-h / 2 + 1.2} H ${w / 2 - r}`} className="st-lit" />
       {children}
-    </>
+    </g>
   );
 }
 
 function Title({ w, h, text }: { w: number; h: number; text: string }) {
   return (
     <>
-      <path d={`M ${-w / 2} ${-h / 2 + 26} H ${w / 2}`} className="st-rule" />
+      <path d={`M ${-w / 2 + 1} ${-h / 2 + 26} V ${-h / 2 + 11} Q ${-w / 2 + 1} ${-h / 2 + 1} ${-w / 2 + 11} ${-h / 2 + 1} H ${w / 2 - 11} Q ${w / 2 - 1} ${-h / 2 + 1} ${w / 2 - 1} ${-h / 2 + 11} V ${-h / 2 + 26} Z`} className="st-head" />
       <T x={-w / 2 + 14} y={-h / 2 + 18} size={FONT.cap} cls="st-accent-ink" weight={600}>{text}</T>
     </>
   );
@@ -53,7 +55,7 @@ export function PanelArt({ actor: a, onPart }: { actor: Actor; onPart?: (part: s
       const ch = col ? CELL_H - 10 : CELL_H - 4;
       const pointers = Object.entries(a.pointers ?? {});
       return (
-        <Slab w={w} h={h}>
+        <Slab k={a.kind} w={w} h={h}>
           {a.cells.map((c, i) => {
             const s = a.bad?.includes(i) ? 'bad' : a.hot?.includes(i) ? 'hot' : a.ok?.includes(i) ? 'ok' : a.dim?.includes(i) ? 'dim' : c === '' ? 'empty' : undefined;
             const caption = Array.isArray(a.index) ? a.index[i] : a.index ? String(i) : undefined;
@@ -96,7 +98,7 @@ export function PanelArt({ actor: a, onPart }: { actor: Actor; onPart?: (part: s
       const top = -h / 2 + head + 9;
       const button = a.kind === 'screen' ? a.button : undefined;
       return (
-        <Slab w={w} h={h}>
+        <Slab k={a.kind} w={w} h={h}>
           {screen ? (
             <>
               <path d={`M ${-w / 2} ${-h / 2 + 28} H ${w / 2}`} className="st-rule" />
@@ -126,7 +128,7 @@ export function PanelArt({ actor: a, onPart }: { actor: Actor; onPart?: (part: s
       const xs = cols.map((_, i) => -w / 2 + cols.slice(0, i).reduce((p, c) => p + c, 0));
       const top = -h / 2 + (a.title ? 26 : 0) + 6;
       return (
-        <Slab w={w} h={h}>
+        <Slab k={a.kind} w={w} h={h}>
           {a.title && <Title w={w} h={h} text={a.title} />}
           {a.cols.map((c, i) => <T key={i} x={xs[i]! + 11} y={top + 16.5} size={FONT.cap} cls="st-muted" weight={600}>{c}</T>)}
           <path d={`M ${-w / 2 + 8} ${top + ROW - 1} H ${w / 2 - 8}`} className="st-rule" />
@@ -167,7 +169,7 @@ export function PanelArt({ actor: a, onPart }: { actor: Actor; onPart?: (part: s
       const x0 = -w / 2 + nameW;
       const unit = (w - nameW - 14) / a.span;
       return (
-        <Slab w={w} h={h}>
+        <Slab k={a.kind} w={w} h={h}>
           {a.lanes.map((l, li) => {
             const y = -h / 2 + 11 + li * LANE_H;
             return (
@@ -200,7 +202,7 @@ export function PanelArt({ actor: a, onPart }: { actor: Actor; onPart?: (part: s
       const full = Math.max(20, w - nameW - valW - 6);
       const top = -h / 2 + (a.title ? 24 : 0) + 9;
       return (
-        <Slab w={w} h={h}>
+        <Slab k={a.kind} w={w} h={h}>
           {a.title && <Title w={w} h={h} text={a.title} />}
           {a.bars.map((b, i) => {
             const y = top + i * BAR_H;
@@ -227,7 +229,7 @@ export function PanelArt({ actor: a, onPart }: { actor: Actor; onPart?: (part: s
       const ph = h - 58;
       const max = Math.max(...a.series.flatMap((s) => s.points), 1);
       return (
-        <Slab w={w} h={h}>
+        <Slab k={a.kind} w={w} h={h}>
           <path d={`M ${px} ${py - ph} V ${py} H ${px + pw}`} className="st-axis" />
           {a.yLabel && <T x={px + 4} y={-h / 2 + 18} size={FONT.cap} cls="st-muted">{a.yLabel}</T>}
           {a.xLabel && <T x={px + pw} y={py + 20} size={FONT.cap} anchor="end" cls="st-muted">{a.xLabel}</T>}

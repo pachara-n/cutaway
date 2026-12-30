@@ -76,14 +76,14 @@
 :root,
 html[data-theme="dark"] {
   /* 3-Tier Apple Dark Surface Hierarchy */
-  --paper: #0e1015;
-  --paper-2: #12151d;
-  --sheet: #161922;
-  --sheet-elevated: #232837;
-  --card: #161922;
-  --card-2: #11141c;
-  --recessed: #11141c;
-  --stage-bg: #0b0d12;
+  --paper: #0a0c13;
+  --paper-2: #0f121b;
+  --sheet: #141823;
+  --sheet-elevated: #20273a;
+  --card: #141823;
+  --card-2: #0f121b;
+  --recessed: #0d1018;
+  --stage-bg: #0d111b;
   --ctrl-bg: rgba(255, 255, 255, 0.055);
   --ctrl-hover: rgba(255, 255, 255, 0.095);
 
@@ -94,10 +94,10 @@ html[data-theme="dark"] {
   --stroke-hi: rgba(255, 255, 255, 0.28);
 
   /* Crisp 3-Tier Ink Ramp (all >= 4.7:1 WCAG AA on --sheet #161922) */
-  --ink: #f8fafc;
-  --ink-2: #cbd3e1;
-  --muted: #94a0b5;
-  --muted-2: #7b879e;
+  --ink: #f6f8fd;
+  --ink-2: #c9d2e3;
+  --muted: #98a5bd;
+  --muted-2: #7d8aa3;
 
   /* Cutaway Signature Teal Brand */
   --brand-bg: rgba(20, 184, 166, 0.14);
@@ -143,9 +143,9 @@ html[data-theme="dark"] {
   --card-sheen: inset 0 1px 0 rgba(255, 255, 255, 0.04);
 
   /* Hero & Elevation Tokens */
-  --hero-bg: #0b0d12;
+  --hero-bg: #0a0c13;
   --hero-dot: rgba(148, 163, 184, 0.12);
-  --hero-iso-stroke: rgba(148, 163, 184, 0.16);
+  --hero-iso-stroke: rgba(148, 170, 220, 0.09);
   --hero-tab-bg: rgba(17, 20, 28, 0.88);
   --hero-tab-border: rgba(255, 255, 255, 0.12);
   --nav-active-shadow: 0 0 0 1px rgba(20, 184, 166, 0.12), 0 4px 16px rgba(20, 184, 166, 0.16);
@@ -158,8 +158,9 @@ html[data-theme="dark"] {
   --modal-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
 
   /* Diorama Theme Tokens */
-  --diorama-bg: #0b0d12;
-  --diorama-halo: #0b0d12;
+  --diorama-bg: #0d111b;
+  --diorama-light: radial-gradient(90% 80% at 34% 8%, rgba(92, 122, 196, 0.2), transparent 70%);
+  --diorama-halo: #0f131e;
   --diorama-shadow: rgba(0, 0, 0, 0.46);
   --diorama-glow-opacity: 0.26;
   --diorama-sublabel: #9aa6bc;
@@ -215,28 +216,28 @@ html[data-theme="dark"] {
 }
 
 html[data-theme="light"] {
-  /* Foggy Slate Low-Glare Light Hierarchy (~80–84% luminance, zero blinding glare) */
-  --paper: #d8dee6;
-  --paper-2: #dde3eb;
-  --sheet: #e2e7ee;
-  --sheet-elevated: #edf0f5;
-  --card: #e2e7ee;
-  --card-2: #d3dae3;
-  --recessed: #ccd4de;
-  --stage-bg: #cfd6df;
-  --ctrl-bg: rgba(15, 23, 42, 0.065);
-  --ctrl-hover: rgba(15, 23, 42, 0.115);
+  /* Clean cool white: sheets are white, the page behind them is a shade darker */
+  --paper: #f3f5fa;
+  --paper-2: #f8fafd;
+  --sheet: #ffffff;
+  --sheet-elevated: #ffffff;
+  --card: #ffffff;
+  --card-2: #eef1f7;
+  --recessed: #e9edf5;
+  --stage-bg: #e8eef8;
+  --ctrl-bg: rgba(23, 37, 68, 0.055);
+  --ctrl-hover: rgba(23, 37, 68, 0.1);
 
-  --line: rgba(15, 23, 42, 0.12);
-  --line-soft: rgba(15, 23, 42, 0.08);
-  --line-strong: rgba(15, 23, 42, 0.185);
+  --line: rgba(23, 37, 68, 0.11);
+  --line-soft: rgba(23, 37, 68, 0.075);
+  --line-strong: rgba(23, 37, 68, 0.19);
   --stroke-hi: rgba(15, 23, 42, 0.3);
 
-  /* Crisp Slate Ink Ramp (all >= 4.9:1 AA on #e2e7ee) */
-  --ink: #161e2b;
-  --ink-2: #2e394a;
-  --muted: #465366;
-  --muted-2: #516075;
+  /* Crisp Slate Ink Ramp (AA on white and on --paper) */
+  --ink: #111827;
+  --ink-2: #33405a;
+  --muted: #56637b;
+  --muted-2: #64718a;
 
   --brand-bg: rgba(12, 102, 95, 0.12);
   --brand-border: rgba(12, 102, 95, 0.38);
@@ -280,10 +281,10 @@ html[data-theme="light"] {
   --card-sheen: inset 0 1px 0 rgba(255, 255, 255, 0.42);
 
   /* Hero & Elevation Tokens */
-  --hero-bg: #d4dbe4;
+  --hero-bg: #f3f5fa;
   --hero-dot: rgba(30, 41, 59, 0.13);
-  --hero-iso-stroke: rgba(51, 65, 85, 0.2);
-  --hero-tab-bg: rgba(226, 231, 238, 0.92);
+  --hero-iso-stroke: rgba(58, 84, 140, 0.1);
+  --hero-tab-bg: rgba(255, 255, 255, 0.92);
   --hero-tab-border: rgba(15, 23, 42, 0.16);
   --nav-active-shadow: 0 2px 8px rgba(12, 102, 95, 0.12);
   --theme-btn-shadow: 0 1px 6px rgba(12, 102, 95, 0.12);
@@ -294,9 +295,10 @@ html[data-theme="light"] {
   --modal-backdrop: rgba(15, 23, 42, 0.42);
   --modal-shadow: 0 20px 56px rgba(15, 23, 42, 0.22);
 
-  /* Diorama Theme Tokens (Foggy Slate Drafting Stage) */
-  --diorama-bg: #cfd6df;
-  --diorama-halo: #cfd6df;
+  /* Diorama Theme Tokens  */
+  --diorama-bg: #e8eef8;
+  --diorama-light: radial-gradient(90% 80% at 34% 8%, #ffffff, transparent 72%);
+  --diorama-halo: #edf2fa;
   --diorama-shadow: rgba(15, 23, 42, 0.19);
   --diorama-glow-opacity: 0.18;
   --diorama-sublabel: #3f4c5f;
@@ -314,7 +316,7 @@ html[data-theme="light"] {
   --diorama-link-rose: #c71642;
   --diorama-link-emerald: #047d58;
   --diorama-link-slate: #526074;
-  --diorama-pill-neutral-bg: #e7ebf1;
+  --diorama-pill-neutral-bg: #ffffff;
   --diorama-pill-neutral-border: rgba(15, 23, 42, 0.24);
   --diorama-pill-neutral-fg: #161e2b;
   --diorama-pill-teal-bg: #d4e7e4;
