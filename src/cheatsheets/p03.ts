@@ -11,6 +11,7 @@ export default defineSheet({
     { whenTh: 'หาจุดแรกที่คำตอบเปลี่ยนจากไม่เป็นใช่', useTh: 'Binary Search', link: { lesson: 'p03-binary-search-and-answer', step: 'yes-no' } },
     { whenTh: 'หาค่าที่น้อยที่สุดที่ยังใช้งานได้', useTh: 'เดาค่ากลาง แล้วลองว่าพอไหม', link: { lesson: 'p03-binary-search-and-answer', step: 'tray-search' } },
     { whenTh: 'ของที่ซ้อนกันโดยไม่รู้ว่ากี่ชั้น', useTh: 'Recursion ถามคำถามเดิมกับชิ้นข้างใน', link: { lesson: 'p03-recursion', step: 'same-question' } },
+    { whenTh: 'Recursion ถามเรื่องเดิมซ้ำจนช้า', useTh: 'จดคำตอบที่เคยได้ไว้ แล้วเปิดดูก่อนคิดใหม่', link: { lesson: 'p03-recursion', step: 'asked-again' } },
   ],
   flow: {
     titleTh: 'ถามตัวเองตามลำดับนี้',

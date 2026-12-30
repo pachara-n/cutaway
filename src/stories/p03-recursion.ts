@@ -12,6 +12,7 @@ export default defineStory({
     html: { kind: 'tree', at: [530, 300], color: 'blue', root: { id: 'a', text: 'body', kids: [{ id: 'b', text: 'ul', kids: [{ id: 'c', text: 'li' }, { id: 'e', text: 'li' }] }, { id: 'd', text: 'p' }] }, hot: ['a'], label: 'หน้าเว็บ', what: 'กล่อง HTML ที่ซ้อนอยู่ในกล่อง' },
     row: { kind: 'cells', at: [360, 170], color: 'amber', cells: ['120', '180', '60'], cellW: 130, hot: [0, 1, 2], label: 'ตะกร้าเป็นแถวเดียว ใช้ลูป', what: 'ไม่มีอะไรซ้อนกัน วนจากซ้ายไปขวาก็พอ' },
     todo: { kind: 'table', at: [360, 440], color: 'violet', title: 'ใช้ลูปกับของที่ซ้อนกัน', cols: ['เปิดอยู่', 'รอเปิด'], rows: [['งานแต่ง', 'เช้า, เย็น'], ['เย็น', 'เช้า, เค้ก, เต้นรำ'], ['เต้นรำ', 'เช้า, เค้ก']], hot: [2], w: 480, what: 'รายการของเราเองที่จำว่าเหลือโฟลเดอร์ไหน' },
+    ask: { kind: 'tree', at: [360, 190], color: 'rose', root: { id: 'a', text: '5 ขั้น', kids: [{ id: 'b', text: '4', kids: [{ id: 'c', text: '3' }, { id: 'd', text: '2' }] }, { id: 'e', text: '3', kids: [{ id: 'f', text: '2' }, { id: 'g', text: '1' }] }] }, bad: ['c', 'e'], what: 'เรื่อง 3 ขั้นถูกถามสองครั้ง ทั้งที่คำตอบเหมือนเดิม' },
   },
   steps: {
     nested: { show: ['tree', 'note'], focus: ['tree', 'note'], set: { note: { color: 'rose', title: 'ถ้าเขียนลูปซ้อนลูป', cols: ['งาน', 'ซ้อนกี่ชั้น', 'ต้องเขียน'], rows: [['งานนี้', '3', 'ลูปซ้อน 3 ชั้น'], ['งานหน้า', '5', 'แก้โค้ดใหม่'], ['งานถัดไป', '?', 'เดาไม่ได้']], hot: [], bad: [1, 2], what: 'ลูปซ้อนต้องรู้จำนวนชั้นล่วงหน้า' } } },
@@ -21,6 +22,8 @@ export default defineStory({
     code: { show: ['tree', 'code'], focus: ['tree', 'code'], set: { tree: { root: summed, hot: ['w'] } } },
     waiting: { show: ['tree', 'note'], focus: ['tree', 'note'], set: { tree: { hot: ['w', 'm', 'p'] }, note: { title: 'สแตก บนสุดคือตัวที่กำลังทำ', cols: ['โฟลเดอร์', 'สถานะ'], rows: [['พิธี', 'กำลังนับ'], ['เช้า', 'รอพิธี'], ['งานแต่ง', 'รอเช้า']], hot: [0], what: 'รายการที่เครื่องต้องจำไว้ระหว่างรอคำตอบ' } } },
     circle: { show: ['tree', 'note'], focus: ['tree', 'note'], set: { tree: { root: { ...root, kids: [root.kids[0], { id: 'e', text: 'เย็น', kids: [{ id: 'c', text: 'เค้ก' }, { id: 'd', text: 'ทางลัด' }] }] }, hot: [], bad: ['d', 'w'] }, note: { color: 'rose', title: 'เดินตามทางลัด', cols: ['รอบ', 'เปิดอะไร'], rows: [['1', 'งานแต่ง > เย็น > ทางลัด'], ['2', 'งานแต่ง > เย็น > ทางลัด'], ['3', 'งานแต่ง > เย็น > ...']], hot: [], bad: [1, 2], what: 'ทุกรอบเหมือนเดิม ไม่มีอะไรเล็กลง' } } },
+    order: { show: ['tree', 'note'], focus: ['tree', 'note'], set: { tree: { hot: ['p', 'g'] }, note: { title: 'ลำดับที่ทำจริง', cols: ['งาน', 'เริ่มจาก', 'จบที่'], rows: [['ลบทั้งชุด', 'พิธี แขก แล้วเช้า', 'งานแต่ง'], ['คัดลอกทั้งชุด', 'งานแต่ง แล้วเช้า', 'เต้นรำ']], hot: [0], what: 'งานเดียวกันเดินต้นไม้เดียวกัน ต่างกันที่ลงมือก่อนหรือหลังถามข้างใน' } } },
+    'asked-again': { show: ['ask', 'note'], focus: ['ask', 'note'], set: { note: { title: 'บันได 30 ขั้น', cols: ['วิธี', 'คิดจริงกี่ครั้ง'], rows: [['ถามใหม่ทุกครั้ง', '2,692,537'], ['จดคำตอบไว้', '31']], hot: [1], bad: [0], what: 'ได้คำตอบเดียวกัน แต่ทำงานต่างกันมาก' } }, hud: [] },
     everyday: { show: ['post', 'html'], focus: ['post', 'html'] },
     'or-loop': { show: ['row', 'todo'], focus: ['row', 'todo'] },
     recap: { like: 'up' },
