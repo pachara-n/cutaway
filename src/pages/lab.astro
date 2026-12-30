@@ -78,7 +78,7 @@ const description = 'ปรับจำนวนคน เซิร์ฟเว�
   .lb-ctl { margin-top: 20px; border-top: 1px solid var(--line); }
   .lb-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 58px; border-bottom: 1px solid var(--line); font-size: 15.5px; font-weight: 500; transition: opacity 0.2s; }
   .lb-row[data-ctl='rps'] { display: grid; justify-content: stretch; gap: 2px; padding: 11px 0; } .lb-row label { display: flex; justify-content: space-between; } .lb-row label output { color: var(--ink-2); font-variant-numeric: tabular-nums; }
-  .lb-row[data-locked] { opacity: 0.45; }
+  .lb-row[data-locked] :is(button, input) { opacity: 0.35; }
   .lb-row input { width: 100%; height: 26px; accent-color: var(--brand-solid); cursor: pointer; } .lb-row input:disabled { cursor: default; }
   .lb-step { display: flex; align-items: center; gap: 4px; } .lb-step output { min-width: 78px; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
   .lb-step button { width: 40px; height: 40px; border-radius: 10px; background: var(--ctrl-bg); font-size: 20px; line-height: 1; cursor: pointer; transition: background-color 0.15s, transform 0.1s; } .lb-step button:hover:not(:disabled) { background: var(--ctrl-hover); } .lb-step button:active:not(:disabled) { transform: scale(0.93); } .lb-step button:disabled { opacity: 0.35; cursor: default; }
