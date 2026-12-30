@@ -4,6 +4,10 @@ const placed = ['ออเดอร์ #42', 'ครัวซองต์ 2 ช�
 
 export default defineStory({
   cast: {
+    stale: { kind: 'screen', at: [140, 440], color: 'amber', title: 'โน้ตบุ๊กที่เปิดค้างไว้', lines: ['ออเดอร์ #42', 'สถานะ: กำลังทำ'], bad: [1], w: 210, what: 'ภาพของข้อมูลตอนที่โหลดหน้ามา ยังไม่รู้ว่าของจริงเปลี่ยนไปแล้ว' },
+    states: { kind: 'table', at: [470, 200], color: 'violet', title: 'หน้าจอเดียว มีได้สี่แบบ', cols: ['ตอนนี้', 'ควรเห็นอะไร'], rows: [['กำลังรอ', 'บอกว่ากำลังโหลด'], ['สำเร็จ', 'รายการออเดอร์'], ['สำเร็จแต่ว่าง', 'ยังไม่มีออเดอร์'], ['พลาด', 'บอกเหตุผลและปุ่มลองใหม่']], w: 400, what: 'สิ่งที่หน้าจอต้องเตรียมไว้ เพราะคำตอบอาจช้า ว่าง หรือไม่มา' },
+    asks: { kind: 'table', at: [360, 440], color: 'amber', title: 'คำขอที่มาถึงเซิร์ฟเวอร์', cols: ['คำขอ', 'แนบอะไรมา', 'ผล'], rows: [['GET /orders/42', 'บัตรของฟ้า', 'เห็นออเดอร์'], ['GET /orders/42', 'ไม่มี', '401 คุณคือใคร']], hot: [0], bad: [1], w: 500, what: 'เซิร์ฟเวอร์ดูแต่ละคำขอแยกกัน ไม่ได้จำว่าใครเพิ่งถามไป' },
+    split: { kind: 'table', at: [360, 440], color: 'violet', title: 'แยกกันแล้วได้อะไร', cols: ['อยากเปลี่ยน', 'แตะส่วนไหน'], rows: [['สีปุ่ม', 'หน้าจอ'], ['วิธีคิดส่วนลด', 'เซิร์ฟเวอร์'], ['รับลูกค้าเพิ่ม', 'เพิ่มเซิร์ฟเวอร์'], ['เพิ่มแอปมือถือ', 'หน้าจอใหม่ เซิร์ฟเวอร์เดิม']], w: 440, what: 'งานแต่ละแบบแตะส่วนเดียว ส่วนที่เหลือไม่ต้องรู้' },
     app: { kind: 'screen', at: [140, 190], color: 'amber', title: 'มือถือของฟ้า', lines: ['ครัวซองต์ ฿45', 'จำนวน 2 ชิ้น'], button: 'สั่งเลย', w: 200, what: 'หน้าจอที่ฟ้าเห็นและกดได้ ทำงานอยู่บนเครื่องของฟ้าเอง' },
     web: { kind: 'screen', at: [570, 440], color: 'amber', title: 'โน้ตบุ๊กของฟ้า', lines: placed, w: 210, what: 'อีกเครื่องหนึ่งของฟ้า เปิดเว็บเดียวกันแต่ไม่ได้ต่อกับมือถือ' },
     middle: { kind: 'cloud', at: [360, 310], color: 'slate', label: 'อะไรอยู่ตรงกลาง', what: 'ส่วนที่ฟ้ามองไม่เห็น เราจะเปิดดูในขั้นถัดไป' },
@@ -55,9 +59,24 @@ export default defineStory({
       set: { server: { at: [190, 180], badge: 'เพิ่งเริ่มใหม่', badgeTone: 'rose' }, db: { at: [560, 180], sub: 'อยู่บนดิสก์' }, orders: { label: 'ยังอยู่ครบ' } },
       wires: { lost: { from: 'server', to: 'memory', color: 'rose', flow: 'none' }, kept: { from: 'db', to: 'orders', color: 'teal', flow: 'none' } },
     },
+    'truth': {
+      show: ['db', 'orders', 'stale'], focus: ['orders', 'stale', 'db'],
+      set: { db: { at: [190, 180] }, orders: { at: [540, 190], w: 280, cols: ['เลขที่', 'สินค้า', 'สถานะ'], rows: [['41', 'สโคน', 'ส่งแล้ว'], ['42', 'ครัวซองต์', 'พร้อมส่ง']], label: 'ตัวจริง' }, stale: { at: [470, 450], label: 'สำเนาเมื่อ 10 นาทีก่อน' } },
+      wires: { kept: { from: 'db', to: 'orders', color: 'teal', flow: 'none' } },
+    },
     response: {
       show: ['app', 'res', 'server'], focus: ['app', 'res', 'server'],
       set: { app: { lines: ['สั่งสำเร็จ', 'ออเดอร์ #42', 'รวม ฿90'], button: undefined, hot: [0] }, server: { at: [570, 220] } }, wires: { back1: true, back2: true },
+    },
+    'waiting': {
+      show: ['app', 'states', 'server'], focus: ['app', 'states'],
+      set: { app: { at: [130, 210], lines: ['ออเดอร์ของฉัน', 'กำลังโหลด…'], button: undefined, hot: [1] }, states: { hot: [0] }, server: { at: [470, 470] } },
+      wires: { back: { from: 'server', to: 'app', color: 'slate', dashed: true } },
+    },
+    'forget': {
+      show: ['app', 'server', 'asks'], focus: ['app', 'server', 'asks'],
+      set: { app: { at: [160, 180], lines: ['ล็อกอินแล้ว', 'ออเดอร์ของฉัน'], button: undefined }, server: { at: [560, 180] } },
+      wires: { ask: { label: 'แนบบัตรทุกครั้ง' } },
     },
     api: {
       show: ['app', 'web', 'api', 'server'], focus: ['app', 'web', 'api'], set: { app: { at: [140, 180] }, web: { at: [140, 450], lines: ['ครัวซองต์ ฿45', 'จำนวน 2 ชิ้น'], button: 'สั่งเลย' }, server: { at: [590, 470] }, api: { hot: [1] } },
@@ -72,6 +91,11 @@ export default defineStory({
       show: ['fake', 'server', 'menu'], focus: ['fake', 'server', 'menu'], set: { fake: { at: [150, 200] }, server: { at: [370, 320] }, menu: { at: [560, 480] } },
       wires: { send: { from: 'fake', to: 'server', color: 'rose' }, real: { from: 'server', to: 'menu', color: 'teal', flow: 'both', label: 'หาราคาจริง' } },
       hud: [{ label: 'ราคาที่แนบมา', value: '฿1', tone: 'bad' }, { label: 'ราคาที่ใช้', value: '฿45', tone: 'good' }],
+    },
+    'why-split': {
+      show: ['app', 'server', 'db', 'split'], focus: ['app', 'server', 'db', 'split'],
+      set: { app: { at: [130, 170], lines: ['ครัวซองต์ ฿45', 'จำนวน 2 ชิ้น'] }, server: { at: [370, 180] }, db: { at: [590, 180] }, split: { at: [360, 450] } },
+      wires: { ask: true, store: true },
     },
     devtools: {
       show: ['web', 'net', 'res'], focus: ['web', 'net', 'res'], set: { web: { at: [150, 200], title: 'เว็บร้านขนม', lines: ['สั่งสำเร็จ', 'ออเดอร์ #42', 'รวม ฿90'] }, res: { at: [430, 440], title: 'คำตอบของแถว orders' } },

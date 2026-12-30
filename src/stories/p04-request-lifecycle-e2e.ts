@@ -4,6 +4,11 @@ const menu = ['เมนูวันนี้', 'ก๋วยเตี๋ยว 
 
 export default defineStory({
   cast: {
+    waves: { kind: 'lanes', at: [360, 200], color: 'violet', w: 660, span: 12, lanes: [{ name: 'หน้าเว็บ', items: [{ at: 0, len: 3, text: 'HTML', tone: 'teal' }] }, { name: 'โค้ด', items: [{ at: 3, len: 3, text: 'order.js', tone: 'amber' }] }, { name: 'ข้อมูล', items: [{ at: 6, len: 3, text: 'รายการโปรด', tone: 'rose' }] }, { name: 'รูป', items: [{ at: 9, len: 3, text: 'รูปในรายการ', tone: 'rose' }] }], label: 'รอกันเป็นทอด 4 รอบ', what: 'แต่ละแถวเริ่มได้เมื่อแถวบนเสร็จ เพราะเพิ่งรู้ว่าต้องขออะไรต่อ' },
+    together: { kind: 'lanes', at: [360, 460], color: 'teal', w: 660, span: 12, lanes: [{ name: 'หน้าเว็บ', items: [{ at: 0, len: 3, text: 'HTML', tone: 'teal' }] }, { name: 'โค้ด', items: [{ at: 3, len: 3, text: 'order.js', tone: 'amber' }] }, { name: 'ข้อมูล', items: [{ at: 3, len: 3, text: 'รายการโปรด', tone: 'amber' }] }, { name: 'รูป', items: [{ at: 6, len: 3, text: 'รูปในรายการ', tone: 'teal' }] }], label: 'บอกตั้งแต่ใน HTML เหลือ 3 รอบ', what: 'สิ่งที่รู้อยู่แล้วว่าต้องใช้ ถูกขอไปพร้อมกัน' },
+    kinds: { kind: 'table', at: [420, 440], color: 'violet', w: 500, title: 'คำตอบนี้ใช้ร่วมกันได้ไหม', cols: ['สิ่งที่ขอ', 'ทุกคนได้เหมือนกันไหม', 'ทำอย่างไร'], rows: [['โลโก้ร้าน', 'เหมือน', 'เตรียมไว้ก่อน'], ['หน้าเมนู', 'เหมือนทั้งวัน', 'สร้างแล้วเก็บไว้'], ['ออเดอร์ของฉัน', 'ไม่เหมือน', 'สร้างตอนขอ']], hot: [0, 1], what: 'ยิ่งคำตอบเหมือนกันสำหรับหลายคน ยิ่งเตรียมไว้ล่วงหน้าได้' },
+    near: { kind: 'server', at: [360, 420], color: 'teal', label: 'เครื่องใกล้ฟ้า', sub: 'เก็บสำเนารูป', what: 'เครื่องของ CDN ที่เก็บสำเนาไฟล์ไว้ใกล้ผู้ใช้' },
+    far: { kind: 'server', at: [600, 180], color: 'blue', label: 'เครื่องของร้าน', sub: 'อยู่อีกทวีป', what: 'เครื่องต้นทางที่มีไฟล์ตัวจริง' },
     browser: { kind: 'screen', at: [140, 300], color: 'amber', w: 200, title: 'krua.example', lines: ['', 'กำลังโหลด…', ''], label: 'เบราว์เซอร์ของฟ้า', what: 'โปรแกรมที่ส่งคำขอแทนเรา แล้ววาดคำตอบเป็นหน้าเว็บ' },
     dns: { kind: 'table', at: [520, 300], color: 'violet', w: 310, title: 'DNS: ชื่อไหนอยู่เลขอะไร', cols: ['ชื่อเว็บ', 'เลขไอพี'], rows: [['bakery.example', '198.51.100.4'], ['krua.example', '203.0.113.10'], ['music.example', '192.0.2.77']], hot: [1], what: 'ระบบที่ตอบได้ว่าชื่อเว็บนี้อยู่ที่เลขไอพีอะไร' },
     front: { kind: 'server', at: [400, 210], color: 'blue', label: 'เครื่องด่านหน้า', what: 'เครื่องที่รับคำขอจากข้างนอก แล้วส่งต่อให้แอปข้างหลัง' },
@@ -50,6 +55,10 @@ export default defineStory({
       set: { browser: { at: [150, 390], w: 220, lines: menu, button: 'สั่งอาหาร' }, files: { at: [510, 400] }, res: { at: [510, 170], title: 'HTML ที่ได้มา', lines: ['<link href="style.css">', '<img src="noodle.jpg">', '<script src="order.js">'], hot: [0, 1, 2] } },
       wires: { read: { from: 'res', to: 'browser', color: 'teal', flip: false }, f1: { from: 'files.0', to: 'browser', color: 'teal' }, f2: { from: 'files.1', to: 'browser', color: 'teal' }, f3: { from: 'files.2', to: 'browser', color: 'teal' } }, hud: [{ label: 'ผ่านไป', value: '600 ms' }],
     },
+    'waterfall': {
+      show: ['waves', 'together'], focus: ['waves', 'together'],
+      hud: [{ label: 'รอต่อกัน', value: '4 รอบ', tone: 'bad' }, { label: 'ขอพร้อมกัน', value: '3 รอบ', tone: 'good' }],
+    },
     'where-time': {
       show: ['browser', 'time'], focus: ['time'], set: { browser: { at: [560, 150], lines: menu, label: undefined }, time: { cursor: 400 } },
       hud: [{ label: 'TTFB', value: '400 ms', tone: 'warn' }, { label: 'ทั้งหมด', value: '600 ms' }],
@@ -64,6 +73,16 @@ export default defineStory({
         { name: 'วาดหน้าเว็บ', items: [{ at: 290, len: 70, text: '70', tone: 'teal' }] },
       ] } },
       hud: [{ label: 'TTFB', value: '260 ms', tone: 'good' }, { label: 'ทั้งหมด', value: '360 ms', tone: 'good' }],
+    },
+    'static': {
+      show: ['front', 'app', 'kinds'], focus: ['front', 'kinds'],
+      set: { front: { at: [200, 180] }, app: { at: [560, 180] }, kinds: { at: [360, 450] } },
+      wires: { pass: { label: 'เฉพาะที่ต้องสร้างสด' } },
+    },
+    'distance': {
+      show: ['browser', 'near', 'far'], focus: ['browser', 'near', 'far'],
+      set: { browser: { at: [140, 180], lines: menu, label: undefined } },
+      wires: { a: { from: 'browser', to: 'near', color: 'teal', flow: 'both', straight: true, label: 'รูป 10 ms' }, b: { from: 'browser', to: 'far', color: 'amber', flow: 'both', straight: true, label: 'ออเดอร์ 200 ms' }, c: { from: 'far', to: 'near', color: 'slate', dashed: true, straight: true, label: 'ส่งสำเนา' } },
     },
     gateway: {
       show: ['browser', 'front', 'app', 'codes'], focus: ['browser', 'front', 'app', 'codes'],

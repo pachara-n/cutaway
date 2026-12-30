@@ -2,6 +2,10 @@ import { defineStory } from '@/stage/types';
 
 export default defineStory({
   cast: {
+    chain: { kind: 'table', at: [430, 440], color: 'violet', w: 480, title: 'ใครรับรองใคร', cols: ['ใบของ', 'ลงลายเซ็นโดย', 'เครื่องรู้จักไหม'], rows: [['kafe.example', 'ผู้ออกตัวกลาง', 'เพิ่งเห็นครั้งแรก'], ['ผู้ออกตัวกลาง', 'ผู้ออก ก', 'เว็บส่งใบมาให้ด้วย'], ['ผู้ออก ก', 'ตัวเอง', 'มีติดเครื่องอยู่แล้ว']], hot: [2], what: 'ไล่จากเว็บขึ้นไปจนเจอชื่อที่เครื่องเชื่ออยู่ก่อน' },
+    jobs: { kind: 'table', at: [360, 440], color: 'violet', w: 560, title: 'กุญแจสองแบบ ทำคนละหน้าที่', cols: ['แบบ', 'ข้อดี', 'ใช้ตอนไหน'], rows: [['คู่ ส่วนตัว/สาธารณะ', 'พิสูจน์ตัวได้แม้ไม่เคยเจอกัน', 'ตอนทักกัน'], ['ร่วมดอกเดียว', 'เข้ารหัสข้อมูลเยอะได้เร็ว', 'หลังทักเสร็จ']], hot: [1], what: 'แบบแรกตอบว่าคุยกับใคร แบบที่สองซ่อนข้อความ' },
+    front: { kind: 'server', at: [360, 200], color: 'blue', label: 'เครื่องด่านหน้า', sub: 'ถอดรหัสตรงนี้', what: 'เครื่องที่ถือกุญแจส่วนตัวและรับการเชื่อมต่อ HTTPS' },
+    log: { kind: 'card', at: [360, 460], color: 'rose', title: 'บันทึกของเครื่องด่านหน้า', lines: ['POST /login', 'pass: malee88'], bad: [1], w: 270, what: 'หลังถอดรหัสแล้ว ข้อมูลกลับมาอ่านออก และหลุดลงบันทึกได้' },
     phone: { kind: 'phone', at: [100, 200], color: 'amber', label: 'เครื่องของนัท', what: 'เบราว์เซอร์ที่ต้องส่งรหัสผ่านไปหาเว็บ' },
     server: { kind: 'server', at: [610, 200], color: 'blue', label: 'kafe.example', what: 'เครื่องของเว็บตัวจริง' },
     msg: { kind: 'card', at: [355, 200], color: 'rose', title: 'ข้อความที่วิ่งผ่าน', lines: ['user: nat', 'pass: malee88'], w: 190, bad: [1], what: 'ข้อมูลที่เดินทางผ่านเครื่องของคนอื่น' },
@@ -34,17 +38,29 @@ export default defineStory({
     'key-pair': { show: ['priv', 'signed', 'pub'], focus: ['priv', 'signed', 'pub'], wires: { sign: { from: 'priv', to: 'signed', color: 'rose', label: 'ลงลายเซ็น' }, verify: { from: 'pub', to: 'signed', color: 'teal', label: 'ตรวจลายเซ็น' } } },
     certificate: { show: ['cert', 'pub', 'ca'], focus: ['cert', 'pub', 'ca'], set: { pub: { at: [600, 170], sub: 'ของ kafe.example' }, cert: { hot: [0, 1] } }, wires: { put: { from: 'pub', to: 'cert.1', color: 'teal' }, seal: { from: 'ca', to: 'cert.3', color: 'violet', label: 'ลงลายเซ็น' } } },
     check: { show: ['phone', 'cert', 'trust'], focus: ['phone', 'cert', 'trust'], set: { cert: { at: [510, 250], hot: [0, 2, 3] }, phone: { at: [150, 180] } }, wires: { look: { from: 'trust.0', to: 'cert.3', color: 'violet', label: 'อยู่ในรายชื่อ' } }, hud: [{ label: 'ชื่อ', value: 'ตรง', tone: 'good' }, { label: 'วันที่', value: 'ยังไม่หมด', tone: 'good' }, { label: 'ผู้ออก', value: 'เชื่อถือ', tone: 'good' }] },
+    'chain': {
+      show: ['phone', 'cert', 'chain'], focus: ['cert', 'chain'],
+      set: { phone: { at: [130, 170] }, cert: { at: [500, 170], lines: ['เว็บ: kafe.example', 'ลายเซ็นของ: ตัวกลาง'], hot: [1] }, chain: { at: [360, 460], w: 540 } },
+    },
     'fake-site': {
       show: ['phone', 'fake', 'cert', 'priv'], focus: ['phone', 'fake', 'cert', 'priv'], set: { cert: { at: [250, 460], title: 'ใบรับรองที่คัดลอกมา' }, priv: { at: [610, 450], sub: 'อยู่ที่เว็บตัวจริง' } },
       wires: { ask: { from: 'phone', to: 'fake', color: 'amber', label: 'ลงลายเซ็นให้ดูหน่อย' }, has: { from: 'fake', to: 'cert', color: 'slate', label: 'มีสำเนา', flow: 'none', straight: true }, no: { from: 'fake', to: 'priv', bad: true, label: 'ไม่มี' } },
     },
     'shared-key': { show: ['phone', 'server', 'ka', 'kb'], focus: ['phone', 'server', 'ka', 'kb'], set: { phone: { at: [165, 200] }, server: { at: [555, 200] } }, wires: { talk: { label: 'ส่วนที่เปิดเผยได้', color: 'amber' }, a: { from: 'phone', to: 'ka', color: 'violet' }, b: { from: 'server', to: 'kb', color: 'violet' } } },
+    'two-kinds': {
+      show: ['phone', 'server', 'jobs'], focus: ['phone', 'server', 'jobs'], set: { phone: { at: [165, 180] }, server: { at: [555, 180] } },
+      wires: { talk: { label: 'ข้อมูลใช้กุญแจร่วม' } },
+    },
     'one-round': {
       show: ['phone', 'server', 'left', 'right'], focus: ['phone', 'server', 'left', 'right'], set: { phone: { at: [140, 200] }, server: { at: [580, 200] } },
       wires: { h1: { from: 'left.0', to: 'right.0', color: 'amber', label: 'ส่วนของนัท' }, h2: { from: 'right.1', to: 'left.1', color: 'blue', label: 'ส่วนของเว็บ' }, h3: { from: 'right.2', to: 'left.2', color: 'blue', label: 'ใบรับรอง' }, h4: { from: 'right.3', to: 'left.3', color: 'blue', label: 'ลายเซ็น' }, h5: { from: 'left.4', to: 'right.4', color: 'teal', label: 'คำขอที่เข้ารหัส' } },
       hud: [{ label: 'ทักกัน', value: '1 รอบ', tone: 'good' }],
     },
     locked: { show: ['phone', 'msg', 'server', 'spy', 'seen'], focus: ['phone', 'msg', 'server', 'spy', 'seen'], set: { msg: { color: 'teal', lines: ['8f 2c a1 9e 40', 'd0 77 4b 13 c6'], bad: [], hot: [0, 1] }, spy: { at: [250, 450] } }, wires: { w1: { color: 'teal' }, w2: { color: 'teal' }, peek: { label: 'อ่านไม่ออก', color: 'slate' }, s: { from: 'spy', to: 'seen', color: 'slate', flow: 'none' } } },
+    'ends-here': {
+      show: ['phone', 'front', 'server', 'log'], focus: ['phone', 'front', 'server', 'log'], set: { server: { label: 'แอป' } },
+      wires: { a: { from: 'phone', to: 'front', color: 'teal', label: 'เข้ารหัส' }, b: { from: 'front', to: 'server', color: 'amber', label: 'อ่านออก' }, c: { from: 'front', to: 'log', color: 'rose', label: 'จดไว้' } },
+    },
     padlock: { show: ['phone', 'page', 'proof'], focus: ['phone', 'page', 'proof'], wires: { p: { from: 'phone', to: 'page', color: 'amber' } } },
     expired: { show: ['phone', 'cert', 'server'], focus: ['phone', 'cert', 'server'], set: { cert: { at: [360, 430], lines: ['เว็บ: kafe.example', 'กุญแจสาธารณะ: 7f…a2', 'หมดอายุ: 30 มี.ค.', 'ลายเซ็นของ: ผู้ออก ก'], bad: [2], color: 'rose' } }, wires: { talk: { bad: true, label: 'เบราว์เซอร์หยุดไว้' }, use: { from: 'server', to: 'cert', color: 'slate', flow: 'none', flip: true, label: 'ยังใช้ใบเก่า' } }, hud: [{ label: 'วันนี้', value: '31 มี.ค.', tone: 'bad' }] },
     recap: { like: 'shared-key', focus: ['phone', 'server', 'ka', 'kb'], wires: { talk: { label: 'ข้อความที่เข้ารหัส', color: 'teal' } } },

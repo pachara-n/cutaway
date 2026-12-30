@@ -2,6 +2,15 @@ import { defineStory } from '@/stage/types';
 
 export default defineStory({
   cast: {
+    block: { kind: 'lanes', at: [360, 200], color: 'rose', w: 660, span: 12, lanes: [{ name: 'อ่าน HTML', items: [{ at: 0, len: 2, text: 'อ่าน', tone: 'teal' }, { at: 8, len: 2, text: 'อ่านต่อ', tone: 'teal' }] }, { name: 'สคริปต์', items: [{ at: 2, len: 6, text: 'โหลดและรัน', tone: 'rose' }] }, { name: 'บนจอ', items: [{ at: 0, len: 10, text: 'จอขาว', tone: 'slate' }, { at: 10, len: 2, text: 'เห็น', tone: 'teal' }] }], label: 'สคริปต์อยู่ข้างบน', what: 'เบราว์เซอร์หยุดอ่านหน้า จนกว่าสคริปต์จะรันเสร็จ' },
+    defer: { kind: 'lanes', at: [360, 450], color: 'teal', w: 660, span: 12, lanes: [{ name: 'อ่าน HTML', items: [{ at: 0, len: 4, text: 'อ่านจนจบ', tone: 'teal' }] }, { name: 'สคริปต์', items: [{ at: 1, len: 3, text: 'โหลดไปพร้อมกัน', tone: 'slate' }, { at: 4, len: 3, text: 'ค่อยรัน', tone: 'amber' }] }, { name: 'บนจอ', items: [{ at: 0, len: 4, text: 'จอขาว', tone: 'slate' }, { at: 4, len: 8, text: 'เห็นเนื้อหา', tone: 'teal' }] }], label: 'บอกว่ารอได้ (defer)', what: 'หน้าถูกอ่านจนจบก่อน แล้วสคริปต์จึงเริ่มทำงาน' },
+    before: { kind: 'screen', at: [180, 220], color: 'amber', w: 230, title: 'ก่อนรูปมา', lines: ['ชาน้ำฝน', 'แก้วละ 45 บาท'], button: 'สั่งเลย', what: 'รูปยังไม่มา และไม่มีใครบอกว่ารูปจะสูงเท่าไร' },
+    after: { kind: 'screen', at: [540, 260], color: 'rose', w: 230, title: 'หลังรูปมา', lines: ['ชาน้ำฝน', '[ รูปแก้วชา ]', '[ รูปแก้วชา ]', 'แก้วละ 45 บาท'], bad: [1, 2], button: 'สั่งเลย', what: 'รูปดันทุกอย่างลงไป ปุ่มจึงย้ายที่ใต้นิ้ว' },
+    state: { kind: 'card', at: [150, 200], color: 'violet', title: 'ข้อมูลตอนนี้ (state)', lines: ['ตะกร้า: 3 ชิ้น'], hot: [0], w: 230, what: 'ค่าที่บอกว่าตอนนี้แอปอยู่ในสภาพไหน' },
+    spots: { kind: 'table', at: [500, 200], color: 'teal', title: 'จุดที่ต้องเปลี่ยนตาม', cols: ['บนหน้าจอ', 'ควรเป็น'], rows: [['เลขบนไอคอน', '3'], ['ยอดรวม', '฿135'], ['ปุ่มจ่ายเงิน', 'กดได้']], w: 300, what: 'ทุกจุดคำนวณมาจากข้อมูลก้อนเดียวกัน' },
+    want: { kind: 'table', at: [540, 200], color: 'violet', title: 'หน้าตาใหม่ที่ต้องการ', cols: ['ส่วน', 'ค่า'], rows: [['หัวข้อ', 'ชาน้ำฝน'], ['ราคา', '45 บาท'], ['ตะกร้า', '3 ชิ้น']], hot: [2], w: 270, what: 'ผลจากการคิดหน้าตาใหม่ทั้งหน้าในหน่วยความจำ' },
+    had: { kind: 'table', at: [180, 200], color: 'slate', title: 'หน้าตาเดิม', cols: ['ส่วน', 'ค่า'], rows: [['หัวข้อ', 'ชาน้ำฝน'], ['ราคา', '45 บาท'], ['ตะกร้า', '2 ชิ้น']], bad: [2], w: 270, what: 'หน้าตาที่คิดไว้รอบก่อน' },
+    patch: { kind: 'card', at: [360, 450], color: 'teal', title: 'แก้ DOM จริงแค่จุดเดียว', lines: ['ตะกร้า: 2 ชิ้น เป็น 3 ชิ้น'], hot: [0], w: 300, what: 'ส่วนที่เหมือนเดิมไม่ถูกแตะ เบราว์เซอร์จึงมีงานน้อย' },
     pipe: {
       kind: 'cells', at: [360, 494], color: 'blue', cellW: 128, cells: ['อ่าน HTML', 'จับคู่สไตล์', 'จัดตำแหน่ง', 'ลงสี', 'ซ้อนชั้น'],
       index: ['Parse', 'Style', 'Layout', 'Paint', 'Composite'], what: 'ขั้นตอนที่เบราว์เซอร์ทำเรียงกัน จากข้อความจนถึงภาพ',
@@ -58,6 +67,9 @@ export default defineStory({
       show: ['html', 'dom', 'pipe'], focus: ['html', 'dom', 'pipe'], set: { pipe: { hot: [0] }, dom: { hot: ['body', 'h1', 'p', 'btn', 'sold'] } },
       wires: { parse: { from: 'html', to: 'dom.body', color: 'teal' } }, hud: [],
     },
+    'blocking': {
+      show: ['block', 'defer'], focus: ['block', 'defer'],
+    },
     style: {
       show: ['dom', 'css', 'draw', 'pipe'], focus: ['css', 'dom', 'draw', 'pipe'],
       set: { pipe: { hot: [1] }, dom: { at: [500, 140], w: 330, bad: ['sold'] }, css: { bad: [2] } },
@@ -67,6 +79,10 @@ export default defineStory({
     layout: {
       show: ['draw', 'geo', 'pipe'], focus: ['draw', 'geo', 'pipe'], set: { pipe: { hot: [2] }, geo: { hot: [0, 1, 2] } },
       wires: { size: { from: 'draw.body', to: 'geo', color: 'violet', label: 'คำนวณ' } },
+    },
+    'shift': {
+      show: ['before', 'after', 'pipe'], focus: ['before', 'after'], set: { pipe: { hot: [2] } },
+      wires: { push: { from: 'before', to: 'after', color: 'rose', straight: true } },
     },
     paint: {
       show: ['geo', 'screen', 'pipe'], focus: ['geo', 'screen', 'pipe'], set: { pipe: { hot: [3] }, screen: { hot: [0, 1] } },
@@ -105,6 +121,13 @@ export default defineStory({
         order: { cells: ['อ่าน', 'เขียน', 'เขียน', 'เขียน', '…', 'จัดใหม่'], cellW: 104, bad: [], ok: [5], label: 'อ่านครั้งเดียว เขียนครบ แล้วจัดทีเดียว' },
       },
       hud: [{ label: 'การ์ด', value: '30 ใบ' }, { label: 'จัดตำแหน่ง', value: '1 รอบ', tone: 'good' }],
+    },
+    'from-state': {
+      show: ['state', 'spots'], focus: ['state', 'spots'], wires: { f: { from: 'state', to: 'spots', color: 'violet', label: 'คำนวณ' } },
+    },
+    'diff': {
+      show: ['state', 'had', 'want', 'patch'], focus: ['had', 'want', 'patch'], set: { state: { at: [540, 80] }, had: { at: [180, 270] }, want: { at: [540, 270] }, patch: { at: [360, 500] } },
+      wires: { s: { from: 'state', to: 'want', color: 'violet' }, a: { from: 'had', to: 'patch', color: 'slate' }, b: { from: 'want', to: 'patch', color: 'violet' } },
     },
     recap: { like: 'cost', show: ['cost', 'pipe', 'order'], focus: ['cost', 'pipe', 'order'], set: { cost: { at: [360, 170] }, order: { at: [360, 330], cells: ['อ่าน', 'เขียน', 'เขียน', 'เขียน', 'จัดใหม่'], cellW: 104, bad: [], ok: [4], label: 'อ่านก่อน แล้วค่อยเขียน' } } },
   },

@@ -5,6 +5,9 @@ const pics = ['ภาพ 1', 'ภาพ 2', 'ภาพ 3', 'ภาพ 4', 'ภ�
 
 export default defineStory({
   cast: {
+    duty: { kind: 'table', at: [360, 430], color: 'violet', w: 560, title: 'ใครรับผิดชอบเรื่องอะไร', cols: ['ชั้น', 'ดูแลเรื่อง', 'ไม่รู้เรื่อง'], rows: [['แอป', 'ความหมายของข้อมูล', 'เส้นทาง'], ['TCP / UDP', 'ส่งถึงโปรแกรมไหน ครบไหม', 'ข้างในคืออะไร'], ['IP', 'พาไปถึงเครื่องไหน', 'หายหรือเปล่า']], hot: [1], what: 'แต่ละชั้นทำเรื่องเดียว และเชื่อว่าชั้นอื่นทำส่วนของตัวเอง' },
+    ramp: { kind: 'bars', at: [360, 430], color: 'teal', w: 520, title: 'ส่งได้กี่ชิ้นก่อนต้องรอคำตอบรับ', bars: [{ label: 'รอบ 1', value: 10, text: '10', tone: 'teal' }, { label: 'รอบ 2', value: 20, text: '20', tone: 'teal' }, { label: 'รอบ 3', value: 40, text: '40', tone: 'teal' }, { label: 'รอบ 4', value: 80, text: '80', tone: 'teal' }], max: 80, what: 'จำนวนที่กล้าส่งเพิ่มขึ้นทุกรอบที่ปลายทางตอบรับครบ' },
+    quiet: { kind: 'lanes', at: [360, 430], color: 'rose', w: 660, span: 12, lanes: [{ name: 'ไม่ตั้งเวลา', items: [{ at: 0, len: 2, text: 'ส่ง', tone: 'teal' }, { at: 2, len: 10, text: 'รอไปเรื่อยๆ', tone: 'rose' }] }, { name: 'ตั้งเวลา', items: [{ at: 0, len: 2, text: 'ส่ง', tone: 'teal' }, { at: 2, len: 3, text: 'รอ 5 วินาที', tone: 'amber' }, { at: 5, len: 3, text: 'บอกผู้ใช้', tone: 'teal' }] }], what: 'เวลาเดินจากซ้ายไปขวา ความเงียบอย่างเดียวบอกไม่ได้ว่าอีกฝั่งช้าหรือหายไป' },
     phone: { kind: 'phone', at: [88, 180], color: 'amber', label: 'เครื่องเมย์', what: 'เครื่องที่ส่งข้อมูลออกไป' },
     server: { kind: 'server', at: [630, 440], color: 'blue', label: 'เครื่องปลายทาง', what: 'เครื่องที่รับข้อมูล' },
     src: { kind: 'cells', at: [420, 180], color: 'amber', cells: five, cellW: 90, badge: 'ชิ้นที่ส่งออกไป', what: 'ข้อมูลก้อนเดียวที่ถูกแบ่งเป็น 5 ชิ้น' },
@@ -45,6 +48,9 @@ export default defineStory({
       hud: [{ label: 'ส่งไป', value: '5 ชิ้น' }, { label: 'ถึง', value: '4 ชิ้น', tone: 'bad' }],
     },
     'two-ways': { show: ['src', 'tcp', 'udp'], focus: ['tcp', 'udp'], set: { src: { at: [360, 180], bad: [3] } }, wires: { t: { from: 'src.3', to: 'tcp', color: 'teal', straight: true }, u: { from: 'src.3', to: 'udp', color: 'violet', straight: true } } },
+    'layers': {
+      show: ['phone', 'src', 'duty'], focus: ['src', 'duty'], set: { src: { at: [420, 180] } },
+    },
     hello: { show: ['phone', 'server', 'left', 'right'], focus: ['phone', 'server', 'left', 'right'], set: { phone: { at: [140, 210] }, server: { at: [580, 210] } }, wires: { syn: true, synack: true, ackh: true }, hud: [{ label: 'ข้อความ', value: '3' }, { label: 'ข้อมูลรูปที่ส่ง', value: '0 ชิ้น', tone: 'warn' }] },
     numbers: {
       show: ['src', 'arrive', 'dst', 'server'], focus: ['arrive', 'dst'], set: { src: { at: [420, 130] }, dst: { at: [300, 470], ok: [0, 1, 2, 3, 4], label: 'เรียงตามเลขแล้ว' }, server: { at: [630, 470] } },
@@ -52,8 +58,16 @@ export default defineStory({
     },
     ack: { show: ['phone', 'src', 'dst', 'server'], focus: ['src', 'dst', 'server'], set: { src: { ok: [0, 1], hot: [2] }, dst: { cells: ['1', '2', '', '', ''], ok: [0, 1] } }, wires: { s1: true, s2: true, ack: true }, hud: [{ label: 'ยืนยันแล้ว', value: '2 จาก 5' }] },
     resend: { show: ['phone', 'src', 'dst', 'server'], focus: ['src', 'dst', 'server'], set: { src: { ok: [0, 1], bad: [2] }, dst: { cells: ['1', '2', '', '4', '5'], ok: [0, 1], bad: [2] } }, wires: { s3: { color: 'amber', label: 'ส่ง 3 ซ้ำ' }, ack: { label: 'ยังได้แค่ถึง 2' } }, hud: [{ label: 'ชิ้นที่หาย', value: '3', tone: 'bad' }] },
+    'slow-start': {
+      show: ['phone', 'server', 'ramp'], focus: ['ramp'], set: { phone: { at: [140, 180] }, server: { at: [580, 180] } },
+      wires: { go: { from: 'phone', to: 'server', color: 'teal', label: 'เพิ่มขึ้นทุกรอบ' } },
+    },
     waiting: { show: ['app', 'dst', 'server'], focus: ['app', 'dst'], set: { dst: { cells: ['1', '2', '', '4', '5'], ok: [0, 1], bad: [2], hot: [3, 4] } }, wires: { give: { from: 'dst.1', to: 'app', color: 'teal', label: 'ให้อ่านแค่นี้' } }, hud: [{ label: 'มาถึงแล้ว', value: '4 ชิ้น' }, { label: 'แอปอ่านได้', value: '2 ชิ้น', tone: 'warn' }] },
     'ack-limit': { show: ['phone', 'buf', 'server', 'reply'], focus: ['phone', 'buf', 'server', 'reply'], set: { phone: { at: [100, 190] }, server: { at: [600, 430], fault: true, label: 'แอปปิดตัวไปก่อน' } }, wires: { d: { from: 'buf', to: 'phone', color: 'emerald', label: 'ACK' }, r: { from: 'buf', to: 'server', bad: true, label: 'ไม่มีคนอ่าน' }, w: { from: 'server', to: 'reply', color: 'slate', dashed: true, flow: 'none', label: 'ยังไม่มา' } } },
+    'silence': {
+      show: ['phone', 'server', 'quiet'], focus: ['phone', 'server', 'quiet'], set: { phone: { at: [140, 180] }, server: { at: [580, 180], fault: true, label: 'ไฟดับ' } },
+      wires: { x: { from: 'phone', to: 'server', bad: true, label: 'ไม่มีคำตอบ' } },
+    },
     udp: { show: ['phone', 'src', 'dst', 'server'], focus: ['src', 'dst'], set: { src: { cells: pics, bad: [2] }, dst: { cells: ['ภาพ 1', 'ภาพ 2', '', 'ภาพ 4', 'ภาพ 5'] }, server: { label: 'เครื่องของยาย' } }, wires: { s1: { color: 'violet' }, s2: { color: 'violet' }, s4: { color: 'violet' }, s5: { color: 'violet' } }, hud: [{ label: 'จับมือก่อน', value: '0 รอบ' }, { label: 'ส่งซ้ำ', value: '0 ครั้ง' }] },
     live: { show: ['phone', 'granny', 'play'], focus: ['play'], set: { phone: { at: [120, 190] } }, wires: { voice: { from: 'phone', to: 'granny', color: 'violet', label: 'เสียงสด' } } },
     choose: { show: ['jobs', 'tcp', 'udp'], focus: ['jobs'], set: { jobs: { at: [360, 170] }, tcp: { at: [185, 450] }, udp: { at: [535, 450] } } },
