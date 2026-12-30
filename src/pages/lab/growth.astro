@@ -1,0 +1,161 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { METHODS, SIZES, type Method } from '../../lab/growth';
+import { getLessons } from '../../lesson/catalog';
+import { breadcrumbLd, siteOriginFrom } from '../../lib/seo';
+
+const LESSON = 'p02-big-o-intuition';
+const STEP = 'big-o';
+if (!(await getLessons()).find((l) => l.slug === LESSON)?.data.steps.some((s) => s.id === STEP)) throw new Error(`Growth lab links to a missing step ${LESSON}#${STEP}`);
+const methods = Object.keys(METHODS) as Method[];
+const origin = siteOriginFrom(Astro.site);
+const description = 'ให้สามวิธีหารหัสซ้ำแข่งกันจริงในเครื่องของคุณ ตั้งแต่ 100 ถึง 100,000 รายการ แล้วดูว่าวิธีไหนรับข้อมูลที่โตขึ้นไม่ไหว';
+---
+<BaseLayout
+  title="ข้อมูลโตขึ้น วิธีไหนยังไหว"
+  description={description}
+  keywords={['Big-O', 'Hash set', 'Sorting', 'Performance', 'JavaScript', 'Cutaway Studio']}
+  jsonLd={[breadcrumbLd(origin, [{ name: 'หน้าแรก', path: '/' }, { name: 'Practice', path: '/practice' }, { name: 'ข้อมูลโตขึ้น', path: '/lab/growth' }])]}
+>
+  <main id="main" tabindex="-1">
+    <div class="gw" data-gw>
+      <header class="gw-head">
+        <h1>ข้อมูลโตขึ้น วิธีไหนยังไหว</h1>
+        <p>ร้านอยากรู้ว่ามีรหัสคูปองซ้ำกันไหม เลือกจำนวนรหัส แล้วให้สามวิธีแข่งกันจริงในเครื่องของคุณ</p>
+        <div class="gw-sizes" role="group" aria-label="จำนวนรหัส">
+          {SIZES.map((n) => <button type="button" data-size={n}>{n.toLocaleString('en-US')}</button>)}
+        </div>
+      </header>
+
+      <div class="gw-view" aria-hidden="true"><div class="gw-scene"><div class="gw-rig">
+        <i class="gw-shadow"></i>
+        <div class="gw-bx gw-floor"><u></u><u></u><b></b></div>
+        <i class="gw-line"></i>
+        {methods.map((m, i) => (
+          <div class="gw-lane" data-lane={m} style={`--ly:${20 + i * 72}px`}>
+            <div class="gw-bx gw-bar"><u></u><u></u><b></b></div>
+            <span class="gw-tag" data-tag></span>
+          </div>
+        ))}
+      </div></div></div>
+
+      <div class="gw-side">
+        <table>
+          <caption class="gw-vh">เวลาที่แต่ละวิธีใช้ ตามจำนวนรหัส</caption>
+          <thead><tr><th scope="col">รหัส</th>{methods.map((m) => <th scope="col" data-c={m}><i aria-hidden="true"></i>{METHODS[m].nameTh}</th>)}</tr></thead>
+          <tbody>{SIZES.map((n) => <tr data-tr={n}><th scope="row">{n.toLocaleString('en-US')}</th>{methods.map((m) => <td data-m={m}>-</td>)}</tr>)}</tbody>
+        </table>
+        <p class="gw-say" data-say role="status">เริ่มจาก 100 รหัสก่อน แล้วค่อยเพิ่มทีละขั้น</p>
+        <dl>{methods.map((m) => <div data-c={m}><dt>{METHODS[m].nameTh}</dt><dd>{METHODS[m].noteTh}</dd></div>)}</dl>
+      </div>
+      <p class="gw-foot">จับเวลาจริงในเบราว์เซอร์ของคุณ กดซ้ำแล้วตัวเลขขยับได้บ้าง <a href={`/learn/${LESSON}#${STEP}`}>อ่านเรื่องนี้ในบทเรียน</a></p>
+    </div>
+  </main>
+</BaseLayout>
+
+<style is:global>
+  .gw { --plate: #1a2135; --side: #0e1326; --pairs: #f2666b; --sort: #9b87f5; --set: #2dd4bf; max-width: 1240px; margin: 0 auto; padding: 30px 32px 64px; display: grid; grid-template-columns: minmax(0, 1fr) 460px; gap: 22px 40px; }
+  html[data-theme='light'] .gw { --plate: #ffffff; --side: #93a2c0; --pairs: #ea5258; --sort: #8468f0; --set: #14b8a6; }
+  .gw-head { grid-column: 1 / -1; } .gw h1 { font-size: clamp(27px, 3vw, 40px); line-height: 1.35; } .gw-head p { margin-top: 6px; font-size: 16.5px; line-height: 1.75; color: var(--ink-2); }
+  .gw-sizes { display: inline-flex; gap: 3px; margin-top: 16px; padding: 3px; border-radius: 11px; background: var(--ctrl-bg); }
+  .gw-sizes button { min-height: 42px; padding: 4px 20px; border-radius: 8px; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ink-2); cursor: pointer; } .gw-sizes button:hover { color: var(--ink); background: var(--ctrl-hover); } .gw-sizes button[data-now] { background: var(--brand-solid); color: var(--brand-on-solid); } .gw-sizes button[aria-disabled='true']:not([data-now]) { opacity: 0.5; cursor: default; }
+  .gw-view { position: relative; height: 420px; min-width: 0; }
+  .gw-scene { --u: 1; position: absolute; left: 47%; top: 54%; width: 0; height: 0; perspective: 2200px; transform: scale(var(--u)); }
+  .gw-rig, .gw-bx, .gw-lane { transform-style: preserve-3d; }
+  .gw-rig { position: absolute; transform: rotateX(56deg) rotateZ(-30deg); } .gw-rig > * { margin: -115px 0 0 -260px; }
+  .gw-bx { position: absolute; left: 0; top: 0; width: var(--w); height: var(--h); transform: translateZ(var(--z, 0)); }
+  .gw-bx > * { position: absolute; display: block; } .gw-bx > b { inset: 0; background: var(--c); transform: translateZ(var(--d)); }
+  .gw-bx > u:nth-child(1) { left: 0; right: 0; bottom: 0; height: var(--d); background: color-mix(in srgb, var(--c) 68%, var(--side)); transform-origin: bottom; transform: rotateX(-90deg); }
+  .gw-bx > u:nth-child(2) { left: 0; top: 0; bottom: 0; width: var(--d); background: color-mix(in srgb, var(--c) 42%, var(--side)); transform-origin: left; transform: rotateY(-90deg); }
+  .gw-floor { --w: 520px; --h: 230px; --d: 12px; --c: var(--plate); } .gw-floor > b { box-shadow: inset 0 0 0 1.5px var(--line-strong); }
+  .gw-shadow { position: absolute; width: 520px; height: 234px; background: #000; opacity: 0.34; filter: blur(18px); transform: translateZ(-26px); } html[data-theme='light'] .gw-shadow { background: #5d6f94; opacity: 0.26; }
+  .gw-line { position: absolute; left: 500px; top: 8px; width: 9px; height: 214px; transform: translateZ(12.5px); background: repeating-linear-gradient(0deg, var(--ink) 0 9px, transparent 9px 18px); opacity: 0.55; }
+  .gw-lane { position: absolute; left: 14px; top: var(--ly); width: 486px; height: 46px; transform: translateZ(12.6px); background: color-mix(in srgb, var(--k) 13%, transparent); }
+  [data-lane='pairs'], [data-c='pairs'] { --k: var(--pairs); } [data-lane='sort'], [data-c='sort'] { --k: var(--sort); } [data-lane='set'], [data-c='set'] { --k: var(--set); }
+  .gw-bar { --w: calc(26px + 460px * var(--p, 0)); --h: 46px; --d: 34px; --c: var(--k); }
+  .gw-tag { position: absolute; left: 100%; top: 50%; margin: -40px 0 0 34px; font-size: 21px; font-weight: 700; line-height: 40px; white-space: nowrap; color: var(--ink); transform-origin: 0 100%; transform: rotateZ(30deg) rotateX(-56deg); }
+
+  .gw-side { align-self: center; } .gw-side table { width: 100%; border-collapse: collapse; font-size: 15.5px; font-variant-numeric: tabular-nums; }
+  .gw-side :is(th, td) { padding: 9px 8px; border-bottom: 1px solid var(--line); text-align: right; line-height: 1.5; white-space: nowrap; } .gw-side th:first-child { padding-left: 0; text-align: left; } .gw-side th i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 3px; background: var(--k); } .gw-side thead th { font-size: 14px; font-weight: 600; color: var(--muted); border-color: var(--line-strong); } .gw-side tbody th { font-weight: 600; }
+  .gw-side td { color: var(--muted); } .gw-side td[data-slow] { color: var(--tone-red-ink); font-weight: 700; } .gw-side td[data-ok] { color: var(--ink); } .gw-side tr[data-now] { background: var(--ctrl-bg); }
+  .gw-say { min-height: 7em; margin-top: 16px; font-size: 16px; line-height: 1.75; }
+  .gw-side dl { display: grid; gap: 7px; font-size: 14.5px; line-height: 1.6; } .gw-side dt { display: flex; align-items: center; gap: 8px; font-weight: 600; } .gw-side dt::before { content: ''; width: 11px; height: 11px; border-radius: 3px; background: var(--k); } .gw-side dd { padding-left: 19px; color: var(--muted); }
+  .gw-foot { grid-column: 1 / -1; font-size: 14.5px; line-height: 1.75; color: var(--muted); } .gw-foot a { margin-left: 8px; font-weight: 600; color: var(--ink); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 5px; white-space: nowrap; } .gw-foot a:hover { text-decoration-color: currentColor; }
+  .gw-vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  @media (max-width: 1160px) { .gw { grid-template-columns: minmax(0, 1fr) 400px; gap: 20px 24px; } .gw-scene { --u: 0.74; } .gw-view { height: 360px; } }
+  @media (min-width: 901px) and (max-width: 1000px) { .gw { grid-template-columns: minmax(0, 1fr) 380px; } .gw-scene { --u: 0.64; } }
+  @media (max-width: 900px) { .gw { grid-template-columns: minmax(0, 1fr); padding: 22px 18px 48px; } .gw-scene { --u: 0.92; } .gw-view { height: 380px; } .gw-say { min-height: 5.25em; } }
+  @media (max-width: 560px) { .gw-sizes { display: flex; } .gw-sizes button { flex: 1; padding: 4px 0; } .gw-scene { --u: 0.5; left: 44%; } .gw-view { height: 226px; } .gw-tag { font-size: 29px; } .gw-side table { font-size: 14.5px; } .gw-side :is(th, td) { padding-inline: 5px; } }
+  @media (max-width: 380px) { .gw-side th i { display: none; } .gw-scene { --u: 0.45; } }
+  @media (max-width: 340px) { .gw-scene { --u: 0.4; } .gw-view { height: 206px; } .gw-side table { font-size: 13px; } .gw-side :is(th, td) { padding-inline: 3px; } }
+</style>
+
+<script>
+  import { SIZES, explain, sayTime, type Method, type Outcome } from '../../lab/growth';
+
+  document.addEventListener('astro:page-load', () => {
+    const root = document.querySelector<HTMLElement>('[data-gw]');
+    if (!root) return;
+    const one = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const methods: Method[] = ['pairs', 'sort', 'set'];
+    const tried = new Map<number, Record<Method, Outcome>>();
+    let workers: Worker[] = [];
+    let running = false;
+
+    const bar = (m: Method, done: number) => one(`[data-lane='${m}']`).style.setProperty('--p', String(done));
+    const busy = (n: number | null) => {
+      running = n !== null;
+      root.querySelectorAll<HTMLElement>('[data-size]').forEach((b) => { b.setAttribute('aria-disabled', String(running)); b.toggleAttribute('data-now', Number(b.dataset.size) === n); });
+    };
+    const stop = () => { workers.forEach((w) => w.terminate()); workers = []; };
+
+    const enter = (m: Method) => new Promise<Worker>((resolve, reject) => {
+      const w = new Worker(new URL('../../lab/growth.worker.ts', import.meta.url), { type: 'module' });
+      workers.push(w);
+      w.onerror = () => reject(new Error('worker'));
+      w.onmessage = () => resolve(w);
+      w.postMessage({ method: m, n: size });
+    });
+    const run = (m: Method, w: Worker) => new Promise<Outcome>((resolve, reject) => {
+      w.onerror = () => reject(new Error('worker'));
+      w.onmessage = (e: MessageEvent<{ done?: number; outcome?: Outcome }>) => {
+        if (e.data.outcome) {
+          const o = e.data.outcome;
+          bar(m, o.done);
+          one(`[data-lane='${m}'] [data-tag]`).textContent = sayTime(o);
+          const td = one(`[data-tr='${size}'] [data-m='${m}']`);
+          td.textContent = sayTime(o);
+          td.toggleAttribute('data-ok', o.ms < 200 && o.done === 1);
+          td.toggleAttribute('data-slow', o.ms >= 200 || o.done < 1);
+          resolve(o);
+        } else bar(m, e.data.done!);
+      };
+      w.postMessage('go');
+    });
+    let size = 0;
+
+    const start = async (n: number) => {
+      size = n;
+      busy(n);
+      methods.forEach((m) => { bar(m, 0); one(`[data-lane='${m}'] [data-tag]`).textContent = ''; });
+      root.querySelectorAll<HTMLElement>('[data-tr]').forEach((r) => r.toggleAttribute('data-now', Number(r.dataset.tr) === n));
+      one('[data-say]').textContent = `กำลังหารหัสซ้ำใน ${n.toLocaleString('en-US')} รหัส`;
+      try {
+        // Everyone gets their list first, so the clock covers only the search
+        const ready = await Promise.all(methods.map(enter));
+        const [pairs, sort, set] = await Promise.all(methods.map((m, i) => run(m, ready[i]!)));
+        const r = { pairs: pairs!, sort: sort!, set: set! };
+        tried.set(n, r);
+        one('[data-say]').textContent = explain(n, r, tried.get(SIZES[SIZES.indexOf(n as (typeof SIZES)[number]) - 1] ?? 0)?.pairs);
+      } catch {
+        one('[data-say]').textContent = 'เบราว์เซอร์นี้เปิดการแข่งไม่ได้ ลองใช้เบราว์เซอร์อื่น';
+      }
+      stop();
+      busy(null);
+    };
+
+    root.querySelectorAll<HTMLElement>('[data-size]').forEach((b) => b.addEventListener('click', () => { if (!running) void start(Number(b.dataset.size)); }));
+    document.addEventListener('astro:before-swap', stop, { once: true });
+    root.dataset.ready = '';
+  });
+</script>

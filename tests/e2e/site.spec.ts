@@ -9,7 +9,7 @@ test('main pages load without console errors, on desktop and phone', async ({ pa
   page.on('pageerror', (e) => errors.push(e.message));
   for (const size of [{ width: 1440, height: 900 }, { width: 375, height: 812 }]) {
     await page.setViewportSize(size);
-    for (const path of ['/', LESSON, '/practice', '/practice/p07-homework-night', '/cheatsheets', '/cheatsheets/p02', '/fix', '/words', '/lab', '/lab/seats', '/lab/indexes', '/lab/frozen', '/lab/page-load']) {
+    for (const path of ['/', LESSON, '/practice', '/practice/p07-homework-night', '/cheatsheets', '/cheatsheets/p02', '/fix', '/words', '/lab', '/lab/seats', '/lab/indexes', '/lab/frozen', '/lab/growth', '/lab/page-load']) {
       await page.goto(path, { waitUntil: 'networkidle' });
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${path} scrolls sideways at ${size.width}`).toBeLessThanOrEqual(0);
     }
@@ -238,6 +238,17 @@ test('the frozen-page lab really freezes for the all-at-once job and not for the
   }
   await page.locator('[data-tap]').click();
   await expect(page.locator('[data-count]')).toHaveText('1');
+});
+
+test('the growth lab times all three ways and fills the table', async ({ page }) => {
+  await page.goto('/lab/growth');
+  await page.locator('[data-gw][data-ready]').waitFor();
+  for (const n of [100, 10000]) {
+    await page.locator(`[data-size='${n}']`).click();
+    await expect(page.locator(`[data-tr='${n}'] td`)).toHaveText([/ms|วินาที/, /ms|วินาที/, /ms|วินาที/]);
+    await expect(page.locator(`[data-size='${n}']`)).toHaveAttribute('aria-disabled', 'false');
+  }
+  await expect(page.locator("[data-tr='1000'] td").first()).toHaveText('-');
 });
 
 test('on a phone, tapping an object moves in on it and tapping beside it moves back', async ({ page }) => {
