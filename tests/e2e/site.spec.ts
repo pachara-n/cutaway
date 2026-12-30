@@ -270,4 +270,8 @@ test('the starting route on the home page marks what has been read and opens the
   await expect(route.nth(1)).toHaveAttribute('data-done', 'false');
   await route.nth(1).click();
   await expect(page).toHaveURL(/p04-request-lifecycle-e2e/);
+  await page.goto('/learn/p04-request-lifecycle-e2e#15');
+  await expect(page.locator('[data-route]')).toHaveAttribute('href', '/learn/p05-where-state-lives');
+  await page.goto('/learn/p07-api-design-idempotency#15');
+  await expect(page.locator('[data-route]')).toHaveAttribute('href', '/practice');
 });

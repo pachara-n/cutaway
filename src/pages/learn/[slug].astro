@@ -2,14 +2,19 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import CourseSidebar from '../../components/layout/CourseSidebar.astro';
 import LessonReader from '../../lesson/LessonReader';
+import { ROUTE } from '../../data/route';
 import { getLessons } from '../../lesson/catalog';
 import { breadcrumbLd, providerLd, siteOriginFrom } from '../../lib/seo';
 
 export async function getStaticPaths() {
   const all = await getLessons();
-  return all.map((l, i) => ({ params: { slug: l.slug }, props: { l, next: all[i + 1] } }));
+  return all.map((l, i) => {
+    const at = ROUTE.indexOf(l.slug);
+    const after = at < 0 ? undefined : all.find((x) => x.slug === ROUTE[at + 1]);
+    return { params: { slug: l.slug }, props: { l, next: all[i + 1], route: at < 0 ? undefined : { at: at + 1, next: after && { slug: after.slug, title: after.data.titleTh } } } };
+  });
 }
-const { l, next } = Astro.props;
+const { l, next, route } = Astro.props;
 const { data, pillar } = l;
 const origin = siteOriginFrom(Astro.site);
 const url = `${origin}/learn/${l.slug}`;
@@ -59,6 +64,7 @@ const keywords = [...data.keywords, data.titleEn, pillar.data.titleTh, 'Cutaway 
         story={l.story}
         crumb={`${pillar.data.titleTh} · ${estimatedMinutes} นาที`}
         next={next && { slug: next.slug, title: next.data.shortTitleTh }}
+        route={route}
         practiceHref={`/practice#${pillar.id}`}
       />
     </main>

@@ -4,6 +4,7 @@ import { Stage } from '@/stage/Stage';
 import { resolveFrame } from '@/stage/geometry';
 import type { HudItem, Story } from '@/stage/types';
 import { LABS } from '@/data/labs';
+import { ROUTE } from '@/data/route';
 import { LayerStack } from '@/components/LayerStack';
 import { GlossaryText } from '@/components/text/GlossaryText';
 import { $progress, isRead, setLessonStatus, toggleRead } from '@/stores/progress';
@@ -18,6 +19,8 @@ export interface ReaderProps {
   crumb: string;
   next?: { slug: string; title: string };
   practiceHref?: string;
+  /** Set when this lesson is on the short starting route of the home page */
+  route?: { at: number; next?: { slug: string; title: string } };
 }
 
 const KIND: Record<LessonStep['kind'], { label: string; tone: string }> = {
@@ -64,7 +67,7 @@ export function stayFor(s: LessonStep) {
   return Math.min(32, Math.max(8, Math.round(text.length / 16 + 3)));
 }
 
-export default function LessonReader({ slug, pillar, lesson, story, crumb, next, practiceHref }: ReaderProps) {
+export default function LessonReader({ slug, pillar, lesson, story, crumb, next, practiceHref, route }: ReaderProps) {
   const { steps } = lesson;
   const last = steps.length - 1;
   const [idx, setIdx] = useState(0);
@@ -325,6 +328,15 @@ export default function LessonReader({ slug, pillar, lesson, story, crumb, next,
                 <button type="button" className="rd-read" aria-pressed={read} onClick={() => toggleRead(slug)}>
                   <b><Icon d="M5 13l4 4L19 7" size={12} /></b><span>{read ? 'อ่านบทนี้แล้ว' : 'ยังไม่ได้ติ๊กว่าอ่านแล้ว'}</span><small>{read ? 'ยกเลิก' : 'ติ๊กว่าอ่านแล้ว'}</small>
                 </button>
+                {route && (
+                  <a href={route.next ? `/learn/${route.next.slug}` : '/practice'} className="rd-practice" data-route>
+                    <span>
+                      <strong>{route.next ? route.next.title : 'เลือกโจทย์มาลองสักหมวด'}</strong>
+                      <small>{route.next ? `บทที่ ${route.at + 1} จาก ${ROUTE.length} ในชุดเริ่มต้นจากหน้าแรก` : 'บทนี้เป็นบทสุดท้ายของชุดห้าบทจากหน้าแรก'}</small>
+                    </span>
+                    <Icon d="M5 12h14M13 6l6 6-6 6" />
+                  </a>
+                )}
                 {LABS[slug] && <a href={LABS[slug].href} className="rd-practice"><span><strong>{LABS[slug].titleTh}</strong><small>{LABS[slug].noteTh}</small></span><Icon d="M5 12h14M13 6l6 6-6 6" /></a>}
                 {practiceHref && <a href={practiceHref} className="rd-practice"><span><strong>ลองทำโจทย์หมวดนี้</strong><small>ข้อสั้นๆ ตอบแล้วเห็นผลในภาพเลย</small></span><Icon d="M5 12h14M13 6l6 6-6 6" /></a>}
                 <h3>อ่านเพิ่มเติม</h3>

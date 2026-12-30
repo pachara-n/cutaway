@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import CutawayHero from '../components/home/CutawayHero.astro';
 import { LayerStack } from '../components/LayerStack';
+import { ROUTE } from '../data/route';
 import { CHAPTERS, pillarVisual } from '../data/pillarVisuals';
 import { getCatalog } from '../lesson/catalog';
 import { providerLd, siteOriginFrom } from '../lib/seo';
@@ -10,8 +11,7 @@ import { Stage } from '../stage/Stage';
 const pillars = (await getCatalog()).filter((p) => p.lessons.length);
 const lessons = pillars.flatMap((p) => p.lessons);
 const first = lessons[0]!;
-/** For someone who does not know where to begin: one lesson from each main part of an app, in course order. */
-const route = ['p00-client-server-api-db', 'p04-request-lifecycle-e2e', 'p05-where-state-lives', 'p06-sql-semantics-joins-windows', 'p07-api-design-idempotency']
+const route = ROUTE
   .map((slug) => {
     const l = lessons.find((x) => x.slug === slug);
     if (!l) throw new Error(`Home route: no lesson called ${slug}`);
