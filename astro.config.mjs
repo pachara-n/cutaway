@@ -15,6 +15,11 @@ export default defineConfig({
   devToolbar: { enabled: false },
   redirects: { '/curriculum': '/', '/learn': '/#map', '/practice/p00-homework-night': '/practice/p07-homework-night' },
   integrations: [react()],
-  // astro check pre-bundles React in production mode; sharing its cache breaks a running dev server
-  vite: { plugins: [tailwindcss()], cacheDir: process.argv.includes('dev') ? 'node_modules/.vite-dev' : 'node_modules/.vite' },
+  vite: {
+    plugins: [tailwindcss()],
+    // Vite copies small files into the stylesheet every page waits for. For fonts that includes alphabets we never use
+    build: { assetsInlineLimit: (file) => (/\.woff2?$/.test(file) ? false : undefined) },
+    // astro check pre-bundles React in production mode; sharing its cache breaks a running dev server
+    cacheDir: process.argv.includes('dev') ? 'node_modules/.vite-dev' : 'node_modules/.vite',
+  },
 });

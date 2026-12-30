@@ -269,6 +269,15 @@ test('the growth lab times all three ways and fills the table', async ({ page })
   await expect(page.locator("[data-tr='1000'] td").first()).toHaveText('-');
 });
 
+test('the first step of a lesson is readable before any script runs', async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto(LESSON);
+  await expect(page.locator('.rd-step h2')).toBeVisible();
+  expect(await page.locator('.rd-step > *').evaluateAll((els) => els.map((e) => getComputedStyle(e).animationName))).toEqual(expect.not.arrayContaining(['guide-in']));
+  await context.close();
+});
+
 test('the retry lab stays overloaded until people wait random times', async ({ page }) => {
   await page.goto('/lab/retry');
   await page.waitForSelector('[data-rt][data-ready]');

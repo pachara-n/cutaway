@@ -71,7 +71,8 @@ export default function LessonReader({ slug, pillar, lesson, story, crumb, next,
   const { steps } = lesson;
   const last = steps.length - 1;
   const [idx, setIdx] = useState(0);
-  const [dir, setDir] = useState(1);
+  // 0 until the reader changes step: the first text comes with the page, so it must not wait for an entrance
+  const [dir, setDir] = useState(0);
   const [paused, setPaused] = useState(false);
   const [replay, setReplay] = useState(0);
   const [auto, setAuto] = useState(false);
@@ -91,7 +92,7 @@ export default function LessonReader({ slug, pillar, lesson, story, crumb, next,
   const move = useCallback((n: number) => {
     const to = Math.max(0, Math.min(last, n));
     setIdx((cur) => {
-      setDir(to >= cur ? 1 : -1);
+      if (to !== cur) setDir(to > cur ? 1 : -1);
       return to;
     });
     setPicked(null);
@@ -271,7 +272,7 @@ export default function LessonReader({ slug, pillar, lesson, story, crumb, next,
 
       <aside className="rd-side">
         <div className="rd-body dts-scroll" ref={bodyRef}>
-          <article key={step.id} className="rd-step" style={{ '--slide': `${dir * 22}px` } as CSSProperties} aria-live="polite">
+          <article key={step.id} className="rd-step" data-enter={dir !== 0 || undefined} style={{ '--slide': `${dir * 22}px` } as CSSProperties} aria-live="polite">
             <p className="rd-meta">
               <span className="rd-kind" data-tone={KIND[step.kind].tone}>{KIND[step.kind].label}</span>
               {autoplay}
