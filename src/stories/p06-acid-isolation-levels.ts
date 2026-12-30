@@ -88,7 +88,7 @@ export default defineStory({
       show: ['time', 'code'], focus: ['time', 'code'],
       set: {
         time: { lanes: [{ name: 'งาน 1', items: [{ at: 0, len: 4, text: 'หัก 800 ได้', tone: 'teal' }] }, { name: 'งาน 2', items: [{ at: 1, len: 3, text: 'รอ', tone: 'slate' }, { at: 4, len: 6, text: 'เงินไม่พอ แก้ 0 แถว', tone: 'amber' }] }] },
-        code: { at: [360, 440], title: 'ทำครบทั้งชุด และเช็กในคำสั่งเดียว', color: 'teal', lines: ['BEGIN', 'UPDATE … WHERE balance >= 800', 'INSERT INTO withdrawals …', 'COMMIT'], hot: [0, 1, 3], w: 400 },
+        code: { at: [360, 440], title: 'ทำครบทั้งชุด และเช็กในคำสั่งเดียว', color: 'teal', lines: ['BEGIN', 'UPDATE … WHERE balance >= 800', '-- แก้ 0 แถว: ROLLBACK แล้วหยุด', 'INSERT INTO withdrawals …', 'COMMIT'], hot: [0, 1, 4], w: 400 },
       },
       hud: [{ label: 'ยอดเริ่มต้น', value: '1,000' }, { label: 'ยอดที่เหลือ', value: '200', tone: 'good' }],
     },

@@ -113,7 +113,7 @@ steps:
     bodyTh: |-
       ปกติ fetch ข้าม origin ไม่แนบคุกกี้ หน้าเว็บต้องใส่ credentials: 'include' และ API ต้องตอบ Allow-Credentials เป็น true พร้อมระบุ origin ตรงๆ ใช้ดอกจันไม่ได้
 
-      คุกกี้ยังต้องผ่านกฎ SameSite ด้วย ถ้า API อยู่คนละ site คุกกี้แบบ Lax หรือ Strict จะไม่ไปกับ fetch
+      คุกกี้ที่ไม่ตั้ง Domain จะกลับไปหาเฉพาะชื่อที่ออกให้ ร้านนี้จึงต้องตั้ง Domain=tonmai.example ให้ไปถึง api ด้วย และถ้า API อยู่คนละ site คุกกี้แบบ Lax หรือ Strict จะไม่ไปกับ fetch
     tip: { tone: watch, textTh: "อย่าให้ API ตอบอนุญาตทุก origin ที่ส่งเข้ามา ให้เทียบกับรายชื่อเว็บของเราก่อน" }
   - id: recap
     kind: recap

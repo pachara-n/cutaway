@@ -57,6 +57,6 @@ export default defineStory({
     'should-we': {
       show: ['cache', 'sort'], focus: ['sort'], set: { cache: { at: [360, 150] } }, hud: [],
     },
-    recap: { like: 'first-ask', set: { code: { hot: [0, 2, 3] }, cache: { label: 'มี TTL เสมอ' } } },
+    recap: { like: 'first-ask', set: { code: { lines: read.map((l) => l.replace('"ferry:today"', 'key').replace(', t)', ', t, { EX: 60 })')), hot: [0, 2, 3] }, cache: { label: 'มี TTL เสมอ' } } },
   },
 });

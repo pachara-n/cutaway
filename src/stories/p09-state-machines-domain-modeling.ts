@@ -7,7 +7,7 @@ export default defineStory({
     doubt: { kind: 'card', at: [470, 450], color: 'rose', title: 'ตอบไม่ได้', lines: ['ต้องคืนเงินไหม', 'ตอนนี้กล้องอยู่ที่ใคร'], w: 280, what: 'คำถามที่ข้อมูลขัดกันเองตอบไม่ได้' },
     combos: {
       kind: 'table', at: [360, 290], color: 'violet', title: 'ทุกแบบที่เป็นไปได้', w: 620, cols: ['จ่าย', 'รับกล้อง', 'ยกเลิก', 'แปลว่าอะไร'],
-      rows: [['-', '-', '-', 'รอจ่าย'], ['ใช่', '-', '-', 'จ่ายแล้ว'], ['ใช่', 'ใช่', '-', 'รับกล้องแล้ว'], ['-', '-', 'ใช่', 'ยกเลิก'], ['-', 'ใช่', '-', 'รับไปโดยไม่จ่าย?'], ['ใช่', '-', 'ใช่', 'คืนเงินหรือยัง?'], ['-', 'ใช่', 'ใช่', 'กล้องอยู่ไหน?'], ['ใช่', 'ใช่', 'ใช่', 'การจองเลขที่ 7']],
+      rows: [['-', '-', '-', 'รอจ่าย'], ['ใช่', '-', '-', 'จ่ายแล้ว'], ['ใช่', 'ใช่', '-', 'รับกล้องแล้ว'], ['-', '-', 'ใช่', 'ยกเลิก'], ['-', 'ใช่', '-', 'รับไปโดยไม่จ่าย?'], ['ใช่', '-', 'ใช่', 'ต้องคืนเงินไหม?'], ['-', 'ใช่', 'ใช่', 'กล้องอยู่ไหน?'], ['ใช่', 'ใช่', 'ใช่', 'การจองเลขที่ 7']],
       hot: [0, 1, 2, 3], bad: [4, 5, 6, 7], what: 'สามช่อง ช่องละสองค่า รวมได้ 8 แบบ',
     },
     pending: { kind: 'card', at: [120, 190], color: 'blue', title: 'pending', lines: ['รอจ่าย'], w: 130, what: 'จองแล้วแต่ยังไม่จ่ายเงิน' },
@@ -19,7 +19,7 @@ export default defineStory({
     check: { kind: 'code', at: [430, 470], color: 'blue', title: 'ก่อนเปลี่ยนสถานะ', lines: ['if (!allowed[now].includes(next))', '  throw new Error("ไปทางนี้ไม่ได้")'], w: 400, what: 'เปิดตารางดูก่อนเปลี่ยนทุกครั้ง' },
     ask: { kind: 'card', at: [135, 180], color: 'amber', title: 'ลูกค้ากดยกเลิก', lines: ['ตอนนี้ picked_up', 'ขอไป cancelled'], w: 200, what: 'คำขอจากหน้าจอเก่าที่เปิดค้างไว้' },
     answer: { kind: 'card', at: [300, 470], color: 'rose', title: 'คำตอบ', lines: ['409 Conflict', 'กล้องออกจากร้านแล้ว'], w: 240, bad: [0], what: 'บอกว่าคำขอขัดกับสถานะปัจจุบัน' },
-    types: { kind: 'code', at: [360, 200], color: 'violet', title: 'booking.ts', lines: ['type Booking =', '  | { status: "pending" }', '  | { status: "paid", paidAt: Date }', '  | { status: "picked_up", paidAt: Date, serial: string }', '  | { status: "cancelled" }'], w: 600, what: 'แต่ละบรรทัดคือการจองหนึ่งแบบ พร้อมข้อมูลที่ต้องมี' },
+    types: { kind: 'code', at: [360, 200], color: 'violet', title: 'booking.ts', lines: ['type Booking =', '  | { status: "pending" }', '  | { status: "paid", paidAt: Date }', '  | { status: "picked_up", paidAt: Date, serial: string }', '  | { status: "cancelled", paidAt?: Date }'], w: 600, what: 'แต่ละบรรทัดคือการจองหนึ่งแบบ พร้อมข้อมูลที่ต้องมี' },
     wrong: { kind: 'code', at: [360, 460], color: 'rose', title: 'สร้างการจองที่จ่ายแล้ว', lines: ['const b: Booking = { status: "paid" }'], bad: [0], w: 420, label: 'เตือน: ยังไม่ได้ใส่ paidAt', what: 'ผิดตั้งแต่ตอนเขียน ยังไม่ทันได้รัน' },
     db: { kind: 'database', at: [130, 420], color: 'teal', label: 'ฐานข้อมูล', what: 'ข้อมูลข้างในมาจากหลายทาง เช่น โค้ดรุ่นเก่าหรือคนแก้เอง' },
     row: { kind: 'card', at: [370, 420], color: 'amber', title: 'แถวที่อ่านได้', lines: ['id: 9', 'status: "canceled"'], bad: [1], w: 210, what: 'สะกดด้วย l ตัวเดียว จึงไม่ตรงกับค่าที่โค้ดรู้จัก' },
@@ -44,7 +44,7 @@ export default defineStory({
       show: ['booking', 'staff', 'doubt'], focus: ['booking', 'staff', 'doubt'], set: { booking: { bad: [0, 1, 2] } },
       wires: { a: { from: 'booking', to: 'staff', color: 'amber' }, b: { from: 'staff', to: 'doubt', color: 'rose' } },
     },
-    'eight-ways': { show: ['booking', 'combos'], focus: ['combos'], set: { booking: { at: [205, 155], bad: [0, 1, 2] }, combos: { at: [360, 415] } }, hud: [{ label: 'เป็นไปได้', value: '8 แบบ', tone: 'warn' }, { label: 'ใช้จริง', value: '4 แบบ', tone: 'good' }] },
+    'eight-ways': { show: ['booking', 'combos'], focus: ['combos'], set: { booking: { at: [205, 155], bad: [0, 1, 2] }, combos: { at: [360, 415] } }, hud: [{ label: 'เป็นไปได้', value: '8 แบบ', tone: 'warn' }, { label: 'ตั้งใจใช้', value: '4 แบบ', tone: 'good' }] },
     'one-status': {
       show: ['booking', 'pending', 'paid', 'picked', 'cancelled'], focus: ['booking', 'pending', 'paid', 'picked', 'cancelled'],
       set: { booking: { at: [360, 420], rows: [['status', '"paid"']], hot: [0] }, pending: { at: [105, 180] }, paid: { at: [275, 180], color: 'teal', hot: [0] }, picked: { at: [445, 180] }, cancelled: { at: [615, 180] } },
