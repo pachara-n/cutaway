@@ -1,6 +1,8 @@
 import { defineSheet } from './types';
 
 const web = 'p00-client-server-api-db';
+const live = 'p00-from-laptop-to-users';
+const plan = 'p00-think-before-code';
 
 export default defineSheet({
   introTh: 'ภาพรวมของเว็บแอปหนึ่งตัว เปิดดูเมื่อไม่แน่ใจว่างานนี้หรือข้อมูลนี้ควรอยู่ตรงไหน',
@@ -10,6 +12,8 @@ export default defineSheet({
     { whenTh: 'หน้าเว็บกดแล้วไม่เป็นอย่างที่คิด', useTh: 'กด F12 เปิดแท็บ Network ดูรหัสสถานะ', link: { lesson: web, step: 'devtools' } },
     { whenTh: 'สองหน้าจอแสดงไม่ตรงกัน', useTh: 'หาก่อนว่าตัวจริงอยู่ที่ไหน แล้วโหลดสำเนาใหม่', link: { lesson: 'p00-client-server-api-db', step: 'truth' } },
     { whenTh: 'หน้าที่ต้องรอข้อมูล', useTh: 'เตรียมครบสี่แบบ: รอ สำเร็จ ว่าง และพลาด', link: { lesson: 'p00-client-server-api-db', step: 'waiting' } },
+    { whenTh: 'ในเครื่องเราใช้ได้ แต่เครื่องจริงไม่ได้', useTh: 'เทียบเวอร์ชัน ค่าที่ตั้งไว้ และข้อมูล ก่อนแก้โค้ด', link: { lesson: live, step: 'works-on-mine' } },
+    { whenTh: 'ได้รับงานฟีเจอร์ใหม่', useTh: 'เขียนว่าใครทำอะไรและใครต้องเห็นอะไร ก่อนเปิดโค้ด', link: { lesson: plan, step: 'sentences' } },
   ],
   flow: {
     titleTh: 'ข้อมูลชิ้นนี้ควรอยู่ที่ไหน',
@@ -57,6 +61,17 @@ export default defineSheet({
       points: ['ผู้ใช้แก้คำขอก่อนส่งได้', 'รับแค่สิ่งที่ผู้ใช้เลือก เช่น รหัสและจำนวน', 'ราคาและสิทธิ์ให้เซิร์ฟเวอร์หาเอง'],
       watchTh: 'การซ่อนปุ่มบนหน้าจอไม่ได้ป้องกันการส่งคำขอตรงไปที่ API',
       link: { lesson: web, step: 'trust' },
+    },
+    {
+      titleTh: 'จากเครื่องเราไปถึงผู้ใช้',
+      points: ['localhost คือเครื่องของคนที่เปิดลิงก์', 'ดีพลอยคือส่งโค้ด ติดตั้งสิ่งที่ต้องใช้ แล้วเริ่มโปรแกรม', 'ข้อมูลและค่าที่ตั้งไว้ไม่ได้ไปพร้อมโค้ด'],
+      watchTh: 'รหัสผ่านและคีย์ให้วางไว้นอกโค้ด',
+      link: { lesson: live, step: 'deploy' },
+    },
+    {
+      titleTh: 'คิดก่อนเขียนฟีเจอร์',
+      points: ['ใครทำอะไร และใครต้องเห็นผล', 'ต้องจำอะไร และกฎข้อไหนห้ามพลาด', 'ตอนรอ ตอนพลาด และตอนไม่มีสิทธิ์ เป็นอย่างไร', 'ทำเส้นบางๆ ให้ถึงฐานข้อมูลก่อน แล้วค่อยเติม'],
+      link: { lesson: plan, step: 'remember' },
     },
   ],
 });

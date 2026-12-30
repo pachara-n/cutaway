@@ -7,7 +7,7 @@ titleEn: Client, Server, API and Database
 summaryTh: ตามออเดอร์ขนมหนึ่งรายการตั้งแต่กดปุ่มจนถูกเก็บไว้ แล้วจะรู้ว่าหน้าจอ เซิร์ฟเวอร์ และฐานข้อมูลแบ่งงานกันอย่างไร
 keywords: [client, server, api, database, http, json, request, response, status code, เซิร์ฟเวอร์, ฐานข้อมูล]
 estimatedMinutes: 11
-relatedLessons: [p00-napkin-math-junior, p04-request-lifecycle-e2e, p07-api-design-idempotency]
+relatedLessons: [p00-from-laptop-to-users, p00-think-before-code, p04-request-lifecycle-e2e, p07-api-design-idempotency]
 cover: three-parts
 objectives:
   - { textTh: เว็บแอปแบ่งเป็นส่วนอะไรบ้าง และแต่ละส่วนทำอะไร, step: three-parts }
