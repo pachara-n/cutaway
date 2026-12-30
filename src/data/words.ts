@@ -120,7 +120,7 @@ const MORE: Word[] = [
     ['Binary search', 'เปิดตรงกลางแล้วทิ้งครึ่งที่ไม่ใช่ ใช้ได้เมื่อข้อมูลเรียงแล้ว', 'p03-binary-search-and-answer#dictionary'],
     ['Recursion', 'ฟังก์ชันที่เรียกตัวเองด้วยงานที่เล็กลง จนถึงจุดที่ตอบได้เลย', 'p03-recursion#same-question'],
     ['Sliding window', 'เลื่อนช่วงไปทีละช่อง โดยเติมตัวใหม่และเอาตัวเก่าออก ไม่ต้องคิดใหม่ทั้งช่วง', 'p03-sliding-window#slide'],
-    ['Two pointers', 'ใช้ตัวชี้สองตัวขยับเข้าหากัน แทนการลองทุกคู่', 'p03-two-pointers#two-ends'],
+    ['Two pointers', 'ใช้ตัวชี้สองตัวไล่ไปบนข้อมูลชุดเดียวกัน แทนการลองทุกคู่', 'p03-two-pointers#two-ends'],
     ['Memoization', 'จดคำตอบที่เคยคิดไว้ พอถามเรื่องเดิมก็เปิดดูแทนการคิดใหม่', 'p03-recursion#asked-again'],
   ]),
   ...more('p01', [
