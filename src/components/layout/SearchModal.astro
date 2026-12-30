@@ -73,6 +73,8 @@
               if (title.includes(w)) score += title.startsWith(w) ? 9 : 6;
               else if (extra.includes(w)) score += 4;
               else return null;
+              // The word is one of the lesson's own keywords: the whole lesson is about it
+              if (it[5] && ` ${extra} `.includes(` ${w} `)) score += 8;
             }
             return { it, score };
           })
@@ -124,6 +126,8 @@
       if (e.key === 'ArrowDown') { e.preventDefault(); select(at + 1); }
       else if (e.key === 'ArrowUp') { e.preventDefault(); select(at - 1); }
       else if (e.key === 'Enter' && hits[at]) { e.preventDefault(); dlg.close(); void navigate(hits[at]![2]); }
+      // A search field uses the first Escape to clear its text; close at once instead, as the footer says
+      else if (e.key === 'Escape') { e.preventDefault(); dlg.close(); }
       e.stopPropagation();
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); dlg.close(); }
     });

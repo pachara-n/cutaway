@@ -74,6 +74,23 @@ test('search finds a step and opens it', async ({ page }) => {
   await expect(page).toHaveURL(/\/learn\/p02-hash/);
 });
 
+test('one Escape closes the search even with text in it', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.keyboard.press('Control+k');
+  await page.locator('#search-q').fill('git');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#search')).not.toHaveAttribute('open');
+});
+
+test('printing uses light colours and then goes back', async ({ page }) => {
+  await page.goto('/cheatsheets/p00', { waitUntil: 'networkidle' });
+  const theme = page.locator('html');
+  await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
+  await expect(theme).toHaveAttribute('data-theme', 'light');
+  await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+  await expect(theme).toHaveAttribute('data-theme', 'dark');
+});
+
 test('theme choice survives moving to another page', async ({ page }) => {
   await page.goto('/', { waitUntil: 'networkidle' });
   await page.locator('[data-theme-toggle]').first().click();

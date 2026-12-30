@@ -20,5 +20,8 @@
     }
     applyPrefs();
     document.addEventListener('astro:after-swap', applyPrefs);
+    // Paper is white, so print with the light colours whatever the screen uses
+    window.addEventListener('beforeprint', function () { document.documentElement.setAttribute('data-theme', 'light'); });
+    window.addEventListener('afterprint', applyPrefs);
   })();
 </script>

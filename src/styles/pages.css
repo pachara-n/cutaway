@@ -110,7 +110,9 @@
   .cs-cards { grid-template-columns: minmax(0, 1fr); }
 }
 @media print {
-  body > header, body > nav, .cs-tabs { display: none !important; }
+  * { transition: none !important; }
+  main { padding-inline: 4px; }
+  body > header, body > nav, .cs-tabs, .skip { display: none !important; }
   .cs { max-width: none; padding: 0; }
   .cs-cards { grid-template-columns: 1fr 1fr; gap: 10px; }
   .cs-cards article, .cs-table { break-inside: avoid; }
