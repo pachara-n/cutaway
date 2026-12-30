@@ -9,7 +9,7 @@ test('main pages load without console errors, on desktop and phone', async ({ pa
   page.on('pageerror', (e) => errors.push(e.message));
   for (const size of [{ width: 1440, height: 900 }, { width: 375, height: 812 }]) {
     await page.setViewportSize(size);
-    for (const path of ['/', LESSON, '/practice', '/practice/p07-homework-night', '/cheatsheets', '/cheatsheets/p02', '/fix', '/words', '/lab', '/lab/seats']) {
+    for (const path of ['/', LESSON, '/practice', '/practice/p07-homework-night', '/cheatsheets', '/cheatsheets/p02', '/fix', '/words', '/lab', '/lab/seats', '/lab/page-load']) {
       await page.goto(path, { waitUntil: 'networkidle' });
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${path} scrolls sideways at ${size.width}`).toBeLessThanOrEqual(0);
     }
@@ -242,4 +242,14 @@ test('search does not take a word for part of another one', async ({ page }) => 
   await page.locator('#search-q').fill('ช้า');
   await expect(page.locator('#search-list a').first()).toBeVisible();
   await expect(page.locator('#search-list')).not.toContainText('คีย์หลุดไปกับโค้ด');
+});
+
+test('the page-load lab shows a big picture arriving last, and shrinking it helps', async ({ page }) => {
+  await page.goto('/lab/page-load');
+  await page.locator('[data-page-lab][data-ready]').waitFor();
+  await expect(page.locator('[data-phone]')).toHaveAttribute('data-menu', '', { timeout: 8000 });
+  await expect(page.locator('[data-phone]')).toHaveAttribute('data-image', '', { timeout: 8000 });
+  await page.getByRole('button', { name: 'ย่อแล้ว' }).click();
+  await expect(page.locator('[data-was-seen]')).toHaveText('เท่าเดิม');
+  await expect(page.locator('[data-was-done]')).toContainText('เร็วขึ้น');
 });

@@ -1,0 +1,223 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { IMAGES, PLACES } from '../../lab/page';
+import { breadcrumbLd, siteOriginFrom } from '../../lib/seo';
+import { getLessons } from '../../lesson/catalog';
+
+const LINK = { lesson: 'p04-request-lifecycle-e2e', step: 'waterfall' };
+if (!(await getLessons()).find((l) => l.slug === LINK.lesson)?.data.steps.some((s) => s.id === LINK.step)) throw new Error('Page-load lab links to a missing step');
+const PARTS = [
+  { id: 'connect', nameTh: 'ต่อสายกับเซิร์ฟเวอร์', c: '#94a3b8' },
+  { id: 'html', nameTh: 'โครงหน้า', c: '#3d8bff' },
+  { id: 'css', nameTh: 'หน้าตาและโค้ด', c: '#a78bfa' },
+  { id: 'user', nameTh: 'ชื่อผู้ใช้', c: '#2dd4bf' },
+  { id: 'menu', nameTh: 'เมนูวันนี้', c: '#34d399' },
+  { id: 'image', nameTh: 'รูปร้าน', c: '#f6a723' },
+];
+const ROWS = [
+  { key: 'place', nameTh: 'เซิร์ฟเวอร์อยู่ที่', opts: PLACES.map((p) => p.nameTh), on: 2 },
+  { key: 'together', nameTh: 'ขอชื่อกับเมนู', opts: ['ทีละอย่าง', 'พร้อมกัน'], on: 0 },
+  { key: 'image', nameTh: 'รูปร้าน', opts: IMAGES.map((i) => i.nameTh), on: 1 },
+  { key: 'repeat', nameTh: 'คนเปิด', opts: ['ครั้งแรก', 'ครั้งที่สอง'], on: 0 },
+];
+const origin = siteOriginFrom(Astro.site);
+---
+<BaseLayout
+  title="หน้าเว็บโหลดช้าเพราะอะไร"
+  description="ปรับระยะทาง ลำดับการขอ และขนาดรูป แล้วดูหน้าเว็บค่อยๆ ขึ้นด้วยความเร็วจริง"
+  keywords={['Web performance', 'Waterfall', 'Latency', 'Bandwidth', 'Browser cache', 'Cutaway Studio']}
+  jsonLd={[breadcrumbLd(origin, [{ name: 'หน้าแรก', path: '/' }, { name: 'Practice', path: '/practice' }, { name: 'หน้าเว็บโหลดช้าเพราะอะไร', path: '/lab/page-load' }])]}
+>
+  <main id="main" tabindex="-1">
+    <div class="pl" data-page-lab>
+      <div class="pl-side">
+        <h1>หน้าเว็บโหลดช้าเพราะอะไร</h1>
+        <p class="pl-lead">เว็บร้านข้าวแกงเปิดช้า ลองปรับทีละอย่าง แล้วดูว่าอะไรช่วยได้จริง</p>
+        <div class="pl-ctl">
+          {ROWS.map((r) => (
+            <div class="pl-row">
+              <span id={`pl-${r.key}`}>{r.nameTh}</span>
+              <div class="pl-seg" role="group" aria-labelledby={`pl-${r.key}`}>{r.opts.map((o, i) => <button type="button" data-set={r.key} data-v={i} aria-pressed={i === r.on ? 'true' : 'false'}>{o}</button>)}</div>
+            </div>
+          ))}
+        </div>
+        <p class="pl-say" data-say role="status"></p>
+        <p class="pl-links"><a href={`/learn/${LINK.lesson}#${LINK.step}`}>อ่านเรื่องนี้ในบทเรียน</a><a href="/lab/seats">ไปห้องลองที่นั่งสุดท้าย</a></p>
+        <p class="pl-note">ตัวเลขมาจากแบบจำลองอย่างง่าย ใช้ดูว่าอะไรส่งผลต่ออะไร ไม่ใช่ค่าจากเครือข่ายจริง</p>
+      </div>
+
+      <div class="pl-view">
+        <div class="pl-top">
+          <div class="ph" aria-hidden="true" data-phone>
+            <p class="ph-wait"><i></i></p>
+            <div class="ph-page">
+              <div class="ph-pic"><svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice"><rect width="160" height="90" fill="#ffe1b0"/><path d="M0 62h160v28H0z" fill="#d98a3c"/><path d="M18 24h124l10 16H8z" fill="#e2564d"/><path d="M39 24h21l-3 16H33zM81 24h21l5 16H82z" fill="#fff4e6"/><path d="M26 40h108v24H26z" fill="#fff8ec"/><circle cx="52" cy="58" r="9" fill="#7cb85c"/><circle cx="80" cy="58" r="9" fill="#f0a63a"/><circle cx="108" cy="58" r="9" fill="#c9563c"/></svg></div>
+              <strong>ข้าวแกงริมคลอง</strong>
+              <span class="ph-user">สวัสดี นัท</span>
+              <ul class="ph-menu"><li>แกงเขียวหวาน<b>55</b></li><li>ผัดเผ็ดปลา<b>60</b></li><li>ไข่พะโล้<b>45</b></li></ul>
+            </div>
+          </div>
+          <dl class="pl-read">
+            <div><dt>เห็นเมนู</dt><dd data-seen></dd><small data-was-seen></small></div>
+            <div><dt>ครบทั้งหน้า</dt><dd data-done></dd><small data-was-done></small></div>
+          </dl>
+          <div class="pl-play">
+            <button type="button" data-play>เปิดหน้าเว็บ</button>
+            <button type="button" data-slow aria-pressed="false">ช้าลง 4 เท่า</button>
+          </div>
+        </div>
+        <div class="pl-stage" aria-hidden="true"><div class="pl-scene"><div class="pl-rig">
+          <i class="pl-shadow"></i>
+          <div class="pb slab"><u></u><u></u><b></b></div>
+          <div class="pl-ticks" data-ticks></div>
+          {PARTS.map((p, i) => (
+            <div class="lane" style={`--n: ${i}; --c: ${p.c}`} data-lane={p.id}>
+              <span>{p.nameTh}</span>
+              <div class="pb bar"><u></u><u></u><b></b></div>
+              <em></em>
+            </div>
+          ))}
+          <i class="pl-now" data-now></i>
+        </div></div></div>
+      </div>
+    </div>
+  </main>
+</BaseLayout>
+
+<style is:global>
+  .pl { --plate: #1a2135; --side: #0d1120; max-width: 1440px; margin: 0 auto; padding: 30px 32px 56px; display: grid; grid-template-columns: minmax(340px, 10fr) minmax(0, 17fr); gap: 40px; min-height: calc(100svh - 66px); align-items: center; overflow-x: clip; }
+  html[data-theme='light'] .pl { --plate: #ffffff; --side: #9aa8c4; }
+  .pl h1 { font-size: clamp(27px, 3vw, 40px); line-height: 1.35; } .pl-lead { margin-top: 8px; font-size: 16.5px; line-height: 1.8; color: var(--ink-2); }
+  .pl-ctl { margin-top: 22px; border-top: 1px solid var(--line); }
+  .pl-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 58px; border-bottom: 1px solid var(--line); font-size: 15.5px; font-weight: 500; }
+  .pl-seg { display: flex; padding: 3px; border-radius: 11px; background: var(--ctrl-bg); } .pl-seg button { height: 34px; padding: 0 12px; border-radius: 8px; font-size: 14.5px; font-weight: 500; color: var(--ink-2); white-space: nowrap; cursor: pointer; } .pl-seg [aria-pressed='true'] { background: var(--brand-solid); color: var(--brand-on-solid); font-weight: 600; }
+  .pl-say { min-height: 5.4em; margin-top: 18px; font-size: 16.5px; line-height: 1.8; font-weight: 500; }
+  .pl-links { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-top: 6px; font-size: 15.5px; font-weight: 600; } .pl-links a { text-decoration: underline; text-underline-offset: 5px; text-decoration-color: var(--line-strong); } .pl-links a:hover { text-decoration-color: currentColor; }
+  .pl-note { margin-top: 14px; font-size: 13.5px; line-height: 1.7; color: var(--muted); }
+
+  .pl-view { min-width: 0; } .pl-top { display: grid; grid-template-columns: auto 1fr auto; align-items: end; gap: 28px; }
+  .pl-read { display: flex; gap: 34px; } .pl-read dt { font-size: 14px; color: var(--muted); } .pl-read dd { margin: 0; font-size: 34px; font-weight: 700; line-height: 1.25; font-variant-numeric: tabular-nums; } .pl-read small { display: block; min-height: 1.6em; font-size: 14px; line-height: 1.6; color: var(--muted); } .pl-read small[data-mood='good'] { color: var(--brand-ink); } .pl-read small[data-mood='bad'] { color: var(--tone-red-ink); }
+  .pl-play { display: grid; gap: 8px; } .pl-play button { height: 42px; padding: 0 18px; border-radius: 10px; font-size: 15px; font-weight: 600; background: var(--ctrl-bg); cursor: pointer; } .pl-play button:first-child { background: var(--brand-solid); color: var(--brand-on-solid); } .pl-play [aria-pressed='true'] { box-shadow: inset 0 0 0 2px var(--brand-solid); }
+
+  .ph { position: relative; width: 158px; height: 262px; border-radius: 22px; padding: 9px; background: #232b3f; box-shadow: 0 14px 34px rgba(0, 0, 0, 0.3); } html[data-theme='light'] .ph { background: #27324b; }
+  .ph-page, .ph-wait { position: absolute; inset: 9px; border-radius: 14px; background: #fff; color: #172036; overflow: hidden; }
+  .ph-wait { display: grid; place-items: center; z-index: 1; } .ph-wait i { width: 26px; height: 26px; border-radius: 50%; border: 3px solid #d5dbe8; border-top-color: #3d8bff; animation: pl-spin 0.8s linear infinite; } @keyframes pl-spin { to { rotate: 1turn; } }
+  .ph[data-html] .ph-wait { display: none; }
+  .ph-pic { height: 78px; background: #e6eaf3; } .ph-pic svg { display: block; width: 100%; height: 100%; opacity: 0; } .ph[data-image] .ph-pic svg { opacity: 1; }
+  .ph strong, .ph-user { display: block; padding: 0 10px; } .ph strong { margin-top: 8px; font-size: 15px; line-height: 1.5; } .ph-user { font-size: 12.5px; line-height: 1.6; color: #5b6883; }
+  .ph-menu { margin: 6px 10px 0; } .ph-menu li { display: flex; justify-content: space-between; padding: 4px 0; border-top: 1px solid #e6eaf3; font-size: 12.5px; line-height: 1.6; } 
+  .ph:not([data-css]) .ph-pic { height: 0; } .ph:not([data-css]) strong { font-family: serif; font-weight: 400; } .ph:not([data-css]) :is(.ph-user, .ph-menu) { visibility: hidden; }
+  .ph:not([data-user]) .ph-user, .ph:not([data-menu]) .ph-menu li { color: transparent; } .ph:not([data-user]) .ph-user { width: 74px; margin: 3px 10px; height: 13px; padding: 0; border-radius: 5px; background: #e6eaf3; } .ph:not([data-menu]) .ph-menu li { height: 13px; margin: 7px 0; border: 0; border-radius: 5px; background: #e6eaf3; } .ph:not([data-menu]) .ph-menu b { display: none; }
+
+  .pl-stage { position: relative; height: 420px; } .pl-scene { --u: 1; position: absolute; left: 50%; top: 47%; width: 0; height: 0; perspective: 2200px; transform: scale(var(--u)); }
+  .pl-rig, .lane, .pb { transform-style: preserve-3d; } .pl-rig { position: absolute; left: -370px; top: -180px; width: 740px; height: 360px; transform: rotateX(50deg) rotateZ(-20deg); }
+  .pb { position: absolute; width: var(--w); height: var(--h); } .pb > * { position: absolute; display: block; } .pb > b { inset: 0; transform: translateZ(var(--d)); background: var(--top); }
+  .pb > u:nth-child(1) { left: 0; right: 0; bottom: 0; height: var(--d); transform-origin: bottom; transform: rotateX(-90deg); background: var(--front); } .pb > u:nth-child(2) { left: 0; top: 0; bottom: 0; width: var(--d); transform-origin: left; transform: rotateY(-90deg); background: var(--left); }
+  .slab { --w: 740px; --h: 360px; --d: 14px; --top: var(--plate); --front: color-mix(in srgb, #46557a 55%, var(--side)); --left: color-mix(in srgb, #46557a 35%, var(--side)); } .slab > b { border: 1.5px solid color-mix(in srgb, #7f8fb4 45%, transparent); }
+  .pl-shadow { position: absolute; inset: 0; border-radius: 40px; background: #000; opacity: 0.34; filter: blur(18px); transform: translateZ(-34px); } html[data-theme='light'] .pl-shadow { background: #51658f; opacity: 0.2; }
+  .lane { position: absolute; left: 0; top: calc(20px + var(--n) * 50px); width: 740px; height: 40px; transform: translateZ(15px); }
+  .lane span { position: absolute; left: 20px; top: 0; font-size: 18px; font-weight: 600; line-height: 40px; white-space: nowrap; }
+  .bar { left: calc(200px + var(--from, 0) * 480px); top: 4px; --w: calc(var(--len, 0) * 480px); --h: 32px; --d: 26px; --top: color-mix(in srgb, var(--c) 84%, #fff); --front: color-mix(in srgb, var(--c) 82%, #000); --left: color-mix(in srgb, var(--c) 58%, #000); transform-origin: 0 50%; transform: scale3d(var(--k, 1), 1, 1); }
+  .lane:not([data-begun]) .bar { visibility: hidden; } .lane[data-kept] .bar { --d: 8px; min-width: 8px; }
+  .lane em { position: absolute; left: calc(208px + (var(--from, 0) + var(--len, 0)) * 480px); top: 0; font-style: normal; font-size: 16px; font-weight: 600; line-height: 40px; white-space: nowrap; color: var(--ink-2); font-variant-numeric: tabular-nums; opacity: 0; transform: translateZ(30px); } .lane[data-end] em { opacity: 1; }
+  .lane[data-kept] em { transform: translateZ(9px); }
+  .lane[data-late] em { left: auto; right: calc(748px - 200px - var(--from, 0) * 480px); }
+  .pl-ticks { position: absolute; inset: 0; transform: translateZ(15px); } .pl-ticks i { position: absolute; top: 12px; bottom: 34px; width: 1.5px; background: var(--line-strong); } .pl-ticks span { position: absolute; bottom: 5px; translate: -50% 0; font-size: 15px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .pl-now { position: absolute; left: 200px; top: 12px; width: 2.5px; height: 314px; background: var(--ink); transform: translate3d(calc(var(--t, 0) * 480px), 0, 16px); }
+
+  @media (min-width: 901px) and (max-width: 1240px) { .pl { gap: 24px; grid-template-columns: 350px minmax(0, 1fr); } .pl-scene { --u: 0.72; } .pl-stage { height: 320px; } .pl-top { gap: 18px; grid-template-columns: auto 1fr; } .pl-play { grid-column: 1 / -1; display: flex; } .pl-seg button { padding: 0 9px; } .pl-read { gap: 20px; } .pl-read dd { font-size: 28px; } }
+  @media (min-width: 901px) and (max-height: 840px) { .pl { padding-top: 14px; } .pl-stage { height: 350px; } .pl-scene { --u: 0.84; } } @media (min-width: 901px) and (max-width: 1240px) and (max-height: 840px) { .pl-scene { --u: 0.72; } }
+  @media (max-width: 900px) {
+    .pl { display: flex; flex-direction: column; align-items: stretch; gap: 0; padding: 20px 18px 48px; } .pl-side { display: contents; } .pl-view { order: 1; margin-top: 14px; } .pl-ctl { order: 2; margin-top: 4px; } .pl-say { order: 3; min-height: 4em; margin-top: 14px; } .pl-links { order: 4; } .pl-note { order: 5; }
+    .pl-stage { height: 340px; } .pl-scene { --u: 0.8; }
+  }
+  @media (max-width: 640px) {
+    .pl-top { grid-template-columns: auto 1fr; gap: 12px 18px; align-items: center; } .pl-play { grid-column: 1 / -1; display: flex; } .pl-read { display: grid; gap: 10px; } .pl-read dd { font-size: 28px; }
+    .ph { width: 138px; height: 226px; } .ph-pic { height: 60px; } .ph strong { margin-top: 5px; font-size: 14px; padding-right: 0; } .ph-menu { margin-top: 3px; } .ph-menu li { padding: 2px 0; }
+    .pl-stage { height: 218px; } .pl-scene { --u: 0.48; } .lane span, .lane em { font-size: 23px; } .pl-ticks span { font-size: 21px; }
+    .pl-row { flex-wrap: wrap; padding: 9px 0; gap: 6px 12px; }
+  }
+  @media (max-width: 359px) { .pl-scene { --u: 0.4; } .pl-stage { height: 186px; } }
+</style>
+
+<script>
+  import { load, type PageSetup, type PartId } from '../../lab/page';
+
+  document.addEventListener('astro:page-load', () => {
+    const root = document.querySelector<HTMLElement>('[data-page-lab]');
+    if (!root) return;
+    const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const ms = (n: number) => `${Math.round(n).toLocaleString('en-US')} ms`;
+    const phone = $('[data-phone]'), now = $('[data-now]');
+    const set: PageSetup = { place: 2, together: false, image: 1, repeat: false };
+    let res = load(set), span = 2400, slow = 1, raf = 0;
+
+    const say = () => {
+      if (res.done - res.seen > 400) return 'เมนูขึ้นแล้วแต่รูปยังมาไม่ครบ เพราะไฟล์ใหญ่ ย้ายเซิร์ฟเวอร์มาใกล้ก็ช่วยรูปได้นิดเดียว ต้องย่อรูปก่อนส่ง';
+      if (set.repeat && !set.together) return 'หน้าตากับรูปมีอยู่ในเครื่องแล้วจึงไม่ต้องขอใหม่ แต่เมนูยังรอชื่อผู้ใช้ก่อน ทั้งที่ไม่ต้องใช้คำตอบนั้น';
+      if (set.repeat) return set.place === 2 ? 'หน้าตากับรูปมีอยู่ในเครื่องแล้ว ที่เหลือคือเวลาเดินทางของข้อมูลที่ต้องถามใหม่ทุกครั้ง' : 'หน้าตากับรูปมีอยู่ในเครื่องแล้ว ขอใหม่เฉพาะของที่เปลี่ยนได้';
+      if (!set.together) return set.place === 2 ? 'แต่ละแท่งยาวเพราะเดินทางไกล และเมนูยังต้องรอชื่อผู้ใช้ก่อน ทั้งที่ไม่ต้องใช้คำตอบนั้น' : 'เมนูรอชื่อผู้ใช้ก่อน ทั้งที่ไม่ต้องใช้คำตอบนั้น ขอพร้อมกันได้เลย';
+      return set.place === 2 ? 'ไม่มีอะไรรอกันโดยไม่จำเป็นแล้ว ที่เหลือคือระยะทาง ไปกลับหนึ่งรอบใช้ 220 ms' : 'ทุกส่วนมาเกือบพร้อมกัน คนเปิดแทบไม่รู้สึกว่ารอ';
+    };
+    const draw = (t: number) => {
+      now.style.setProperty('--t', String(Math.min(1, t / span)));
+      for (const b of res.bars) {
+        const lane = $(`[data-lane='${b.id}']`), done = t >= b.to;
+        lane.querySelector<HTMLElement>('.bar')!.style.setProperty('--k', String(Math.max(0.001, Math.min(1, (t - b.from) / (b.to - b.from)))));
+        lane.toggleAttribute('data-begun', t > b.from);
+        lane.toggleAttribute('data-end', done);
+        phone.toggleAttribute(`data-${b.id satisfies PartId}`, done);
+      }
+    };
+    const play = () => {
+      cancelAnimationFrame(raf);
+      if (calm) { draw(res.done); return; }
+      const t0 = performance.now();
+      const tick = (at: number) => {
+        if (!root.isConnected) return;
+        const t = Math.max(0, at - t0) / slow;
+        draw(Math.min(t, res.done));
+        if (t < res.done) raf = requestAnimationFrame(tick);
+      };
+      raf = requestAnimationFrame(tick);
+    };
+    const change = (el: HTMLElement, was: number, is: number) => {
+      const d = Math.round(is) - Math.round(was);
+      el.textContent = d ? `${d < 0 ? 'เร็วขึ้น' : 'ช้าลง'} ${ms(Math.abs(d))}` : 'เท่าเดิม';
+      el.dataset.mood = d < 0 ? 'good' : d ? 'bad' : '';
+    };
+    const show = (was?: { seen: number; done: number }) => {
+      span = [400, 800, 1600, 2400].find((s) => res.done <= s)!;
+      for (const b of res.bars) {
+        const lane = $(`[data-lane='${b.id}']`);
+        lane.style.setProperty('--from', String(b.from / span));
+        lane.style.setProperty('--len', String((b.to - b.from) / span));
+        lane.toggleAttribute('data-kept', b.kept);
+        lane.toggleAttribute('data-late', b.to / span > 0.86);
+        lane.querySelector('em')!.textContent = b.kept ? 'มีในเครื่องแล้ว' : ms(b.to - b.from);
+      }
+      $('[data-ticks]').innerHTML = [0, 1, 2, 3, 4].map((i) => `<i style="left:${200 + i * 120}px"></i><span style="left:${200 + i * 120}px">${i === 4 ? ms(span) : (span / 4) * i}</span>`).join('');
+      $('[data-seen]').textContent = ms(res.seen); $('[data-done]').textContent = ms(res.done);
+      $('[data-say]').textContent = say();
+      if (was) { change($('[data-was-seen]'), was.seen, res.seen); change($('[data-was-done]'), was.done, res.done); }
+      play();
+    };
+    root.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('button');
+      if (!b) return;
+      if ('play' in b.dataset) play();
+      if ('slow' in b.dataset) { slow = slow === 1 ? 4 : 1; b.setAttribute('aria-pressed', String(slow > 1)); play(); }
+      const key = b.dataset.set as keyof PageSetup | undefined;
+      if (!key) return;
+      const v = Number(b.dataset.v);
+      const was = res;
+      if (key === 'place' || key === 'image') set[key] = v; else set[key] = v === 1;
+      root.querySelectorAll<HTMLElement>(`[data-set='${key}']`).forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      res = load(set);
+      show(was);
+    });
+    show();
+    root.dataset.ready = '';
+  });
+</script>

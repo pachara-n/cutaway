@@ -2,10 +2,14 @@
 const LOAD = { href: '/lab', titleTh: 'ลองปล่อยคนเข้าจนระบบล้น', noteTh: 'ปรับเครื่อง แคช และสารบัญเอง แล้วดูว่าติดตรงไหน' };
 const SEAT = { href: '/lab/seats', titleTh: 'ลองสลับลำดับเอง', noteTh: 'สองคนจองที่นั่งสุดท้าย ใครขยับก่อนแล้วพัง' };
 
+const PAGE = { href: '/lab/page-load', titleTh: 'ลองปรับให้หน้าเว็บเร็วขึ้น', noteTh: 'ระยะทาง ลำดับการขอ และขนาดรูป อะไรช่วยได้จริง' };
+
 export const LABS: Record<string, { href: string; titleTh: string; noteTh: string }> = {
   'p07-load-balancing-scaling': LOAD,
   'p07-caching-strategies-pitfalls': LOAD,
   'p06-indexing-deep-dive': LOAD,
+  'p04-request-lifecycle-e2e': PAGE,
+  'p04-http-evolution': PAGE,
   'p01-concurrency-race-conditions': SEAT,
   'p06-acid-isolation-levels': SEAT,
 };
