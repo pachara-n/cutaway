@@ -45,7 +45,7 @@ const total = pillars.reduce((n, p) => n + p.lessons.length, 0);
   <div class="sb-foot">
     <p><span>อ่านแล้ว</span><span data-read>0 / {total} บท</span></p>
     <div><i data-bar></i></div>
-    <button type="button" data-clear hidden>ล้างที่อ่านไว้ทั้งหมด</button>
+    <button type="button" data-clear data-off>ล้างที่อ่านไว้ทั้งหมด</button>
   </div>
   <script is:inline data-astro-rerun>
     try {
@@ -66,7 +66,7 @@ const total = pillars.reduce((n, p) => n + p.lessons.length, 0);
         });
         var total = Number(sb.dataset.total || 0);
         var clr = sb.querySelector('[data-clear]');
-        if (clr) clr.hidden = n === 0;
+        if (clr) clr.toggleAttribute('data-off', n === 0);
         var rd = sb.querySelector('[data-read]');
         if (rd) rd.textContent = n + ' / ' + total + ' บท';
         var bar = sb.querySelector('[data-bar]');
@@ -107,6 +107,7 @@ const total = pillars.reduce((n, p) => n + p.lessons.length, 0);
   .sb-foot div { height: 5px; margin-top: 7px; border-radius: 9px; background: var(--line); overflow: hidden; }
   .sb-foot i { display: block; height: 100%; width: 0; border-radius: 9px; background: var(--brand-solid); transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
   .sb-foot button { margin-top: 8px; font-size: 12.5px; line-height: 1.6; color: var(--muted); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+  .sb-foot button[data-off] { visibility: hidden; }
   .sb-foot button:hover { color: var(--ink); }
   .sb-backdrop { display: none; }
   @media (max-width: 1279px) {
@@ -133,7 +134,7 @@ const total = pillars.reduce((n, p) => n + p.lessons.length, 0);
       if (undo) { const back = undo; undo = null; back(); return; }
       const restore = clearProgress();
       undo = restore;
-      clear.hidden = false;
+      clear.removeAttribute('data-off');
       clear.textContent = 'ล้างแล้ว กดเพื่อเอากลับมา';
     });
     sb.querySelectorAll<HTMLElement>('[data-tick]').forEach((b) => b.addEventListener('click', () => toggleRead(b.dataset.tick!)));
@@ -143,7 +144,7 @@ const total = pillars.reduce((n, p) => n + p.lessons.length, 0);
       sb.querySelectorAll<HTMLElement>('[data-tick]').forEach((b) => { const d = done(b.dataset.tick!); if (d) n++; b.setAttribute('aria-pressed', String(d)); });
       sb.querySelectorAll<HTMLElement>('[data-count]').forEach((c) => { const s = c.dataset.count!.split(','); c.textContent = `${s.filter(done).length}/${s.length}`; });
       const total = Number(sb.dataset.total);
-      if (!undo) { clear.hidden = n === 0; clear.textContent = 'ล้างที่อ่านไว้ทั้งหมด'; }
+      if (!undo) { clear.toggleAttribute('data-off', n === 0); clear.textContent = 'ล้างที่อ่านไว้ทั้งหมด'; }
       sb.querySelector('[data-read]')!.textContent = `${n} / ${total} บท`;
       sb.querySelector<HTMLElement>('[data-bar]')!.style.width = `${(n / total) * 100}%`;
     });

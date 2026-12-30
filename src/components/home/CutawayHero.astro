@@ -88,8 +88,8 @@ const layers = lab ? [...LAYERS.slice(0, 3), { id: 'cache' as const, pillar: 'p0
     </ol>
   </div>
   {!driven && <div class="cx-say">
-    <p aria-live="off" data-say>คำสั่งซื้อหนึ่งครั้ง เดินทางผ่านทั้งห้าชั้น</p>
     <button type="button" data-replay>ส่งคำสั่งซื้อ</button>
+    <p aria-live="off" data-say>คำสั่งซื้อหนึ่งครั้ง เดินทางผ่านทั้งห้าชั้น</p>
   </div>}
 </div>
 
@@ -182,8 +182,8 @@ const layers = lab ? [...LAYERS.slice(0, 3), { id: 'cache' as const, pillar: 'p0
   html[data-theme='light'] .cx-labels :is(li[data-on] strong, a:hover strong) { color: color-mix(in srgb, var(--c) 38%, var(--ink)); }
   .cx-labels a:hover strong { text-decoration: underline; text-underline-offset: 4px; }
   .cx-labels li[data-on] span { color: var(--ink-2); }
-  .cx-say { margin-top: -6px; margin-right: 22%; display: flex; align-items: center; justify-content: center; gap: 16px; min-height: 48px; font-size: 15.5px; line-height: 1.55; color: var(--ink-2); }
-  .cx-say button { flex-shrink: 0; height: 40px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--line-strong); background: var(--sheet); font-size: 14.5px; font-weight: 600; color: var(--ink); cursor: pointer; transition: border-color 0.15s, transform 0.12s; }
+  .cx-say { margin-top: -6px; margin-right: 22%; display: grid; grid-template-columns: 8.2em 19em; align-items: center; justify-content: center; gap: 16px; min-height: 48px; font-size: 15.5px; line-height: 1.55; color: var(--ink-2); }
+  .cx-say button { height: 40px; padding: 0; border-radius: 12px; border: 1px solid var(--line-strong); background: var(--sheet); font-size: 14.5px; font-weight: 600; color: var(--ink); cursor: pointer; transition: border-color 0.15s, transform 0.12s; }
   .cx-say button:hover { border-color: var(--brand-solid); } .cx-say button:active { transform: scale(0.97); }
   .cx-say p[data-swap] { animation: rd-up 0.32s var(--st-ease); }
 
@@ -195,7 +195,7 @@ const layers = lab ? [...LAYERS.slice(0, 3), { id: 'cache' as const, pillar: 'p0
     .cx { --u: 0.5; }
     .cx-view { height: 376px; } .cx-scene { left: 37%; }
     .cx-labels { left: 76%; } .cx-labels li { top: calc(51% - (var(--i) - 2) * var(--gap) * 0.9 * var(--u)); } .cx-labels span { display: none; } .cx-labels strong { font-size: 14px; } .cx-labels :is(a, div) { padding: 7px 0 7px 9px; } .cx-labels :is(a, div)::before { width: 14px; }
-    .cx-say { position: static; flex-direction: column; gap: 8px; text-align: center; min-height: 92px; }
+    .cx-say { position: static; margin-right: 0; grid-template-columns: 8.2em; justify-content: center; gap: 8px; min-height: 92px; } .cx-say p { width: 100vw; margin-left: calc(4.1em - 50vw); text-align: center; }
   }
   @media (prefers-reduced-motion: reduce) { .cx *, .cx { animation: none !important; transition: none !important; } }
   html[data-reduced-motion='true'] .cx * { animation: none !important; transition: none !important; }
