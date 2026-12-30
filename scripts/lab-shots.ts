@@ -1,5 +1,5 @@
 /**
- * Photographs the 3D scene of each lab, in both themes, for the cards on the home and Practice pages: public/labs/<id>-<theme>.webp
+ * Photographs the 3D scene of each lab, in both themes, for the cards on the home and Practice pages: public/labs/<id>-<theme>.webp, and a smaller -s.webp for small screens
  * Usage: start the dev server, then npx tsx scripts/lab-shots.ts [base url] [lab id ...]   Run it again after changing a lab's scene.
  */
 import { mkdirSync } from 'node:fs';
@@ -32,6 +32,7 @@ for (const lab of LABS.filter((l) => !only.length || only.includes(l.id))) for (
   const shot = await page.screenshot({ omitBackground: true });
   const cut = await sharp(shot).trim({ background: { r: 0, g: 0, b: 0, alpha: 0 }, threshold: 12 }).toBuffer();
   const info = await sharp(cut).resize(640, 380, { fit: 'inside' }).webp({ quality: 84 }).toFile(`public/labs/${lab.id}-${theme}.webp`);
+  await sharp(cut).resize(480, 285, { fit: 'inside' }).webp({ quality: 82 }).toFile(`public/labs/${lab.id}-${theme}-s.webp`);
   console.log(lab.id, theme, `${info.width}x${info.height}`, `${Math.round(info.size / 1024)} KB`);
   await page.close();
 }

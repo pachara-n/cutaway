@@ -4,11 +4,12 @@ import { ROOMS } from '../data/labs';
 
 interface Props { compact?: boolean; heading: 'h2' | 'h3' }
 const { compact = false, heading: H } = Astro.props;
+const sizes = compact ? '(max-width: 560px) 36vw, (max-width: 1000px) 19vw, 125px' : '(max-width: 560px) 36vw, (max-width: 1000px) 38vw, 324px';
 ---
 <ul class:list={['rooms', compact && 'compact']}>
   {(compact ? ROOMS : ROOMS.slice(0, 6)).map((r) => (
     <li><a href={r.href}>
-      <span class="room-pic">{['dark', 'light'].map((t) => <img src={`/labs/${r.id}-${t}.webp`} data-t={t} alt="" width="640" height="380" loading="lazy" decoding="async" />)}</span>
+      <span class="room-pic">{['dark', 'light'].map((t) => <img src={`/labs/${r.id}-${t}.webp`} srcset={`/labs/${r.id}-${t}-s.webp 480w, /labs/${r.id}-${t}.webp 640w`} sizes={sizes} data-t={t} alt="" width="640" height="380" loading="lazy" decoding="async" />)}</span>
       <H>{r.nameTh}</H>
       {!compact && <p>{r.noteTh}</p>}
     </a></li>
