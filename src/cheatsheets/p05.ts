@@ -3,6 +3,7 @@ import { defineSheet } from './types';
 const PIPE = 'p05-browser-rendering-pipeline';
 const LOOP = 'p05-browser-event-loop-microtasks';
 const STATE = 'p05-where-state-lives';
+const A11Y = 'p05-usable-without-a-mouse';
 const MODE = 'p05-rendering-modes-hydration';
 
 export default defineSheet({
@@ -49,6 +50,7 @@ export default defineSheet({
     { titleTh: 'Event Loop', points: ['ทำงานหนึ่งชิ้น ล้างคิวด่วนจนหมด แล้ววาดจอถ้าถึงรอบ', 'setTimeout 0 ยังต้องต่อคิวงาน', 'rAF ไม่ได้รันทุกวงรอบ อย่าเดาลำดับเทียบกับ setTimeout'], watchTh: 'คิวด่วนที่เติมตัวเองไม่หยุด ทำให้จอไม่ได้วาดและคลิกไม่ทำงาน', link: { lesson: LOOP, step: 'loop' } },
     { titleTh: 'เว้นช่องให้จอ', points: ['งานเกิน 50 ms นับเป็นงานยาว ผู้ใช้อาจรู้สึกว่าค้าง', 'await กับ Promise ที่เสร็จแล้ว ไม่ได้เว้นช่องให้วาดจอ'], code: 'const nextTask = () =>\n  new Promise((r) => setTimeout(r, 0))\n\nfor (const part of parts) {\n  await nextTask()\n  build(part)\n}', link: { lesson: LOOP, step: 'split' } },
     { titleTh: 'State อยู่ที่ไหน', points: ['หนึ่งเรื่องมีเจ้าของเดียว ส่วนอื่นรับไปแสดง', 'ค่าที่คิดจากของเดิมได้ ไม่ต้องจำแยก', 'วางให้ใกล้คนใช้ก่อน ยกขึ้นเมื่อมีคนอื่นต้องใช้', 'สิ่งที่อยากให้ติดไปกับลิงก์ เก็บในที่อยู่เว็บ'], watchTh: 'ข้อมูลที่โหลดจากเซิร์ฟเวอร์เป็นสำเนา เก่าได้เสมอ', link: { lesson: STATE, step: 'homes' } },
+    { titleTh: 'ใช้ได้โดยไม่มีเมาส์', points: ['เลือกแท็กจากหน้าที่ ปุ่มใช้ button ลิงก์ใช้ a', 'กรอบตอนกด Tab ต้องเห็นชัด', 'ปุ่มไอคอนและช่องกรอกต้องมีชื่อ', 'ตัวหนังสือปกติ ความต่างสีอย่างน้อย 4.5 ต่อ 1'], watchTh: 'อย่าบอกเรื่องสำคัญด้วยสีอย่างเดียว', link: { lesson: A11Y, step: 'real-button' } },
     { titleTh: 'การรอสองแบบ', points: ['รอเห็นคือจอว่าง รอใช้คือเห็นแล้วแต่กดไม่ติด', 'Hydration คือการต่อคำสั่งเข้ากับหน้าที่วาดไว้แล้ว', 'ส่ง JavaScript น้อยลง การรอใช้ก็สั้นลง'], watchTh: 'วันที่ เวลา และค่าสุ่ม อาจทำให้หน้าสองฝั่งไม่ตรงกัน', link: { lesson: MODE, step: 'two-waits' } },
   ],
 });

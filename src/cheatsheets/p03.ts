@@ -1,7 +1,7 @@
 import { defineSheet } from './types';
 
 export default defineSheet({
-  introTh: 'ทั้งสามวิธีคล้ายกันตรงที่รู้ว่าส่วนไหนข้ามได้ เลยไม่ต้องลองให้ครบทุกแบบ',
+  introTh: 'สามวิธีแรกคล้ายกันตรงที่รู้ว่าส่วนไหนข้ามได้ เลยไม่ต้องลองให้ครบทุกแบบ ส่วน Recursion ใช้กับของที่ซ้อนกันเป็นชั้น',
   picks: [
     { whenTh: 'ข้อมูลเรียงแล้ว และหาสองค่าที่รวมกันได้ตามเป้า', useTh: 'Two Pointers', link: { lesson: 'p03-two-pointers', step: 'two-ends' } },
     { whenTh: 'รวมสองรายการที่เรียงแล้วให้เป็นรายการเดียว', useTh: 'ตัวชี้ฝั่งละตัว', link: { lesson: 'p03-two-pointers', step: 'merge' } },
@@ -10,6 +10,7 @@ export default defineSheet({
     { whenTh: 'หาช่วงที่รวมได้พอดี และมีเลขติดลบ', useTh: 'ผลรวมสะสม (prefix sum)', link: { lesson: 'p03-sliding-window', step: 'prefix' } },
     { whenTh: 'หาจุดแรกที่คำตอบเปลี่ยนจากไม่เป็นใช่', useTh: 'Binary Search', link: { lesson: 'p03-binary-search-and-answer', step: 'yes-no' } },
     { whenTh: 'หาค่าที่น้อยที่สุดที่ยังใช้งานได้', useTh: 'เดาค่ากลาง แล้วลองว่าพอไหม', link: { lesson: 'p03-binary-search-and-answer', step: 'tray-search' } },
+    { whenTh: 'ของที่ซ้อนกันโดยไม่รู้ว่ากี่ชั้น', useTh: 'Recursion ถามคำถามเดิมกับชิ้นข้างใน', link: { lesson: 'p03-recursion', step: 'same-question' } },
   ],
   flow: {
     titleTh: 'ถามตัวเองตามลำดับนี้',
@@ -70,6 +71,12 @@ export default defineSheet({
       code: 'while (lo < hi) {\n  const mid = Math.floor((lo + hi) / 2)\n  if (ok(mid)) hi = mid\n  else lo = mid + 1\n}',
       watchTh: 'เขียน lo = mid แล้วลูปอาจไม่จบ',
       link: { lesson: 'p03-binary-search-and-answer', step: 'ask-middle' },
+    },
+    {
+      titleTh: 'Recursion',
+      points: ['ต้องมีจุดที่ตอบได้เลย', 'ทุกครั้งที่เรียก ชิ้นงานต้องเล็กลง', 'เชื่อคำตอบของชั้นล่าง แล้วดูว่ารวมถูกไหม'],
+      watchTh: 'ถ้าข้อมูลวนกลับมาที่เดิมได้ ให้จดว่าเคยไปที่ไหนแล้ว',
+      link: { lesson: 'p03-recursion', step: 'up' },
     },
   ],
 });
