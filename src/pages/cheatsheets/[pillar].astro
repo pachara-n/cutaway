@@ -68,7 +68,7 @@ const title = `Cheatsheet · ${pillar.data.titleTh}`;
         <div class="cs-table" tabindex="0" role="region" aria-label={t.titleTh}>
           <table>
             <thead><tr>{t.cols.map((c) => <th scope="col">{c}</th>)}</tr></thead>
-            <tbody>{t.rows.map((r) => <tr>{r.map((c, i) => i === 0 ? <th scope="row">{c}</th> : <td>{c}</td>)}</tr>)}</tbody>
+            <tbody>{t.rows.map((r) => <tr>{r.map((c, i) => i === 0 ? <th scope="row">{c}</th> : <td data-col={t.cols[i]}>{c}</td>)}</tr>)}</tbody>
           </table>
         </div>
         {t.noteTh && <p class="cs-note">{t.noteTh}</p>}

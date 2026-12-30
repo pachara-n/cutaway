@@ -65,6 +65,9 @@ export default function LessonReader({ slug, pillar, lesson, story, crumb, next,
   const [paused, setPaused] = useState(false);
   const [replay, setReplay] = useState(0);
   const [full, setFull] = useState(false);
+  const [zoom, setZoom] = useState(false);
+  const panRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
   const [picked, setPicked] = useState<string | null>(null);
   const [pointed, setPointed] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
@@ -109,6 +112,9 @@ export default function LessonReader({ slug, pillar, lesson, story, crumb, next,
     if (idx === last) { if (moved && !isRead($progress.get(), slug)) setLessonStatus(slug, 'mastered'); }
     else if (idx === 1 && ($progress.get().lessons[slug]?.status ?? 'not_started') === 'not_started') setLessonStatus(slug, 'learning');
     bodyRef.current?.scrollTo({ top: 0 });
+    // Phones scroll the whole page: bring the new picture back into view
+    const top = stageRef.current?.getBoundingClientRect().top ?? 0;
+    if (moved && top < 66 && window.matchMedia('(max-width: 1023px)').matches) window.scrollBy({ top: top - 76 });
     const rail = railRef.current;
     const el = rail?.children[idx] as HTMLElement | undefined;
     if (rail && el) rail.scrollTo({ left: el.offsetLeft - rail.clientWidth / 2 + el.clientWidth / 2, behavior: 'smooth' });
@@ -128,6 +134,18 @@ export default function LessonReader({ slug, pillar, lesson, story, crumb, next,
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [go, idx]);
+
+  // The enlarged picture covers the page, so the page behind it must not scroll
+  useEffect(() => {
+    if (!full) { setZoom(false); return; }
+    const root = document.documentElement;
+    root.style.overflow = 'hidden';
+    return () => { root.style.overflow = ''; };
+  }, [full]);
+  useEffect(() => {
+    const pan = panRef.current;
+    if (pan && zoom) pan.scrollTo({ left: (pan.scrollWidth - pan.clientWidth) / 2, top: (pan.scrollHeight - pan.clientHeight) / 2 });
+  }, [zoom]);
 
   const step = steps[idx]!;
   const frame = resolveFrame(story, step.id);
@@ -152,7 +170,7 @@ export default function LessonReader({ slug, pillar, lesson, story, crumb, next,
         </button>
       ) : next ? (
         <a className="dts-btn-pop rd-next" data-next href={`/learn/${next.slug}`}>
-          <span className="truncate">บทถัดไป: {next.title}</span>
+          <span className="rd-nextup"><small>บทถัดไป</small><span className="truncate">{next.title}</span></span>
           <Icon d="M5 12h14M13 6l6 6-6 6" />
         </a>
       ) : (
@@ -173,7 +191,8 @@ export default function LessonReader({ slug, pillar, lesson, story, crumb, next,
           <h1><Phrases text={lesson.titleTh} /></h1>
         </header>
 
-        <div className="rd-stage">
+        <div className="rd-stage" ref={stageRef}>
+          <div className="rd-pan" ref={panRef} data-zoom={zoom || undefined}>
           <Stage
             story={story}
             step={step.id}
@@ -183,10 +202,12 @@ export default function LessonReader({ slug, pillar, lesson, story, crumb, next,
             onPick={(id) => setPicked((p) => (p === id ? null : id))}
             label={`ภาพประกอบ: ${step.headingTh}`}
           />
+          </div>
           <Hud items={frame.hud} />
           <div className="rd-tools">
             <button type="button" onClick={() => { setPaused(false); setReplay((n) => n + 1); }} title="เล่นภาพใหม่ (R)" aria-label="เล่นภาพใหม่"><Icon d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5" size={15} /></button>
             <button type="button" onClick={() => setPaused((p) => !p)} aria-pressed={paused} title={paused ? 'เล่นต่อ (Space)' : 'หยุดภาพ (Space)'} aria-label={paused ? 'เล่นต่อ' : 'หยุดภาพ'}><Icon d={paused ? 'M7 4l13 8-13 8z' : 'M8 5v14M16 5v14'} size={15} /></button>
+            {full && <button type="button" className="rd-zoom" onClick={() => setZoom((v) => !v)} aria-pressed={zoom} aria-label={zoom ? 'ดูทั้งภาพ' : 'ซูมเข้า'}><Icon d={zoom ? 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M20 20l-4-4M8 11h6' : 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M20 20l-4-4M8 11h6M11 8v6'} size={16} /></button>}
             <button type="button" onClick={() => setFull((v) => !v)} aria-pressed={full} title={full ? 'ย่อภาพ (F)' : 'ขยายภาพ (F)'} aria-label={full ? 'ย่อภาพ' : 'ขยายภาพ'}><Icon d={full ? 'M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5' : 'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5'} size={15} /></button>
           </div>
           {pickedActor?.what ? (
@@ -195,7 +216,7 @@ export default function LessonReader({ slug, pillar, lesson, story, crumb, next,
               <span>{pickedActor.what}</span>
               <button type="button" onClick={() => setPicked(null)} aria-label="ปิดคำอธิบาย"><Icon d="M6 6l12 12M18 6L6 18" size={14} /></button>
             </div>
-          ) : (
+          ) : zoom ? <p className="rd-hint" key="drag">ลากภาพเพื่อเลื่อนดู</p> : (
             idx === 0 && frame.show.some((id) => frame.actors[id]?.what) && <p className="rd-hint">แตะในภาพดูได้ว่าแต่ละอย่างคืออะไร</p>
           )}
           {full && (

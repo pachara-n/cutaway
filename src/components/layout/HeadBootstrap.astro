@@ -3,6 +3,11 @@
 ---
 <script is:inline>
   (function () {
+    // The browser bar follows the theme of the site, not of the phone
+    function paintBar() {
+      var bar = document.querySelector('meta[name="theme-color"]');
+      if (bar) bar.setAttribute('content', document.documentElement.getAttribute('data-theme') === 'light' ? '#f3f5fa' : '#0a0c13');
+    }
     function applyPrefs() {
       var theme = 'dark';
       var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -19,6 +24,9 @@
       root.setAttribute('data-reduced-motion', reduced ? 'true' : 'false');
     }
     applyPrefs();
+    paintBar();
+    new MutationObserver(paintBar).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    document.addEventListener('astro:after-swap', paintBar);
     document.addEventListener('astro:after-swap', applyPrefs);
     // Paper is white, so print with the light colours whatever the screen uses
     window.addEventListener('beforeprint', function () { document.documentElement.setAttribute('data-theme', 'light'); });

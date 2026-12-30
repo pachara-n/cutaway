@@ -55,7 +55,7 @@ html[data-theme='light'] {
 .st-actor[data-dim='true'][data-on='true'] { opacity: 0.46; }
 .st-actor[role='button'] { cursor: pointer; }
 .st-ring { fill: none; stroke: transparent; stroke-width: 2; transition: stroke 160ms ease; }
-.st-actor[role='button']:hover .st-ring { stroke: color-mix(in srgb, var(--tone) 50%, transparent); }
+@media (hover: hover) { .st-actor[role='button']:hover .st-ring { stroke: color-mix(in srgb, var(--tone) 50%, transparent); } }
 .st-actor[role='button']:focus-visible .st-ring, .st-actor[data-selected] .st-ring { stroke: var(--tone); }
 .st-floor { fill: var(--tone); opacity: 0.16; }
 .st-cast { fill: var(--st-cast); }

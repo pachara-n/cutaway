@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import { CANVAS, DEVICE_SCALE, FONT, bodySize, fullRect, resolveFrame, textW, underlay, wireGeometry } from './geometry';
+import { CANVAS, DEVICE_SCALE, FONT, bodySize, fullRect, resolveFrame, textW, underlay, wireGeometry, type Rect } from './geometry';
 import { DEVICE_KINDS, DeviceArt } from './devices';
+import { stackFrame } from './narrow';
 import { PanelArt } from './panels';
 import type { Actor, DeviceKind, Frame, Story, Tone } from './types';
 
@@ -107,8 +108,7 @@ function startAngle(pts: Array<{ x: number; y: number }>): number {
   return (Math.atan2(a.y - b.y, a.x - b.x) * 180) / Math.PI;
 }
 
-function fit(ids: string[], frame: Frame, vb: { w: number; h: number }, pad: number, top = 0, bottom = 0, max = 2.2) {
-  const rs = ids.map((id) => fullRect(frame.actors[id]!));
+function fitRects(rs: Rect[], vb: { w: number; h: number }, pad: number, top = 0, bottom = 0, max = 2.2) {
   if (!rs.length) return WIDE;
   const x1 = Math.min(...rs.map((r) => r.x1)) - pad;
   const x2 = Math.max(...rs.map((r) => r.x2)) + pad;
@@ -119,11 +119,24 @@ function fit(ids: string[], frame: Frame, vb: { w: number; h: number }, pad: num
   return { k, x: vb.w / 2 - ((x1 + x2) / 2) * k, y: top + room / 2 - ((y1 + y2) / 2) * k, vb };
 }
 
-/** Everything a step shows, as large as the canvas allows */
-const fitAll = (frame: Frame, vb: { w: number; h: number }) => fit(frame.show, frame, vb, 22, frame.hud.length ? 44 : 14, 14, 1.42);
+const fit = (ids: string[], frame: Frame, ...rest: [vb: { w: number; h: number }, pad: number, top?: number, bottom?: number, max?: number]) =>
+  fitRects(ids.map((id) => fullRect(frame.actors[id]!)), ...rest);
 
-/** Wide stage: frame everything on it. Narrow stage: zoom to the focused objects, so labels stay readable */
-function useCamera(frame: Frame, enabled: boolean, thumb: boolean) {
+/** Everything a step shows, as large as the canvas allows. `unit` is canvas units per pixel */
+function fitAll(frame: Frame, vb: { w: number; h: number }, unit = 0.75) {
+  const at = (top: number) => fit(frame.show, frame, vb, 22, top, 14, 1.42);
+  if (frame.hud.length) return at(60 * unit);
+  const cam = at(14);
+  // The buttons sit in the top right corner: move down only when an object would end up under them
+  const hit = frame.show.some((id) => {
+    const r = fullRect(frame.actors[id]!);
+    return r.x2 * cam.k + cam.x > vb.w - 146 * unit && r.y1 * cam.k + cam.y < 56 * unit;
+  });
+  return hit ? at(60 * unit) : cam;
+}
+
+/** Wide stage: frame everything on it. Narrow stage: stack the objects, or zoom to the focused ones, so labels stay readable */
+function useCamera(wide: Frame, enabled: boolean, thumb: boolean) {
   const ref = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState<{ w: number; h: number } | null>(null);
   useEffect(() => {
@@ -133,26 +146,33 @@ function useCamera(frame: Frame, enabled: boolean, thumb: boolean) {
     ro.observe(el);
     return () => ro.disconnect();
   }, [enabled]);
-  const cam = useMemo(() => {
-    if (thumb) return fit(frame.show, frame, { w: CANVAS.w, h: 450 }, 26);
-    if (!size) return fitAll(frame, CANVAS);
-    if (size.w >= 560) return fitAll(frame, { w: Math.max(CANVAS.w, (CANVAS.h * size.w) / size.h), h: Math.max(CANVAS.h, (CANVAS.w * size.h) / size.w) });
+  const { cam, frame } = useMemo(() => {
+    const frame = wide;
+    const on = (cam: ReturnType<typeof fit>, frame = wide) => ({ cam, frame });
+    if (thumb) return on(fit(frame.show, frame, { w: CANVAS.w, h: 450 }, 26));
+    if (!size) return on(fitAll(frame, CANVAS));
+    if (size.w >= 560) {
+      const w = Math.max(CANVAS.w, (CANVAS.h * size.w) / size.h);
+      return on(fitAll(frame, { w, h: Math.max(CANVAS.h, (CANVAS.w * size.h) / size.w) }, w / size.w));
+    }
     // The view takes the shape of the container, sized in canvas units. Number chips and buttons sit on top of it.
     const unit = CANVAS.w / size.w;
-    const view = (ids: string[]) => fit(ids, frame, { w: CANVAS.w, h: size.h * unit }, 16, 56 * unit, 20 * unit);
+    const h = size.h * unit;
+    const view = (ids: string[]) => fit(ids, frame, { w: CANVAS.w, h }, 26, 56 * unit, 30 * unit);
     const all = view(frame.show);
-    if (!frame.focus.length) return all;
+    const close = frame.focus.length ? view(frame.focus) : all;
     // Cropping the other objects is only worth it when the text gets clearly larger
-    const close = view(frame.focus);
-    return close.k > all.k * 1.15 ? close : all;
-  }, [size, frame, thumb]);
-  return { ref, cam };
+    const best = close.k > all.k * 1.15 ? close : all;
+    const stacked = stackFrame(frame, { w: CANVAS.w, h, pad: 26, top: 56 * unit, bottom: 30 * unit, max: 2.2 }, best.k * 1.12);
+    return stacked ? on(fitRects(stacked.rects, { w: CANVAS.w, h }, 26, 56 * unit, 30 * unit), stacked.frame) : on(best);
+  }, [size, wide, thumb]);
+  return { ref, cam, frame };
 }
 
 export function Stage({ story, step, thumb = false, still = thumb, paused = false, replay = 0, selected, onPick, pickParts, marks, label }: StageProps) {
-  const frame = useMemo(() => resolveFrame(story, step), [story, step]);
+  const wide = useMemo(() => resolveFrame(story, step), [story, step]);
   const svgRef = useRef<SVGSVGElement>(null);
-  const { ref, cam } = useCamera(frame, !still, thumb);
+  const { ref, cam, frame } = useCamera(wide, !still, thumb);
 
   // Objects that were not visible on the previous step enter one after another
   const seen = useRef<{ key: string; show: string[] }>({ key: '', show: [] });

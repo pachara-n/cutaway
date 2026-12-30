@@ -109,14 +109,14 @@ const NAV = [
   </div>
 </header>
 
-<!-- Compact Mobile Navigation Strip (visible only below md) -->
-<nav
+<!-- Compact Mobile Navigation Strip (visible only below md). Lessons have it in the drawer, which leaves the screen to the picture -->
+{!showSidebarToggle && <nav
   aria-label="เมนูมือถือ"
   class="md:hidden flex items-center justify-around gap-1 px-2 py-1.5 border-b shrink-0"
   style="background: var(--paper); border-color: var(--line);"
 >
   {NAV.map((n) => <a href={n.href} class="dts-nav-link h-8 text-[13px] px-3" data-active={n.on ? 'true' : 'false'} {...(n.learn ? { 'data-nav-learn': '' } : {})}>{n.label}</a>)}
-</nav>
+</nav>}
 
 <script>
   import { $prefs, setTheme } from '../../stores/preferences';

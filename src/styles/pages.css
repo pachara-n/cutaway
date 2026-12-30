@@ -24,7 +24,7 @@
 .pr-hint { padding: 11px 14px; border-radius: 12px; background: var(--tint-blue); color: var(--ink-2); }
 .pr-hintbtn { margin-top: 14px; padding: 8px 14px; border-radius: 10px; background: var(--ctrl-bg); font-size: 14px; font-weight: 600; color: var(--ink-2); cursor: pointer; }
 .pr-hintbtn:hover { background: var(--ctrl-hover); }
-.pr-before { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); padding: 8px 15px; border-radius: 11px; font-size: 13.5px; font-weight: 600; background: var(--sheet-elevated); border: 1px solid var(--line-strong); cursor: pointer; }
+.pr-before { position: absolute; right: 12px; top: 12px; padding: 8px 15px; border-radius: 11px; font-size: 13.5px; font-weight: 600; background: var(--sheet-elevated); border: 1px solid var(--line-strong); cursor: pointer; }
 .pr-before:hover { border-color: var(--brand-solid); }
 .pr-dots { display: flex; gap: 6px; margin-bottom: 18px; }
 .pr-dots li { flex: 1; height: 5px; border-radius: 9px; background: var(--line-strong); transition: background-color 0.35s; }
@@ -40,6 +40,8 @@
 @media (min-width: 1024px) { .pr-q h2[data-quiet] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
 @media (max-width: 1023px) {
   .pr { padding-bottom: 24px; }
+  .pr .rd-main { padding-bottom: 6px; }
+  .pr-before { top: 10px; right: 10px; }
   .pr[data-type='quiz'] .rd-stage.pr-ask { display: none; }
 }
 
@@ -108,6 +110,19 @@
   .cs-flow { gap: 16px; }
   .cs-head .ls { display: none; }
   .cs-cards { grid-template-columns: minmax(0, 1fr); }
+}
+/* Phones: one block per row, so no column hides past the edge */
+@media screen and (max-width: 640px) {
+  .cs-table table { display: block; min-width: 0; }
+  .cs-table thead { display: none; }
+  .cs-table :is(tbody, tr) { display: block; }
+  .cs-table tbody { border-top: 1px solid var(--line-strong); }
+  .cs-table tbody tr { padding: 12px 0; }
+  .cs-table tbody tr + tr { border-top: 1px solid var(--line-soft); }
+  .cs-table tbody tr > * { display: block; padding: 0; border: 0 !important; }
+  .cs-table tbody th { margin-bottom: 4px; font-size: 16px; }
+  .cs-table td { display: grid !important; grid-template-columns: 112px 1fr; gap: 12px; padding: 2px 0 !important; }
+  .cs-table td::before { content: attr(data-col); color: var(--muted); font-size: 14px; }
 }
 @media print {
   * { transition: none !important; }

@@ -105,3 +105,30 @@ test('text can be read without JavaScript', async ({ browser }) => {
   await expect(page.locator('.rd-step h2')).toBeVisible();
   await expect(page.locator('.rd-stage > svg, .rd-stage svg[role="group"]').first()).toBeVisible();
 });
+
+test('the enlarged picture fills a phone screen and can be zoomed', async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  const page = await context.newPage();
+  await page.goto('/learn/p04-request-lifecycle-e2e#3');
+  await page.locator('[data-reader-ready]').waitFor();
+  await page.getByLabel('ขยายภาพ').click();
+  const box = (await page.locator('.rd-stage').boundingBox())!;
+  expect([box.x, box.y, box.width, box.height]).toEqual([0, 0, 390, 844]);
+  await expect(page.locator('.rd-foot')).toBeHidden();
+  await page.getByLabel('ซูมเข้า').click();
+  expect(await page.locator('.rd-pan').evaluate((el) => el.scrollWidth)).toBeGreaterThan(700);
+  await page.getByLabel('ย่อภาพ').click();
+  await expect(page.locator('.rd-foot')).toBeVisible();
+  await context.close();
+});
+
+test('the next step brings the picture back into view on a phone', async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 375, height: 667 }, hasTouch: true, isMobile: true });
+  const page = await context.newPage();
+  await page.goto('/learn/p04-request-lifecycle-e2e#2');
+  await page.locator('[data-reader-ready]').waitFor();
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await page.locator('.rd-foot [data-next]').click();
+  await expect.poll(async () => (await page.locator('.rd-stage').boundingBox())!.y).toBeGreaterThanOrEqual(60);
+  await context.close();
+});

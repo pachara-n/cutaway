@@ -95,7 +95,7 @@ function GlossaryPopoverTerm({ text, entry }: { text: string; entry: GlossaryEnt
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         title={`กดดูความหมายของ ${entry.label}`}
-        className="inline font-semibold border-b-[1.5px] border-dotted cursor-help transition-colors hover:text-[var(--brand-ink)]"
+        className="inline whitespace-nowrap font-semibold border-b-[1.5px] border-dotted cursor-help transition-colors hover:text-[var(--brand-ink)]"
         style={{
           color: open ? 'var(--brand-ink)' : 'var(--ink)',
           borderColor: 'var(--brand-solid)',
