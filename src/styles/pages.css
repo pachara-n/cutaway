@@ -47,6 +47,7 @@
 
 /* Phones have a free strip under the picture, and number chips along the top */
 @media (max-width: 640px) { .pr-before { top: auto; bottom: 8px; right: 10px; height: 40px; } }
+@media (max-width: 350px) { .pr-before { bottom: 4px; right: 6px; height: 32px; padding: 0 11px; font-size: 12.5px; } }
 
 /* ---------- Index pages ---------- */
 .pg { width: 100%; max-width: 1160px; margin: 0 auto; padding: 44px 28px 88px; }
